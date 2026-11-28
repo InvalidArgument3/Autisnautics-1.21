@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.littletilescompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ContraptionWorldAccessor",
+    "BlockTileMixin"
+  ],
+  "client": [
+    "BETilesRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

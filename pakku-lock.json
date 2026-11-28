@@ -7889,29 +7889,8 @@
             },
             "files": [
                 {
-                    "type": "modrinth",
-                    "file_name": "CreativeCore_NEOFORGE_v2.13.54_mc1.21.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/OsZiaDHq/versions/v8QrwctR/CreativeCore_NEOFORGE_v2.13.54_mc1.21.1.jar",
-                    "id": "v8QrwctR",
-                    "parent_id": "OsZiaDHq",
-                    "hashes": {
-                        "sha512": "ad96d5e95278f30d4077fc79ce1ebf48b8ae5fcf204a2f79729cc04e0e22d47ee0c4950d514751d7360e6d04d540c60ea41b142ba4a9e2ee1cfd3f7e41e1af70",
-                        "sha1": "07db1f441349db503fc21a146606121747780b7b"
-                    },
-                    "required_dependencies": [],
-                    "size": 1237192,
-                    "date_published": "2026-11-10T14:29:17.646343Z"
-                },
-                {
                     "type": "curseforge",
-                    "file_name": "CreativeCore_NEOFORGE_v2.13.54_mc1.21.1.jar",
+                    "file_name": "CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -7919,16 +7898,55 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9542/277/CreativeCore_NEOFORGE_v2.13.54_mc1.21.1.jar",
-                    "id": "9542277",
+                    "url": "https://edge.forgecdn.net/files/9788/664/CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar",
+                    "id": "9788664",
                     "parent_id": "257814",
                     "hashes": {
-                        "sha1": "07db1f441349db503fc21a146606121747780b7b",
-                        "md5": "73c3fd79d223c172676b5fb92bc35391"
+                        "sha1": "820f9d39efac80b25feb72639dc35e21c748fe71",
+                        "md5": "b527723841600a877328fbe6298d00a3"
                     },
                     "required_dependencies": [],
-                    "size": 1237192,
-                    "date_published": "2026-11-10T14:29:09.920Z"
+                    "size": 1240248,
+                    "date_published": "2026-11-28T00:00:00.000Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "LiTtLeTiLeS1211",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "littletiles"
+            },
+            "name": {
+                "curseforge": "LittleTiles"
+            },
+            "id": {
+                "curseforge": "257818"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/9847/150/LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar",
+                    "id": "9847150",
+                    "parent_id": "257818",
+                    "hashes": {
+                        "sha1": "c4616675d3b35372fa4c9df5d059c095d3111b2e",
+                        "md5": "8c7c21be88ec2b58c9a2fd240f690327"
+                    },
+                    "required_dependencies": [
+                        "257814"
+                    ],
+                    "size": 2900422,
+                    "date_published": "2026-11-28T00:00:00.000Z"
                 }
             ]
         },

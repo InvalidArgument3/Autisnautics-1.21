@@ -1,0 +1,47 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.littletilescompat'
+base { archivesName = 'littletilescompat' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def littleTilesJar = [
+    file("${rootDir}/../../mods/LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar"),
+    new File(prismMods, 'LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar')
+].find { it.isFile() }
+def creativeCoreJar = [
+    file("${rootDir}/../../mods/CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar"),
+    new File(prismMods, 'CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar')
+].find { it.isFile() }
+def createJar = [
+    file("${rootDir}/../../mods/create-1.21.1-6.0.10.jar"),
+    new File(prismMods, 'create-1.21.1-6.0.10.jar')
+].find { it.isFile() }
+def ponderJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/ponder.jar")
+
+if (littleTilesJar == null || creativeCoreJar == null || createJar == null || !ponderJar.isFile()) {
+    throw new GradleException("Missing compile dependencies: littleTiles=${littleTilesJar}, creativeCore=${creativeCoreJar}, create=${createJar}, ponder=${ponderJar}")
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        littletilescompat { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(littleTilesJar, creativeCoreJar, createJar, ponderJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

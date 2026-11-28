@@ -1,4 +1,12 @@
 # Changelog
+## [0.1.90]
+- **Added `LittleTiles` (`v1.6.0-pre242`) & updated `CreativeCore` (`v2.13.56`), plus `littletilescompat` `1.0.0` (`littletilescompat-1.0.0.jar`, `companion-mods/littletiles-compat/`):**
+  - Added `LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar` and updated `CreativeCore` (`2.13.54` → `2.13.56`) in `pakku-lock.json` (which includes built-in Sable assembly, mass, and sublevel rendering support shared by Sable, Let it Walk!, and Create Aeronautics).
+  - Created `littletilescompat` (`1.0.0`) to bridge Create contraptions with LittleTiles:
+    - Registers `MovedBlockTransformerRegistries.BLOCK_ENTITY_TRANSFORMERS` for `BE_TILES_TYPE` and `BE_TILES_TYPE_RENDERED` with full multi-axis (`X`/`Y`/`Z`) rotation and mirroring via `LittleBlockTransformer`.
+    - Adds `BlockTileMixin` + `ContraptionWorldAccessor` so `BlockTile.loadBE` resolves `BETiles` from Create `ContraptionWorld` for accurate contraption collision shapes.
+    - Adds `BETilesRendererMixin` so static LittleTiles render inside Create's `VirtualRenderWorld` using `BERenderManager.getRenderingBoxes` and cached `LittleRenderBox` quads.
+
 ## [0.1.89]
 - **Added Iron's Arms & Artifice gun compatibility to `adventurers_harness_portals` `1.2.0` (`adventurersharnessportals-1.2.0.jar`).**
   - Added `IronsArtificeGuns` (`RangedWeapon` adapter) and `RangedWeaponsMixin` so Iron's Arms & Artifice `GunItem`s, `irons_artifice:ammo` bullets, and `BulletContainerItem`s (bullet boxes) work in Adventurer's Harness gun/ammo slots with full `GunplayManager.tryFire` and magazine reloading.
