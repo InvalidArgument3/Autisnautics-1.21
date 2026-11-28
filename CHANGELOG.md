@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.89]
+- **Added Iron's Arms & Artifice gun compatibility to `adventurers_harness_portals` `1.2.0` (`adventurersharnessportals-1.2.0.jar`).**
+  - Added `IronsArtificeGuns` (`RangedWeapon` adapter) and `RangedWeaponsMixin` so Iron's Arms & Artifice `GunItem`s, `irons_artifice:ammo` bullets, and `BulletContainerItem`s (bullet boxes) work in Adventurer's Harness gun/ammo slots with full `GunplayManager.tryFire` and magazine reloading.
+
 ## [0.1.88]
 - **Updated Adventurer's Harness & Create: Adventurer's Harness, plus `adventurers_harness_portals` `1.1.0`.**
   - Updated `adventurers_harness` (`1.2-Sable` → `1.3-NeoForge-1.21.1`) and `create_adventurers_harness` (`1.1` → `1.2-NeoForge-1.21.1`) in `pakku-lock.json`.
