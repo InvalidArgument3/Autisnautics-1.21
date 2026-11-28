@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.0'
+version = '1.1.0'
 group = 'dev.wyseman.harnessportals'
 base { archivesName = 'adventurersharnessportals' }
 
@@ -17,12 +17,12 @@ if (!ipJar.isFile() || ipJar.length() < 1_000_000) {
 }
 
 def harnessCandidates = [
-    file("${rootDir}/../../mods/adventurers_harness-1.2-Sable-NeoForge-1.21.1.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/adventurers_harness-1.2-Sable-NeoForge-1.21.1.jar")
+    file("${rootDir}/../../mods/adventurers_harness-1.3-NeoForge-1.21.1.jar"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/adventurers_harness-1.3-NeoForge-1.21.1.jar")
 ]
 def harnessJar = harnessCandidates.find { it.isFile() && it.length() > 100_000 }
 if (harnessJar == null) {
-    throw new GradleException("Could not find adventurers_harness-1.2-Sable-NeoForge-1.21.1.jar in ${harnessCandidates}")
+    throw new GradleException("Could not find adventurers_harness-1.3-NeoForge-1.21.1.jar in ${harnessCandidates}")
 }
 
 neoForge {

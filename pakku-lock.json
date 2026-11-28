@@ -338,7 +338,7 @@
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "adventurers_harness-1.2-Sable-NeoForge-1.21.1.jar",
+                    "file_name": "adventurers_harness-1.3-NeoForge-1.21.1.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -346,16 +346,16 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9512/063/adventurers_harness-1.2-Sable-NeoForge-1.21.1.jar",
-                    "id": "9512063",
+                    "url": "https://edge.forgecdn.net/files/9865/514/adventurers_harness-1.3-NeoForge-1.21.1.jar",
+                    "id": "9865514",
                     "parent_id": "1780287",
                     "hashes": {
-                        "sha1": "98ffc66e7ab7e34664a805240340b3368a8cdedd",
-                        "md5": "82ba2c8357e52d5ee70ccb8b9bda216f"
+                        "sha1": "08f80b4c14d444e0b54875d2b65c436714a692b0",
+                        "md5": "450052fe3e6b50df071d1fa844487ee4"
                     },
                     "required_dependencies": [],
-                    "size": 889064,
-                    "date_published": "2026-11-08T16:12:31.993Z"
+                    "size": 1444281,
+                    "date_published": "2026-11-28T08:56:49.173Z"
                 }
             ]
         },
@@ -6533,7 +6533,7 @@
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "create_adventurers_harness-1.1-NeoForge-1.21.1.jar",
+                    "file_name": "create_adventurers_harness-1.2-NeoForge-1.21.1.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -6541,19 +6541,19 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9511/980/create_adventurers_harness-1.1-NeoForge-1.21.1.jar",
-                    "id": "9511980",
+                    "url": "https://edge.forgecdn.net/files/9846/988/create_adventurers_harness-1.2-NeoForge-1.21.1.jar",
+                    "id": "9846988",
                     "parent_id": "1780307",
                     "hashes": {
-                        "sha1": "3dfd2d7dba7a9b19365cec8de8c5c02a531d4b74",
-                        "md5": "f585929652a430de9281c4f3364a871f"
+                        "sha1": "f77862ecd1e19d77e0bfe7207591d400636859a4",
+                        "md5": "3ec64feff65a9cfd57335ceb6491bda5"
                     },
                     "required_dependencies": [
                         "1780287",
                         "328085"
                     ],
-                    "size": 55305,
-                    "date_published": "2026-11-08T16:06:18.720Z"
+                    "size": 55884,
+                    "date_published": "2026-11-27T13:24:56.467Z"
                 }
             ]
         },
