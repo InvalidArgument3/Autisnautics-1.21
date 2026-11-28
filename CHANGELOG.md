@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.88]
+- **Updated Adventurer's Harness & Create: Adventurer's Harness, plus `adventurers_harness_portals` `1.1.0`.**
+  - Updated `adventurers_harness` (`1.2-Sable` → `1.3-NeoForge-1.21.1`) and `create_adventurers_harness` (`1.1` → `1.2-NeoForge-1.21.1`) in `pakku-lock.json`.
+  - Updated `adventurers_harness_portals` to `1.1.0` (`adventurersharnessportals-1.1.0.jar`) against `adventurers_harness-1.3`, adding `HarnessKindsMixin` to limit `DiamondWarriorHarnessItem` (`adventurers_harness_portals:diamond_warrior_harness`) to 1 gun slot.
+
 ## [0.1.87]
 - **Updated `walkerswimfix` to `1.2.0` (`walkerswimfix-1.2.0.jar`, `companion-mods/walker-swim-fix/`):**
   - Added cross-portal piloting support for **OctoLegs** (`LegControlsBlockEntityMixin`) and **Let it Walk!** (`WalkerControlPayloadMixin`, `CrossPortalHelper`) so pilots can keep controlling their machine seamlessly across Immersive Portals dimensional boundaries even when the pilot crosses before the ship's center.
