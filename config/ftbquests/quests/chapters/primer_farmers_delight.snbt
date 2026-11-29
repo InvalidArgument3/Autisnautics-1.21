@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "650C000000000000"
 	images: [ ]
-	order_index: 12
+	order_index: 11
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "640C000000000000"
 			rewards: [
 				{
+					count: 2
 					id: "5200000000000018"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:flint"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000045"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "620C000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640C000000000000"]
@@ -83,22 +83,23 @@
 			id: "640C010000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000019"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "630C010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000046"
 					type: "xp"
@@ -121,7 +122,7 @@
 				item: { count: 1, id: "farmersdelight:cutting_board" }
 				type: "item"
 			}]
-			x: 0.00d
+			x: 0.0d
 			y: -2.35d
 		}
 		{
@@ -141,14 +142,14 @@
 			id: "640C020000000000"
 			rewards: [
 				{
+					count: 6
 					id: "630C020000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:carrot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000047"
 					type: "xp"
@@ -171,7 +172,7 @@
 				item: { count: 1, id: "farmersdelight:cooking_pot" }
 				type: "item"
 			}]
-			x: 0.00d
+			x: 0.0d
 			y: 2.35d
 		}
 		{
@@ -191,22 +192,23 @@
 			id: "640C030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000001A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "630C030000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000048"
 					type: "xp"
@@ -230,7 +232,7 @@
 				type: "item"
 			}]
 			x: -2.17d
-			y: 0.90d
+			y: 0.9d
 		}
 		{
 			dependencies: ["640C020000000000"]
@@ -256,7 +258,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000049"
 					type: "xp"
@@ -279,7 +280,7 @@
 				item: { count: 1, id: "farmersdelight:stove" }
 				type: "item"
 			}]
-			x: 1.80d
+			x: 1.8d
 			y: 4.34d
 		}
 		{
@@ -299,14 +300,14 @@
 			id: "640C050000000000"
 			rewards: [
 				{
+					count: 8
 					id: "630C050000000000"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:wheat"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000004A"
 					type: "xp"
@@ -331,7 +332,7 @@
 				item: { count: 1, id: "farmersdelight:rope" }
 				type: "item"
 			}]
-			x: 2.70d
+			x: 2.7d
 			y: -6.51d
 		}
 		{
@@ -351,17 +352,19 @@
 			id: "6600000000000001"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000001"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:oak_log"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000002"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -373,23 +376,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000001"
-					item: { count: 1, id: "farmersdelight:tree_bark" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000001"
+				item: { count: 1, id: "farmersdelight:tree_bark" }
+				type: "item"
+			}]
 			x: -4.34d
-			y: -1.80d
+			y: -1.8d
 		}
 		{
 			dependencies: ["640C010000000000"]
@@ -408,17 +411,19 @@
 			id: "6600000000000002"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000004"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:wheat_seeds"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000005"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -430,22 +435,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000002"
-					item: { count: 1, id: "farmersdelight:straw" }
-					type: "item"
-				}]
-			x: 1.80d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000002"
+				item: { count: 1, id: "farmersdelight:straw" }
+				type: "item"
+			}]
+			x: 1.8d
 			y: -4.34d
 		}
 		{
@@ -465,9 +470,10 @@
 			id: "6600000000000003"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000007"
 					item: {
-						count: 4
+						count: 1
 						id: "farmersdelight:straw"
 					}
 					type: "item"
@@ -479,22 +485,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000003"
-					item: { count: 1, id: "farmersdelight:canvas" }
-					type: "item"
-				}]
-			x: -2.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000003"
+				item: { count: 1, id: "farmersdelight:canvas" }
+				type: "item"
+			}]
+			x: -2.7d
 			y: -6.51d
 		}
 		{
@@ -517,9 +523,10 @@
 			id: "6600000000000004"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000009"
 					item: {
-						count: 2
+						count: 1
 						id: "farmersdelight:canvas"
 					}
 					type: "item"
@@ -531,23 +538,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000004"
-					item: { count: 1, id: "farmersdelight:safety_net" }
-					type: "item"
-				}]
-			x: 0.00d
-			y: -9.40d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000004"
+				item: { count: 1, id: "farmersdelight:safety_net" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: -9.4d
 		}
 		{
 			dependencies: ["6600000000000002"]
@@ -566,17 +573,19 @@
 			id: "6600000000000005"
 			rewards: [
 				{
+					count: 8
 					id: "680000000000000B"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:bone_meal"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000000C"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:rotten_flesh"
 					}
 					type: "item"
@@ -588,23 +597,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000005"
-					item: { count: 1, id: "farmersdelight:organic_compost" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000005"
+				item: { count: 1, id: "farmersdelight:organic_compost" }
+				type: "item"
+			}]
 			x: 6.51d
-			y: -2.70d
+			y: -2.7d
 		}
 		{
 			dependencies: ["6600000000000005"]
@@ -623,9 +632,10 @@
 			id: "6600000000000006"
 			rewards: [
 				{
+					count: 8
 					id: "680000000000000E"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:dirt"
 					}
 					type: "item"
@@ -639,23 +649,23 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000006"
-					item: { count: 1, id: "farmersdelight:rich_soil" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000006"
+				item: { count: 1, id: "farmersdelight:rich_soil" }
+				type: "item"
+			}]
 			x: 8.68d
-			y: -3.60d
+			y: -3.6d
 		}
 		{
 			dependencies: ["640C000000000000"]
@@ -674,9 +684,10 @@
 			id: "6600000000000007"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000010"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:oak_trapdoor"
 					}
 					type: "item"
@@ -688,23 +699,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000007"
-					item: { count: 1, id: "farmersdelight:oak_cabinet" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000007"
+				item: { count: 1, id: "farmersdelight:oak_cabinet" }
+				type: "item"
+			}]
 			x: 2.17d
-			y: 0.90d
+			y: 0.9d
 		}
 		{
 			dependencies: ["6600000000000003"]
@@ -718,22 +729,24 @@
 				weekly: 0b
 			}
 			icon: {
-				id: "farmersdelight:basket"
+				id: "farmersdelight:bamboo_basket"
 			}
 			id: "6600000000000008"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000012"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:bamboo"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000013"
 					item: {
-						count: 2
+						count: 1
 						id: "farmersdelight:canvas"
 					}
 					type: "item"
@@ -745,22 +758,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000008"
-					item: { count: 1, id: "farmersdelight:basket" }
-					type: "item"
-				}]
-			x: -3.60d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000008"
+				item: { count: 1, id: "farmersdelight:bamboo_basket" }
+				type: "item"
+			}]
+			x: -3.6d
 			y: -8.68d
 		}
 		{
@@ -780,9 +793,10 @@
 			id: "6600000000000009"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000015"
 					item: {
-						count: 4
+						count: 1
 						id: "farmersdelight:rice"
 					}
 					type: "item"
@@ -794,23 +808,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000009"
-					item: { count: 1, id: "farmersdelight:rice_bag" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000009"
+				item: { count: 1, id: "farmersdelight:rice_bag" }
+				type: "item"
+			}]
 			x: 10.86d
-			y: -4.50d
+			y: -4.5d
 		}
 		{
 			dependencies: [
@@ -832,9 +846,10 @@
 			id: "660000000000000A"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000017"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:honey_bottle"
 					}
 					type: "item"
@@ -848,24 +863,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000000A"
-					item: { count: 1, id: "farmersdelight:honey_glazed_ham_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000000A"
+				item: { count: 1, id: "farmersdelight:honey_glazed_ham_block" }
+				type: "item"
+			}]
 			x: 1.38d
 			y: 6.91d
 		}
-
 	]
 }

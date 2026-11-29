@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "6512000000000000"
 	images: [ ]
-	order_index: 18
+	order_index: 17
 	quest_links: [ ]
 	quests: [
 		{
@@ -27,9 +27,10 @@
 			id: "6412000000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000003F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:sand"
 					}
 					type: "item"
@@ -45,7 +46,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000082"
 					type: "xp"
@@ -69,8 +69,8 @@
 				id: "6212000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6412000000000000"]
@@ -89,22 +89,23 @@
 			id: "6412010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000040"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_concrete"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6312010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000083"
 					type: "xp"
@@ -127,7 +128,7 @@
 				item: { count: 1, id: "theurgy:pyromantic_brazier" }
 				type: "item"
 			}]
-			x: -1.90d
+			x: -1.9d
 			y: -1.38d
 		}
 		{
@@ -154,7 +155,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000084"
 					type: "xp"
@@ -197,22 +197,23 @@
 			id: "6412030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000041"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6312030000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:stone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000085"
 					type: "xp"
@@ -236,7 +237,7 @@
 				type: "item"
 			}]
 			x: 2.35d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6412030000000000"]
@@ -255,22 +256,23 @@
 			id: "6412040000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000042"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6312040000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:bone_meal"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000086"
 					type: "xp"
@@ -293,8 +295,8 @@
 				item: { count: 1, id: "theurgy:sal_ammoniac_crystal" }
 				type: "item"
 			}]
-			x: 4.70d
-			y: 0.00d
+			x: 4.7d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6412000000000000"]
@@ -313,22 +315,23 @@
 			id: "6412050000000000"
 			rewards: [
 				{
+					count: 2
 					id: "5200000000000043"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:white_candle"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6312050000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000087"
 					type: "xp"
@@ -387,21 +390,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000009F"
-					item: { count: 1, id: "theurgy:digestion_vat" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000009F"
+				item: { count: 1, id: "theurgy:digestion_vat" }
+				type: "item"
+			}]
 			x: 1.45d
 			y: -4.47d
 		}
@@ -422,9 +425,10 @@
 			id: "66000000000000A0"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001BD"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:sugar"
 					}
 					type: "item"
@@ -444,23 +448,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A0"
-					item: { count: 1, id: "theurgy:fermentation_vat" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A0"
+				item: { count: 1, id: "theurgy:fermentation_vat" }
+				type: "item"
+			}]
 			x: 2.18d
-			y: -6.70d
+			y: -6.7d
 		}
 		{
 			dependencies: ["66000000000000A0"]
@@ -479,9 +483,10 @@
 			id: "66000000000000A1"
 			rewards: [
 				{
+					count: 3
 					id: "68000000000001C0"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:blaze_powder"
 					}
 					type: "item"
@@ -501,22 +506,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A1"
-					item: { count: 1, id: "theurgy:liquefaction_cauldron" }
-					type: "item"
-				}]
-			x: 2.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A1"
+				item: { count: 1, id: "theurgy:liquefaction_cauldron" }
+				type: "item"
+			}]
+			x: 2.9d
 			y: -8.94d
 		}
 		{
@@ -536,9 +541,10 @@
 			id: "66000000000000A2"
 			rewards: [
 				{
+					count: 8
 					id: "68000000000001C3"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:stone"
 					}
 					type: "item"
@@ -558,22 +564,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A2"
-					item: { count: 1, id: "theurgy:reformation_target_pedestal" }
-					type: "item"
-				}]
-			x: -1.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A2"
+				item: { count: 1, id: "theurgy:reformation_target_pedestal" }
+				type: "item"
+			}]
+			x: -1.9d
 			y: 1.38d
 		}
 		{
@@ -596,9 +602,10 @@
 			id: "66000000000000A3"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000001C6"
 					item: {
-						count: 2
+						count: 1
 						id: "theurgy:sal_ammoniac_crystal"
 					}
 					type: "item"
@@ -620,24 +627,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A3"
-					item: { count: 1, id: "theurgy:incubator" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A3"
+				item: { count: 1, id: "theurgy:incubator" }
+				type: "item"
+			}]
 			x: 3.63d
 			y: -11.17d
 		}
-
 	]
 }

@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "6511000000000000"
 	images: [ ]
-	order_index: 17
+	order_index: 16
 	quest_links: [ ]
 	quests: [
 		{
@@ -39,7 +39,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000001A"
 					type: "xp"
@@ -63,8 +62,8 @@
 				id: "6211000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6411000000000000"]
@@ -83,14 +82,14 @@
 			id: "6411010000000000"
 			rewards: [
 				{
+					count: 2
 					id: "6311010000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:paper"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000001B"
 					type: "xp"
@@ -114,7 +113,7 @@
 				type: "item"
 			}]
 			x: -1.44d
-			y: 1.40d
+			y: 1.4d
 		}
 		{
 			dependencies: ["6411010000000000"]
@@ -133,9 +132,10 @@
 			id: "6411020000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000008"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
@@ -148,7 +148,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000001C"
 					type: "xp"
@@ -191,14 +190,14 @@
 			id: "6411030000000000"
 			rewards: [
 				{
+					count: 2
 					id: "6311030000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:ink_sac"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000001D"
 					type: "xp"
@@ -241,14 +240,14 @@
 			id: "6411040000000000"
 			rewards: [
 				{
+					count: 3
 					id: "6311040000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:glass_pane"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000001E"
 					type: "xp"
@@ -291,22 +290,23 @@
 			id: "6411050000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000009"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "6311050000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:raw_iron"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000001F"
 					type: "xp"
@@ -330,7 +330,7 @@
 				type: "item"
 			}]
 			x: -0.01d
-			y: -4.00d
+			y: -4.0d
 		}
 		{
 			dependencies: ["6411050000000000"]
@@ -356,7 +356,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000020"
 					type: "xp"
@@ -401,17 +400,19 @@
 			id: "66000000000000A4"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001C9"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:glowstone_dust"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000001CA"
 					item: {
-						count: 2
+						count: 1
 						id: "astralsorcery:aquamarine"
 					}
 					type: "item"
@@ -423,23 +424,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A4"
-					item: { count: 1, id: "astralsorcery:cave_illuminator" }
-					type: "item"
-				}]
-			x: -4.50d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A4"
+				item: { count: 1, id: "astralsorcery:cave_illuminator" }
+				type: "item"
+			}]
+			x: -4.5d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6411060000000000"]
@@ -458,9 +459,10 @@
 			id: "66000000000000A5"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000001CC"
 					item: {
-						count: 2
+						count: 1
 						id: "astralsorcery:aquamarine"
 					}
 					type: "item"
@@ -474,21 +476,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A5"
-					item: { count: 1, id: "astralsorcery:infuser" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A5"
+				item: { count: 1, id: "astralsorcery:infuser" }
+				type: "item"
+			}]
 			x: 4.04d
 			y: -2.67d
 		}
@@ -525,21 +527,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A6"
-					item: { count: 1, id: "astralsorcery:attunement_altar" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A6"
+				item: { count: 1, id: "astralsorcery:attunement_altar" }
+				type: "item"
+			}]
 			x: 5.18d
 			y: -0.69d
 		}
@@ -560,9 +562,10 @@
 			id: "66000000000000A7"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000001D0"
 					item: {
-						count: 2
+						count: 1
 						id: "astralsorcery:starmetal_ingot"
 					}
 					type: "item"
@@ -576,24 +579,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000A7"
-					item: { count: 1, id: "astralsorcery:celestial_gateway" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000A7"
+				item: { count: 1, id: "astralsorcery:celestial_gateway" }
+				type: "item"
+			}]
 			x: 5.33d
 			y: 1.75d
 		}
-
 	]
 }

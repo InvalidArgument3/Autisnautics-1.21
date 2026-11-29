@@ -1,0 +1,10 @@
+#Place invisible light blocks where fixed beams land. Works without client mods;
+#turn off to see only the client dynamic light (LambDynamicLights).
+serverLightBlocks = true
+#Lights are off unless powered, and brighter the stronger the signal.
+#Off (default): lights are on unless powered, and a signal dims them; 15 turns them off.
+invertRedstone = false
+#Longest beam in blocks. Beams end at their own range or here, whichever is shorter.
+# Default: 48
+# Range: 8 ~ 64
+maxBeamRange = 48

@@ -24,9 +24,10 @@
 			id: "6404000000000000"
 			rewards: [
 				{
+					count: 6
 					id: "5200000000000017"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000003F"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "6204000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6404000000000000"]
@@ -83,14 +83,14 @@
 			id: "6404010000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6304010000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:oak_slab"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000040"
 					type: "xp"
@@ -114,7 +114,7 @@
 				type: "item"
 			}]
 			x: -2.17d
-			y: -0.90d
+			y: -0.9d
 		}
 		{
 			dependencies: ["6404000000000000"]
@@ -140,7 +140,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000041"
 					type: "xp"
@@ -163,7 +162,7 @@
 				item: { count: 1, id: "createdieselgenerators:oil_barrel" }
 				type: "item"
 			}]
-			x: 0.90d
+			x: 0.9d
 			y: -2.17d
 		}
 		{
@@ -190,7 +189,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000042"
 					type: "xp"
@@ -214,7 +212,7 @@
 				type: "item"
 			}]
 			x: 2.17d
-			y: 0.90d
+			y: 0.9d
 		}
 		{
 			dependencies: ["6404000000000000"]
@@ -233,14 +231,14 @@
 			id: "6404040000000000"
 			rewards: [
 				{
+					count: 3
 					id: "6304040000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:flint"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000043"
 					type: "xp"
@@ -263,7 +261,7 @@
 				item: { count: 1, id: "createdieselgenerators:lighter" }
 				type: "item"
 			}]
-			x: -0.90d
+			x: -0.9d
 			y: 2.17d
 		}
 		{
@@ -283,14 +281,14 @@
 			id: "6404050000000000"
 			rewards: [
 				{
+					count: 4
 					id: "6304050000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:light_gray_wool"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000044"
 					type: "xp"
@@ -315,7 +313,7 @@
 				item: { count: 1, id: "createdieselgenerators:engine_silencer" }
 				type: "item"
 			}]
-			x: 1.80d
+			x: 1.8d
 			y: 4.34d
 		}
 		{
@@ -335,17 +333,19 @@
 			id: "660000000000005C"
 			rewards: [
 				{
+					count: 8
 					id: "68000000000000F9"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "68000000000000FA"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
@@ -357,23 +357,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000005C"
-					item: { count: 1, id: "createdieselgenerators:bulk_fermenter" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000005C"
+				item: { count: 1, id: "createdieselgenerators:bulk_fermenter" }
+				type: "item"
+			}]
 			x: -4.34d
-			y: -1.80d
+			y: -1.8d
 		}
 		{
 			dependencies: ["6404040000000000"]
@@ -392,17 +392,19 @@
 			id: "660000000000005D"
 			rewards: [
 				{
+					count: 8
 					id: "68000000000000FC"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000000FD"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:flint"
 					}
 					type: "item"
@@ -414,22 +416,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000005D"
-					item: { count: 1, id: "createdieselgenerators:burner" }
-					type: "item"
-				}]
-			x: -1.80d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000005D"
+				item: { count: 1, id: "createdieselgenerators:burner" }
+				type: "item"
+			}]
+			x: -1.8d
 			y: 4.34d
 		}
 		{
@@ -449,17 +451,19 @@
 			id: "660000000000005E"
 			rewards: [
 				{
+					count: 6
 					id: "68000000000000FF"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000100"
 					item: {
-						count: 2
+						count: 1
 						id: "create:shaft"
 					}
 					type: "item"
@@ -473,23 +477,23 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000005E"
-					item: { count: 1, id: "createdieselgenerators:diesel_engine" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000005E"
+				item: { count: 1, id: "createdieselgenerators:diesel_engine" }
+				type: "item"
+			}]
 			x: -4.34d
-			y: 1.80d
+			y: 1.8d
 		}
 		{
 			dependencies: ["660000000000005E"]
@@ -508,17 +512,19 @@
 			id: "660000000000005F"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000102"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6800000000000103"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:seagrass"
 					}
 					type: "item"
@@ -530,23 +536,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000005F"
-					item: { count: 1, id: "createdieselgenerators:large_diesel_engine" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000005F"
+				item: { count: 1, id: "createdieselgenerators:large_diesel_engine" }
+				type: "item"
+			}]
 			x: -6.51d
-			y: 2.70d
+			y: 2.7d
 		}
 		{
 			dependencies: ["6404020000000000"]
@@ -573,9 +579,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000106"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -589,22 +596,22 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000060"
-					item: { count: 1, id: "createdieselgenerators:distillation_controller" }
-					type: "item"
-				}]
-			x: -1.80d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000060"
+				item: { count: 1, id: "createdieselgenerators:distillation_controller" }
+				type: "item"
+			}]
+			x: -1.8d
 			y: -4.34d
 		}
 		{
@@ -624,17 +631,19 @@
 			id: "6600000000000061"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000108"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6800000000000109"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:kelp"
 					}
 					type: "item"
@@ -646,21 +655,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000061"
-					item: { count: 1, id: "createdieselgenerators:pumpjack_hole" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000061"
+				item: { count: 1, id: "createdieselgenerators:pumpjack_hole" }
+				type: "item"
+			}]
 			x: 3.32d
 			y: -3.32d
 		}
@@ -681,17 +690,19 @@
 			id: "6600000000000062"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000010B"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "680000000000010C"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:seagrass"
 					}
 					type: "item"
@@ -703,22 +714,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000062"
-					item: { count: 1, id: "createdieselgenerators:pumpjack_head" }
-					type: "item"
-				}]
-			x: 2.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000062"
+				item: { count: 1, id: "createdieselgenerators:pumpjack_head" }
+				type: "item"
+			}]
+			x: 2.7d
 			y: -6.51d
 		}
 		{
@@ -738,17 +749,19 @@
 			id: "6600000000000063"
 			rewards: [
 				{
+					count: 2
 					id: "680000000000010E"
 					item: {
-						count: 2
+						count: 1
 						id: "create:shaft"
 					}
 					type: "item"
 				}
 				{
+					count: 8
 					id: "680000000000010F"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
@@ -760,23 +773,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000063"
-					item: { count: 1, id: "createdieselgenerators:pumpjack_crank" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000063"
+				item: { count: 1, id: "createdieselgenerators:pumpjack_crank" }
+				type: "item"
+			}]
 			x: 6.51d
-			y: -2.70d
+			y: -2.7d
 		}
 		{
 			dependencies: ["660000000000005F"]
@@ -795,17 +808,19 @@
 			id: "6600000000000064"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000111"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:blaze_powder"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000112"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -819,24 +834,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000064"
-					item: { count: 1, id: "createdieselgenerators:huge_diesel_engine" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000064"
+				item: { count: 1, id: "createdieselgenerators:huge_diesel_engine" }
+				type: "item"
+			}]
 			x: -8.68d
-			y: 3.60d
+			y: 3.6d
 		}
-
 	]
 }

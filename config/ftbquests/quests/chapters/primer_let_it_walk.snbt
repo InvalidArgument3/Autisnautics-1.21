@@ -24,17 +24,19 @@
 			id: "6419000000000000"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:soul_sand"
 					}
 					type: "item"
 				}
 				{
+					count: 8
 					id: "6319000000000001"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:cobblestone"
 					}
 					type: "item"
@@ -62,9 +64,9 @@
 				id: "6219000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
-		},
+			x: 0.0d
+			y: 0.0d
+		}
 		{
 			dependencies: [
 				"6419000000000000"
@@ -85,17 +87,19 @@
 			id: "6419000000000001"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000100"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6319000000000101"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:soul_sand"
 					}
 					type: "item"
@@ -123,8 +127,8 @@
 				type: "item"
 			}]
 			x: 2.35d
-			y: 0.00d
-		},
+			y: 0.0d
+		}
 		{
 			dependencies: ["6419000000000001"]
 			extraquests_calendar: {
@@ -142,17 +146,19 @@
 			id: "6419000000000002"
 			rewards: [
 				{
+					count: 5
 					id: "6319000000000200"
 					item: {
-						count: 5
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
 				}
 				{
+					count: 5
 					id: "6319000000000201"
 					item: {
-						count: 5
+						count: 1
 						id: "minecraft:copper_nugget"
 					}
 					type: "item"
@@ -181,7 +187,7 @@
 			}]
 			x: -4.54d
 			y: -1.22d
-		},
+		}
 		{
 			dependencies: [
 				"6419000000000001"
@@ -202,9 +208,10 @@
 			id: "6419000000000003"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000300"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stripped_oak_log"
 					}
 					type: "item"
@@ -231,9 +238,9 @@
 				item: { count: 1, id: "let_it_walk:klaxium_sheet" }
 				type: "item"
 			}]
-			x: 4.70d
-			y: 0.00d
-		},
+			x: 4.7d
+			y: 0.0d
+		}
 		{
 			dependencies: ["6419000000000003"]
 			extraquests_calendar: {
@@ -251,9 +258,10 @@
 			id: "6419000000000004"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000400"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stripped_spruce_log"
 					}
 					type: "item"
@@ -282,7 +290,7 @@
 			}]
 			x: -4.99d
 			y: -4.99d
-		},
+		}
 		{
 			dependencies: [
 				"6419000000000003"
@@ -304,9 +312,10 @@
 			id: "6419000000000005"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000500"
 					item: {
-						count: 4
+						count: 1
 						id: "create:andesite_alloy"
 					}
 					type: "item"
@@ -341,9 +350,9 @@
 				item: { count: 1, id: "let_it_walk:articulation_unit" }
 				type: "item"
 			}]
-			x: 8.10d
-			y: 0.00d
-		},
+			x: 8.1d
+			y: 0.0d
+		}
 		{
 			dependencies: ["6419000000000005"]
 			extraquests_calendar: {
@@ -361,17 +370,19 @@
 			id: "6419000000000006"
 			rewards: [
 				{
+					count: 8
 					id: "6319000000000600"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:smooth_stone"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6319000000000601"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
@@ -398,9 +409,9 @@
 				item: { count: 1, id: "let_it_walk:leg_hinge" }
 				type: "item"
 			}]
-			x: -2.90d
+			x: -2.9d
 			y: -10.82d
-		},
+		}
 		{
 			dependencies: ["6419000000000005"]
 			extraquests_calendar: {
@@ -418,17 +429,19 @@
 			id: "6419000000000007"
 			rewards: [
 				{
+					count: 2
 					id: "6319000000000700"
 					item: {
-						count: 2
+						count: 1
 						id: "create:shaft"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6319000000000701"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:smooth_stone"
 					}
 					type: "item"
@@ -457,7 +470,7 @@
 			}]
 			x: 2.68d
 			y: -10.01d
-		},
+		}
 		{
 			dependencies: ["6419000000000003"]
 			extraquests_calendar: {
@@ -475,17 +488,19 @@
 			id: "6419000000000008"
 			rewards: [
 				{
+					count: 3
 					id: "6319000000000800"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:leather"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6319000000000801"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
@@ -514,7 +529,7 @@
 			}]
 			x: 6.11d
 			y: -3.52d
-		},
+		}
 		{
 			dependencies: [
 				"6419000000000001"
@@ -535,9 +550,10 @@
 			id: "6419000000000009"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000900"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:pointed_dripstone"
 					}
 					type: "item"
@@ -564,9 +580,9 @@
 				item: { count: 1, id: "let_it_walk:klaxium_spike" }
 				type: "item"
 			}]
-			x: 6.40d
-			y: 0.00d
-		},
+			x: 6.4d
+			y: 0.0d
+		}
 		{
 			dependencies: [
 				"6419000000000008"
@@ -587,17 +603,19 @@
 			id: "641900000000000A"
 			rewards: [
 				{
+					count: 6
 					id: "6319000000000A00"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:flint"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6319000000000A01"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:cobblestone"
 					}
 					type: "item"
@@ -626,7 +644,7 @@
 			}]
 			x: 9.08d
 			y: -2.43d
-		},
+		}
 		{
 			dependencies: [
 				"6419000000000003"
@@ -657,9 +675,10 @@
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6319000000000B01"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
@@ -686,9 +705,9 @@
 				item: { count: 1, id: "let_it_walk:jet_nozzle" }
 				type: "item"
 			}]
-			x: 9.80d
-			y: 0.00d
-		},
+			x: 9.8d
+			y: 0.0d
+		}
 		{
 			dependencies: [
 				"6419000000000008"
@@ -709,9 +728,10 @@
 			id: "641900000000000C"
 			rewards: [
 				{
+					count: 2
 					id: "6319000000000C00"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:magma_block"
 					}
 					type: "item"
@@ -740,7 +760,7 @@
 			}]
 			x: 10.72d
 			y: -2.87d
-		},
+		}
 		{
 			dependencies: [
 				"6419000000000002"
@@ -761,17 +781,19 @@
 			id: "641900000000000D"
 			rewards: [
 				{
+					count: 4
 					id: "6319000000000D00"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_bars"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6319000000000D01"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
@@ -800,7 +822,7 @@
 			}]
 			x: 0.92d
 			y: -6.99d
-		},
+		}
 		{
 			dependencies: [
 				"6600000000000105"
@@ -853,7 +875,7 @@
 			}]
 			x: 1.46d
 			y: -11.09d
-		},
+		}
 		{
 			dependencies: [
 				"641900000000000E"
@@ -875,17 +897,19 @@
 			id: "641900000000000F"
 			rewards: [
 				{
+					count: 32
 					id: "6319000000000F00"
 					item: {
-						count: 32
+						count: 1
 						id: "minecraft:cobblestone"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6319000000000F01"
 					item: {
-						count: 2
+						count: 1
 						id: "create:shaft"
 					}
 					type: "item"
@@ -915,8 +939,8 @@
 				type: "item"
 			}]
 			x: -3.02d
-			y: -8.90d
-		},
+			y: -8.9d
+		}
 		{
 			dependencies: [
 				"6600000000000104"
@@ -937,17 +961,19 @@
 			id: "6419000000000010"
 			rewards: [
 				{
+					count: 2
 					id: "6319000000001000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:lever"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6319000000001001"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -974,9 +1000,9 @@
 				item: { count: 1, id: "let_it_walk:pilot_controls" }
 				type: "item"
 			}]
-			x: 3.60d
+			x: 3.6d
 			y: -8.68d
-		},
+		}
 		{
 			dependencies: [
 				"6419000000000003"
@@ -1005,9 +1031,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6319000000001101"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -1034,9 +1061,9 @@
 				item: { count: 1, id: "let_it_walk:remote_pilot_controller" }
 				type: "item"
 			}]
-			x: 11.50d
-			y: 0.00d
-		},
+			x: 11.5d
+			y: 0.0d
+		}
 		{
 			dependencies: [
 				"6419000000000003"
@@ -1058,17 +1085,19 @@
 			id: "6419000000000012"
 			rewards: [
 				{
+					count: 8
 					id: "6319000000001200"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6319000000001201"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:copper_nugget"
 					}
 					type: "item"

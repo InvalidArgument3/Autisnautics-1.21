@@ -21,7 +21,6 @@
 		rewards: [{
 			exclude_from_claim_all: true
 			id: "439C02A81A103EDE"
-			table_id: 560326316990004224L
 			type: "choice"
 		}]
 		shape: "gear"

@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "6513000000000000"
 	images: [ ]
-	order_index: 19
+	order_index: 18
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "6413000000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000024"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000005C"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "6213000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6413000000000000"]
@@ -83,22 +83,23 @@
 			id: "6413010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000025"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6313010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000005D"
 					type: "xp"
@@ -121,7 +122,7 @@
 				item: { count: 1, id: "modernfoundry:pattern" }
 				type: "item"
 			}]
-			x: -1.90d
+			x: -1.9d
 			y: -1.38d
 		}
 		{
@@ -141,14 +142,14 @@
 			id: "6413020000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6313020000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:sand"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000005E"
 					type: "xp"
@@ -191,22 +192,23 @@
 			id: "6413030000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000026"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6313030000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:gravel"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000005F"
 					type: "xp"
@@ -249,22 +251,23 @@
 			id: "6413040000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000027"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_concrete"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6313040000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000060"
 					type: "xp"
@@ -307,22 +310,23 @@
 			id: "6413050000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000028"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6313050000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:oak_log"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000061"
 					type: "xp"
@@ -345,7 +349,7 @@
 				item: { count: 1, id: "modernfoundry:tinker_station" }
 				type: "item"
 			}]
-			x: -6.70d
+			x: -6.7d
 			y: -2.18d
 		}
 		{
@@ -365,14 +369,14 @@
 			id: "6413060000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6313060000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:brick"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000062"
 					type: "xp"
@@ -395,7 +399,7 @@
 				item: { count: 1, id: "modernfoundry:seared_faucet" }
 				type: "item"
 			}]
-			x: 0.00d
+			x: 0.0d
 			y: -7.05d
 		}
 		{
@@ -422,7 +426,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000063"
 					type: "xp"
@@ -467,17 +470,19 @@
 			id: "6600000000000091"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000193"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6800000000000194"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
@@ -489,23 +494,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000091"
-					item: { count: 1, id: "modernfoundry:seared_heater" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000091"
+				item: { count: 1, id: "modernfoundry:seared_heater" }
+				type: "item"
+			}]
 			x: 4.14d
-			y: -5.70d
+			y: -5.7d
 		}
 		{
 			dependencies: ["6413030000000000"]
@@ -524,17 +529,19 @@
 			id: "6600000000000092"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000196"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000197"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:sand"
 					}
 					type: "item"
@@ -546,22 +553,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000092"
-					item: { count: 1, id: "modernfoundry:seared_melter" }
-					type: "item"
-				}]
-			x: 6.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000092"
+				item: { count: 1, id: "modernfoundry:seared_melter" }
+				type: "item"
+			}]
+			x: 6.7d
 			y: -2.18d
 		}
 		{
@@ -584,17 +591,19 @@
 			id: "6600000000000093"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000199"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:brick"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000019A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -608,23 +617,23 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000093"
-					item: { count: 1, id: "modernfoundry:smeltery_controller" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000093"
+				item: { count: 1, id: "modernfoundry:smeltery_controller" }
+				type: "item"
+			}]
 			x: 8.94d
-			y: -2.90d
+			y: -2.9d
 		}
 		{
 			dependencies: ["6600000000000093"]
@@ -643,17 +652,19 @@
 			id: "6600000000000094"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000019C"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "680000000000019D"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:string"
 					}
 					type: "item"
@@ -667,25 +678,24 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000094"
-					item: { count: 1, id: "modernfoundry:foundry_controller" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000094"
+				item: { count: 1, id: "modernfoundry:foundry_controller" }
+				type: "item"
+			}]
 			x: 8.94d
-			y: 2.90d
+			y: 2.9d
 		}
-
 		{
 			dependencies: ["6413010000000000"]
 			extraquests_calendar: {
@@ -717,23 +727,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F0"
-					item: { count: 1, id: "modernfoundry:crafting_station" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F0"
+				item: { count: 1, id: "modernfoundry:crafting_station" }
+				type: "item"
+			}]
 			x: -2.76d
-			y: -3.80d
+			y: -3.8d
 		}
 		{
 			dependencies: ["6413030000000000"]
@@ -752,17 +762,19 @@
 			id: "66000000000000F1"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000002A0"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:obsidian"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "68000000000002A1"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:brick"
 					}
 					type: "item"
@@ -774,23 +786,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F1"
-					item: { count: 1, id: "modernfoundry:modifier_worktable" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F1"
+				item: { count: 1, id: "modernfoundry:modifier_worktable" }
+				type: "item"
+			}]
 			x: 4.14d
-			y: 5.70d
+			y: 5.7d
 		}
 		{
 			dependencies: ["6413030000000000"]
@@ -817,9 +829,10 @@
 					type: "item"
 				}
 				{
+					count: 6
 					id: "68000000000002A4"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -833,22 +846,22 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F2"
-					item: { count: 1, id: "modernfoundry:tinkers_anvil" }
-					type: "item"
-				}]
-			x: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F2"
+				item: { count: 1, id: "modernfoundry:tinkers_anvil" }
+				type: "item"
+			}]
+			x: 0.0d
 			y: 7.05d
 		}
 		{
@@ -868,17 +881,19 @@
 			id: "66000000000000F3"
 			rewards: [
 				{
+					count: 8
 					id: "68000000000002A6"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:netherrack"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "68000000000002A7"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -892,24 +907,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F3"
-					item: { count: 1, id: "modernfoundry:scorched_anvil" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F3"
+				item: { count: 1, id: "modernfoundry:scorched_anvil" }
+				type: "item"
+			}]
 			x: -4.14d
-			y: 5.70d
+			y: 5.7d
 		}
-
 	]
 }

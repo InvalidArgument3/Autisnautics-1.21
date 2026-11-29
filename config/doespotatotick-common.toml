@@ -22,14 +22,10 @@
 			#Maximum vertical chunk distance where entities will continue ticking.
 			# Default: 2
 			# Range: > 1
-			# 4 chunks (64 blocks) covers a normal ocean column and a deck above the water.
-			# Deeper columns still skip, except the aquatic entities on the always-tick lists.
 			MaxTickableChunkDistanceInVerticalHeight = 4
 			#Maximum horizontal chunk distance where entities will continue ticking.
 			# Default: 4
 			# Range: > 1
-			# 6 chunks (96 blocks) keeps mobs you can walk up to moving. A 10-chunk
-			# simulation distance still skips the outer ring.
 			MaxTickableChunkDistanceInHorizontalWidth = 6
 
 		[DoesPotatoTickConfig."Entity Ticking Settings"."Only Settings"]

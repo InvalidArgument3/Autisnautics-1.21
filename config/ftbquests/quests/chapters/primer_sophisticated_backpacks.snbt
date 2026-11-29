@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "650B000000000000"
 	images: [ ]
-	order_index: 11
+	order_index: 10
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "640B000000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000037"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:leather"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000076"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "620B000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640B000000000000"]
@@ -83,22 +83,23 @@
 			id: "640B010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000038"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "630B010000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:string"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000077"
 					type: "xp"
@@ -122,7 +123,7 @@
 				type: "item"
 			}]
 			x: 2.21d
-			y: -0.80d
+			y: -0.8d
 		}
 		{
 			dependencies: ["640B010000000000"]
@@ -141,14 +142,14 @@
 			id: "640B020000000000"
 			rewards: [
 				{
+					count: 2
 					id: "630B020000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:slime_ball"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000078"
 					type: "xp"
@@ -198,7 +199,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000079"
 					type: "xp"
@@ -241,22 +241,23 @@
 			id: "640B040000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000039"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "630B040000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000007A"
 					type: "xp"
@@ -299,14 +300,14 @@
 			id: "640B050000000000"
 			rewards: [
 				{
+					count: 8
 					id: "630B050000000000"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000007B"
 					type: "xp"
@@ -331,7 +332,7 @@
 				item: { count: 1, id: "sophisticatedbackpacks:smelting_upgrade" }
 				type: "item"
 			}]
-			x: 3.60d
+			x: 3.6d
 			y: -3.02d
 		}
 		{
@@ -351,17 +352,19 @@
 			id: "660000000000000B"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000019"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "680000000000001A"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:leather"
 					}
 					type: "item"
@@ -373,23 +376,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000000B"
-					item: { count: 1, id: "sophisticatedbackpacks:iron_backpack" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000000B"
+				item: { count: 1, id: "sophisticatedbackpacks:iron_backpack" }
+				type: "item"
+			}]
 			x: -2.21d
-			y: 0.80d
+			y: 0.8d
 		}
 		{
 			dependencies: ["660000000000000B"]
@@ -408,17 +411,19 @@
 			id: "660000000000000C"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000001C"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000001D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -430,21 +435,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000000C"
-					item: { count: 1, id: "sophisticatedbackpacks:gold_backpack" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000000C"
+				item: { count: 1, id: "sophisticatedbackpacks:gold_backpack" }
+				type: "item"
+			}]
 			x: -4.42d
 			y: 1.61d
 		}
@@ -489,21 +494,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000000D"
-					item: { count: 1, id: "sophisticatedbackpacks:diamond_backpack" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000000D"
+				item: { count: 1, id: "sophisticatedbackpacks:diamond_backpack" }
+				type: "item"
+			}]
 			x: -6.62d
 			y: 2.41d
 		}
@@ -540,25 +545,24 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000000E"
-					item: { count: 1, id: "sophisticatedbackpacks:netherite_backpack" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000000E"
+				item: { count: 1, id: "sophisticatedbackpacks:netherite_backpack" }
+				type: "item"
+			}]
 			x: -8.83d
 			y: 3.21d
 		}
-
 		{
 			dependencies: ["640B010000000000"]
 			extraquests_calendar: {
@@ -584,9 +588,10 @@
 					type: "item"
 				}
 				{
+					count: 3
 					id: "68000000000001FA"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:leather"
 					}
 					type: "item"
@@ -598,23 +603,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B6"
-					item: { count: 1, id: "sophisticatedbackpacks:stack_upgrade_starter_tier" }
-					type: "item"
-				}]
-			x: 4.70d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B6"
+				item: { count: 1, id: "sophisticatedbackpacks:stack_upgrade_starter_tier" }
+				type: "item"
+			}]
+			x: 4.7d
+			y: 0.0d
 		}
 		{
 			dependencies: ["66000000000000B6"]
@@ -633,17 +638,19 @@
 			id: "66000000000000B7"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001FC"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000001FD"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:glass_bottle"
 					}
 					type: "item"
@@ -655,23 +662,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B7"
-					item: { count: 1, id: "sophisticatedbackpacks:stack_upgrade_tier_1" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B7"
+				item: { count: 1, id: "sophisticatedbackpacks:stack_upgrade_tier_1" }
+				type: "item"
+			}]
 			x: 7.05d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["66000000000000B7"]
@@ -714,23 +721,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B8"
-					item: { count: 1, id: "sophisticatedbackpacks:stack_upgrade_tier_4" }
-					type: "item"
-				}]
-			x: 9.40d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B8"
+				item: { count: 1, id: "sophisticatedbackpacks:stack_upgrade_tier_4" }
+				type: "item"
+			}]
+			x: 9.4d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640B010000000000"]
@@ -749,9 +756,10 @@
 			id: "66000000000000B9"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000202"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:bread"
 					}
 					type: "item"
@@ -763,22 +771,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B9"
-					item: { count: 1, id: "sophisticatedbackpacks:feeding_upgrade" }
-					type: "item"
-				}]
-			x: 3.60d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B9"
+				item: { count: 1, id: "sophisticatedbackpacks:feeding_upgrade" }
+				type: "item"
+			}]
+			x: 3.6d
 			y: 3.02d
 		}
 		{
@@ -798,9 +806,10 @@
 			id: "66000000000000BA"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000204"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:golden_carrot"
 					}
 					type: "item"
@@ -814,22 +823,22 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000BA"
-					item: { count: 1, id: "sophisticatedbackpacks:advanced_feeding_upgrade" }
-					type: "item"
-				}]
-			x: 5.40d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000BA"
+				item: { count: 1, id: "sophisticatedbackpacks:advanced_feeding_upgrade" }
+				type: "item"
+			}]
+			x: 5.4d
 			y: 4.53d
 		}
 		{
@@ -849,9 +858,10 @@
 			id: "66000000000000BB"
 			rewards: [
 				{
+					count: 3
 					id: "6800000000000206"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -871,21 +881,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000BB"
-					item: { count: 1, id: "sophisticatedbackpacks:magnet_upgrade" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000BB"
+				item: { count: 1, id: "sophisticatedbackpacks:magnet_upgrade" }
+				type: "item"
+			}]
 			x: 0.82d
 			y: 4.63d
 		}
@@ -920,21 +930,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000BC"
-					item: { count: 1, id: "sophisticatedbackpacks:void_upgrade" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000BC"
+				item: { count: 1, id: "sophisticatedbackpacks:void_upgrade" }
+				type: "item"
+			}]
 			x: 1.22d
 			y: -6.94d
 		}
@@ -963,9 +973,10 @@
 					type: "item"
 				}
 				{
+					count: 2
 					id: "680000000000020C"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -977,24 +988,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000BD"
-					item: { count: 1, id: "sophisticatedbackpacks:tank_upgrade" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000BD"
+				item: { count: 1, id: "sophisticatedbackpacks:tank_upgrade" }
+				type: "item"
+			}]
 			x: -2.35d
 			y: 4.07d
 		}
-
 	]
 }

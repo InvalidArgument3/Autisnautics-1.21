@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "650E000000000000"
 	images: [ ]
-	order_index: 14
+	order_index: 13
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "640E000000000000"
 			rewards: [
 				{
+					count: 2
 					id: "5200000000000005"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:lapis_lazuli"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000013"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "620E000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640E000000000000"]
@@ -83,14 +83,14 @@
 			id: "640E010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "630E010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:blue_dye"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000014"
 					type: "xp"
@@ -133,22 +133,23 @@
 			id: "640E020000000000"
 			rewards: [
 				{
+					count: 3
 					id: "5200000000000006"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "630E020000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000015"
 					type: "xp"
@@ -191,14 +192,14 @@
 			id: "640E030000000000"
 			rewards: [
 				{
+					count: 2
 					id: "630E030000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000016"
 					type: "xp"
@@ -221,8 +222,8 @@
 				item: { count: 1, id: "ars_nouveau:imbuement_chamber" }
 				type: "item"
 			}]
-			x: 4.70d
-			y: 0.00d
+			x: 4.7d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640E030000000000"]
@@ -241,14 +242,14 @@
 			id: "640E040000000000"
 			rewards: [
 				{
+					count: 2
 					id: "630E040000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:amethyst_shard"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000017"
 					type: "xp"
@@ -272,7 +273,7 @@
 				type: "item"
 			}]
 			x: 7.05d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640E040000000000"]
@@ -291,14 +292,14 @@
 			id: "640E050000000000"
 			rewards: [
 				{
+					count: 6
 					id: "630E050000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:stone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000018"
 					type: "xp"
@@ -348,7 +349,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000019"
 					type: "xp"
@@ -393,17 +393,19 @@
 			id: "6600000000000095"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000019F"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:bone_meal"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "68000000000001A0"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -415,21 +417,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000095"
-					item: { count: 1, id: "ars_nouveau:magebloom_crop" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000095"
+				item: { count: 1, id: "ars_nouveau:magebloom_crop" }
+				type: "item"
+			}]
 			x: -2.12d
 			y: 1.02d
 		}
@@ -450,9 +452,10 @@
 			id: "6600000000000096"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001A2"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:glass"
 					}
 					type: "item"
@@ -472,23 +475,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000096"
-					item: { count: 1, id: "ars_nouveau:source_jar" }
-					type: "item"
-				}]
-			x: 9.40d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000096"
+				item: { count: 1, id: "ars_nouveau:source_jar" }
+				type: "item"
+			}]
+			x: 9.4d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6600000000000096"]
@@ -507,9 +510,10 @@
 			id: "6600000000000097"
 			rewards: [
 				{
+					count: 6
 					id: "68000000000001A5"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:gold_nugget"
 					}
 					type: "item"
@@ -529,23 +533,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000097"
-					item: { count: 1, id: "ars_nouveau:relay" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000097"
+				item: { count: 1, id: "ars_nouveau:relay" }
+				type: "item"
+			}]
 			x: 11.75d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: [
@@ -567,17 +571,19 @@
 			id: "6600000000000098"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000001A8"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000001A9"
 					item: {
-						count: 2
+						count: 1
 						id: "ars_nouveau:source_gem"
 					}
 					type: "item"
@@ -591,21 +597,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000098"
-					item: { count: 1, id: "ars_nouveau:enchanting_apparatus" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000098"
+				item: { count: 1, id: "ars_nouveau:enchanting_apparatus" }
+				type: "item"
+			}]
 			x: 7.33d
 			y: -9.19d
 		}
@@ -626,9 +632,10 @@
 			id: "6600000000000099"
 			rewards: [
 				{
+					count: 3
 					id: "68000000000001AB"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:glass"
 					}
 					type: "item"
@@ -648,21 +655,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000099"
-					item: { count: 1, id: "ars_nouveau:mob_jar" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000099"
+				item: { count: 1, id: "ars_nouveau:mob_jar" }
+				type: "item"
+			}]
 			x: -2.09d
 			y: 9.16d
 		}
@@ -702,24 +709,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000009A"
-					item: { count: 1, id: "ars_nouveau:spell_turret" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000009A"
+				item: { count: 1, id: "ars_nouveau:spell_turret" }
+				type: "item"
+			}]
 			x: 8.79d
 			y: -11.02d
 		}
-
 	]
 }

@@ -24,9 +24,10 @@
 			id: "6402000000000000"
 			rewards: [
 				{
+					count: 6
 					id: "5200000000000001"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:string"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000001"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "6202000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6402000000000000"]
@@ -83,14 +83,14 @@
 			id: "6402010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "6302010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:blue_wool"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000002"
 					type: "xp"
@@ -114,7 +114,7 @@
 				type: "item"
 			}]
 			x: -2.17d
-			y: -0.90d
+			y: -0.9d
 		}
 		{
 			dependencies: ["6402000000000000"]
@@ -140,7 +140,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000003"
 					type: "xp"
@@ -164,7 +163,7 @@
 				type: "item"
 			}]
 			x: 2.17d
-			y: 0.90d
+			y: 0.9d
 		}
 		{
 			dependencies: ["6402000000000000"]
@@ -183,14 +182,14 @@
 			id: "6402030000000000"
 			rewards: [
 				{
+					count: 2
 					id: "6302030000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:leather"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000004"
 					type: "xp"
@@ -213,7 +212,7 @@
 				item: { count: 1, id: "aeronautics:aviators_goggles" }
 				type: "item"
 			}]
-			x: -0.90d
+			x: -0.9d
 			y: -2.17d
 		}
 		{
@@ -240,7 +239,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000005"
 					type: "xp"
@@ -264,7 +262,7 @@
 				type: "item"
 			}]
 			x: 2.17d
-			y: -0.90d
+			y: -0.9d
 		}
 		{
 			dependencies: ["6402000000000000"]
@@ -283,14 +281,14 @@
 			id: "6402050000000000"
 			rewards: [
 				{
+					count: 3
 					id: "6302050000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "create:iron_sheet"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000006"
 					type: "xp"
@@ -349,22 +347,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000006A"
-					item: { count: 1, id: "aeronautics:levitite" }
-					type: "item"
-				}]
-			x: 0.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000006A"
+				item: { count: 1, id: "aeronautics:levitite" }
+				type: "item"
+			}]
+			x: 0.9d
 			y: -2.17d
 		}
 		{
@@ -384,9 +382,10 @@
 			id: "660000000000006B"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000125"
 					item: {
-						count: 2
+						count: 1
 						id: "aeronautics:levitite"
 					}
 					type: "item"
@@ -398,22 +397,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000006B"
-					item: { count: 1, id: "aeronautics:levitite_blend_bucket" }
-					type: "item"
-				}]
-			x: 1.80d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000006B"
+				item: { count: 1, id: "aeronautics:levitite_blend_bucket" }
+				type: "item"
+			}]
+			x: 1.8d
 			y: -4.34d
 		}
 		{
@@ -435,8 +434,11 @@
 				{
 					id: "6800000000000127"
 					item: {
-						count: 2
-						id: "aeronautics:levitite_blend"
+						components: {
+							"ftbquests:missing_item": "2x aeronautics:levitite_blend"
+						}
+						count: 1
+						id: "ftbquests:missing_item"
 					}
 					type: "item"
 				}
@@ -449,22 +451,22 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000006C"
-					item: { count: 1, id: "aeronautics:pearlescent_levitite" }
-					type: "item"
-				}]
-			x: 2.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000006C"
+				item: { count: 1, id: "aeronautics:pearlescent_levitite" }
+				type: "item"
+			}]
+			x: 2.7d
 			y: -6.51d
 		}
 		{
@@ -484,17 +486,19 @@
 			id: "660000000000006D"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000129"
 					item: {
-						count: 4
+						count: 1
 						id: "create:iron_sheet"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000012A"
 					item: {
-						count: 4
+						count: 1
 						id: "create:andesite_alloy"
 					}
 					type: "item"
@@ -506,22 +510,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000006D"
-					item: { count: 1, id: "aeronautics:andesite_propeller" }
-					type: "item"
-				}]
-			x: -0.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000006D"
+				item: { count: 1, id: "aeronautics:andesite_propeller" }
+				type: "item"
+			}]
+			x: -0.9d
 			y: 2.17d
 		}
 		{
@@ -541,17 +545,19 @@
 			id: "660000000000006E"
 			rewards: [
 				{
+					count: 2
 					id: "680000000000012C"
 					item: {
-						count: 2
+						count: 1
 						id: "create:shaft"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "680000000000012D"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -563,23 +569,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000006E"
-					item: { count: 1, id: "aeronautics:gyroscopic_propeller_bearing" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000006E"
+				item: { count: 1, id: "aeronautics:gyroscopic_propeller_bearing" }
+				type: "item"
+			}]
 			x: -2.17d
-			y: 0.90d
+			y: 0.9d
 		}
 		{
 			dependencies: [
@@ -601,9 +607,10 @@
 			id: "660000000000006F"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000012F"
 					item: {
-						count: 6
+						count: 1
 						id: "create:iron_sheet"
 					}
 					type: "item"
@@ -625,21 +632,21 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000006F"
-					item: { count: 1, id: "aeronautics:smart_propeller" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000006F"
+				item: { count: 1, id: "aeronautics:smart_propeller" }
+				type: "item"
+			}]
 			x: -3.32d
 			y: 3.32d
 		}
@@ -660,9 +667,10 @@
 			id: "66A1000000000001"
 			rewards: [
 				{
+					count: 6
 					id: "68A1000000000001"
 					item: {
-						count: 6
+						count: 1
 						id: "create:copper_sheet"
 					}
 					type: "item"
@@ -709,8 +717,8 @@
 					type: "item"
 				}
 			]
-			x: 4.50d
-			y: -2.00d
+			x: 4.5d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -732,9 +740,10 @@
 			id: "66A1000000000002"
 			rewards: [
 				{
+					count: 4
 					id: "68A1000000000003"
 					item: {
-						count: 4
+						count: 1
 						id: "create:iron_sheet"
 					}
 					type: "item"
@@ -797,8 +806,8 @@
 					type: "item"
 				}
 			]
-			x: 4.50d
-			y: 0.50d
+			x: 4.5d
+			y: 0.5d
 		}
 		{
 			dependencies: ["66A1000000000002"]
@@ -817,9 +826,10 @@
 			id: "66A1000000000003"
 			rewards: [
 				{
+					count: 4
 					id: "68A1000000000005"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:honey_bottle"
 					}
 					type: "item"
@@ -882,9 +892,8 @@
 					type: "item"
 				}
 			]
-			x: 4.50d
-			y: 3.00d
+			x: 4.5d
+			y: 3.0d
 		}
-
 	]
 }

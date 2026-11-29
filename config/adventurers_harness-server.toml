@@ -14,10 +14,22 @@
 		# Default: 5
 		# Range: 1 ~ 32
 		armReach = 5
-		#Climbing Mode walking speed for this tier, as a multiple of climbing.speed.
+		#Climbing Mode walking speed for this tier, as a multiple of the Speed setting on the Climbing tab.
 		# Default: 1.0
 		# Range: 0.1 ~ 5.0
 		climbSpeedFactor = 1.0
+		#Combat Mode can be turned on: the arms strike foes in reach.
+		combatMode = false
+		#The harness has Weapon and Ammo slots for bows, crossbows and guns, and Ranged Mode can be turned on.
+		rangedMode = false
+		#Ranged Weapon slots (never more than the arms; each weapon takes an arm, the top arms first).
+		# Default: 2
+		# Range: 1 ~ 6
+		weaponSlots = 2
+		#Columns of Ammo slots beside the Weapon slots: this many Ammo slots for each Weapon slot. Any weapon takes ammo from any of them.
+		# Default: 2
+		# Range: 1 ~ 4
+		ammoColumns = 2
 
 	[tiers.diamond]
 		#Mechanical arms on the harness.
@@ -32,10 +44,22 @@
 		# Default: 6
 		# Range: 1 ~ 32
 		armReach = 6
-		#Climbing Mode walking speed for this tier, as a multiple of climbing.speed.
+		#Climbing Mode walking speed for this tier, as a multiple of the Speed setting on the Climbing tab.
 		# Default: 1.25
 		# Range: 0.1 ~ 5.0
 		climbSpeedFactor = 1.25
+		#Combat Mode can be turned on: the arms strike foes in reach.
+		combatMode = false
+		#The harness has Weapon and Ammo slots for bows, crossbows and guns, and Ranged Mode can be turned on.
+		rangedMode = false
+		#Ranged Weapon slots (never more than the arms; each weapon takes an arm, the top arms first).
+		# Default: 3
+		# Range: 1 ~ 6
+		weaponSlots = 3
+		#Columns of Ammo slots beside the Weapon slots: this many Ammo slots for each Weapon slot. Any weapon takes ammo from any of them.
+		# Default: 2
+		# Range: 1 ~ 4
+		ammoColumns = 2
 
 	[tiers.netherite]
 		#Mechanical arms on the harness.
@@ -50,10 +74,55 @@
 		# Default: 7
 		# Range: 1 ~ 32
 		armReach = 7
-		#Climbing Mode walking speed for this tier, as a multiple of climbing.speed.
+		#Climbing Mode walking speed for this tier, as a multiple of the Speed setting on the Climbing tab.
 		# Default: 1.5
 		# Range: 0.1 ~ 5.0
 		climbSpeedFactor = 1.5
+		#Combat Mode can be turned on: the arms strike foes in reach.
+		combatMode = false
+		#The harness has Weapon and Ammo slots for bows, crossbows and guns, and Ranged Mode can be turned on.
+		rangedMode = false
+		#Ranged Weapon slots (never more than the arms; each weapon takes an arm, the top arms first).
+		# Default: 4
+		# Range: 1 ~ 6
+		weaponSlots = 4
+		#Columns of Ammo slots beside the Weapon slots: this many Ammo slots for each Weapon slot. Any weapon takes ammo from any of them.
+		# Default: 2
+		# Range: 1 ~ 4
+		ammoColumns = 2
+
+	#The Netherite Warrior's Harness.
+	[tiers.warrior]
+		#Mechanical arms on the harness.
+		# Default: 6
+		# Range: 1 ~ 6
+		arms = 6
+		#Largest box Mining selects and largest shape Building makes, per side, in blocks.
+		# Default: 12
+		# Range: 1 ~ 64
+		selection = 12
+		#How far the arms reach to dig and build, in blocks from the eyes.
+		# Default: 7
+		# Range: 1 ~ 32
+		armReach = 7
+		#Climbing Mode walking speed, as a multiple of the Speed setting on the Climbing tab.
+		# Default: 1.5
+		# Range: 0.1 ~ 5.0
+		climbSpeedFactor = 1.5
+		#Combat Mode can be turned on: the arms strike foes in reach.
+		combatMode = true
+		#The harness has Weapon and Ammo slots for bows, crossbows and guns, and Ranged Mode can be turned on.
+		rangedMode = true
+		#Ranged Weapon slots (never more than the arms; each weapon takes an arm, the top arms first).
+		# Default: 4
+		# Range: 1 ~ 6
+		weaponSlots = 4
+		#Columns of Ammo slots beside the Weapon slots: this many Ammo slots for each Weapon slot. Any weapon takes ammo from any of them.
+		# Default: 2
+		# Range: 1 ~ 4
+		ammoColumns = 2
+		#The Nether Star powers the Warrior's Harness: it never needs fuel.
+		netherStarPower = false
 
 #Fuel costs, in furnace burn ticks (one coal is 1600).
 [fuel]
@@ -77,7 +146,7 @@
 	# Default: 100
 	# Range: 0 ~ 100000
 	slingshot = 100
-	#Per hit by the Warrior's Harness arms.
+	#Per hit by the arms in Combat Mode.
 	# Default: 20
 	# Range: 0 ~ 100000
 	fighting = 20
@@ -89,6 +158,16 @@
 	required = true
 	#Players in Creative mode use no fuel.
 	creativeFree = true
+	#Per mob grabbed with the Grapple key.
+	# Default: 40
+	# Range: 0 ~ 100000
+	grab = 40
+	#The harness powers down (its arms fold, as when out of fuel) after a while without doing anything that uses fuel, and powers up again with the next such action.
+	idlePowerDown = true
+	#Seconds without doing anything that uses fuel before the harness powers down.
+	# Default: 10.0
+	# Range: 1.0 ~ 3600.0
+	idleSeconds = 10.0
 
 [mining]
 	#Mining Mode can be turned on.
@@ -183,10 +262,34 @@
 	# Default: 0.7
 	# Range: 0.0 ~ 1.0
 	oneHookFactor = 0.7
+	#After letting go of a swing in the air, until landing or hooking on again: the share of their sideways speed the wearer loses each tick.
+	# Default: 0.03
+	# Range: 0.0 ~ 0.09
+	releaseAirDragHorizontal = 0.03
+	#The same for their up and down speed. More keeps them lower (and makes falls slower).
+	# Default: 0.02
+	# Range: 0.0 ~ 0.2
+	releaseAirDragVertical = 0.02
+	#After a quick pull, until landing or hooking on again: the share of their sideways speed the wearer loses each tick.
+	# Default: 0.03
+	# Range: 0.0 ~ 0.09
+	zipAirDragHorizontal = 0.03
+	#The same for their up and down speed. More keeps them lower (and makes falls slower).
+	# Default: 0.02
+	# Range: 0.0 ~ 0.2
+	zipAirDragVertical = 0.02
+	#After a slingshot launch, until landing or hooking on again: the share of their sideways speed the wearer loses each tick.
+	# Default: 0.03
+	# Range: 0.0 ~ 0.09
+	launchAirDragHorizontal = 0.03
+	#The same for their up and down speed. More keeps launches lower (and makes falls slower).
+	# Default: 0.02
+	# Range: 0.0 ~ 0.2
+	launchAirDragVertical = 0.02
 
-#Netherite Warrior's Harness only.
+#Combat Mode, on every harness that allows it (see each harness on the Harness Tiers tab).
 [fighting]
-	#Combat Mode can be turned on.
+	#Combat Mode can be turned on at all (each harness also has its own switch).
 	enabled = true
 	#The weapon in the Weapon slot loses durability with each hit.
 	weaponWear = true
@@ -210,3 +313,53 @@
 	# Default: 0.3125
 	# Range: 0.05 ~ 10.0
 	singleFoeInterval = 0.3125
+
+#Grabbing mobs: the Grapple key, looking at a mob within the climbing leg reach, has an arm take hold of it.
+[grab]
+	#The Grapple key grabs the mob under the crosshair.
+	enabled = true
+	#How far in front of the wearer's eyes a grabbed mob is held, in blocks.
+	# Default: 5.0
+	# Range: 1.5 ~ 16.0
+	holdDistance = 5.0
+	#The largest mob that can be grabbed: the volume of its hitbox, in cubic blocks (a Warden is 2.35, an Iron Golem 5.3, a Spider 1.76, a Cow 1.13).
+	# Default: 2.0
+	# Range: 0.0 ~ 100.0
+	largestMob = 2.0
+	#About how long the arm takes to bring a held mob back in front of the wearer after they turn, in seconds. It speeds up and slows down on the way.
+	# Default: 0.8
+	# Range: 0.1 ~ 5.0
+	easeSeconds = 0.8
+	#A mob let go while it is moving is flung at its speed times this.
+	# Default: 3.0
+	# Range: 0.0 ~ 10.0
+	flingMultiplier = 3.0
+	#The fastest a mob is flung, in blocks per tick.
+	# Default: 5.0
+	# Range: 0.0 ~ 10.0
+	fastestFling = 5.0
+
+#Ranged weapons (bows, crossbows and, when installed, TaCZ and Point Blank guns) carried by the arms.
+[ranged]
+	#How far the arms look for foes to shoot, in blocks.
+	# Default: 32.0
+	# Range: 4.0 ~ 128.0
+	range = 32.0
+	#Multiplies the damage of every shot fired by the arms.
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	damageMultiplier = 1.0
+	#Extra damage while the Netherite Marksman's Helmet is worn (0.25 is +25%).
+	# Default: 0.25
+	# Range: 0.0 ~ 10.0
+	helmetDamageBonus = 0.25
+	#Extra damage while the Mechanical Marksman's Goggles are worn in the helmet slot or the Curios head slot (0.1 is +10%). The helmet's bonus wins when both are worn.
+	# Default: 0.1
+	# Range: 0.0 ~ 10.0
+	visorDamageBonus = 0.1
+	#Bows and crossbows on the arms lose durability with each shot.
+	weaponWear = true
+	#Fuel per shot, in furnace burn ticks.
+	# Default: 10
+	# Range: 0 ~ 100000
+	costPerShot = 10

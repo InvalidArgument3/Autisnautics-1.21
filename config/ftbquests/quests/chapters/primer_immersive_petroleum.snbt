@@ -39,7 +39,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000051"
 					type: "xp"
@@ -63,8 +62,8 @@
 				id: "6207000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6407000000000000"]
@@ -83,22 +82,23 @@
 			id: "6407010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000021"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6307010000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "create:iron_sheet"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000052"
 					type: "xp"
@@ -122,7 +122,7 @@
 				type: "item"
 			}]
 			x: -2.21d
-			y: -0.80d
+			y: -0.8d
 		}
 		{
 			dependencies: ["6407000000000000"]
@@ -148,7 +148,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000053"
 					type: "xp"
@@ -191,14 +190,14 @@
 			id: "6407030000000000"
 			rewards: [
 				{
+					count: 3
 					id: "6307030000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:glass"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000054"
 					type: "xp"
@@ -241,14 +240,14 @@
 			id: "6407040000000000"
 			rewards: [
 				{
+					count: 3
 					id: "6307040000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000055"
 					type: "xp"
@@ -271,7 +270,7 @@
 				item: { count: 1, id: "immersivepetroleum:upgrade_paddles" }
 				type: "item"
 			}]
-			x: 1.80d
+			x: 1.8d
 			y: -1.51d
 		}
 		{
@@ -291,14 +290,14 @@
 			id: "6407050000000000"
 			rewards: [
 				{
+					count: 8
 					id: "6307050000000000"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:gravel"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000056"
 					type: "xp"
@@ -324,7 +323,7 @@
 				type: "item"
 			}]
 			x: 2.89d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6407000000000000"]
@@ -343,17 +342,19 @@
 			id: "660000000000007D"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000159"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 8
 					id: "680000000000015A"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:scaffolding"
 					}
 					type: "item"
@@ -365,21 +366,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000007D"
-					item: { count: 1, id: "immersivepetroleum:derrick" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000007D"
+				item: { count: 1, id: "immersivepetroleum:derrick" }
+				type: "item"
+			}]
 			x: -0.41d
 			y: 2.31d
 		}
@@ -400,17 +401,19 @@
 			id: "660000000000007E"
 			rewards: [
 				{
+					count: 8
 					id: "680000000000015C"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000015D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:brick"
 					}
 					type: "item"
@@ -422,21 +425,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000007E"
-					item: { count: 1, id: "immersivepetroleum:pumpjack" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000007E"
+				item: { count: 1, id: "immersivepetroleum:pumpjack" }
+				type: "item"
+			}]
 			x: -0.82d
 			y: 4.63d
 		}
@@ -457,17 +460,19 @@
 			id: "660000000000007F"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000015F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "6800000000000160"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:flint"
 					}
 					type: "item"
@@ -479,22 +484,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000007F"
-					item: { count: 1, id: "immersivepetroleum:oiltank" }
-					type: "item"
-				}]
-			x: 5.40d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000007F"
+				item: { count: 1, id: "immersivepetroleum:oiltank" }
+				type: "item"
+			}]
+			x: 5.4d
 			y: 4.53d
 		}
 		{
@@ -514,17 +519,19 @@
 			id: "6600000000000080"
 			rewards: [
 				{
+					count: 3
 					id: "6800000000000162"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:flint"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000163"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -536,21 +543,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000080"
-					item: { count: 1, id: "immersivepetroleum:flarestack" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000080"
+				item: { count: 1, id: "immersivepetroleum:flarestack" }
+				type: "item"
+			}]
 			x: 1.22d
 			y: 6.94d
 		}
@@ -571,9 +578,10 @@
 			id: "6600000000000081"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000165"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
@@ -593,21 +601,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000081"
-					item: { count: 1, id: "immersivepetroleum:coker_unit" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000081"
+				item: { count: 1, id: "immersivepetroleum:coker_unit" }
+				type: "item"
+			}]
 			x: -3.52d
 			y: 6.11d
 		}
@@ -655,24 +663,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000082"
-					item: { count: 1, id: "immersivepetroleum:distillation_tower" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000082"
+				item: { count: 1, id: "immersivepetroleum:distillation_tower" }
+				type: "item"
+			}]
 			x: -3.21d
 			y: 8.83d
 		}
-
 	]
 }

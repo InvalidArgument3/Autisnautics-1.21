@@ -1,0 +1,124 @@
+#Steam Export Pipes and the steam pipes connected to them.
+[steam]
+	#How much steam a passively heated boiler (one with no Blaze Burner under it) sends into its pipes, in boiler levels.
+	#The default of 0.125 matches Create, where such a boiler runs one Steam Engine at an eighth of its power.
+	# Default: 0.125
+	# Range: 0.0 ~ 18.0
+	passiveBoilerLevels = 0.125
+	#The most steam pipes one connected network can have. Pipes past this limit get no steam.
+	# Default: 4096
+	# Range: 1 ~ 1000000
+	maxNetworkPipes = 4096
+	#When you connect a run of Create pipes to a Steam Export Pipe, up to this many of them turn into steam pipes at once.
+	# Default: 256
+	# Range: 1 ~ 100000
+	maxPipesConverted = 256
+
+#How often turbines and alternators check that they are still built correctly.
+[multiblocks]
+	#How often turbines and alternators check that they are still built correctly, in ticks (20 ticks is one second).
+	#Checking less often is a little easier on the server.
+	# Default: 20
+	# Range: 1 ~ 1200
+	structureCheckTicks = 20
+
+#Steam Turbine. Steam is measured in boiler levels: a fully upgraded Create boiler (level 18) gives 18,
+#and a Steam Engine turns 1 level into 16,384 SU.
+[turbine]
+	#How fast a turbine spins on very little steam. The more steam it gets, the faster it spins,
+	#up to the Maximum Speed when it gets all it can use.
+	#A turbine makes the same SU at any speed, so spinning slowly doesn't cost you any power.
+	# Default: 16
+	# Range: 1 ~ 256
+	minRpm = 16
+	#How fast a turbine spins when it gets all the steam it can use.
+	#If this is lower than the Minimum Speed, the Minimum Speed is used instead.
+	# Default: 192
+	# Range: 1 ~ 256
+	maxRpm = 192
+	#How many fans can be lined up in one turbine.
+	# Default: 9
+	# Range: 1 ~ 32
+	maxLayers = 9
+	#How many seconds the fans take to wind down when a turbine slows down or stops, and how long its sound takes to fade.
+	#This is only for looks: the power drops straight away.
+	# Default: 7.0
+	# Range: 0.0 ~ 60.0
+	spinDownTime = 7.0
+	#How much SU one boiler level of steam is worth. In Create, a Steam Engine makes 16,384 from each level.
+	#A turbine makes this much multiplied by its efficiency.
+	# Default: 16384.0
+	# Range: 0.0 ~ 1.0E9
+	suPerBoilerLevel = 16384.0
+	#How many levels a fully upgraded boiler has (18 in Create).
+	#Each turbine's Steam Capacity is counted in boilers of this size.
+	# Default: 18.0
+	# Range: 1.0 ~ 1000.0
+	levelsPerMaxedBoiler = 18.0
+
+	#The 1x1 turbine.
+	[turbine.small]
+		#How much power each layer of fans gets out of the steam, compared with Steam Engines running on the same steam (0.33 is 33%).
+		#Every layer adds the same amount, so by default this turbine is at 20% with one layer and 180% with nine.
+		# Default: 0.2
+		# Range: 0.0 ~ 100.0
+		efficiencyPerLayer = 0.2
+		#How many fully upgraded boilers' worth of steam this turbine can use. Any extra steam is wasted.
+		# Default: 1
+		# Range: 0 ~ 1000
+		maxBoilers = 1
+
+	#The 3x3 turbine.
+	[turbine.medium]
+		#How much power each layer of fans gets out of the steam, compared with Steam Engines running on the same steam (0.33 is 33%).
+		#Every layer adds the same amount, so by default this turbine is at 33% with one layer and 297% with nine.
+		# Default: 0.33
+		# Range: 0.0 ~ 100.0
+		efficiencyPerLayer = 0.33
+		#How many fully upgraded boilers' worth of steam this turbine can use. Any extra steam is wasted.
+		# Default: 3
+		# Range: 0 ~ 1000
+		maxBoilers = 3
+
+	#The 5x5 turbine.
+	[turbine.large]
+		#How much power each layer of fans gets out of the steam, compared with Steam Engines running on the same steam (0.33 is 33%).
+		#Every layer adds the same amount, so by default this turbine is at 50% with one layer and 450% with nine.
+		# Default: 0.5
+		# Range: 0.0 ~ 100.0
+		efficiencyPerLayer = 0.5
+		#How many fully upgraded boilers' worth of steam this turbine can use. Any extra steam is wasted.
+		# Default: 5
+		# Range: 0 ~ 1000
+		maxBoilers = 5
+
+#Industrial Alternator: turns rotation into Forge Energy (FE, also known as RF).
+#SU here means the stress the alternator puts on your kinetic network.
+[alternator]
+	#How much FE an alternator with one core makes each tick for every SU of stress it takes.
+	# Default: 1.0
+	# Range: 0.0 ~ 1000000.0
+	fePerSu = 1.0
+	#How much more energy each core after the first adds, compared with a single core.
+	#At 0.5, every extra core adds half again: 1, 1.5 and 2 FE per SU with one, two and three cores.
+	# Default: 0.5
+	# Range: 0.0 ~ 100.0
+	layerBonus = 0.5
+	#The most cores an alternator can have in a row.
+	# Default: 7
+	# Range: 1 ~ 32
+	maxLength = 7
+	#How much energy each core can store. The cores add up, so three cores store three times as much.
+	# Default: 500000
+	# Range: 1 ~ 67108863
+	bufferPerCoreFE = 500000
+	#The Resistance a newly built alternator starts at.
+	#Resistance is how much stress each core puts on the network for every RPM it turns at.
+	# Default: 64
+	# Range: 0 ~ 4096
+	defaultStressPerRpm = 64
+	#The highest the Resistance can be set to.
+	#It goes up in steps of 8 to 128, then steps of 16 to 256, then steps of 32.
+	# Default: 1024
+	# Range: 8 ~ 4096
+	maxStressPerRpm = 1024

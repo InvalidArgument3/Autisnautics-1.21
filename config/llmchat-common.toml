@@ -79,3 +79,51 @@
 	# Default: 220
 	# Range: 50 ~ 2000
 	splitThreshold = 220
+
+#Read-only tools for operators (server ops only; regular players never get them).
+#The assistant can list mods, read configs and logs, grep them, search the web
+#and fetch a page. Nothing here writes, deletes or runs commands.
+#NOTE: tool answers are posted to public chat like any other reply.
+[tools]
+	#Master switch for tool use. Off = plain chat replies for everyone.
+	enabled = true
+	#Maximum tool round-trips per question before the model must answer.
+	# Default: 4
+	# Range: 1 ~ 10
+	maxSteps = 4
+	#Directories the model may read, relative to the server directory.
+	#"." means the whole server directory (denyPaths is still applied).
+	readRoots = [".", "config", "logs", "mods"]
+	#Subdirectories never readable, even when inside an allowed root.
+	#World data, backups and package caches are noise and should stay out.
+	denyPaths = ["world", "world_nether", "world_the_end", "backups", "libraries", "versions", "crash-reports", ".git", ".gradle", "run"]
+	#File extensions the model may read. Anything else is refused as binary.
+	readExtensions = ["txt", "md", "log", "toml", "json", "json5", "yml", "yaml", "properties", "cfg", "conf", "ini", "snbt", "csv", "mcmeta", "html", "xml"]
+	#Refuse to read files larger than this many bytes.
+	# Default: 200000
+	# Range: 1000 ~ 5000000
+	maxFileBytes = 200000
+	#Characters of file content returned to the model per read_file call.
+	# Default: 8000
+	# Range: 500 ~ 60000
+	maxReadChars = 8000
+	#Allow web_search. Off removes it from the tool list.
+	webSearchEnabled = true
+	#duckduckgo (no key needed) or brave (needs the key file below).
+	webSearchProvider = "duckduckgo"
+	#Path to a one-line Brave Search API key. Holds a PATH, never the key.
+	#Set this outside the server directory, e.g. /etc/llmchat/search-key.
+	webSearchKeyFile = "/etc/llmchat/search-key"
+	#Default number of search results per query.
+	# Default: 5
+	# Range: 1 ~ 10
+	webSearchResults = 5
+	#Allow fetch_url. Off removes it from the tool list.
+	fetchEnabled = true
+	#WARNING: lets the model fetch LAN, localhost and homelab URLs.
+	#Keep false unless you need it; it is a reachable path into your network.
+	allowPrivateNetworkUrls = false
+	#Characters of page text returned to the model per fetch_url call.
+	# Default: 4000
+	# Range: 500 ~ 20000
+	fetchMaxChars = 4000

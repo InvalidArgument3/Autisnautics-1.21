@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "650F000000000000"
 	images: [ ]
-	order_index: 15
+	order_index: 14
 	quest_links: [ ]
 	quests: [
 		{
@@ -27,9 +27,10 @@
 			id: "640F000000000000"
 			rewards: [
 				{
+					count: 2
 					id: "5200000000000022"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:paper"
 					}
 					type: "item"
@@ -45,7 +46,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000057"
 					type: "xp"
@@ -69,8 +69,8 @@
 				id: "620F000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640F000000000000"]
@@ -89,22 +89,23 @@
 			id: "640F010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000023"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "630F010000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:amethyst_shard"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000058"
 					type: "xp"
@@ -127,7 +128,7 @@
 				item: { count: 1, id: "irons_spellbooks:arcane_essence" }
 				type: "item"
 			}]
-			x: 1.90d
+			x: 1.9d
 			y: -1.38d
 		}
 		{
@@ -147,14 +148,14 @@
 			id: "640F020000000000"
 			rewards: [
 				{
+					count: 4
 					id: "630F020000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000059"
 					type: "xp"
@@ -192,19 +193,27 @@
 				weekly: 0b
 			}
 			icon: {
+				components: {
+					"irons_spellbooks:spell_container": {
+						data: [ ]
+						maxSpells: 6
+						mustEquip: 1b
+						spellWheel: 1b
+					}
+				}
 				id: "irons_spellbooks:iron_spell_book"
 			}
 			id: "640F030000000000"
 			rewards: [
 				{
+					count: 2
 					id: "630F030000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:chain"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000005A"
 					type: "xp"
@@ -224,10 +233,10 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620F030000000000"
-				item: { count: 1, id: "irons_spellbooks:iron_spell_book" }
+				item: { components: { "irons_spellbooks:spell_container": { data: [ ], maxSpells: 6, mustEquip: 1b, spellWheel: 1b } }, count: 1, id: "irons_spellbooks:iron_spell_book" }
 				type: "item"
 			}]
-			x: -5.70d
+			x: -5.7d
 			y: -4.14d
 		}
 		{
@@ -247,14 +256,14 @@
 			id: "640F040000000000"
 			rewards: [
 				{
+					count: 4
 					id: "630F040000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_concrete"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000005B"
 					type: "xp"
@@ -307,9 +316,10 @@
 					type: "item"
 				}
 				{
+					count: 3
 					id: "68000000000001B1"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -321,22 +331,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000009B"
-					item: { count: 1, id: "irons_spellbooks:mithril_ore" }
-					type: "item"
-				}]
-			x: -1.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000009B"
+				item: { count: 1, id: "irons_spellbooks:mithril_ore" }
+				type: "item"
+			}]
+			x: -1.9d
 			y: 1.38d
 		}
 		{
@@ -356,9 +366,10 @@
 			id: "660000000000009C"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001B3"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stone_bricks"
 					}
 					type: "item"
@@ -370,23 +381,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000009C"
-					item: { count: 1, id: "irons_spellbooks:pedestal" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000009C"
+				item: { count: 1, id: "irons_spellbooks:pedestal" }
+				type: "item"
+			}]
 			x: 2.18d
-			y: -6.70d
+			y: -6.7d
 		}
 		{
 			dependencies: ["640F020000000000"]
@@ -405,17 +416,19 @@
 			id: "660000000000009D"
 			rewards: [
 				{
+					count: 6
 					id: "68000000000001B5"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:paper"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "68000000000001B6"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:seagrass"
 					}
 					type: "item"
@@ -429,23 +442,23 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000009D"
-					item: { count: 1, id: "irons_spellbooks:scroll_forge" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000009D"
+				item: { count: 1, id: "irons_spellbooks:scroll_forge" }
+				type: "item"
+			}]
 			x: 7.05d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: [
@@ -467,17 +480,19 @@
 			id: "660000000000009E"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001B8"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "68000000000001B9"
 					item: {
-						count: 6
+						count: 1
 						id: "irons_spellbooks:arcane_essence"
 					}
 					type: "item"
@@ -491,24 +506,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000009E"
-					item: { count: 1, id: "irons_spellbooks:arcane_anvil" }
-					type: "item"
-				}]
-			x: -9.40d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000009E"
+				item: { count: 1, id: "irons_spellbooks:arcane_anvil" }
+				type: "item"
+			}]
+			x: -9.4d
+			y: 0.0d
 		}
-
 	]
 }

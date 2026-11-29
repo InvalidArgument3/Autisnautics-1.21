@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "650A000000000000"
 	images: [ ]
-	order_index: 10
+	order_index: 9
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "640A000000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000003A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000007C"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "620A000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640A000000000000"]
@@ -83,9 +83,10 @@
 			id: "640A010000000000"
 			rewards: [
 				{
+					count: 3
 					id: "520000000000003B"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
@@ -98,7 +99,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000007D"
 					type: "xp"
@@ -141,22 +141,23 @@
 			id: "640A020000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000003C"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "630A020000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000007E"
 					type: "xp"
@@ -179,7 +180,7 @@
 				item: { count: 1, id: "sophisticatedstorage:upgrade_base" }
 				type: "item"
 			}]
-			x: 0.00d
+			x: 0.0d
 			y: 2.35d
 		}
 		{
@@ -199,22 +200,23 @@
 			id: "640A030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000003D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "630A030000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:slime_ball"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000007F"
 					type: "xp"
@@ -257,9 +259,10 @@
 			id: "640A040000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000003E"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_concrete"
 					}
 					type: "item"
@@ -272,7 +275,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000080"
 					type: "xp"
@@ -322,7 +324,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000081"
 					type: "xp"
@@ -367,9 +368,10 @@
 			id: "660000000000000F"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000024"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -389,21 +391,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000000F"
-					item: { count: 1, id: "sophisticatedstorage:iron_chest" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000000F"
+				item: { count: 1, id: "sophisticatedstorage:iron_chest" }
+				type: "item"
+			}]
 			x: 0.61d
 			y: -2.27d
 		}
@@ -424,17 +426,19 @@
 			id: "6600000000000010"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000027"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000028"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -446,21 +450,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000010"
-					item: { count: 1, id: "sophisticatedstorage:gold_chest" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000010"
+				item: { count: 1, id: "sophisticatedstorage:gold_chest" }
+				type: "item"
+			}]
 			x: -3.32d
 			y: -3.32d
 		}
@@ -489,9 +493,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000002B"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -505,21 +510,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000011"
-					item: { count: 1, id: "sophisticatedstorage:diamond_chest" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000011"
+				item: { count: 1, id: "sophisticatedstorage:diamond_chest" }
+				type: "item"
+			}]
 			x: -4.99d
 			y: -4.99d
 		}
@@ -540,9 +545,10 @@
 			id: "6600000000000012"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000002D"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -564,21 +570,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000012"
-					item: { count: 1, id: "sophisticatedstorage:controller" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000012"
+				item: { count: 1, id: "sophisticatedstorage:controller" }
+				type: "item"
+			}]
 			x: 3.32d
 			y: -3.32d
 		}
@@ -607,9 +613,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000031"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -621,21 +628,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000013"
-					item: { count: 1, id: "sophisticatedstorage:storage_link" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000013"
+				item: { count: 1, id: "sophisticatedstorage:storage_link" }
+				type: "item"
+			}]
 			x: 1.82d
 			y: -6.81d
 		}
@@ -664,9 +671,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000034"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -678,21 +686,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000014"
-					item: { count: 1, id: "sophisticatedstorage:storage_io" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000014"
+				item: { count: 1, id: "sophisticatedstorage:storage_io" }
+				type: "item"
+			}]
 			x: 4.99d
 			y: -4.99d
 		}
@@ -713,17 +721,19 @@
 			id: "6600000000000015"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000036"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000037"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -735,21 +745,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000015"
-					item: { count: 1, id: "sophisticatedstorage:decoration_table" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000015"
+				item: { count: 1, id: "sophisticatedstorage:decoration_table" }
+				type: "item"
+			}]
 			x: -1.22d
 			y: -4.54d
 		}
@@ -786,25 +796,24 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000016"
-					item: { count: 1, id: "sophisticatedstorage:netherite_chest" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000016"
+				item: { count: 1, id: "sophisticatedstorage:netherite_chest" }
+				type: "item"
+			}]
 			x: -6.65d
 			y: -6.65d
 		}
-
 		{
 			dependencies: ["640A020000000000"]
 			extraquests_calendar: {
@@ -830,9 +839,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000020F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -844,21 +854,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000BE"
-					item: { count: 1, id: "sophisticatedstorage:stack_upgrade_tier_1" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000BE"
+				item: { count: 1, id: "sophisticatedstorage:stack_upgrade_tier_1" }
+				type: "item"
+			}]
 			x: -1.22d
 			y: 4.54d
 		}
@@ -887,9 +897,10 @@
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000212"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -903,21 +914,21 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000BF"
-					item: { count: 1, id: "sophisticatedstorage:stack_upgrade_tier_5" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000BF"
+				item: { count: 1, id: "sophisticatedstorage:stack_upgrade_tier_5" }
+				type: "item"
+			}]
 			x: -1.82d
 			y: 6.81d
 		}
@@ -938,17 +949,19 @@
 			id: "66000000000000C0"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000214"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:bread"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000215"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:carrot"
 					}
 					type: "item"
@@ -960,21 +973,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000C0"
-					item: { count: 1, id: "sophisticatedstorage:feeding_upgrade" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000C0"
+				item: { count: 1, id: "sophisticatedstorage:feeding_upgrade" }
+				type: "item"
+			}]
 			x: -3.32d
 			y: 3.32d
 		}
@@ -1003,9 +1016,10 @@
 					type: "item"
 				}
 				{
+					count: 8
 					id: "6800000000000218"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
@@ -1017,21 +1031,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000C1"
-					item: { count: 1, id: "sophisticatedstorage:compacting_upgrade" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000C1"
+				item: { count: 1, id: "sophisticatedstorage:compacting_upgrade" }
+				type: "item"
+			}]
 			x: 6.81d
 			y: -1.82d
 		}
@@ -1074,24 +1088,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000C2"
-					item: { count: 1, id: "sophisticatedstorage:void_upgrade" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000C2"
+				item: { count: 1, id: "sophisticatedstorage:void_upgrade" }
+				type: "item"
+			}]
 			x: -4.54d
 			y: 1.22d
 		}
-
 	]
 }

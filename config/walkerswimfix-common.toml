@@ -1,0 +1,9 @@
+[swim]
+	#Default swim state for walkers when first placed or loaded without saved toggle state.
+	defaultSwimEnabled = false
+	#If true, even when swim is toggled on, walkers whose average block mass exceeds maxBuoyantDensity will sink.
+	useMassDensityCheck = true
+	#Maximum average Sable mass per non-air block that can float when swim is enabled (normal=1.0, heavy/iron=2.0).
+	# Default: 1.0
+	# Range: 0.01 ~ 100.0
+	maxBuoyantDensity = 1.0

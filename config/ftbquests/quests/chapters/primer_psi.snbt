@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "6510000000000000"
 	images: [ ]
-	order_index: 16
+	order_index: 15
 	quest_links: [ ]
 	quests: [
 		{
@@ -27,9 +27,10 @@
 			id: "6410000000000000"
 			rewards: [
 				{
+					count: 2
 					id: "520000000000002E"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -45,7 +46,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000006A"
 					type: "xp"
@@ -69,8 +69,8 @@
 				id: "6210000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6410000000000000"]
@@ -89,22 +89,23 @@
 			id: "6410010000000000"
 			rewards: [
 				{
+					count: 3
 					id: "520000000000002F"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6310010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000006B"
 					type: "xp"
@@ -128,7 +129,7 @@
 				type: "item"
 			}]
 			x: 0.46d
-			y: -2.30d
+			y: -2.3d
 		}
 		{
 			dependencies: ["6410000000000000"]
@@ -147,14 +148,14 @@
 			id: "6410020000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6310020000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000006C"
 					type: "xp"
@@ -177,7 +178,7 @@
 				item: { count: 1, id: "psi:psidust" }
 				type: "item"
 			}]
-			x: 0.00d
+			x: 0.0d
 			y: 2.35d
 		}
 		{
@@ -197,14 +198,14 @@
 			id: "6410030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "6310030000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_nugget"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000006D"
 					type: "xp"
@@ -247,14 +248,14 @@
 			id: "6410040000000000"
 			rewards: [
 				{
+					count: 2
 					id: "6310040000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:redstone_torch"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000006E"
 					type: "xp"
@@ -277,7 +278,7 @@
 				item: { count: 1, id: "psi:programmer" }
 				type: "item"
 			}]
-			x: -2.30d
+			x: -2.3d
 			y: 0.46d
 		}
 		{
@@ -297,22 +298,23 @@
 			id: "6410050000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000030"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6310050000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000006F"
 					type: "xp"
@@ -357,17 +359,19 @@
 			id: "6600000000000027"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000066"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000067"
 					item: {
-						count: 4
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
@@ -379,21 +383,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000027"
-					item: { count: 1, id: "psi:cad_assembler" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000027"
+				item: { count: 1, id: "psi:cad_assembler" }
+				type: "item"
+			}]
 			x: 0.92d
 			y: -4.61d
 		}
@@ -414,17 +418,19 @@
 			id: "6600000000000028"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000069"
 					item: {
-						count: 4
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "680000000000006A"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
@@ -436,21 +442,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000028"
-					item: { count: 1, id: "psi:cad_core_basic" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000028"
+				item: { count: 1, id: "psi:cad_core_basic" }
+				type: "item"
+			}]
 			x: 0.92d
 			y: 4.61d
 		}
@@ -471,9 +477,10 @@
 			id: "6600000000000029"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000006C"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:gold_nugget"
 					}
 					type: "item"
@@ -485,21 +492,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000029"
-					item: { count: 1, id: "psi:cad_socket_basic" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000029"
+				item: { count: 1, id: "psi:cad_socket_basic" }
+				type: "item"
+			}]
 			x: -0.92d
 			y: 4.61d
 		}
@@ -525,17 +532,19 @@
 			id: "660000000000002A"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000006E"
 					item: {
-						count: 6
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000006F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -549,23 +558,23 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000002A"
-					item: { count: 1, id: "psi:cad" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000002A"
+				item: { count: 1, id: "psi:cad" }
+				type: "item"
+			}]
 			x: 7.05d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["66000000000000CA"]
@@ -584,9 +593,10 @@
 			id: "660000000000002B"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000071"
 					item: {
-						count: 8
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
@@ -606,21 +616,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000002B"
-					item: { count: 1, id: "psi:psimetal_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000002B"
+				item: { count: 1, id: "psi:psimetal_block" }
+				type: "item"
+			}]
 			x: -11.52d
 			y: -2.29d
 		}
@@ -649,9 +659,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000075"
 					item: {
-						count: 4
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
@@ -663,21 +674,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000002C"
-					item: { count: 1, id: "psi:psigem_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000002C"
+				item: { count: 1, id: "psi:psigem_block" }
+				type: "item"
+			}]
 			x: -2.61d
 			y: 3.91d
 		}
@@ -698,17 +709,19 @@
 			id: "660000000000002D"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000077"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:bone_meal"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000078"
 					item: {
-						count: 4
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
@@ -720,21 +733,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000002D"
-					item: { count: 1, id: "psi:ivory_psimetal_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000002D"
+				item: { count: 1, id: "psi:ivory_psimetal_block" }
+				type: "item"
+			}]
 			x: -9.77d
 			y: -6.53d
 		}
@@ -755,17 +768,19 @@
 			id: "660000000000002E"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000007A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:ink_sac"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "680000000000007B"
 					item: {
-						count: 6
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
@@ -779,25 +794,24 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000002E"
-					item: { count: 1, id: "psi:ebony_psimetal_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000002E"
+				item: { count: 1, id: "psi:ebony_psimetal_block" }
+				type: "item"
+			}]
 			x: -6.53d
 			y: -9.77d
 		}
-
 		{
 			dependencies: ["660000000000002A"]
 			extraquests_calendar: {
@@ -815,17 +829,19 @@
 			id: "66000000000000CA"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000232"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000233"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
@@ -839,21 +855,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000CA"
-					item: { count: 1, id: "psi:psimetal" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000CA"
+				item: { count: 1, id: "psi:psimetal" }
+				type: "item"
+			}]
 			x: 1.83d
 			y: -9.22d
 		}
@@ -874,17 +890,19 @@
 			id: "66000000000000CB"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000235"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000236"
 					item: {
-						count: 4
+						count: 1
 						id: "psi:psidust"
 					}
 					type: "item"
@@ -896,21 +914,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000CB"
-					item: { count: 1, id: "psi:spell_drive" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000CB"
+				item: { count: 1, id: "psi:spell_drive" }
+				type: "item"
+			}]
 			x: -2.29d
 			y: -11.52d
 		}
@@ -931,9 +949,10 @@
 			id: "66000000000000CC"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000238"
 					item: {
-						count: 2
+						count: 1
 						id: "psi:psimetal"
 					}
 					type: "item"
@@ -945,21 +964,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000CC"
-					item: { count: 1, id: "psi:cad_assembly_psimetal" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000CC"
+				item: { count: 1, id: "psi:cad_assembly_psimetal" }
+				type: "item"
+			}]
 			x: 2.29d
 			y: -11.52d
 		}
@@ -996,21 +1015,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000CD"
-					item: { count: 1, id: "psi:cad_core_hyperclocked" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000CD"
+				item: { count: 1, id: "psi:cad_core_hyperclocked" }
+				type: "item"
+			}]
 			x: 6.53d
 			y: -9.77d
 		}
@@ -1031,17 +1050,19 @@
 			id: "66000000000000CE"
 			rewards: [
 				{
+					count: 2
 					id: "680000000000023C"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000023D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:brick"
 					}
 					type: "item"
@@ -1053,21 +1074,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000CE"
-					item: { count: 1, id: "psi:cad_battery_ultradense" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000CE"
+				item: { count: 1, id: "psi:cad_battery_ultradense" }
+				type: "item"
+			}]
 			x: -3.91d
 			y: 2.61d
 		}
@@ -1096,9 +1117,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000240"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -1110,21 +1132,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000CF"
-					item: { count: 1, id: "psi:cad_socket_transmissive" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000CF"
+				item: { count: 1, id: "psi:cad_socket_transmissive" }
+				type: "item"
+			}]
 			x: 9.77d
 			y: -6.53d
 		}
@@ -1145,9 +1167,10 @@
 			id: "66000000000000D0"
 			rewards: [
 				{
+					count: 3
 					id: "6800000000000242"
 					item: {
-						count: 3
+						count: 1
 						id: "psi:psimetal"
 					}
 					type: "item"
@@ -1169,21 +1192,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000D0"
-					item: { count: 1, id: "psi:psimetal_exosuit_chestplate" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000D0"
+				item: { count: 1, id: "psi:psimetal_exosuit_chestplate" }
+				type: "item"
+			}]
 			x: 11.52d
 			y: -2.29d
 		}
@@ -1215,9 +1238,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000246"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -1231,24 +1255,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000D1"
-					item: { count: 1, id: "psi:exosuit_controller" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000D1"
+				item: { count: 1, id: "psi:exosuit_controller" }
+				type: "item"
+			}]
 			x: 9.97d
 			y: -9.97d
 		}
-
 	]
 }

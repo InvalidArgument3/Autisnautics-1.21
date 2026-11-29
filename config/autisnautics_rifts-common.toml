@@ -1,0 +1,37 @@
+[bedrock]
+	#If true, overrides Immersive Portals' blanket bedrock replacement so bedrock is preserved everywhere except inside dimensional rifts (and the Made in Abyss central shaft).
+	bedrockOnlyAtRifts = true
+
+[adaptive]
+	#If true, dynamically adapts rift carving and the Rift Compass to any arbitrary Immersive Portals dimension stack (reading live VerticalConnectingPortal floor/ceiling links).
+	adaptiveDimensionStack = true
+	#Vertical thickness (in blocks) of floor/ceiling rift openings for dynamically discovered dimensions.
+	# Default: 25
+	# Range: 8 ~ 64
+	adaptiveBandThickness = 25
+
+[density]
+	#Horizontal Voronoi cell size (in blocks) between rifts. Smaller = higher rift density (more rifts); larger = sparser rifts. Default 2236.
+	# Default: 2236
+	# Range: 256 ~ 8192
+	riftGridSpacing = 2236
+	#Minimum rift disc radius in blocks. Default 50.
+	# Default: 50
+	# Range: 8 ~ 256
+	minRiftRadius = 50
+	#Maximum rift disc radius in blocks. Default 109.
+	# Default: 109
+	# Range: 8 ~ 512
+	maxRiftRadius = 109
+
+[made_in_abyss]
+	#If true, carves a massive circular central shaft around (0, 0) through every dimension in the stack, stopping at 3/4 depth in the bottom dimension.
+	madeInAbyssMode = false
+	#Radius in blocks of the Made in Abyss central shaft around (0, 0).
+	# Default: 128
+	# Range: 16 ~ 1024
+	madeInAbyssRadius = 128
+	#If true (while madeInAbyssMode is enabled), disables scattered cellular rifts so the central abyssal shaft is the sole vertical descent.
+	madeInAbyssDisablesCellularRifts = false
+	#If true and the bottom dimension is minecraft:the_end, the Made in Abyss central shaft stops right after piercing The End's ceiling instead of carving 3/4 of the way down.
+	madeInAbyssEndCeilingOnly = true

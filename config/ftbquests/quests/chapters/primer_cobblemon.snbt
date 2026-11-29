@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "6514000000000000"
 	images: [ ]
-	order_index: 20
+	order_index: 19
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "6414000000000000"
 			rewards: [
 				{
+					count: 2
 					id: "520000000000000B"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000026"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "6214000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6414000000000000"]
@@ -83,14 +83,14 @@
 			id: "6414010000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6314010000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:bone_meal"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000027"
 					type: "xp"
@@ -133,14 +133,14 @@
 			id: "6414020000000000"
 			rewards: [
 				{
+					count: 2
 					id: "6314020000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:jungle_sapling"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000028"
 					type: "xp"
@@ -164,7 +164,7 @@
 				type: "item"
 			}]
 			x: 2.35d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6414020000000000"]
@@ -183,22 +183,23 @@
 			id: "6414030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000000C"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6314030000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000029"
 					type: "xp"
@@ -221,8 +222,8 @@
 				item: { count: 1, id: "cobblemon:apricorn_planks" }
 				type: "item"
 			}]
-			x: 4.70d
-			y: 0.00d
+			x: 4.7d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6414010000000000"]
@@ -241,9 +242,10 @@
 			id: "6414040000000000"
 			rewards: [
 				{
+					count: 3
 					id: "520000000000000D"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
@@ -256,7 +258,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000002A"
 					type: "xp"
@@ -299,14 +300,14 @@
 			id: "6414050000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6314050000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:smooth_stone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000002B"
 					type: "xp"
@@ -332,7 +333,7 @@
 				type: "item"
 			}]
 			x: 2.18d
-			y: -6.70d
+			y: -6.7d
 		}
 		{
 			dependencies: ["6414000000000000"]
@@ -359,9 +360,10 @@
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000001E9"
 					item: {
-						count: 2
+						count: 1
 						id: "cobblemon:red_apricorn"
 					}
 					type: "item"
@@ -373,22 +375,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B0"
-					item: { count: 1, id: "cobblemon:campfire_pot_red" }
-					type: "item"
-				}]
-			x: -1.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B0"
+				item: { count: 1, id: "cobblemon:campfire_pot_red" }
+				type: "item"
+			}]
+			x: -1.9d
 			y: 1.38d
 		}
 		{
@@ -408,9 +410,10 @@
 			id: "66000000000000B1"
 			rewards: [
 				{
+					count: 8
 					id: "68000000000001EB"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:oak_fence"
 					}
 					type: "item"
@@ -422,21 +425,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B1"
-					item: { count: 1, id: "cobblemon:pasture" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B1"
+				item: { count: 1, id: "cobblemon:pasture" }
+				type: "item"
+			}]
 			x: 0.73d
 			y: 2.23d
 		}
@@ -457,17 +460,19 @@
 			id: "66000000000000B2"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001ED"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "68000000000001EE"
 					item: {
-						count: 4
+						count: 1
 						id: "cobblemon:red_apricorn"
 					}
 					type: "item"
@@ -481,25 +486,24 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B2"
-					item: { count: 1, id: "cobblemon:healing_machine" }
-					type: "item"
-				}]
-			x: 2.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B2"
+				item: { count: 1, id: "cobblemon:healing_machine" }
+				type: "item"
+			}]
+			x: 2.9d
 			y: -8.94d
 		}
-
 		{
 			dependencies: ["6414040000000000"]
 			extraquests_calendar: {
@@ -517,9 +521,10 @@
 			id: "66000000000000F4"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000002A9"
 					item: {
-						count: 2
+						count: 1
 						id: "cobblemon:blue_apricorn"
 					}
 					type: "item"
@@ -531,22 +536,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F4"
-					item: { count: 1, id: "cobblemon:great_ball" }
-					type: "item"
-				}]
-			x: -5.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F4"
+				item: { count: 1, id: "cobblemon:great_ball" }
+				type: "item"
+			}]
+			x: -5.7d
 			y: -4.14d
 		}
 		{
@@ -566,9 +571,10 @@
 			id: "66000000000000F5"
 			rewards: [
 				{
+					count: 2
 					id: "68000000000002AB"
 					item: {
-						count: 2
+						count: 1
 						id: "cobblemon:yellow_apricorn"
 					}
 					type: "item"
@@ -582,22 +588,22 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F5"
-					item: { count: 1, id: "cobblemon:ultra_ball" }
-					type: "item"
-				}]
-			x: -7.60d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F5"
+				item: { count: 1, id: "cobblemon:ultra_ball" }
+				type: "item"
+			}]
+			x: -7.6d
 			y: -5.53d
 		}
 		{
@@ -633,24 +639,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000F6"
-					item: { count: 1, id: "cobblemon:master_ball" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000F6"
+				item: { count: 1, id: "cobblemon:master_ball" }
+				type: "item"
+			}]
 			x: -9.51d
 			y: -6.91d
 		}
-
 	]
 }

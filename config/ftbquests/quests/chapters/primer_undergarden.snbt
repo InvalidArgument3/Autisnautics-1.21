@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "6517000000000000"
 	images: [ ]
-	order_index: 23
+	order_index: 22
 	quest_links: [ ]
 	quests: [
 		{
@@ -39,7 +39,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000008F"
 					type: "xp"
@@ -63,8 +62,8 @@
 				id: "6217000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6417000000000000"]
@@ -83,22 +82,23 @@
 			id: "6417010000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000004A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6317010000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:bone_meal"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000090"
 					type: "xp"
@@ -121,8 +121,8 @@
 				item: { count: 1, id: "undergarden:wigglewood_log" }
 				type: "item"
 			}]
-			x: -4.50d
-			y: 0.00d
+			x: -4.5d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6417010000000000"]
@@ -141,22 +141,23 @@
 			id: "6417020000000000"
 			rewards: [
 				{
+					count: 2
 					id: "520000000000004B"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:white_candle"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6317020000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000091"
 					type: "xp"
@@ -199,22 +200,23 @@
 			id: "6417030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000004C"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6317030000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000092"
 					type: "xp"
@@ -257,14 +259,14 @@
 			id: "6417040000000000"
 			rewards: [
 				{
+					count: 8
 					id: "6317040000000000"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:cobblestone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000093"
 					type: "xp"
@@ -288,7 +290,7 @@
 				type: "item"
 			}]
 			x: -1.44d
-			y: 1.40d
+			y: 1.4d
 		}
 		{
 			dependencies: ["6417040000000000"]
@@ -307,22 +309,23 @@
 			id: "6417050000000000"
 			rewards: [
 				{
+					count: 3
 					id: "520000000000004D"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6317050000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:raw_iron"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000094"
 					type: "xp"
@@ -365,22 +368,23 @@
 			id: "6417060000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000004E"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_concrete"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6317060000000000"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000095"
 					type: "xp"
@@ -423,22 +427,23 @@
 			id: "6417070000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000004F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_dye"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6317070000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000096"
 					type: "xp"
@@ -463,7 +468,7 @@
 				item: { count: 1, id: "undergarden:cloggrum_pickaxe" }
 				type: "item"
 			}]
-			x: -1.40d
+			x: -1.4d
 			y: -3.39d
 		}
 		{
@@ -483,17 +488,19 @@
 			id: "66000000000000B3"
 			rewards: [
 				{
+					count: 4
 					id: "68000000000001F0"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "68000000000001F1"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:paper"
 					}
 					type: "item"
@@ -505,21 +512,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B3"
-					item: { count: 1, id: "undergarden:utherium_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B3"
+				item: { count: 1, id: "undergarden:utherium_block" }
+				type: "item"
+			}]
 			x: 0.48d
 			y: -4.08d
 		}
@@ -540,17 +547,19 @@
 			id: "66000000000000B4"
 			rewards: [
 				{
+					count: 6
 					id: "68000000000001F3"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000001F4"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:blue_ice"
 					}
 					type: "item"
@@ -562,21 +571,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B4"
-					item: { count: 1, id: "undergarden:froststeel_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B4"
+				item: { count: 1, id: "undergarden:froststeel_block" }
+				type: "item"
+			}]
 			x: 2.29d
 			y: -3.83d
 		}
@@ -605,9 +614,10 @@
 					type: "item"
 				}
 				{
+					count: 2
 					id: "68000000000001F7"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:obsidian"
 					}
 					type: "item"
@@ -621,24 +631,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000B5"
-					item: { count: 1, id: "undergarden:forgotten_block" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000B5"
+				item: { count: 1, id: "undergarden:forgotten_block" }
+				type: "item"
+			}]
 			x: 4.14d
 			y: -2.56d
 		}
-
 	]
 }

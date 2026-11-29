@@ -1,0 +1,19 @@
+[frames]
+	#Largest interior edge, in blocks. A frame bigger than this on either edge is refused. Default 32 rejects a 33-long opening.
+	# Default: 32
+	# Range: 2 ~ 64
+	maxInterior = 32
+	#Block id that counts as a frame edge, in addition to the portal_linker:portal_frames block tag. A datapack can add more ids to that tag. Default minecraft:crying_obsidian.
+	frameBlock = "minecraft:crying_obsidian"
+	#Block id that the four corners must be, in addition to the portal_linker:portal_corners block tag. Default minecraft:diamond_block. The other frame blocks stay frameBlock. Set this equal to frameBlock to allow one block for the whole ring (and then take crying obsidian out of portal_frames if that block should be the only one). A 32x32 ring is 4 corners plus 128 edges, so corners stay the diamond cost at every size.
+	cornerBlock = "minecraft:diamond_block"
+
+[catalyst]
+	#When true, a successful link consumes catalystCount of catalystItem from the player. The linker item is never consumed. Default off.
+	enabled = false
+	#Item id consumed when enabled is true.
+	item = "minecraft:ender_pearl"
+	#How many of that item a successful link consumes.
+	# Default: 1
+	# Range: 1 ~ 64
+	count = 1

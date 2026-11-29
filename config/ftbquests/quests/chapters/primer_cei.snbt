@@ -24,9 +24,10 @@
 			id: "6405000000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000000A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:lapis_lazuli"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000021"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "6205000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6405000000000000"]
@@ -83,14 +83,14 @@
 			id: "6405010000000000"
 			rewards: [
 				{
+					count: 2
 					id: "6305010000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "create:shaft"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000022"
 					type: "xp"
@@ -133,14 +133,14 @@
 			id: "6405020000000000"
 			rewards: [
 				{
+					count: 6
 					id: "6305020000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:sugar"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000023"
 					type: "xp"
@@ -183,14 +183,14 @@
 			id: "6405030000000000"
 			rewards: [
 				{
+					count: 3
 					id: "6305030000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:experience_bottle"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000024"
 					type: "xp"
@@ -240,7 +240,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000025"
 					type: "xp"
@@ -285,17 +284,19 @@
 			id: "6600000000000065"
 			rewards: [
 				{
+					count: 3
 					id: "6800000000000114"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:glass_bottle"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000115"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -307,20 +308,20 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000065"
-					type: "checkmark"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000065"
+				type: "checkmark"
+			}]
 			x: -4.07d
 			y: -2.35d
 		}
@@ -341,17 +342,19 @@
 			id: "6600000000000066"
 			rewards: [
 				{
+					count: 3
 					id: "6800000000000117"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "6800000000000118"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:glass"
 					}
 					type: "item"
@@ -363,23 +366,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000066"
-					item: { count: 1, id: "create_enchantment_industry:experience_hatch" }
-					type: "item"
-				}]
-			x: -0.00d
-			y: -4.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000066"
+				item: { count: 1, id: "create_enchantment_industry:experience_hatch" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: -4.7d
 		}
 		{
 			dependencies: ["6600000000000066"]
@@ -398,17 +401,19 @@
 			id: "6600000000000067"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000011A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:glowstone_dust"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "680000000000011B"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:glass_bottle"
 					}
 					type: "item"
@@ -420,22 +425,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000067"
-					item: { count: 1, id: "create_enchantment_industry:experience_lantern" }
-					type: "item"
-				}]
-			x: -0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000067"
+				item: { count: 1, id: "create_enchantment_industry:experience_lantern" }
+				type: "item"
+			}]
+			x: 0.0d
 			y: -7.05d
 		}
 		{
@@ -455,17 +460,19 @@
 			id: "6600000000000068"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000011D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:blaze_powder"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "680000000000011E"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -477,22 +484,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000068"
-					item: { count: 1, id: "create_enchantment_industry:blaze_forger" }
-					type: "item"
-				}]
-			x: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000068"
+				item: { count: 1, id: "create_enchantment_industry:blaze_forger" }
+				type: "item"
+			}]
+			x: 0.0d
 			y: 2.35d
 		}
 		{
@@ -520,9 +527,10 @@
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6800000000000121"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:lapis_lazuli"
 					}
 					type: "item"
@@ -536,24 +544,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000069"
-					item: { count: 1, id: "create_enchantment_industry:blaze_enchanter" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000069"
+				item: { count: 1, id: "create_enchantment_industry:blaze_enchanter" }
+				type: "item"
+			}]
 			x: -2.04d
 			y: 1.18d
 		}
-
 	]
 }

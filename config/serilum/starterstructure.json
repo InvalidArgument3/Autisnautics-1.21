@@ -8,6 +8,10 @@
 		"//": "Whether a schematic that's located in './config/serilum/starterstructure/schematics/...' should be generated.",
 		"value": true
 	},
+	"structureDimension": {
+		"//": "The dimension the structure generates in. Outside the overworld, it generates where the first player arrives.",
+		"value": "minecraft:overworld"
+	},
 	"forceExactSpawn": {
 		"//": "Usually player spawn points are in a randomized area. With this enabled, players will always spawn at the set coordinates (at the nearest air pocket).",
 		"value": true
@@ -16,9 +20,21 @@
 		"//": "Prevents structures from being placed on top of trees. Any leaf and log blocks will be ignored during placement.",
 		"value": true
 	},
+	"fitStructureToTerrain": {
+		"//": "Places the structure at the average ground height below it, and fills gaps underneath it with the ground block.",
+		"value": true
+	},
 	"generationIgnoreJigsawAndStructureBlocks": {
 		"//": "Some schematic files might contain jigsaw or structure blocks. These are by default ignored during structure generation.",
 		"value": true
+	},
+	"generateJigsawStructures": {
+		"//": "Whether jigsaw blocks in the schematic generate the pieces of their template pool, like the jigsaw block's Generate button.",
+		"value": false
+	},
+	"jigsawGenerationLevels": {
+		"//": "How many levels of jigsaw pieces are generated from each jigsaw block. Used when generateJigsawStructures is enabled. min: 0, max: 20",
+		"value": 6
 	},
 	"protectStructureBlocks": {
 		"//": "Whether the blocks from the generated structure should be protected from breaking/griefing.",
@@ -41,7 +57,7 @@
 		"value": false
 	},
 	"spawnNonSignEntitiesFromSupportedSchematics": {
-		"//": "If entities from (structure block) schematic files should be spawned when found. These are entities not created with signs.",
+		"//": "If entities saved in the schematic file (structure block .nbt or WorldEdit .schem) should be spawned. These are entities not created with signs.",
 		"value": true
 	},
 	"shouldUseStructurePosition": {

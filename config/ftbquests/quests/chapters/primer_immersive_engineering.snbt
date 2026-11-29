@@ -39,7 +39,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000004B"
 					type: "xp"
@@ -63,8 +62,8 @@
 				id: "6206000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6406000000000000"]
@@ -83,22 +82,23 @@
 			id: "6406010000000000"
 			rewards: [
 				{
+					count: 3
 					id: "520000000000001C"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6306010000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:string"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000004C"
 					type: "xp"
@@ -141,22 +141,23 @@
 			id: "6406020000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000001D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6306020000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000004D"
 					type: "xp"
@@ -199,14 +200,14 @@
 			id: "6406030000000000"
 			rewards: [
 				{
+					count: 8
 					id: "6306030000000000"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000004E"
 					type: "xp"
@@ -230,7 +231,7 @@
 				type: "item"
 			}]
 			x: 2.76d
-			y: -3.80d
+			y: -3.8d
 		}
 		{
 			dependencies: ["6600000000000072"]
@@ -249,22 +250,23 @@
 			id: "6406040000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000001E"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "6306040000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:leather"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000004F"
 					type: "xp"
@@ -307,22 +309,23 @@
 			id: "6406050000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000001F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_concrete"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6306050000000000"
 					item: {
-						count: 2
+						count: 1
 						id: "create:iron_sheet"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000050"
 					type: "xp"
@@ -348,7 +351,7 @@
 				type: "item"
 			}]
 			x: -2.76d
-			y: 3.80d
+			y: 3.8d
 		}
 		{
 			dependencies: ["6406030000000000"]
@@ -367,17 +370,19 @@
 			id: "6600000000000070"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000132"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6800000000000133"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
@@ -389,23 +394,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000070"
-					item: { count: 1, id: "immersiveengineering:coke_oven" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000070"
+				item: { count: 1, id: "immersiveengineering:coke_oven" }
+				type: "item"
+			}]
 			x: 4.14d
-			y: -5.70d
+			y: -5.7d
 		}
 		{
 			dependencies: ["6406010000000000"]
@@ -424,17 +429,19 @@
 			id: "6600000000000071"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000135"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000136"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:clay"
 					}
 					type: "item"
@@ -446,23 +453,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000071"
-					item: { count: 1, id: "immersiveengineering:blast_furnace" }
-					type: "item"
-				}]
-			x: 0.00d
-			y: 4.70d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000071"
+				item: { count: 1, id: "immersiveengineering:blast_furnace" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 4.7d
 		}
 		{
 			dependencies: ["6600000000000070"]
@@ -481,9 +488,10 @@
 			id: "6600000000000072"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000138"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:oak_planks"
 					}
 					type: "item"
@@ -503,22 +511,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000072"
-					item: { count: 1, id: "immersiveengineering:treated_wood_horizontal" }
-					type: "item"
-				}]
-			x: 2.90d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000072"
+				item: { count: 1, id: "immersiveengineering:treated_wood_horizontal" }
+				type: "item"
+			}]
+			x: 2.9d
 			y: -8.94d
 		}
 		{
@@ -538,9 +546,10 @@
 			id: "6600000000000073"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000013B"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -562,21 +571,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000073"
-					item: { count: 1, id: "immersiveengineering:metal_press" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000073"
+				item: { count: 1, id: "immersiveengineering:metal_press" }
+				type: "item"
+			}]
 			x: 6.91d
 			y: -9.51d
 		}
@@ -597,17 +606,19 @@
 			id: "6600000000000074"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000013E"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000013F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
@@ -619,21 +630,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000074"
-					item: { count: 1, id: "immersiveengineering:capacitor_lv" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000074"
+				item: { count: 1, id: "immersiveengineering:capacitor_lv" }
+				type: "item"
+			}]
 			x: 9.67d
 			y: -13.31d
 		}
@@ -654,17 +665,19 @@
 			id: "6600000000000075"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000141"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:copper_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000142"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:brick"
 					}
 					type: "item"
@@ -676,21 +689,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000075"
-					item: { count: 1, id: "immersiveengineering:coil_lv" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000075"
+				item: { count: 1, id: "immersiveengineering:coil_lv" }
+				type: "item"
+			}]
 			x: 8.29d
 			y: -11.41d
 		}
@@ -714,9 +727,10 @@
 			id: "6600000000000076"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000144"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
@@ -738,23 +752,23 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000076"
-					item: { count: 1, id: "immersiveengineering:light_engineering" }
-					type: "item"
-				}]
-			x: 18.80d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000076"
+				item: { count: 1, id: "immersiveengineering:light_engineering" }
+				type: "item"
+			}]
+			x: 18.8d
+			y: 0.0d
 		}
 		{
 			dependencies: ["6600000000000076"]
@@ -773,17 +787,19 @@
 			id: "6600000000000077"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000147"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000148"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:obsidian"
 					}
 					type: "item"
@@ -795,22 +811,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000077"
-					item: { count: 1, id: "immersiveengineering:heavy_engineering" }
-					type: "item"
-				}]
-			x: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000077"
+				item: { count: 1, id: "immersiveengineering:heavy_engineering" }
+				type: "item"
+			}]
+			x: 0.0d
 			y: -21.15d
 		}
 		{
@@ -830,17 +846,19 @@
 			id: "6600000000000078"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000014A"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "680000000000014B"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:seagrass"
 					}
 					type: "item"
@@ -852,21 +870,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000078"
-					item: { count: 1, id: "immersiveengineering:capacitor_mv" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000078"
+				item: { count: 1, id: "immersiveengineering:capacitor_mv" }
+				type: "item"
+			}]
 			x: 20.11d
 			y: -6.54d
 		}
@@ -887,9 +905,10 @@
 			id: "6600000000000079"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000014D"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
@@ -909,21 +928,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000079"
-					item: { count: 1, id: "immersiveengineering:capacitor_hv" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000079"
+				item: { count: 1, id: "immersiveengineering:capacitor_hv" }
+				type: "item"
+			}]
 			x: 22.35d
 			y: -7.26d
 		}
@@ -944,9 +963,10 @@
 			id: "660000000000007A"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000150"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:blaze_powder"
 					}
 					type: "item"
@@ -966,21 +986,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000007A"
-					item: { count: 1, id: "immersiveengineering:diesel_generator" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000007A"
+				item: { count: 1, id: "immersiveengineering:diesel_generator" }
+				type: "item"
+			}]
 			x: -13.81d
 			y: -19.01d
 		}
@@ -1012,9 +1032,10 @@
 					type: "item"
 				}
 				{
+					count: 8
 					id: "6800000000000154"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
@@ -1028,23 +1049,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000007B"
-					item: { count: 1, id: "immersiveengineering:arc_furnace" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000007B"
+				item: { count: 1, id: "immersiveengineering:arc_furnace" }
+				type: "item"
+			}]
 			x: 24.32d
-			y: -7.90d
+			y: -7.9d
 		}
 		{
 			dependencies: ["6600000000000077"]
@@ -1063,17 +1084,19 @@
 			id: "660000000000007C"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000156"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:iron_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000157"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
@@ -1087,25 +1110,24 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000007C"
-					item: { count: 1, id: "immersiveengineering:excavator" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000007C"
+				item: { count: 1, id: "immersiveengineering:excavator" }
+				type: "item"
+			}]
 			x: 13.81d
 			y: -19.01d
 		}
-
 		{
 			dependencies: ["6600000000000071"]
 			extraquests_calendar: {
@@ -1123,9 +1145,10 @@
 			id: "66000000000000DC"
 			rewards: [
 				{
+					count: 2
 					id: "6800000000000265"
 					item: {
-						count: 2
+						count: 1
 						id: "immersiveengineering:plate_steel"
 					}
 					type: "item"
@@ -1137,22 +1160,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000DC"
-					item: { count: 1, id: "immersiveengineering:component_steel" }
-					type: "item"
-				}]
-			x: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000DC"
+				item: { count: 1, id: "immersiveengineering:component_steel" }
+				type: "item"
+			}]
+			x: 0.0d
 			y: 7.05d
 		}
 		{
@@ -1172,17 +1195,19 @@
 			id: "66000000000000DD"
 			rewards: [
 				{
+					count: 8
 					id: "6800000000000267"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:coal"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "6800000000000268"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -1194,23 +1219,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000DD"
-					item: { count: 1, id: "immersiveengineering:graphite_electrode" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000DD"
+				item: { count: 1, id: "immersiveengineering:graphite_electrode" }
+				type: "item"
+			}]
 			x: 5.53d
-			y: 7.60d
+			y: 7.6d
 		}
 		{
 			dependencies: ["6600000000000076"]
@@ -1229,17 +1254,19 @@
 			id: "66000000000000DE"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000026A"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000026B"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:clay_ball"
 					}
 					type: "item"
@@ -1251,21 +1278,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000DE"
-					item: { count: 1, id: "immersiveengineering:component_electronic" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000DE"
+				item: { count: 1, id: "immersiveengineering:component_electronic" }
+				type: "item"
+			}]
 			x: 20.11d
 			y: 6.54d
 		}
@@ -1286,9 +1313,10 @@
 			id: "66000000000000DF"
 			rewards: [
 				{
+					count: 8
 					id: "680000000000026D"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -1310,24 +1338,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "67000000000000DF"
-					item: { count: 1, id: "immersiveengineering:component_electronic_adv" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "67000000000000DF"
+				item: { count: 1, id: "immersiveengineering:component_electronic_adv" }
+				type: "item"
+			}]
 			x: 22.35d
 			y: 7.26d
 		}
-
 	]
 }

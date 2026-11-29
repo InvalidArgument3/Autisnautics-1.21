@@ -5,7 +5,7 @@
 	group: "61A0000000000001"
 	id: "650D000000000000"
 	images: [ ]
-	order_index: 13
+	order_index: 12
 	quest_links: [ ]
 	quests: [
 		{
@@ -24,9 +24,10 @@
 			id: "640D000000000000"
 			rewards: [
 				{
+					count: 4
 					id: "520000000000000E"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
@@ -39,7 +40,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000002C"
 					type: "xp"
@@ -63,8 +63,8 @@
 				id: "620D000000000000"
 				type: "checkmark"
 			}]
-			x: 0.00d
-			y: 0.00d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640D000000000000"]
@@ -83,22 +83,23 @@
 			id: "640D010000000000"
 			rewards: [
 				{
+					count: 3
 					id: "520000000000000F"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:white_wool"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "630D010000000000"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:glass_pane"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000002D"
 					type: "xp"
@@ -122,7 +123,7 @@
 				type: "item"
 			}]
 			x: -2.21d
-			y: -0.80d
+			y: -0.8d
 		}
 		{
 			dependencies: ["640D000000000000"]
@@ -141,22 +142,23 @@
 			id: "640D020000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000010"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_carpet"
 					}
 					type: "item"
 				}
 				{
+					count: 8
 					id: "630D020000000000"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:stone"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000002E"
 					type: "xp"
@@ -199,22 +201,23 @@
 			id: "640D030000000000"
 			rewards: [
 				{
+					count: 4
 					id: "5200000000000011"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:white_terracotta"
 					}
 					type: "item"
 				}
 				{
+					count: 3
 					id: "630D030000000000"
 					item: {
-						count: 3
+						count: 1
 						id: "minecraft:paper"
 					}
 					type: "item"
 				}
-			
 				{
 					id: "510000000000002F"
 					type: "xp"
@@ -237,7 +240,7 @@
 				item: { count: 1, id: "computercraft:disk_drive" }
 				type: "item"
 			}]
-			x: 1.80d
+			x: 1.8d
 			y: -1.51d
 		}
 		{
@@ -264,7 +267,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000030"
 					type: "xp"
@@ -288,7 +290,7 @@
 				type: "item"
 			}]
 			x: 2.35d
-			y: 0.00d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640D000000000000"]
@@ -314,7 +316,6 @@
 					}
 					type: "item"
 				}
-			
 				{
 					id: "5100000000000031"
 					type: "xp"
@@ -359,17 +360,19 @@
 			id: "660000000000001E"
 			rewards: [
 				{
+					count: 4
 					id: "680000000000004D"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "680000000000004E"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:kelp"
 					}
 					type: "item"
@@ -381,21 +384,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000001E"
-					item: { count: 1, id: "computercraft:computer_advanced" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000001E"
+				item: { count: 1, id: "computercraft:computer_advanced" }
+				type: "item"
+			}]
 			x: -1.17d
 			y: -2.04d
 		}
@@ -419,17 +422,19 @@
 			id: "660000000000001F"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000050"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:glass_pane"
 					}
 					type: "item"
 				}
 				{
+					count: 6
 					id: "6800000000000051"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:gold_nugget"
 					}
 					type: "item"
@@ -441,22 +446,22 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "670000000000001F"
-					item: { count: 1, id: "computercraft:monitor_advanced" }
-					type: "item"
-				}]
-			x: -3.60d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "670000000000001F"
+				item: { count: 1, id: "computercraft:monitor_advanced" }
+				type: "item"
+			}]
+			x: -3.6d
 			y: -3.02d
 		}
 		{
@@ -476,17 +481,19 @@
 			id: "6600000000000020"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000053"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:redstone"
 					}
 					type: "item"
 				}
 				{
+					count: 8
 					id: "6800000000000054"
 					item: {
-						count: 8
+						count: 1
 						id: "minecraft:stone"
 					}
 					type: "item"
@@ -498,21 +505,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000020"
-					item: { count: 1, id: "computercraft:wired_modem_full" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000020"
+				item: { count: 1, id: "computercraft:wired_modem_full" }
+				type: "item"
+			}]
 			x: 0.82d
 			y: -4.63d
 		}
@@ -541,9 +548,10 @@
 					type: "item"
 				}
 				{
+					count: 4
 					id: "6800000000000057"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -555,23 +563,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000021"
-					item: { count: 1, id: "computercraft:wireless_modem_advanced" }
-					type: "item"
-				}]
-			x: 4.70d
-			y: 0.00d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000021"
+				item: { count: 1, id: "computercraft:wireless_modem_advanced" }
+				type: "item"
+			}]
+			x: 4.7d
+			y: 0.0d
 		}
 		{
 			dependencies: ["640D000000000000"]
@@ -604,21 +612,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000022"
-					item: { count: 1, id: "computercraft:speaker" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000022"
+				item: { count: 1, id: "computercraft:speaker" }
+				type: "item"
+			}]
 			x: 0.41d
 			y: 2.31d
 		}
@@ -639,17 +647,19 @@
 			id: "6600000000000023"
 			rewards: [
 				{
+					count: 6
 					id: "680000000000005B"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:paper"
 					}
 					type: "item"
 				}
 				{
+					count: 2
 					id: "680000000000005C"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:bowl"
 					}
 					type: "item"
@@ -661,21 +671,21 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000023"
-					item: { count: 1, id: "computercraft:printer" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000023"
+				item: { count: 1, id: "computercraft:printer" }
+				type: "item"
+			}]
 			x: -1.18d
 			y: 2.04d
 		}
@@ -696,17 +706,19 @@
 			id: "6600000000000024"
 			rewards: [
 				{
+					count: 2
 					id: "680000000000005E"
 					item: {
-						count: 2
+						count: 1
 						id: "minecraft:repeater"
 					}
 					type: "item"
 				}
 				{
+					count: 4
 					id: "680000000000005F"
 					item: {
-						count: 4
+						count: 1
 						id: "minecraft:stick"
 					}
 					type: "item"
@@ -718,23 +730,23 @@
 				}
 			]
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000024"
-					item: { count: 1, id: "computercraft:redstone_relay" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000024"
+				item: { count: 1, id: "computercraft:redstone_relay" }
+				type: "item"
+			}]
 			x: -2.21d
-			y: 0.80d
+			y: 0.8d
 		}
 		{
 			dependencies: ["6600000000000020"]
@@ -753,9 +765,10 @@
 			id: "6600000000000025"
 			rewards: [
 				{
+					count: 4
 					id: "6800000000000061"
 					item: {
-						count: 4
+						count: 1
 						id: "computercraft:cable"
 					}
 					type: "item"
@@ -769,21 +782,21 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000025"
-					item: { count: 1, id: "createaddition:digital_adapter" }
-					type: "item"
-				}]
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000025"
+				item: { count: 1, id: "createaddition:digital_adapter" }
+				type: "item"
+			}]
 			x: 1.22d
 			y: -6.94d
 		}
@@ -807,9 +820,10 @@
 			id: "6600000000000026"
 			rewards: [
 				{
+					count: 6
 					id: "6800000000000063"
 					item: {
-						count: 6
+						count: 1
 						id: "minecraft:gold_ingot"
 					}
 					type: "item"
@@ -831,24 +845,23 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "6700000000000026"
-					item: { count: 1, id: "computercraft:turtle_advanced" }
-					type: "item"
-				}]
-			x: 3.60d
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
+				}
+				id: "6700000000000026"
+				item: { count: 1, id: "computercraft:turtle_advanced" }
+				type: "item"
+			}]
+			x: 3.6d
 			y: -3.02d
 		}
-
 	]
 }
