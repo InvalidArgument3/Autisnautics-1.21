@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.92]
+- **Fixed Iron's Arms & Artifice continuous firing & reloading in `adventurers_harness_portals` `1.2.0`:**
+  - Cleared `FireDelayState.clear(fake)` before `GunplayManager.tryFire` in `IronsArtificeGuns` because `ArmShooters.pose(shot)`'s `FakePlayer` never ticks, which left Iron's Artifice's `FIRE_DELAY` attachment active forever after the first shot (`FIRE_DELAY_ACTIVE`), preventing subsequent shots and magazine reloads.
+  - Fixed `IronsArtificeGuns.rounds(ItemStack ammo)` to return round counts for ammo items and `BulletContainerItem`s rather than `GunItem`s.
+
 ## [0.1.91]
 - **Fixed `HarnessMiningMixin` in `adventurers_harness_portals` `1.2.0` (`adventurersharnessportals-1.2.0.jar`):**
   - Updated `HarnessMiningMixin.harnessPortals$bindJobContext` descriptor to match `HarnessMining.add(ServerPlayer, Session, List<BlockPos>, int[], boolean, boolean)` in `adventurers_harness` `1.3`, fixing the `InvalidInjectionException` / Neruina player-tick kick and server crash on logout.

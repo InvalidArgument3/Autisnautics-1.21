@@ -5,6 +5,7 @@ import com.kompot.adventurersharness.ranged.RangedWeapon;
 import com.kompot.adventurersharness.ranged.Shot;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.BulletContainerItem;
+import io.redspace.irons_artifice.item.FireDelayState;
 import io.redspace.irons_artifice.item.FireOutcome;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
@@ -41,8 +42,12 @@ public final class IronsArtificeGuns implements RangedWeapon {
     }
 
     @Override
-    public int rounds(ItemStack weapon) {
-        return weapon.getItem() instanceof GunItem gun ? gun.magazineCapacity() : 0;
+    public int rounds(ItemStack ammo) {
+        if (ammo.isEmpty()) return 0;
+        if (ammo.getItem() instanceof BulletContainerItem) {
+            return BulletContainerItem.count(ammo);
+        }
+        return ammo.is(AMMO_TAG) ? ammo.getCount() : 0;
     }
 
     @Override
@@ -88,6 +93,8 @@ public final class IronsArtificeGuns implements RangedWeapon {
 
         FakePlayer fake = ArmShooters.pose(shot);
         ArmShooters.hold(fake, shot.weapon);
+        // FakePlayer does not tick, so Iron's Artifice's FIRE_DELAY attachment would otherwise stay active forever after shot 1.
+        FireDelayState.clear(fake);
         FireOutcome outcome = GunplayManager.tryFire(fake, shot.direction());
         shot.weapon = fake.getMainHandItem();
 
