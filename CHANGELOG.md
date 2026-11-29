@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.93]
+- **Updated `walkerswimfix` to `1.3.0` (`walkerswimfix-1.3.0.jar`, `companion-mods/walker-swim-fix/`):**
+  - **Pilot-triggered portal traversal (`IPShipPortalTraversalImplMixin`):** When a pilot controlling an **OctoLegs** helm or **Let it Walk!** walker crosses an Immersive Portals dimensional boundary while the machine overlaps the portal, the machine transitions immediately with the pilot instead of waiting for its bounding-box center to cross.
+  - **Preserved OctoLegs pilot state (`LegControlsBlockEntityMixin`):** Saves and restores the active `driver` UUID across sub-level dimension serialization (when the pilot is online) so you stay in control after the transition without re-taking the helm.
+
 ## [0.1.92]
 - **Fixed Iron's Arms & Artifice continuous firing & reloading in `adventurers_harness_portals` `1.2.0`:**
   - Cleared `FireDelayState.clear(fake)` before `GunplayManager.tryFire` in `IronsArtificeGuns` because `ArmShooters.pose(shot)`'s `FakePlayer` never ticks, which left Iron's Artifice's `FIRE_DELAY` attachment active forever after the first shot (`FIRE_DELAY_ACTIVE`), preventing subsequent shots and magazine reloads.
