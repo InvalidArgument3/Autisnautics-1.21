@@ -8,7 +8,8 @@
     "WalkerSwimMixin",
     "WalkerControlPayloadMixin",
     "IPShipJointsMixin",
-    "LegControlsBlockEntityMixin"
+    "LegControlsBlockEntityMixin",
+    "IPShipPortalTraversalImplMixin"
   ],
   "injectors": {
     "defaultRequire": 1

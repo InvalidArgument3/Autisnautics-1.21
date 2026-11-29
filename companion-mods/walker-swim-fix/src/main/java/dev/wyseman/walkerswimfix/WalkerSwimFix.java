@@ -79,6 +79,22 @@ public class WalkerSwimFix {
         }
     }
 
+    public static UUID getActivePilot(WalkerCoreBlockEntity core) {
+        if (core == null || core.isRemoved() || core.getLevel() == null) {
+            return null;
+        }
+        if (core.getLevel().getGameTime() - core.lastInputTime > 40L) {
+            return null;
+        }
+        for (Map.Entry<UUID, WeakReference<WalkerCoreBlockEntity>> entry : ACTIVE_WALKERS.entrySet()) {
+            WalkerCoreBlockEntity tracked = entry.getValue().get();
+            if (tracked == core) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
     public static void recordSubLevel(WalkerCoreBlockEntity core, ServerSubLevel sub) {
         if (core != null && sub != null) {
             synchronized (SUBLEVELS) {

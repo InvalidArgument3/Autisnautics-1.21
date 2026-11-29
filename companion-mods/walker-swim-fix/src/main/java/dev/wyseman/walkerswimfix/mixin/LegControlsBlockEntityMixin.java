@@ -3,21 +3,35 @@ package dev.wyseman.walkerswimfix.mixin;
 import dev.autisnautics.octolegs.config.OctoLegsConfig;
 import dev.autisnautics.octolegs.content.controls.LegControlsBlockEntity;
 import dev.wyseman.walkerswimfix.CrossPortalHelper;
+import dev.wyseman.walkerswimfix.OctoPilotAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Mixin(value = LegControlsBlockEntity.class, remap = false)
-public abstract class LegControlsBlockEntityMixin {
+public abstract class LegControlsBlockEntityMixin implements OctoPilotAccess {
+    @Unique
+    private static final String DRIVER_NBT_KEY = "walkerswimfix:driver";
+
+    @Shadow
+    private static Map<UUID, LegControlsBlockEntity> DRIVERS;
+
     @Shadow
     private UUID driver;
+
+    @Shadow
+    private long lastInput;
 
     @Shadow
     private boolean onShip;
@@ -36,6 +50,42 @@ public abstract class LegControlsBlockEntityMixin {
 
     @Shadow
     private double helmZ;
+
+    @Override
+    public UUID walkerswimfix$getDriver() {
+        return this.driver;
+    }
+
+    @Inject(method = "write", at = @At("TAIL"))
+    private void walkerswimfix$saveDriver(
+        CompoundTag tag,
+        HolderLookup.Provider registries,
+        boolean clientPacket,
+        CallbackInfo ci
+    ) {
+        if (!clientPacket && this.driver != null) {
+            tag.putUUID(DRIVER_NBT_KEY, this.driver);
+        }
+    }
+
+    @Inject(method = "read", at = @At("TAIL"))
+    private void walkerswimfix$loadDriver(
+        CompoundTag tag,
+        HolderLookup.Provider registries,
+        boolean clientPacket,
+        CallbackInfo ci
+    ) {
+        if (clientPacket || !tag.hasUUID(DRIVER_NBT_KEY)) {
+            return;
+        }
+        UUID saved = tag.getUUID(DRIVER_NBT_KEY);
+        LegControlsBlockEntity self = (LegControlsBlockEntity) (Object) this;
+        if (self.getLevel() instanceof ServerLevel sl && sl.getServer().getPlayerList().getPlayer(saved) != null) {
+            this.driver = saved;
+            this.lastInput = sl.getGameTime();
+            DRIVERS.put(saved, self);
+        }
+    }
 
     @Inject(method = "checkPilot", at = @At("HEAD"), cancellable = true)
     private void walkerswimfix$keepCrossPortalPilot(CallbackInfo ci) {
