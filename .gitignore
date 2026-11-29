@@ -62,6 +62,11 @@ build/
 # Agent / dev jar extracts (not part of the pack)
 /kubejs/.tmp_*/
 
+# Deployed updater runtime state. The jar is built into .pakku/client-overrides/autis
+# and copied here by the pack install; the rest is updater scratch.
+/autis/
+/.autis/
+
 # Client configs (with exceptions below)
 /config/**/*client.*
 
