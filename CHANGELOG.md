@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.95]
+- **Updated `walkerswimfix` to `1.3.2` (`walkerswimfix-1.3.2.jar`, `companion-mods/walker-swim-fix/`):**
+  - **Jointed group handoff in `IPStraddleControllerMixin`:** When an active **OctoLegs** or **Let it Walk!** pilot crosses a portal, `walkerswimfix` now queues `IPStraddleController$Handoff` for the entire `crossingGroup` (the piloted sub-level plus all jointed partner sub-levels) instead of only the piloted sub-level. This prevents `IPStraddleController.handOffAll` from holding back the piloted ship (`waiting for the N other ship(s) tied to it`) until attached/jointed sub-ships drift across on their own.
+
 ## [0.1.94]
 - **Updated `walkerswimfix` to `1.3.1` (`walkerswimfix-1.3.1.jar`, `companion-mods/walker-swim-fix/`):**
   - **IPStraddle pilot-triggered handoff (`IPStraddleControllerMixin`):** Hooks `IPStraddleController.considerShip` (active when `/ip_aeronautics straddle` is on) so that when an active **OctoLegs** or **Let it Walk!** pilot crosses into the portal's destination dimension, the machine immediately queues a handoff with the pilot instead of waiting for the ship's center to cross, with a 40-tick bounce-back cooldown.

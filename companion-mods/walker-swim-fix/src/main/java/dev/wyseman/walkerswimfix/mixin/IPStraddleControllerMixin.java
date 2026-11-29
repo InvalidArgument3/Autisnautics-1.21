@@ -2,10 +2,13 @@ package dev.wyseman.walkerswimfix.mixin;
 
 import com.mojang.logging.LogUtils;
 import dev.letitwalk.content.WalkerCoreBlockEntity;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import dev.wyseman.walkerswimfix.OctoPilotAccess;
 import dev.wyseman.walkerswimfix.WalkerSwimFix;
@@ -25,6 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import qouteall.imm_ptl.core.portal.Portal;
 
 import java.lang.reflect.Constructor;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -55,6 +59,11 @@ public abstract class IPStraddleControllerMixin {
 
     @Shadow
     private static String refusalReason(ServerSubLevel ship, ServerLevel level, Portal portal, long tick) {
+        throw new AssertionError();
+    }
+
+    @Shadow
+    private static Set<UUID> crossingGroup(ServerLevel level, ServerSubLevel ship, boolean[] hasJoints) {
         throw new AssertionError();
     }
 
@@ -103,16 +112,52 @@ public abstract class IPStraddleControllerMixin {
             if (refusalReason(ship, level, portal, tick) != null) {
                 continue;
             }
-            Object handoff = walkerswimfix$newHandoff(ship, level, portal);
-            if (handoff != null) {
-                handoffs.add(handoff);
-                walkerswimfix$LAST_HANDOFF.put(shipId, tick);
+            Set<UUID> groupIds = crossingGroup(level, ship, new boolean[1]);
+            List<ServerSubLevel> groupShips = new ArrayList<>();
+            groupShips.add(ship);
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+            boolean groupBlocked = false;
+            if (container != null && groupIds.size() > 1) {
+                for (UUID memberId : groupIds) {
+                    if (memberId.equals(shipId)) {
+                        continue;
+                    }
+                    SubLevel memberSub = container.getSubLevel(memberId);
+                    if (!(memberSub instanceof ServerSubLevel memberServerSub) || memberServerSub.isRemoved()) {
+                        continue;
+                    }
+                    if (refusalReason(memberServerSub, level, portal, tick) != null) {
+                        groupBlocked = true;
+                        break;
+                    }
+                    groupShips.add(memberServerSub);
+                }
+            }
+            if (groupBlocked) {
+                continue;
+            }
+
+            List<Object> queued = new ArrayList<>(groupShips.size());
+            for (ServerSubLevel member : groupShips) {
+                Object handoff = walkerswimfix$newHandoff(member, level, portal);
+                if (handoff == null) {
+                    queued.clear();
+                    break;
+                }
+                queued.add(handoff);
+            }
+            if (!queued.isEmpty()) {
+                handoffs.addAll(queued);
+                for (ServerSubLevel member : groupShips) {
+                    walkerswimfix$LAST_HANDOFF.put(member.getUniqueId(), tick);
+                }
                 walkerswimfix$LOGGER.info(
-                    "[walkerswimfix] Pilot {} crossed {} -> {}; triggering immediate IPStraddle handoff for ship {}",
+                    "[walkerswimfix] Pilot {} crossed {} -> {}; triggering immediate IPStraddle handoff for ship {} (group size {})",
                     pilot.getScoreboardName(),
                     level.dimension().location(),
                     pilot.level().dimension().location(),
-                    shipId
+                    shipId,
+                    groupShips.size()
                 );
                 ci.cancel();
                 return;
