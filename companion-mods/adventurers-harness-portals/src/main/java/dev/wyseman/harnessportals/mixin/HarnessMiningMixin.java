@@ -51,7 +51,7 @@ public abstract class HarnessMiningMixin {
     }
 
     @Inject(method = "add", at = @At("RETURN"))
-    private static void harnessPortals$bindJobContext(ServerPlayer player, HarnessServer.Session session, List<BlockPos> blocks, int[] outline, boolean build, CallbackInfo ci) {
+    private static void harnessPortals$bindJobContext(ServerPlayer player, HarnessServer.Session session, List<BlockPos> blocks, int[] outline, boolean build, boolean extra, CallbackInfo ci) {
         if (session.job != null) {
             PortalTargetPayload.PortalContext ctx = PortalTargetPayload.PENDING_BY_PLAYER.get(player.getUUID());
             if (ctx != null) {

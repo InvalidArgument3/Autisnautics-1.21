@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.91]
+- **Fixed `HarnessMiningMixin` in `adventurers_harness_portals` `1.2.0` (`adventurersharnessportals-1.2.0.jar`):**
+  - Updated `HarnessMiningMixin.harnessPortals$bindJobContext` descriptor to match `HarnessMining.add(ServerPlayer, Session, List<BlockPos>, int[], boolean, boolean)` in `adventurers_harness` `1.3`, fixing the `InvalidInjectionException` / Neruina player-tick kick and server crash on logout.
+
 ## [0.1.90]
 - **Added `LittleTiles` (`v1.6.0-pre242`) & updated `CreativeCore` (`v2.13.56`), plus `littletilescompat` `1.0.0` (`littletilescompat-1.0.0.jar`, `companion-mods/littletiles-compat/`):**
   - Added `LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar` and updated `CreativeCore` (`2.13.54` → `2.13.56`) in `pakku-lock.json` (which includes built-in Sable assembly, mass, and sublevel rendering support shared by Sable, Let it Walk!, and Create Aeronautics).
