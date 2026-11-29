@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.94]
+- **Updated `walkerswimfix` to `1.3.1` (`walkerswimfix-1.3.1.jar`, `companion-mods/walker-swim-fix/`):**
+  - **IPStraddle pilot-triggered handoff (`IPStraddleControllerMixin`):** Hooks `IPStraddleController.considerShip` (active when `/ip_aeronautics straddle` is on) so that when an active **OctoLegs** or **Let it Walk!** pilot crosses into the portal's destination dimension, the machine immediately queues a handoff with the pilot instead of waiting for the ship's center to cross, with a 40-tick bounce-back cooldown.
+  - **Fixed OctoLegs `driver` restoration across dimension reload (`LegControlsBlockEntityMixin`):** Defers restoring `walkerswimfix:driver` until `tick()` / `sable$tick()` when `getLevel()` is non-null, fixing `self.getLevel()` being `null` during `BlockEntity.read()` when `IPSableBridge` reloads a sub-level into the destination dimension.
+
 ## [0.1.93]
 - **Updated `walkerswimfix` to `1.3.0` (`walkerswimfix-1.3.0.jar`, `companion-mods/walker-swim-fix/`):**
   - **Pilot-triggered portal traversal (`IPShipPortalTraversalImplMixin`):** When a pilot controlling an **OctoLegs** helm or **Let it Walk!** walker crosses an Immersive Portals dimensional boundary while the machine overlaps the portal, the machine transitions immediately with the pilot instead of waiting for its bounding-box center to cross.

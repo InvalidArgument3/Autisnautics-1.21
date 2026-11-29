@@ -24,6 +24,9 @@ public abstract class LegControlsBlockEntityMixin implements OctoPilotAccess {
     @Unique
     private static final String DRIVER_NBT_KEY = "walkerswimfix:driver";
 
+    @Unique
+    private UUID walkerswimfix$pendingDriver;
+
     @Shadow
     private static Map<UUID, LegControlsBlockEntity> DRIVERS;
 
@@ -79,11 +82,34 @@ public abstract class LegControlsBlockEntityMixin implements OctoPilotAccess {
             return;
         }
         UUID saved = tag.getUUID(DRIVER_NBT_KEY);
+        this.walkerswimfix$pendingDriver = saved;
+        this.walkerswimfix$applyPendingDriver();
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void walkerswimfix$onTick(CallbackInfo ci) {
+        this.walkerswimfix$applyPendingDriver();
+    }
+
+    @Inject(method = "sable$tick", at = @At("HEAD"))
+    private void walkerswimfix$onSableTick(dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel, CallbackInfo ci) {
+        this.walkerswimfix$applyPendingDriver();
+    }
+
+    @Unique
+    private void walkerswimfix$applyPendingDriver() {
+        UUID saved = this.walkerswimfix$pendingDriver;
+        if (saved == null) {
+            return;
+        }
         LegControlsBlockEntity self = (LegControlsBlockEntity) (Object) this;
-        if (self.getLevel() instanceof ServerLevel sl && sl.getServer().getPlayerList().getPlayer(saved) != null) {
-            this.driver = saved;
-            this.lastInput = sl.getGameTime();
-            DRIVERS.put(saved, self);
+        if (self.getLevel() instanceof ServerLevel sl) {
+            this.walkerswimfix$pendingDriver = null;
+            if (sl.getServer().getPlayerList().getPlayer(saved) != null) {
+                this.driver = saved;
+                this.lastInput = sl.getGameTime();
+                DRIVERS.put(saved, self);
+            }
         }
     }
 
