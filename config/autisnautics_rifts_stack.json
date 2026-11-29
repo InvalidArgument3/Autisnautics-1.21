@@ -46,7 +46,7 @@
     "boundary": "1_2",
     "neighborName": "Dimension of Caves",
     "lo": -64,
-    "hi": 36,
+    "hi": 46,
     "anchorY": -64,
     "sentinel": -2006.0,
     "fill": "WATER",

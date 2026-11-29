@@ -81,7 +81,7 @@ public final class RiftBoundary {
             null
         ),
         "oceanworld:deepsea", new DimensionFaces(
-            new Face("1_2", true, -64, 36, -64, -2006.0, 0L, -64, 36, FillType.WATER, NO_FLUID_CAP, false, false, false, "Dimension of Caves"),
+            new Face("1_2", true, -64, 46, -64, -2006.0, 0L, -64, 46, FillType.WATER, NO_FLUID_CAP, false, false, false, "Dimension of Caves"),
             new Face("0_1", false, 275, 320, 299, -2005.0, 0L, 275, 320, FillType.WATER, NO_FLUID_CAP, false, true, false, "Overworld Skylands")
         ),
         "dimension_of_caves:cave", new DimensionFaces(

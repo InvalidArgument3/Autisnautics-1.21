@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.96]
+- **Increased `oceanworld:deepsea` floor rift carve height by 10 blocks (`hi: 36` -> `hi: 46`):**
+  - Updated `config/autisnautics_rifts_stack.json` and `autisnauticsrifts` (`1.4.4` -> `1.4.5`, `RiftBoundary.java`) so the Deepsea floor rift (`1_2` boundary to Dimension of Caves) now carves from `y = -64` up to `y = 46`.
+
 ## [0.1.95]
 - **Updated `walkerswimfix` to `1.3.2` (`walkerswimfix-1.3.2.jar`, `companion-mods/walker-swim-fix/`):**
   - **Jointed group handoff in `IPStraddleControllerMixin`:** When an active **OctoLegs** or **Let it Walk!** pilot crosses a portal, `walkerswimfix` now queues `IPStraddleController$Handoff` for the entire `crossingGroup` (the piloted sub-level plus all jointed partner sub-levels) instead of only the piloted sub-level. This prevents `IPStraddleController.handOffAll` from holding back the piloted ship (`waiting for the N other ship(s) tied to it`) until attached/jointed sub-ships drift across on their own.
