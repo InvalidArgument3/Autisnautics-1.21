@@ -220,7 +220,6 @@ public class GuiPractitionersPouch extends AbstractContainerScreen<ContainerPrac
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int xPos = this.leftPos + this.imageWidth / 2;
         int yPos = this.topPos + this.imageHeight - 45;
         GuiRenderUtils.renderStandardPlayerInventory(pGuiGraphics, xPos, yPos);

@@ -18,7 +18,6 @@ public class GuiBookshelf extends AbstractContainerScreen<ContainerBookshelf> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         pGuiGraphics.blit(this.texture(), i, j, 0, 0, this.imageWidth, this.imageHeight);

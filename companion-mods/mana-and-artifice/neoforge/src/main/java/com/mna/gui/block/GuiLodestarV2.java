@@ -407,7 +407,6 @@ public class GuiLodestarV2 extends GuiJEIDisable<ContainerLodestar> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTick, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         pGuiGraphics.blit(this.getMainTexture(), this.leftPos - 45, this.topPos - 45, 166, 166, 90, 90);
         pGuiGraphics.blit(this.getMainTexture(), this.leftPos + 211, this.topPos + 121, 166, 166, 90, 90);
@@ -488,7 +487,8 @@ public class GuiLodestarV2 extends GuiJEIDisable<ContainerLodestar> {
         pGuiGraphics.disableScissor();
     }
 
-    public void renderWidget(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
+    @Override
+    public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
         this.currentTooltip = null;
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);
         if (this.currentTooltip != null) {

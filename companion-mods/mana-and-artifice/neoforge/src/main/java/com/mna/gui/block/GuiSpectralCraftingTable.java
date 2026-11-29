@@ -45,7 +45,6 @@ public class GuiSpectralCraftingTable extends AbstractContainerScreen<ContainerS
     }
 
     public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         if (this.recipeBookGui.isVisible() && this.widthTooNarrow) {
             this.renderBg(pGuiGraphics, partialTicks, mouseX, mouseY);
             this.recipeBookGui.render(pGuiGraphics, mouseX, mouseY, partialTicks);
@@ -60,7 +59,6 @@ public class GuiSpectralCraftingTable extends AbstractContainerScreen<ContainerS
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int x, int y) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         int i = this.leftPos;
         int j = (this.height - this.imageHeight) / 2;

@@ -50,7 +50,6 @@ public class GuiSeerStone extends AbstractContainerScreen<ContainerSeerStone> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem._setShaderTexture(0, this.texture());
         int i = (this.width - this.imageWidth) / 2;

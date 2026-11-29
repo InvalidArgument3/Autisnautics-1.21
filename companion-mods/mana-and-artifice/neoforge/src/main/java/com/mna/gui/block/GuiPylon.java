@@ -69,7 +69,6 @@ public class GuiPylon extends AbstractContainerScreen<ContainerPylon> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         pGuiGraphics.blit(GuiTextures.WizardLab.PYLON, i, j, 0, 0, this.imageWidth, this.imageHeight);

@@ -161,7 +161,6 @@ public class GuiSpellNaming extends GuiJEIDisable<ContainerSpellName> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         int bannerWidth = 246;

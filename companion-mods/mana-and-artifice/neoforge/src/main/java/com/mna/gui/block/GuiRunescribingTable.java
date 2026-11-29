@@ -155,7 +155,8 @@ public class GuiRunescribingTable extends AbstractContainerScreen<ContainerRunes
         }
     }
 
-    public void renderWidget(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
+    @Override
+    public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(pGuiGraphics, mouseX, mouseY);
         boolean requiredItems = ((ContainerRunescribingTable)this.menu).hasRequiredItems();
@@ -245,7 +246,6 @@ public class GuiRunescribingTable extends AbstractContainerScreen<ContainerRunes
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.WizardLab.RUNESCRIBING_TABLE, i, j, 0, 0, 198, 238);

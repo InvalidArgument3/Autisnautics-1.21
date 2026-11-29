@@ -190,7 +190,6 @@ public class GuiCantrips extends AbstractContainerScreen<ContainerCantrips> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         MutableObject<ICantrip> tt = new MutableObject(null);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         int topLeftCornerX = (this.width - this.imageWidth) / 2;

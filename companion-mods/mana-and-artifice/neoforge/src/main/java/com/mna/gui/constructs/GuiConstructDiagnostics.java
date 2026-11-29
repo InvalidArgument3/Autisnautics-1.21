@@ -76,7 +76,6 @@ public class GuiConstructDiagnostics extends Screen {
         this.hoveredSlot = -1;
         this.curMouseX = mouseX;
         this.curMouseY = mouseY;
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int cX = this.minecraft.screen.width / 2 - 128;
         int cY = this.minecraft.screen.height / 2 - 128;
         pGuiGraphics.blit(GuiTextures.Entities.CONSTRUCT_DIAGNOSTICS, cX, cY, 0, 0, 256, 215);

@@ -1,0 +1,308 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "primer_mna"
+	group: "61A0000000000001"
+	icon: {
+		id: "mna:guide_book"
+	}
+	id: "6522000000000000"
+	images: [ ]
+	order_index: 27
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				id: "mna:guide_book"
+			}
+			id: "6522000000000001"
+			rewards: [
+				{
+					id: "6522000000000201"
+					item: {
+						count: 1
+						id: "mna:guide_book"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000301"
+					type: "xp"
+					xp: 20
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [{
+				id: "6522000000000101"
+				type: "checkmark"
+			}]
+			x: -4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6522000000000001"]
+			id: "6522000000000002"
+			rewards: [
+				{
+					count: 4
+					id: "6522000000000202"
+					item: {
+						count: 1
+						id: "mna:vinteum_dust"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000302"
+					type: "xp"
+					xp: 20
+				}
+			]
+			tasks: [{
+				id: "6522000000000102"
+				item: { count: 1, id: "mna:vinteum_dust" }
+				type: "item"
+			}]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6522000000000002"]
+			id: "6522000000000003"
+			rewards: [
+				{
+					count: 2
+					id: "6522000000000203"
+					item: {
+						count: 1
+						id: "mna:vinteum_ingot"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000303"
+					type: "xp"
+					xp: 25
+				}
+			]
+			tasks: [{
+				id: "6522000000000103"
+				item: { count: 1, id: "mna:manaweaver_wand" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["6522000000000002"]
+			id: "6522000000000004"
+			rewards: [
+				{
+					count: 2
+					id: "6522000000000204"
+					item: {
+						count: 1
+						id: "mna:chimerite_gem"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000304"
+					type: "xp"
+					xp: 25
+				}
+			]
+			tasks: [{
+				id: "6522000000000104"
+				item: { count: 1, id: "mna:occulus" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["6522000000000003"]
+			id: "6522000000000005"
+			rewards: [
+				{
+					count: 4
+					id: "6522000000000205"
+					item: {
+						count: 1
+						id: "mna:stone_rune_blank"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000305"
+					type: "xp"
+					xp: 30
+				}
+			]
+			tasks: [{
+				id: "6522000000000105"
+				item: { count: 1, id: "mna:manaweaving_altar" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["6522000000000004"]
+			id: "6522000000000006"
+			rewards: [
+				{
+					count: 4
+					id: "6522000000000206"
+					item: {
+						count: 1
+						id: "mna:vinteum_dust"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000306"
+					type: "xp"
+					xp: 30
+				}
+			]
+			tasks: [{
+				id: "6522000000000106"
+				item: { count: 1, id: "mna:wizard_chalk" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["6522000000000005"]
+			id: "6522000000000007"
+			rewards: [
+				{
+					count: 2
+					id: "6522000000000207"
+					item: {
+						count: 1
+						id: "mna:vinteum_coated_iron"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000307"
+					type: "xp"
+					xp: 35
+				}
+			]
+			tasks: [{
+				id: "6522000000000107"
+				item: { count: 1, id: "mna:inscription_table" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["6522000000000005"]
+			id: "6522000000000008"
+			rewards: [
+				{
+					count: 4
+					id: "6522000000000208"
+					item: {
+						count: 1
+						id: "mna:superheated_vinteum_ingot"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000308"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					id: "6522000000000108"
+					item: { count: 1, id: "mna:runescribing_table" }
+					type: "item"
+				}
+				{
+					id: "6522000000000109"
+					item: { count: 1, id: "mna:runeforge" }
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6522000000000007"]
+			id: "6522000000000009"
+			rewards: [
+				{
+					count: 2
+					id: "6522000000000209"
+					item: {
+						count: 1
+						id: "mna:purified_vinteum_dust"
+					}
+					type: "item"
+				}
+				{
+					id: "6522000000000309"
+					type: "xp"
+					xp: 45
+				}
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [{
+				id: "652200000000010A"
+				item: { count: 1, id: "mna:grimoire" }
+				type: "item"
+			}]
+			x: 6.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"6522000000000006"
+				"6522000000000008"
+			]
+			id: "652200000000000A"
+			rewards: [
+				{
+					count: 4
+					id: "652200000000020A"
+					item: {
+						count: 1
+						id: "mna:purified_vinteum_dust"
+					}
+					type: "item"
+				}
+				{
+					id: "652200000000030A"
+					type: "xp"
+					xp: 60
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "652200000000010B"
+					item: { count: 1, id: "mna:construct_workbench" }
+					type: "item"
+				}
+				{
+					id: "652200000000010C"
+					item: { count: 1, id: "mna:eldrin_altar" }
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 1.5d
+		}
+	]
+}

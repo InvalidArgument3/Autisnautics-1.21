@@ -30,7 +30,6 @@ public class GuiEldrinFume extends SimpleWizardLabDeskGui<ContainerEldrinFume> {
 
     @Override
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         if (ManaAndArtifice.instance.proxy.getGameTicks() % 20L == 0L) {
             ClientMessageDispatcher.sendRequestWellspringNetworkSyncMessage(false);
         }

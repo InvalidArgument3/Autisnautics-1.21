@@ -5133,4 +5133,60 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6521000000000007.title: "Netherite Monstrosity — Infernal Cross (Soul Black Smith)"
 	quest.6521000000000008.title: "Ignis — The Nether (Burning Arena)"
 	quest.6521000000000009.title: "Scylla — The End (Acropolis)"
+
+	chapter.6522000000000000.title: "Mana and Artifice"
+	chapter.6522000000000000.chapter_subtitle: [
+		"Vinteum, manaweaving, rituals, and constructs"
+	]
+	quest.6522000000000001.title: "Codex Arcana"
+	quest.6522000000000001.quest_subtitle: "Open the book to awaken your magic"
+	quest.6522000000000001.quest_desc: [
+		"Mana and Artifice is a tier-based magic mod built around manaweaving, custom spellcrafting, rituals, modular constructs, and four playable factions."
+		"Claim and open the Codex Arcana to unlock Tier 1 progression."
+	]
+	quest.6522000000000002.title: "Vinteum Dust"
+	quest.6522000000000002.quest_subtitle: "Mine Vinteum Ore in the Overworld"
+	quest.6522000000000002.quest_desc: [
+		"Vinteum Ore spawns underground in the Overworld. Smelt it into Vinteum Dust, the core reagent for early tools, inks, and alloys."
+	]
+	quest.6522000000000003.title: "Manaweaver's Wand"
+	quest.6522000000000003.quest_subtitle: "Draw manaweave patterns in the air"
+	quest.6522000000000003.quest_desc: [
+		"Hold right-click with a Manaweaver's Wand to trace geometric patterns in the air. Drawn patterns fuel Manaweaving Altars and trigger cantrips."
+	]
+	quest.6522000000000004.title: "The Occulus"
+	quest.6522000000000004.quest_subtitle: "Track tiers, rote spells, and factions"
+	quest.6522000000000004.quest_desc: [
+		"Place and right-click an Occulus to inspect your current tier checklist, rote mastery, and faction standing."
+	]
+	quest.6522000000000005.title: "Manaweaving Altar"
+	quest.6522000000000005.quest_subtitle: "Craft with drawn manaweave patterns"
+	quest.6522000000000005.quest_desc: [
+		"Place ingredients on the Manaweaving Altar, then draw the required manaweave patterns nearby with your wand to complete the craft."
+	]
+	quest.6522000000000006.title: "Wizard's Chalk & Rituals"
+	quest.6522000000000006.quest_subtitle: "Draw ritual circles to advance tiers"
+	quest.6522000000000006.quest_desc: [
+		"Use Wizard's Chalk to scribe ritual runes on the ground. Rituals advance you through Tiers 2-5, bind you to a faction, and summon faction bosses."
+	]
+	quest.6522000000000007.title: "Inscription Table"
+	quest.6522000000000007.quest_subtitle: "Design custom spells"
+	quest.6522000000000007.quest_desc: [
+		"Combine Shapes, Components, and Modifiers on Vellum at the Inscription Table, then craft the resulting Spell Recipe at a Manaweaving Altar."
+	]
+	quest.6522000000000008.title: "Runescribing & Runeforging"
+	quest.6522000000000008.quest_subtitle: "Carve clay patterns and forge runes"
+	quest.6522000000000008.quest_desc: [
+		"Chisel rune patterns on the Runescribing Table, heat Vinteum Ingots in the Runeforge, and hammer them into finished runes on a Runic Anvil."
+	]
+	quest.6522000000000009.title: "Grimoire"
+	quest.6522000000000009.quest_subtitle: "Carry and cast multiple spells"
+	quest.6522000000000009.quest_desc: [
+		"A Grimoire holds multiple custom spells and lets you swap between them on the fly as you build rote mastery."
+	]
+	quest.652200000000000A.title: "Constructs & Eldrin Power"
+	quest.652200000000000A.quest_subtitle: "Build modular golems and tap Wellsprings"
+	quest.652200000000000A.quest_desc: [
+		"Assemble modular magical Constructs at the Construct Workbench to automate tasks, and build an Eldrin Altar fed by Eldrin Wellsprings for Tier 3-5 crafting."
+	]
 }

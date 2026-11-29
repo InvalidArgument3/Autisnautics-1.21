@@ -966,7 +966,8 @@ public class GuiGuideBook extends GuiJEIDisable<ContainerGuideBook> {
         super.onClose();
     }
 
-    public void renderWidget(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTick) {
+    @Override
+    public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTick) {
         currentTooltip.clear();
         super.render(pGuiGraphics, mouseX, mouseY, partialTick);
         if (this.isSearching) {
@@ -981,7 +982,6 @@ public class GuiGuideBook extends GuiJEIDisable<ContainerGuideBook> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.Items.GUIDE_BOOK, i, j, 0, 0, this.imageWidth, this.imageHeight);

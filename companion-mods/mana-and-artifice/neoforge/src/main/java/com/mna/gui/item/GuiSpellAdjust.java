@@ -331,7 +331,6 @@ public class GuiSpellAdjust extends GuiJEIDisable<ContainerSpellAdjustments> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.Items.SPELL_VALUES, i, j, 0.0F, 145.0F, 247, 30, this.imageWidth, this.imageHeight);

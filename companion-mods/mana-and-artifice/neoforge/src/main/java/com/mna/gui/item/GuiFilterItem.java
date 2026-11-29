@@ -35,13 +35,13 @@ public class GuiFilterItem extends AbstractContainerScreen<ContainerFilterItem> 
         );
     }
 
-    public void renderWidget(GuiGraphics pGuiGraphics, int mouse_x, int mouse_y, float partialTick) {
+    @Override
+    public void render(GuiGraphics pGuiGraphics, int mouse_x, int mouse_y, float partialTick) {
         super.render(pGuiGraphics, mouse_x, mouse_y, partialTick);
         this.renderTooltip(pGuiGraphics, mouse_x, mouse_y);
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouse_x, int mouse_y) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int xPos = this.leftPos;
         int yPos = this.topPos;
         GuiRenderUtils.renderStandardPlayerInventory(pGuiGraphics, xPos + this.imageWidth / 2, yPos + this.imageHeight - 45);

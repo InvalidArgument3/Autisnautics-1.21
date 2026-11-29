@@ -611,7 +611,6 @@ public class GuiInscriptionTable extends SearchableGui<ContainerInscriptionTable
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.WizardLab.INSCRIPTION_TABLE, i, j, 0, 0, this.imageWidth, this.imageHeight);

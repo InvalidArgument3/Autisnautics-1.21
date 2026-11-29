@@ -348,7 +348,6 @@ public class GuiOcculus extends GuiJEIDisable<ContainerOcculus> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTick, int pMouseX, int pMouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         if (this.progression == null
@@ -530,7 +529,8 @@ public class GuiOcculus extends GuiJEIDisable<ContainerOcculus> {
         }
     }
 
-    public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    @Override
+    public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         this.currentTooltip.clear();
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         if (!this.currentTooltip.isEmpty()) {

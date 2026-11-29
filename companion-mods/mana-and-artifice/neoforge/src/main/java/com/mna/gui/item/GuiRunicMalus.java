@@ -22,7 +22,6 @@ public class GuiRunicMalus extends GuiBagBase<ContainerRunicMalus> {
 
     @Override
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos + this.imageWidth / 2 - 53;
         int j = this.topPos;
         pGuiGraphics.blit(this.texture(), i, j, 0, 0, 106, 114);

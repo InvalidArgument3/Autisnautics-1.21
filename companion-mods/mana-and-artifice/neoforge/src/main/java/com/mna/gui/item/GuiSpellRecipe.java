@@ -25,7 +25,6 @@ public class GuiSpellRecipe extends GuiJEIDisable<ContainerSpellRecipe> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.Items.SPELL_RECIPE, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);

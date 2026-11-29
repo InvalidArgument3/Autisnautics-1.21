@@ -813,7 +813,6 @@ public class GuiRoteBook extends SearchableGuiJeiDisable<ContainerRoteBook> {
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.Items.BOOK_OF_ROTE, i, j, 0, 0, this.imageWidth, this.imageHeight);

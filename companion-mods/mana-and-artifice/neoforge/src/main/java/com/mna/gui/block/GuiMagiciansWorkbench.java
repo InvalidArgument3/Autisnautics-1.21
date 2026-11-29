@@ -105,7 +105,6 @@ public class GuiMagiciansWorkbench extends AbstractContainerScreen<ContainerMagi
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float p_230450_2_, int p_230450_3_, int p_230450_4_) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int i = this.leftPos;
         int j = this.topPos;
         pGuiGraphics.blit(GuiTextures.WizardLab.MAGICIANS_WORKBENCH, i, j, 0, 0, this.imageWidth, this.imageHeight);
