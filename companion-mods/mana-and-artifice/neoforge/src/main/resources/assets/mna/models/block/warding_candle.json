@@ -1,0 +1,24 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "mna:block/artifice/warding_candle"
+  },
+  "children": {
+    "model": {
+      "loader": "neoforge:obj",
+      "automatic_culling": true,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/block/obj/warding_candle/wardingcandle.obj"      
+    }
+  },
+	"display": {		
+		"gui": {
+			"rotation": [29, 225, 0],
+			"scale": [0.8, 0.8, 0.8],
+			"transform": [2, 8, 0]
+		}
+	}
+}

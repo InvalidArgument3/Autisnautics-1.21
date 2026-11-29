@@ -1,0 +1,44 @@
+{
+	"parent": "neoforge:item/default",
+  	"loader": "neoforge:composite",
+  	"children": {
+    	"crystal": {
+      		"loader": "neoforge:obj",
+      		"automatic_culling": true,
+	  		"shade_quads": true,
+	  		"flip_v": true,
+	  		"emissive_ambient": false,
+      		"model": "mna:models/item/obj/staves/staff_hellfire.obj"
+    	}
+  	},
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, -10, 0]
+		},
+		"thirdperson_lefthand": {
+			"translation": [0, -10, 0]
+		},		
+		"firstperson_righthand": {
+			"translation": [4, -10, 0],
+			"rotation": [-25, 0, 0]
+		},
+		"firstperson_lefthand": {
+			"translation": [0, -10, 0],
+			"rotation": [-25, 0, 0]
+		},
+		"ground": {
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, 6, 0]
+		},
+		"gui": {
+			"rotation": [90, -45, 90],
+			"scale": [0.45, 0.45, 0.45],
+			"translation": [4, -4, 0]
+		},
+		"fixed": {
+			"rotation": [0, 0, 45],
+			"scale": [0.45, 0.45, 0.45],
+			"translation": [4, -4, 0]
+		}
+	}
+}

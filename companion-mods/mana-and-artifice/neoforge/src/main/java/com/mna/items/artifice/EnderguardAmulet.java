@@ -1,0 +1,26 @@
+package com.mna.items.artifice;
+
+
+import net.minecraft.world.item.Item;
+import com.mna.api.items.ChargeableItem;
+import com.mna.items.artifice.curio.IPreEnchantedItem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.level.Level;
+
+public class EnderguardAmulet extends ChargeableItem implements IPreEnchantedItem<EnderguardAmulet> {
+    public EnderguardAmulet(Properties properties, float maxMana) {
+        super(properties, maxMana);
+    }
+
+    @Override
+    protected boolean tickEffect(ItemStack stack, Player player, Level world, int slot, float mana, boolean selected) {
+        return false;
+    }
+
+    @Override
+    protected boolean tickCurio() {
+        return false;
+    }
+}

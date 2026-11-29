@@ -1,0 +1,213 @@
+package com.mna.api.blocks.tile;
+
+import com.mna.api.affinity.Affinity;
+import com.mna.api.blocks.PlayerOwnershipRecord;
+import com.mna.api.faction.IFaction;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.phys.Vec3;
+
+public interface IEldrinCapacitorTile extends ContainerData {
+    int DATA_SHARE_TEAM = 0;
+    int DATA_SHARE_FACTION = 1;
+    int DATA_SHARE_PUBLIC = 2;
+    int DATA_AFFINITY_AMOUNT_ARCANE = 3;
+    int DATA_AFFINITY_AMOUNT_ENDER = 4;
+    int DATA_AFFINITY_AMOUNT_FIRE = 5;
+    int DATA_AFFINITY_AMOUNT_WATER = 6;
+    int DATA_AFFINITY_AMOUNT_EARTH = 7;
+    int DATA_AFFINITY_AMOUNT_WIND = 8;
+    int DATA_CHARGE_RATE = 9;
+    int DATA_DISPERSAL_RADIUS = 10;
+    int DATA_DISPERSAL_RATE = 11;
+
+    List<Affinity> getAffinities();
+
+    default float getChargeRate() {
+        return 1.0F;
+    }
+
+    default float getRateLimit() {
+        return -1.0F;
+    }
+
+    @Deprecated(forRemoval = true)
+    default float getChargeRadius() {
+        return this.getDispersalRadius();
+    }
+
+    default float getDispersalRadius() {
+        return 16.0F;
+    }
+
+    float getCapacity(Affinity var1);
+
+    float getCharge(Affinity var1);
+
+    void setCharge(Affinity var1, float var2);
+
+    float charge(Affinity var1, float var2);
+
+    float consume(Affinity var1, float var2);
+
+    default boolean supplies(Affinity affinity) {
+        return this.getAffinities().contains(affinity);
+    }
+
+    @Deprecated
+    default boolean canSupply(Affinity affinity, Player crafter) {
+        return this.canSupply(affinity, PlayerOwnershipRecord.of(crafter));
+    }
+
+    default boolean canSupply(Affinity affinity, PlayerOwnershipRecord owner) {
+        if (affinity != Affinity.UNKNOWN && !this.supplies(affinity)) {
+            return false;
+        }
+
+        if (owner != null && this.getPlacedBy() != null) {
+            if (owner.getPlayerProfileID().equals(this.getPlacedBy())) {
+                return true;
+            }
+
+            if (this.shareWithTeam() && this.getPlacedByTeam() != null && owner.getTeam() != null && owner.getTeam().equals(this.getPlacedByTeam())) {
+                return true;
+            }
+
+            if (this.shareWithFaction()) {
+                IFaction crafterFaction = owner.getFaction();
+                IFaction placedByFaction = this.getPlacedByFaction();
+                if (crafterFaction != null && placedByFaction != null && crafterFaction.isAlliedTo(placedByFaction)) {
+                    return true;
+                }
+            }
+
+            return this.isPublic();
+        } else {
+            return false;
+        }
+    }
+
+    boolean isPublic();
+
+    boolean shareWithTeam();
+
+    boolean shareWithFaction();
+
+    void setPublic(boolean var1);
+
+    void setTeamShare(boolean var1);
+
+    void setFactionShare(boolean var1);
+
+    UUID getPlacedBy();
+
+    String getPlacedByPlayerName();
+
+    @Nullable
+    String getPlacedByTeam();
+
+    @Nullable
+    IFaction getPlacedByFaction();
+
+    void setPlacedBy(Player var1);
+
+    default float supply(PlayerOwnershipRecord requester, Vec3 destPos, Affinity affinity, float amount) {
+        return this.supply(requester, destPos, affinity, amount, false);
+    }
+
+    @Deprecated
+    default float supply(Player requester, Vec3 destPos, Affinity affinity, float amount) {
+        return this.supply(PlayerOwnershipRecord.of(requester), destPos, affinity, amount);
+    }
+
+    default float supply(PlayerOwnershipRecord requester, Vec3 destPos, Affinity affinity, float amount, boolean simulate) {
+        if (!this.canSupply(affinity, requester)) {
+            return 0.0F;
+        }
+
+        float rateLimit = this.getRateLimit();
+        if (rateLimit > 0.0F && amount > rateLimit) {
+            amount = rateLimit;
+        }
+
+        if (simulate) {
+            float current = this.getCharge(affinity);
+            return current < amount ? current : amount;
+        } else {
+            return this.consume(affinity, amount);
+        }
+    }
+
+    default float supply(Player requester, Vec3 destPos, Affinity affinity, float amount, boolean simulate) {
+        return this.supply(PlayerOwnershipRecord.of(requester), destPos, affinity, amount, simulate);
+    }
+
+    default int getCount() {
+        return 12;
+    }
+
+    default void set(int pIndex, int pValue) {
+        switch (pIndex) {
+            case 0:
+                this.setTeamShare(pValue == 1);
+                break;
+            case 1:
+                this.setFactionShare(pValue == 1);
+                break;
+            case 2:
+                this.setPublic(pValue == 1);
+                break;
+            case 3:
+                this.setCharge(Affinity.ARCANE, pValue / 100.0F);
+                break;
+            case 4:
+                this.setCharge(Affinity.ENDER, pValue / 100.0F);
+                break;
+            case 5:
+                this.setCharge(Affinity.FIRE, pValue / 100.0F);
+                break;
+            case 6:
+                this.setCharge(Affinity.WATER, pValue / 100.0F);
+                break;
+            case 7:
+                this.setCharge(Affinity.EARTH, pValue / 100.0F);
+                break;
+            case 8:
+                this.setCharge(Affinity.WIND, pValue / 100.0F);
+        }
+    }
+
+    default int get(int pIndex) {
+        switch (pIndex) {
+            case 0:
+                return this.shareWithTeam() ? 1 : 0;
+            case 1:
+                return this.shareWithFaction() ? 1 : 0;
+            case 2:
+                return this.isPublic() ? 1 : 0;
+            case 3:
+                return (int)(this.getCharge(Affinity.ARCANE) * 100.0F);
+            case 4:
+                return (int)(this.getCharge(Affinity.ENDER) * 100.0F);
+            case 5:
+                return (int)(this.getCharge(Affinity.FIRE) * 100.0F);
+            case 6:
+                return (int)(this.getCharge(Affinity.WATER) * 100.0F);
+            case 7:
+                return (int)(this.getCharge(Affinity.EARTH) * 100.0F);
+            case 8:
+                return (int)(this.getCharge(Affinity.WIND) * 100.0F);
+            case 9:
+                return (int)(this.getChargeRate() * 100.0F);
+            case 10:
+                return (int)(this.getDispersalRadius() * 100.0F);
+            case 11:
+                return (int)(this.getRateLimit() * 100.0F);
+            default:
+                return 0;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+  	"#c:netherracks",
+    "#c:nuggets/gold",
+    "#c:gems/quartz",
+    "minecraft:glowstone_dust"
+  ]
+}

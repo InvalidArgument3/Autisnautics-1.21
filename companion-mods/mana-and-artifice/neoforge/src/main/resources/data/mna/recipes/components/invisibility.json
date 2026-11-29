@@ -1,0 +1,19 @@
+{
+	"type": "mna:component",
+	"output": "mna:invisibility",
+	"tier": 3,
+	"items":
+	[
+		"minecraft:carrot",
+		"minecraft:spider_eye",
+		"c:glass_blocks",
+		"c:glass_blocks",
+		"mna:cerublossom",
+		"mna:vinteum_dust"
+	],
+	"patterns":
+	[
+		"mna:manaweave_patterns/circle",
+		"mna:manaweave_patterns/slash"	
+	]
+}

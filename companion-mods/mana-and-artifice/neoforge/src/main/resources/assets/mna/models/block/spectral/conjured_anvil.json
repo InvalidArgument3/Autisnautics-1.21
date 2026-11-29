@@ -1,0 +1,19 @@
+{
+"render_type": "minecraft:translucent",
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "mna:block/material/spectral/conjures"
+  },
+  "children": {
+    "ash": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/spectral/conjured_anvil.obj",
+      "render_type": "minecraft:translucent"
+    }
+  }  
+}

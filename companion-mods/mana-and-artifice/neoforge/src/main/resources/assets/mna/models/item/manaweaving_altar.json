@@ -1,0 +1,50 @@
+{
+	"parent": "neoforge:item/default",
+	"loader": "neoforge:composite",
+	"children": {
+		"crystal": {
+			"loader": "neoforge:obj",
+			"automatic_culling": true,
+			"shade_quads": true,
+			"flip_v": true,
+			"emissive_ambient": false,
+			"model": "mna:models/item/obj/block_inventory/manaweaving_altar_inventory.obj"
+		}
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [0, -2, -1]
+		},
+		"thirdperson_lefthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [0, -2, -1]
+		},
+		"firstperson_righthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [2, 0, 0]
+		},
+		"firstperson_lefthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [2, 0, 0]
+		},
+		"gui": {
+			"rotation": [29, 225, 0],
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, -1.5, 0]
+		},
+		"fixed": {
+			"rotation": [-90, 0, 0],
+			"scale": [0.5,0.5,0.5]
+		},
+		"ground": {
+			"rotation": [0, -180, 0],
+			"translation": [0, 0.25, -0.5],
+			"scale": [0.25, 0.25, 0.25]
+		}
+	}
+}

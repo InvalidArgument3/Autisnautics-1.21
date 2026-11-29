@@ -1,0 +1,50 @@
+# NeoForge 1.21.1 documentation, mirrored for the port
+
+Source: https://docs.neoforged.net/docs/1.21.1/<path>/
+
+- [gettingstarted/](gettingstarted.md) - https://docs.neoforged.net/docs/1.21.1/gettingstarted/
+- [gettingstarted/modfiles](gettingstarted-modfiles.md) - https://docs.neoforged.net/docs/1.21.1/gettingstarted/modfiles
+- [gettingstarted/structuring](gettingstarted-structuring.md) - https://docs.neoforged.net/docs/1.21.1/gettingstarted/structuring
+- [gettingstarted/versioning](gettingstarted-versioning.md) - https://docs.neoforged.net/docs/1.21.1/gettingstarted/versioning
+- [concepts/registries](concepts-registries.md) - https://docs.neoforged.net/docs/1.21.1/concepts/registries
+- [concepts/events](concepts-events.md) - https://docs.neoforged.net/docs/1.21.1/concepts/events
+- [concepts/sides](concepts-sides.md) - https://docs.neoforged.net/docs/1.21.1/concepts/sides
+- [blocks/](blocks.md) - https://docs.neoforged.net/docs/1.21.1/blocks/
+- [blocks/states](blocks-states.md) - https://docs.neoforged.net/docs/1.21.1/blocks/states
+- [blockentities/](blockentities.md) - https://docs.neoforged.net/docs/1.21.1/blockentities/
+- [blockentities/ber](blockentities-ber.md) - https://docs.neoforged.net/docs/1.21.1/blockentities/ber
+- [items/](items.md) - https://docs.neoforged.net/docs/1.21.1/items/
+- [items/datacomponents](items-datacomponents.md) - https://docs.neoforged.net/docs/1.21.1/items/datacomponents
+- [items/interactionpipeline](items-interactionpipeline.md) - https://docs.neoforged.net/docs/1.21.1/items/interactionpipeline
+- [items/mobeffects](items-mobeffects.md) - https://docs.neoforged.net/docs/1.21.1/items/mobeffects
+- [items/tools](items-tools.md) - https://docs.neoforged.net/docs/1.21.1/items/tools
+- [inventories/capabilities](inventories-capabilities.md) - https://docs.neoforged.net/docs/1.21.1/inventories/capabilities
+- [inventories/container](inventories-container.md) - https://docs.neoforged.net/docs/1.21.1/inventories/container
+- `inventories/menus` - not available (HTTP Error 404: Not Found)
+- [gui/menus](gui-menus.md) - https://docs.neoforged.net/docs/1.21.1/gui/menus
+- [gui/screens](gui-screens.md) - https://docs.neoforged.net/docs/1.21.1/gui/screens
+- [datastorage/attachments](datastorage-attachments.md) - https://docs.neoforged.net/docs/1.21.1/datastorage/attachments
+- [datastorage/codecs](datastorage-codecs.md) - https://docs.neoforged.net/docs/1.21.1/datastorage/codecs
+- [datastorage/nbt](datastorage-nbt.md) - https://docs.neoforged.net/docs/1.21.1/datastorage/nbt
+- [datastorage/saveddata](datastorage-saveddata.md) - https://docs.neoforged.net/docs/1.21.1/datastorage/saveddata
+- [networking/](networking.md) - https://docs.neoforged.net/docs/1.21.1/networking/
+- [networking/payload](networking-payload.md) - https://docs.neoforged.net/docs/1.21.1/networking/payload
+- [networking/streamcodecs](networking-streamcodecs.md) - https://docs.neoforged.net/docs/1.21.1/networking/streamcodecs
+- [networking/entities](networking-entities.md) - https://docs.neoforged.net/docs/1.21.1/networking/entities
+- [networking/configuration-tasks](networking-configuration-tasks.md) - https://docs.neoforged.net/docs/1.21.1/networking/configuration-tasks
+- [resources/server/advancements](resources-server-advancements.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/advancements
+- [resources/server/recipes/](resources-server-recipes.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/recipes/
+- [resources/server/recipes/ingredients](resources-server-recipes-ingredients.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/recipes/ingredients
+- [resources/server/loottables/](resources-server-loottables.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/loottables/
+- [resources/server/loottables/glm](resources-server-loottables-glm.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/loottables/glm
+- [resources/server/enchantments/](resources-server-enchantments.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/enchantments/
+- [resources/server/datamaps/](resources-server-datamaps.md) - https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/
+- [resources/client/models/](resources-client-models.md) - https://docs.neoforged.net/docs/1.21.1/resources/client/models/
+- [resources/client/models/bakedmodel](resources-client-models-bakedmodel.md) - https://docs.neoforged.net/docs/1.21.1/resources/client/models/bakedmodel
+- [resources/client/models/modelloaders](resources-client-models-modelloaders.md) - https://docs.neoforged.net/docs/1.21.1/resources/client/models/modelloaders
+- [resources/client/particles](resources-client-particles.md) - https://docs.neoforged.net/docs/1.21.1/resources/client/particles
+- [resources/client/textures](resources-client-textures.md) - https://docs.neoforged.net/docs/1.21.1/resources/client/textures
+- [advanced/accesstransformers](advanced-accesstransformers.md) - https://docs.neoforged.net/docs/1.21.1/advanced/accesstransformers
+- [misc/config](misc-config.md) - https://docs.neoforged.net/docs/1.21.1/misc/config
+- [misc/keymappings](misc-keymappings.md) - https://docs.neoforged.net/docs/1.21.1/misc/keymappings
+- [misc/resourcelocation](misc-resourcelocation.md) - https://docs.neoforged.net/docs/1.21.1/misc/resourcelocation

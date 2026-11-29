@@ -1,0 +1,41 @@
+{
+	"parent": "neoforge:item/default",
+  	"loader": "neoforge:composite",
+  	"children": {
+    	"crystal": {
+      		"loader": "neoforge:obj",
+      		"automatic_culling": true,
+	  		"shade_quads": true,
+	  		"flip_v": true,
+	  		"emissive_ambient": false,
+      		"model": "mna:models/item/obj/runesmith_tools/runesmithing_chisel.obj"
+    	}
+  	},
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, 2.1, 0]
+		},
+		"thirdperson_lefthand": {
+			"translation": [0, 2.1, 0],
+			"rotation": [0, 180, 0]
+		},		
+		"firstperson_righthand": {			
+			"rotation": [-25, 0, 0]
+		},
+		"firstperson_lefthand": {
+			"rotation": [-25, 180, 0]
+		},
+		"ground": {
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, 2, 0]
+		},
+		"gui": {
+			"rotation": [0, 0, 41],
+			"translation": [-1, 1, 0]
+		},
+		"fixed": {
+			"rotation": [0, 0, 41],
+			"translation": [-1, 1, 0]
+		}
+	}
+}

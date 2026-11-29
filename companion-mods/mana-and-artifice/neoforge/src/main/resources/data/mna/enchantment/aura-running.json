@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.mna.aura_running"
+  },
+  "supported_items": "#minecraft:enchantable/armor",
+  "weight": 10,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 21,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "chest"
+  ],
+  "effects": {}
+}

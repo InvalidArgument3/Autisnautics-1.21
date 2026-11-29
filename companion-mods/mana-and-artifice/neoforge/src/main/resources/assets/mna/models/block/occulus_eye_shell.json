@@ -1,0 +1,25 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "minecraft:block/anvil"
+  },
+  "children": {
+    "iris": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/occulus/occulus_eye_iris.obj"      
+    },
+     "frame": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/occulus/occulus_eye_shell.obj"      
+    }
+  }
+}

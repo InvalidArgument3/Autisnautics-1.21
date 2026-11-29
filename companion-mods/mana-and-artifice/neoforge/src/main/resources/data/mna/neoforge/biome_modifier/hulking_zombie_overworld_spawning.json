@@ -1,0 +1,12 @@
+{
+	"type": "neoforge:add_spawns",
+	"biomes": "#mna:mob_spawns_overworld",
+	"spawners": [
+		{
+			"type": "mna:hulking_zombie",
+			"weight": 35,
+			"minCount": 1,
+			"maxCount": 2
+		}
+	]
+}

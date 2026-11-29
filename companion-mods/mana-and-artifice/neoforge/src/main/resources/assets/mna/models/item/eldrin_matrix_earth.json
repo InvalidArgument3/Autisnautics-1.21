@@ -1,0 +1,49 @@
+{
+	"parent": "neoforge:item/default",
+	"loader": "neoforge:composite",
+	"children": {
+		"crystal": {
+			"loader": "neoforge:obj",
+			"automatic_culling": true,
+			"shade_quads": true,
+			"flip_v": true,
+			"emissive_ambient": false,
+			"model": "mna:models/item/obj/block_inventory/eldrin_matrix_inventory.obj"
+		}
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [0, -2, -3.5]
+		},
+		"thirdperson_lefthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [0, -2, -3.5]
+		},
+		"firstperson_righthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [0, 2, 0]
+		},
+		"firstperson_lefthand": {
+			"scale": [0.5, 0.5, 0.5],
+			"rotation": [-15, 0, 0],
+			"translation": [0, 2, 0]
+		},
+		"gui": {
+			"rotation": [29, 45, 0],
+			"scale": [0.8, 0.8, 0.8],
+			"translation": [0, 1, 0]
+		},
+		"fixed": {
+			"rotation": [0, 0, 0]
+		},
+		"ground": {
+			"rotation": [0, -180, 0],
+			"translation": [0, 2, 0],
+			"scale": [0.25, 0.25, 0.25]
+		}
+	}
+}

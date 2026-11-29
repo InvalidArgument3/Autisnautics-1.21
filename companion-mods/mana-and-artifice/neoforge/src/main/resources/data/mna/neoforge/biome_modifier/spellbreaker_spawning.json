@@ -1,0 +1,12 @@
+{
+	"type": "neoforge:add_spawns",
+	"biomes": "#mna:mob_spawns_overworld",
+	"spawners": [
+		{
+			"type": "mna:spell_breaker",
+			"weight": 50,
+			"minCount": 1,
+			"maxCount": 2
+		}
+	]
+}

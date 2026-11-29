@@ -1,0 +1,25 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "mna:block/artifice/wizard_lab/inscription_table"
+  },
+  "children": {
+    "table": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/wizard_lab/desk_center.obj"
+    },
+    "deco": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/wizard_lab/station_inscription_main.obj"
+    }
+  }
+}

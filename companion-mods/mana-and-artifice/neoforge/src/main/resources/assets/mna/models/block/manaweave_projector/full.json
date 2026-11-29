@@ -1,0 +1,33 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "minecraft:block/stone"
+  },
+  "children": {
+    "base": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/manaweave_projector/manaweaving_projector.obj"
+    },
+    "pedestal": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/manaweave_projector/manaweaving_projector_pedestal.obj"
+    },
+    "liquid": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/block/obj/manaweave_projector/manaweaving_projector_fluid4of4.obj"
+    }
+  }
+}

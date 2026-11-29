@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	"I I",
+  	"RFR",
+  	"ASA"
+  ],
+  "key": {
+  	"S": {
+  		"tag": "c:sandstone/blocks"
+  	},
+  	"A": {
+  		"tag": "c:stones"
+  	},
+  	"I": {
+  		"tag": "c:ingots/iron"
+  	},
+  	"R": {
+  		"tag": "mna:stone_runes"
+  	},
+  	"F": {
+  		"item": "minecraft:furnace"
+  	}
+  },
+  "result": {
+    "item": "mna:runeforge"    
+  }
+}

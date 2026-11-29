@@ -1,0 +1,14 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "children": {
+    "crystal": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/construct/obj/iron/leg_basic_l.obj"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+	"type": "mna:manaweaving-recipe",
+	"output": "mna:decoration/arcane_stone",
+	"tier": 1,
+	"quantity": 8,		
+	"items": [
+		"c:stones",
+		"c:stones",
+		"c:stones",
+		"c:stones",
+		"c:stones",
+		"c:stones",
+		"c:stones",
+		"c:stones"
+	],
+	"patterns": [
+		"mna:circle"
+	]
+}

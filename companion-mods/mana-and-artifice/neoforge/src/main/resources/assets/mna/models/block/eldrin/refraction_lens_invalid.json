@@ -1,0 +1,25 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "minecraft:block/glass"
+  },
+  "children": {
+  "gem": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/eldrin/collector_wind.obj"
+    },
+    "err": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/eldrin/collector_error.obj"
+    }
+  }
+}

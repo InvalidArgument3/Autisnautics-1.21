@@ -1,0 +1,25 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "minecraft:block/stone"
+  },
+  "children": {
+    "frame": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/mana_resevoir/reservoir.obj"
+    },
+    "fluid":{
+    	"loader": "neoforge:obj",
+      	"automatic_culling": false,
+	  	"shade_quads": true,
+	  	"flip_v": true,
+	  	"emissive_ambient": true,
+      	"model": "mna:models/block/obj/mana_resevoir/reservoir_fluid4of4.obj"
+    }
+  }
+}

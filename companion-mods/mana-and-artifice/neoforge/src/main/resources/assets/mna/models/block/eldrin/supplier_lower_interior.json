@@ -1,0 +1,17 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "mna:block/material/supplier/supplier"
+  },
+  "children": {
+    "lower": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": false,
+	  "flip_v": true,
+	  "emissive_ambient": true,
+      "model": "mna:models/block/obj/supplier/supplier_lower_interior.obj"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "minecraft:block/stone"
+  },
+  "children": {
+    "part1": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/block/obj/runeforge/runeforge.obj",
+      "textures": {
+        "forgetex": "mna:block/runeforge/runeforge_standard_off"
+      }
+    }
+  }
+}

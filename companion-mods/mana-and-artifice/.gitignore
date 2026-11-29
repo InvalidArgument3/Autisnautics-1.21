@@ -1,0 +1,27 @@
+# Build / run outputs (regenerate with `gradle build` / `gradle runServer`)
+neoforge/build/
+neoforge/run/
+neoforge/.gradle/
+**/__pycache__/
+
+# Throwaway pipeline scratch (remapping, logs, parked jars, crash reports)
+work/
+
+# Third-party jars (curios / geckolib / patchouli / jei / lootr, plus the vanilla+forge jars used for
+# decompiling). Redistributable only by their own licences - refetch with the URLs in README.md.
+libs/
+tools/
+
+# Generated mappings (rebuilt by scripts/make_mappings.py from Mojang's published mappings)
+maps/
+
+# The decompiled upstream jar and its decompiled sources: all-rights-reserved code, kept locally only.
+*.jar
+/src/
+
+# editor / OS noise
+.gradle/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

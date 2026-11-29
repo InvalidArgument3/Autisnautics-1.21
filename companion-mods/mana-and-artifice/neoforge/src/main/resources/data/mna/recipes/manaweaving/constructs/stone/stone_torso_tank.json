@@ -1,0 +1,19 @@
+{
+	"type": "mna:manaweaving-recipe",
+	"output": "mna:constructs/construct_tank_torso_stone",
+	"tier": 2,
+	"items": [
+		"mna:constructs/rune_torso",
+		"c:stones",
+		"c:stones",
+		"c:stones",
+		"mna:vinteum_dust",
+		"mna:vinteum_dust",
+		"mna:fluid_jug"
+	],
+	"patterns": [
+		"mna:diamond",
+		"mna:square",
+		"mna:diamond"
+	]
+}

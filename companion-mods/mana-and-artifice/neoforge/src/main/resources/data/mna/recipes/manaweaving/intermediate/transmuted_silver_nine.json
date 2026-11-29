@@ -1,0 +1,23 @@
+{
+	"type": "mna:manaweaving-recipe",
+	"tier": 2,
+	"output": "mna:transmuted_silver",
+	"quantity": 9,
+	"items":
+	[
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper",
+		"c:ingots/copper"
+	],
+	"patterns":
+	[
+		"mna:square",
+		"mna:square"
+	]
+}

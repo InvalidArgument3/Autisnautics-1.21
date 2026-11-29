@@ -1,0 +1,20 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "children": {
+    "crystal": {
+      "loader": "neoforge:obj",
+      "automatic_culling": true,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/item/obj/books/grimoire_basic_open.obj"
+    }
+  },
+  	"display": {
+		"gui": {
+			"rotation": [-15, -30, 0],
+			"scale": [0.9, 0.9, 0.9]
+		}
+	}
+}

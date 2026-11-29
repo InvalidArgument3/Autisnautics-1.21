@@ -1,0 +1,58 @@
+{
+	"parent": "neoforge:item/default",
+  	"loader": "neoforge:composite",
+  	"children": {
+    	"crystal": {
+      		"loader": "neoforge:obj",
+      		"automatic_culling": true,
+	  		"shade_quads": true,
+	  		"flip_v": true,
+	  		"emissive_ambient": false,
+      		"model": "mna:models/item/obj/hats/hat_floppywitch.obj"
+    	},
+    	"tint": {
+      		"loader": "neoforge:obj",
+      		"automatic_culling": true,
+	  		"shade_quads": true,
+	  		"flip_v": true,
+	  		"emissive_ambient": false,
+      		"model": "mna:models/item/obj/hats/hat_floppywitch_tint.obj"
+    	}
+  	},
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [0, -90, 20],
+			"translation": [0, 6, 0],
+			"scale": [0.6, 0.6, 0.6]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [0, 90, -20],
+			"translation": [0, 6, 0],
+			"scale": [0.6, 0.6, 0.6]
+		},		
+		"firstperson_righthand": {
+			"rotation": [0, -90, 0],
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, 8, 0]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 90, 0],
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, 8, 0]
+		},
+		"ground": {
+			"scale": [0.5, 0.5, 0.5],
+			"translation": [0, 6, 0]
+		},
+		"gui": {
+			"rotation": [29, 225, 0],
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, 4, 0]
+		},
+		"fixed": {
+			"rotation": [-90, 0, 0],
+			"scale": [2, 2, 2],
+			"translation": [0, 0, -15]
+		}
+	}
+}

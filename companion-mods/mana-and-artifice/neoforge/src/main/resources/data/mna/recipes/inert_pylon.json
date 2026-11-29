@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	" S ",
+  	"CSC",
+  	"CMC"
+  ],
+  "key": {
+  	"S": {
+  		"item": "minecraft:mossy_cobblestone_slab"
+  	},
+  	"C": {
+  		"tag": "c:cobblestones/normal"
+  	},
+  	"M": {
+  		"tag": "c:cobblestones/mossy"
+  	}
+  },
+  "result": {
+    "item": "mna:pylon/inert"    
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.mna.transitorystep"
+  },
+  "supported_items": "#minecraft:enchantable/foot_armor",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 21,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 41,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "feet"
+  ],
+  "effects": {}
+}

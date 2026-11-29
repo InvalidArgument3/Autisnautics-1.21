@@ -1,0 +1,32 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"runic": "mna:block/artifice/decoration/runic_lights",
+  	"particle": "#runic"
+  },
+  "children": {
+    "base": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/block/obj/runic_lights/runic_stand.obj",
+      "textures": {
+	  	"runic": "mna:block/artifice/decoration/runic_lights"
+	  }
+    },
+    "deco": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/block/obj/runic_lights/runic_lamp.obj",
+      "textures": {
+	  	"runic": "mna:block/artifice/decoration/runic_lights"
+	  }
+    }
+  }
+}

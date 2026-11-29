@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	"O O",
+  	"SGS",
+  	"SIS"
+  ],
+  "key": {
+  	"O": {
+  		"tag": "c:obsidians"
+  	},
+  	"S": {
+  		"tag": "c:stones"
+  	},
+  	"I": {
+  		"item": "mna:vinteum_ingot"
+  	},
+  	"G": {
+  		"tag": "c:glass_blocks"
+  	}
+  },
+  "result": {
+    "item": "mna:mana_resevoir"    
+  }
+}

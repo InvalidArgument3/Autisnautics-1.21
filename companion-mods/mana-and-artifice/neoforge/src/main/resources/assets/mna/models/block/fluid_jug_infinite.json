@@ -1,0 +1,17 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "textures": {
+  	"particle": "mna:block/artifice/urn_standard"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/block/obj/fluid_jug/urn_artifact.obj"
+    }
+  }
+}

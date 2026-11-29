@@ -1,0 +1,47 @@
+{
+	"parent": "neoforge:item/default",
+  	"loader": "neoforge:composite",
+  	"children": {
+    	"crystal": {
+      		"loader": "neoforge:obj",
+      		"automatic_culling": true,
+	  		"shade_quads": true,
+	  		"flip_v": true,
+	  		"emissive_ambient": false,
+      		"model": "mna:models/item/obj/wands/wand_iron.obj"
+    	}
+  	},
+	"display": {
+		"thirdperson_righthand": {
+			"scale": [ 1, 1, 1],
+			"translation": [0, 0, 0]
+		},
+		"thirdperson_lefthand": {
+			"scale": [ 1, 1, 1],
+			"translation": [0, 0, 0]
+		},		
+		"firstperson_righthand": {
+			"scale": [0.75, 0.75, 0.75],
+			"translation": [0, 0, 0],
+			"rotation": [-25, 0, 0]
+		},
+		"firstperson_lefthand": {
+			"scale": [ 0.75, 0.75, 0.75],
+			"translation": [0, 0, 0],
+			"rotation": [-25, 0, 0]
+		},
+		"ground": {
+			"scale": [0.6, 0.6, 0.6],
+			"translation": [0, 2, 0]
+		},
+		"gui": {
+			"rotation": [0, 0, -41],
+			"scale": [ 0.8, 0.8, 0.8],
+			"translation": [-2, -2.5, 0]
+		},
+		"fixed": {
+			"rotation": [0, 0, -41],
+			"scale": [ 0.9, 0.9, 0.9]
+		}
+	}
+}

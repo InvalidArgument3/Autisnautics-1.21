@@ -1,0 +1,21 @@
+{
+	"type": "mna:component",
+	"tier": 2,
+	"output": "mna:divination",
+	"items":
+	[
+		"minecraft:compass",
+		"minecraft:map",
+		"mna:vinteum_dust",
+		"c:glass_blocks",
+		"c:glass_blocks",
+		"minecraft:emerald",
+		"minecraft:diamond"
+	],
+	"patterns":
+	[
+		"mna:manaweave_patterns/circle",
+		"mna:manaweave_patterns/triangle",
+		"mna:manaweave_patterns/inverted_triangle"
+	]
+}

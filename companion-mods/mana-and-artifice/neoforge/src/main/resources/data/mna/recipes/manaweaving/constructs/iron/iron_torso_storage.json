@@ -1,0 +1,19 @@
+{
+	"type": "mna:manaweaving-recipe",
+	"output": "mna:constructs/construct_storage_torso_iron",
+	"tier": 3,
+	"items": [
+		"mna:constructs/rune_torso",
+		"minecraft:iron_ingot",
+		"minecraft:iron_ingot",
+		"minecraft:iron_ingot",
+		"mna:vinteum_dust",
+		"mna:vinteum_dust",
+		"c:chests"
+	],
+	"patterns": [
+		"mna:diamond",
+		"mna:square",
+		"mna:diamond"
+	]
+}

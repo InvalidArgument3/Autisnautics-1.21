@@ -1,0 +1,25 @@
+{
+	"type": "mna:component",
+	"tier": 5,
+	"output": "mna:chrono_anchor",
+	"items":
+	[
+		"mna:stone_rune_magenta",
+		"c:sands",
+		"c:sands",
+		"c:glass_blocks",
+		"c:glass_blocks",
+		"mna:vinteum_dust",
+		"mna:vinteum_dust",
+		"mna:greater_mote_arcane"
+	],
+	"patterns":
+	[
+		"mna:manaweave_patterns/hourglass",
+		"mna:manaweave_patterns/infinity",
+		"mna:manaweave_patterns/split_triangle",
+		"mna:manaweave_patterns/infinity",
+		"mna:manaweave_patterns/hourglass",
+		"mna:manaweave_patterns/split_triangle"
+	]
+}

@@ -1,0 +1,48 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:composite",
+  "children": {
+    "left_leg": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/construct/obj/stone/leg_rocket_l.obj"
+    },
+    "right_leg": {
+      "loader": "neoforge:obj",
+      "automatic_culling": false,
+	  "shade_quads": true,
+	  "flip_v": true,
+	  "emissive_ambient": false,
+      "model": "mna:models/construct/obj/stone/leg_rocket_r.obj"
+    }
+  },
+  	"display": {
+		"gui": {
+			"translation": [-3, -1, 0],
+			"rotation": [-15, 150, 0]
+		},
+		"thirdperson_righthand": {
+			"translation": [8, -10, -4],
+			"rotation": [90,0,0]
+		},
+		"thirdperson_lefthand": {
+			"translation": [-8, -10, -4],
+			"rotation": [90,0,0]
+		},
+		"firstperson_righthand": {
+			"translation": [12, -10, -4]
+		},
+		"firstperson_lefthand": {
+			"translation": [-4, -10, -4]
+		},
+		"ground": {
+			"translation": [8, 4, 8]			
+		},
+		"fixed": {
+			"translation": [8, 2, 8]
+		}
+	}
+}

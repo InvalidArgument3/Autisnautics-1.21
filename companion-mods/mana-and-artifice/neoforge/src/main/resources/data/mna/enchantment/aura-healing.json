@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.mna.aura_healing"
+  },
+  "supported_items": "#minecraft:enchantable/armor",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 31,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "chest"
+  ],
+  "effects": {}
+}

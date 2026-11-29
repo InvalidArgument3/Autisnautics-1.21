@@ -1,0 +1,70 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = '3.1.11-1.21.1'
+group = 'com.mna'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = '21.1.265'
+
+    runs {
+        client {
+            client()
+            programArguments.addAll '--width', '1280', '--height', '720'
+            // boot straight into a world unless MNA_NO_QUICKPLAY is set (used to isolate mod-load
+            // failures from integrated-server ones)
+            if (System.getenv('MNA_NO_QUICKPLAY') == null) {
+                programArguments.addAll '--quickPlaySingleplayer', 'mnadev'
+            }
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        mna {
+            sourceSet sourceSets.main
+        }
+    }
+
+    // declared explicitly: the implicit META-INF lookup did not take effect after the repo move
+    accessTransformers.from 'src/main/resources/META-INF/accesstransformer.cfg'
+
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+dependencies {
+    // curios, geckolib, patchouli, jei, lootr: the 1.21.1 jars the pack already runs.
+    // `implementation` (not compileOnly) so the dev client's runtime classpath has them and FML
+    // discovers them as mods - the mod's own mods.toml requires curios/geckolib/patchouli.
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+// dev convenience: dump the compile classpath for scripts/fix_imports.py
+tasks.register('printClasspath') {
+    doLast {
+        println configsForClasspath().asPath
+    }
+}
+
+def configsForClasspath() {
+    return configurations.compileClasspath
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // report the whole error surface of the port instead of stopping at 100
+    options.compilerArgs << '-Xmaxerrs' << '50000'
+    options.compilerArgs << '-nowarn'
+}

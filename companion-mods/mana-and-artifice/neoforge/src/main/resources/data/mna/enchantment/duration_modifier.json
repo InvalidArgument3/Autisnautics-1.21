@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.mna.duration_modifier"
+  },
+  "supported_items": "#minecraft:enchantable/weapon",
+  "weight": 10,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 21,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "hand"
+  ],
+  "effects": {}
+}

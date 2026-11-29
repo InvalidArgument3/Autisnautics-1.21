@@ -1,0 +1,7 @@
+{
+	"values": [
+		"#c:is_plains",
+		"#c:is_plateau",
+		"#c:is_mountain/peak"
+	]
+}
