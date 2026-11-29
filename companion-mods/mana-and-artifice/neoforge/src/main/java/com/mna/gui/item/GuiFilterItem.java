@@ -64,7 +64,7 @@ public class GuiFilterItem extends AbstractContainerScreen<ContainerFilterItem> 
         }
 
         public void renderWidget(GuiGraphics pGuiGraphics, int mouse_x, int mouse_y, float partial_tick) {
-            super.render(pGuiGraphics, mouse_x, mouse_y, partial_tick);
+            super.renderWidget(pGuiGraphics, mouse_x, mouse_y, partial_tick);
             if (this.checked) {
                 pGuiGraphics.blit(GuiTextures.Items.FILTER_ITEM, this.getX() + 3, this.getY() + 3, this.check_u, this.check_v, 8, 8);
             }

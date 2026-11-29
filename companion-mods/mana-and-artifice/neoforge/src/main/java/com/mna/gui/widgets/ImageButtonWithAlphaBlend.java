@@ -25,7 +25,7 @@ public class ImageButtonWithAlphaBlend extends SheetImageButton {
 
     public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         RenderSystem.enableBlend();
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         RenderSystem.disableBlend();
     }
 }

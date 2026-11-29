@@ -52,7 +52,8 @@ public class ConstructPartShieldArmRight extends ItemConstructPart {
         return UseAnim.BLOCK;
     }
 
-    public int getUseDuration(ItemStack p_43107_) {
+    @Override
+    public int getUseDuration(ItemStack p_43107_, net.minecraft.world.entity.LivingEntity entity) {
         return 72000;
     }
 

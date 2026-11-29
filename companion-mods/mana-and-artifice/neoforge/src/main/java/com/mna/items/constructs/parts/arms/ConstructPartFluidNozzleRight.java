@@ -54,7 +54,8 @@ public class ConstructPartFluidNozzleRight extends ItemConstructPart {
         return 0.0F;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 100;
     }
 

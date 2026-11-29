@@ -43,7 +43,8 @@ public class StoneRune extends TieredItem implements ICanContainSpell {
         return castRes;
     }
 
-    public int getUseDuration(ItemStack p_41454_) {
+    @Override
+    public int getUseDuration(ItemStack p_41454_, net.minecraft.world.entity.LivingEntity entity) {
         return 99999;
     }
 

@@ -20,7 +20,8 @@ public class HealingPoultice extends TieredItem {
         super(new Properties().stacksTo(16));
     }
 
-    public int getUseDuration(ItemStack p_77626_1_) {
+    @Override
+    public int getUseDuration(ItemStack p_77626_1_, net.minecraft.world.entity.LivingEntity entity) {
         return 20;
     }
 

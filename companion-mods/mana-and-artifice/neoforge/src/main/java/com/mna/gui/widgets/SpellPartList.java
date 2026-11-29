@@ -210,7 +210,8 @@ public class SpellPartList extends ObjectSelectionList<SpellPartList.SpellPartEn
         }
     }
 
-    protected void renderList(GuiGraphics pGuiGraphics, int pX, int pY, float pPartialTick) {
+    @Override
+    protected void renderListItems(GuiGraphics pGuiGraphics, int pX, int pY, float pPartialTick) {
         int i = this.getItemCount();
 
         for (int j = 0; j < i; j++) {

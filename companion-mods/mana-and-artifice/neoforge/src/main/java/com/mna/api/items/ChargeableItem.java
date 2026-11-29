@@ -196,7 +196,8 @@ public abstract class ChargeableItem extends TieredItem implements IShowHud, IIt
         return this.canChannelRepair() && this.getMana(newStack) < this.getMaxMana();
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 9999;
     }
 

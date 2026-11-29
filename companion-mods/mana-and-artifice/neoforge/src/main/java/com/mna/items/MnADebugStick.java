@@ -41,7 +41,8 @@ public class MnADebugStick extends Item implements INoCreativeTab {
         this.defaultModifiers = builder.build();
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 1000;
     }
 

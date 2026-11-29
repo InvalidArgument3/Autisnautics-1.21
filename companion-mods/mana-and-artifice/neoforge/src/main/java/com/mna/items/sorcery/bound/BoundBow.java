@@ -119,7 +119,8 @@ public class BoundBow extends BowItem implements IBoundItem, INoCreativeTab {
         return UseAnim.BOW;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 72000;
     }
 
@@ -166,7 +167,7 @@ public class BoundBow extends BowItem implements IBoundItem, INoCreativeTab {
                 this.triggerAnim(playerentity, GeoItem.getOrAssignId(stack, serverLevel), "bound_bow_fire", "fire");
             }
 
-            int i = this.getUseDuration(stack) - timeLeft;
+            int i = this.getUseDuration(stack, entityLiving) - timeLeft;
             if (i < 0) {
                 return;
             }

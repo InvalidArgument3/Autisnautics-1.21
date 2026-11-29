@@ -1,0 +1,14 @@
+{
+    "step":  "underground_ores",
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "mna"
+                                }
+                            ],
+    "features":  [
+                     "autisnautics:ore/vinteum_4"
+                 ],
+    "type":  "neoforge:add_features",
+    "biomes":  "#minecraft:is_overworld"
+}

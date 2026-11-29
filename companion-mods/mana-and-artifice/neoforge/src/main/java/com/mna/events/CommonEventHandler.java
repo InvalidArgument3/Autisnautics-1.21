@@ -1216,4 +1216,14 @@ public class CommonEventHandler {
         Vec3i offset = dir.getNormal().multiply((int)Math.ceil(explosion.radius()));
         return pos.offset(offset);
     }
+
+    @SubscribeEvent
+    public static void onServerStartedSyncRecipes(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+        com.mna.recipes.AMRecipeBase.syncFromRecipeManager(event.getServer().getRecipeManager());
+    }
+
+    @SubscribeEvent
+    public static void onDatapackSyncRecipes(net.neoforged.neoforge.event.OnDatapackSyncEvent event) {
+        com.mna.recipes.AMRecipeBase.syncFromRecipeManager(event.getPlayerList().getServer().getRecipeManager());
+    }
 }

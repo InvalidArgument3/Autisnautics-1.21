@@ -60,7 +60,8 @@ public class CrystalOfMemories extends TieredItem implements IShowHud {
         return UseAnim.NONE;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 100;
     }
 

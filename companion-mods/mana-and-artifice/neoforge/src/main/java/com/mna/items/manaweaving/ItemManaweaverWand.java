@@ -89,7 +89,7 @@ public class ItemManaweaverWand extends TieredItem implements IShowHud, IItemWit
                     if (magic != null && progression != null) {
                         Vector3f[] points = magic.getRememberedPoints();
                         Vector3f[] looks = magic.getRememberedLooks();
-                        int useTicks = this.getUseDuration(stack) - timeLeft;
+                        int useTicks = this.getUseDuration(stack, entityLiving) - timeLeft;
                         if (points.length > 0) {
                             ManaweavingPattern pattern = getStoredPattern(worldIn, stack);
                             if (pattern == null) {
@@ -239,7 +239,8 @@ public class ItemManaweaverWand extends TieredItem implements IShowHud, IItemWit
         return UseAnim.NONE;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 999999;
     }
 
@@ -286,7 +287,7 @@ public class ItemManaweaverWand extends TieredItem implements IShowHud, IItemWit
                 player.level().addParticle(particle, particlePosition.x, particlePosition.y, particlePosition.z, 0.0, 0.0, 0.0);
                 ManaweavingPattern pattern = getStoredPattern(player.level(), stack);
                 if (pattern != null) {
-                    int ticksUsed = this.getUseDuration(stack) - count;
+                    int ticksUsed = this.getUseDuration(stack, player) - count;
                     if (ticksUsed == getAutoweaveTicks(player)) {
                         player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
                     }

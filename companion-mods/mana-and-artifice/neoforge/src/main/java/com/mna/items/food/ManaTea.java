@@ -108,7 +108,8 @@ public class ManaTea extends TieredItem {
         return stack;
     }
 
-    public int getUseDuration(ItemStack p_77626_1_) {
+    @Override
+    public int getUseDuration(ItemStack p_77626_1_, net.minecraft.world.entity.LivingEntity entity) {
         return 32;
     }
 

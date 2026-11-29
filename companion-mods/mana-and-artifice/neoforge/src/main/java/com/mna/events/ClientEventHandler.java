@@ -1248,4 +1248,9 @@ public class ClientEventHandler {
             }
         }
     }
+
+    @SubscribeEvent
+    public static void onClientRecipesUpdated(net.neoforged.neoforge.client.event.RecipesUpdatedEvent event) {
+        com.mna.recipes.AMRecipeBase.syncFromRecipeManager(event.getRecipeManager());
+    }
 }

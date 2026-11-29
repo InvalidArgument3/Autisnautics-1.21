@@ -55,7 +55,8 @@ public class DowsingRod extends TieredItem {
         return UseAnim.BOW;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    @Override
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 999999;
     }
 

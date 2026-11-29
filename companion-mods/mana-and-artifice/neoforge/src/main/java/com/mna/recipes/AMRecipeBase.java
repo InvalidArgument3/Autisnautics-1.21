@@ -19,11 +19,45 @@ public abstract class AMRecipeBase extends CustomRecipe implements IMARecipe {
     protected IFaction requiredFaction = null;
     protected ImmutableList<RecipeByproduct> byproducts = ImmutableList.of();
     /** 1.21.1 recipes have no id any more (they live in a RecipeHolder); the mod still needs one. */
-    protected final ResourceLocation id;
+    protected ResourceLocation id;
 
     public AMRecipeBase(ResourceLocation idIn) {
         super(CraftingBookCategory.MISC);
         this.id = idIn;
+    }
+
+    public void setId(ResourceLocation idIn) {
+        this.id = idIn;
+    }
+
+    public static void syncFromRecipeManager(net.minecraft.world.item.crafting.RecipeManager manager) {
+        if (manager == null) {
+            return;
+        }
+        com.mna.recipes.manaweaving.ManaweavingPatternSerializer.ALL_RECIPES.clear();
+        com.mna.recipes.manaweaving.ManaweavingRecipeSerializer.ALL_RECIPES.clear();
+        com.mna.recipes.manaweaving.TransmutationRecipeSerializer.ALL_RECIPES.clear();
+        com.mna.recipes.runeforging.RunescribingRecipeSerializer.ALL_RECIPES.clear();
+        com.mna.tools.manaweave.RecognitionEngine.instance.clearTrainingData();
+        for (net.minecraft.world.item.crafting.RecipeHolder<?> holder : manager.getRecipes()) {
+            if (holder.value() instanceof AMRecipeBase base) {
+                ResourceLocation realId = holder.id();
+                base.setId(realId);
+                if (base instanceof com.mna.recipes.manaweaving.ManaweavingPattern p) {
+                    com.mna.recipes.manaweaving.ManaweavingPatternSerializer.ALL_RECIPES.put(realId, p);
+                    byte[][] pat = p.get();
+                    if (pat != null && pat.length == 11) {
+                        com.mna.tools.manaweave.RecognitionEngine.instance.registerTrainingDataSample(realId, pat);
+                    }
+                } else if (base instanceof com.mna.recipes.manaweaving.ManaweavingRecipe r) {
+                    com.mna.recipes.manaweaving.ManaweavingRecipeSerializer.ALL_RECIPES.put(realId, r);
+                } else if (base instanceof com.mna.recipes.manaweaving.TransmutationRecipe r) {
+                    com.mna.recipes.manaweaving.TransmutationRecipeSerializer.ALL_RECIPES.put(realId, r);
+                } else if (base instanceof com.mna.recipes.runeforging.RunescribingRecipe r) {
+                    com.mna.recipes.runeforging.RunescribingRecipeSerializer.ALL_RECIPES.put(realId, r);
+                }
+            }
+        }
     }
 
     @Override

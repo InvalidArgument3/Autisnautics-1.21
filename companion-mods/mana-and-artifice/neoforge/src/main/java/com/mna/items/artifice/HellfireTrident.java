@@ -161,7 +161,8 @@ public class HellfireTrident extends Item implements IFactionSpecific {
         return UseAnim.SPEAR;
     }
 
-    public int getUseDuration(ItemStack pStack) {
+    @Override
+    public int getUseDuration(ItemStack pStack, net.minecraft.world.entity.LivingEntity entity) {
         return 72000;
     }
 

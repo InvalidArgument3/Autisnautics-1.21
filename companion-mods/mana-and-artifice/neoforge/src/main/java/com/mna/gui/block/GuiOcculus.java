@@ -765,7 +765,7 @@ public class GuiOcculus extends GuiJEIDisable<ContainerOcculus> {
         public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
             int xPos = this.getRowLeft();
             int yPos = this.getY() - (int)this.getScrollAmount();
-            this.renderListItems(pGuiGraphics, xPos, yPos, pPartialTick);
+            this.renderListItems(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
             int lastTier = 0;
             int tierItemCount = 0;
 
@@ -791,7 +791,8 @@ public class GuiOcculus extends GuiJEIDisable<ContainerOcculus> {
             }
         }
 
-        protected void renderList(GuiGraphics pGuiGraphics, int p_238478_4_, int p_238478_5_, float partialTicks) {
+        @Override
+        protected void renderListItems(GuiGraphics pGuiGraphics, int p_238478_4_, int p_238478_5_, float partialTicks) {
             int count = this.getItemCount();
 
             for (int i = 0; i < count; i++) {

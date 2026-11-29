@@ -98,7 +98,6 @@ public class GuiEldrinCapacitorPermissions extends AbstractContainerScreen<Eldri
     }
 
     protected void renderBg(GuiGraphics pGuiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
-        super.renderBackground(pGuiGraphics, 0, 0, 0);
         int barWidgetX = this.leftPos + 10;
         int barWidgetStep = 34;
         int barWidgetY = this.topPos - 12;

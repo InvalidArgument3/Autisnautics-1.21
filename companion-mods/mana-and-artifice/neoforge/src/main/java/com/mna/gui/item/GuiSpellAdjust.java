@@ -80,8 +80,10 @@ public class GuiSpellAdjust extends GuiJEIDisable<ContainerSpellAdjustments> {
         this.color = new RGBPicker(this.leftPos + 80, this.topPos + 202, this::adjustSpellColors);
         this.color.setValue(ARGB32.red(overrideColor), ARGB32.green(overrideColor), ARGB32.blue(overrideColor), ARGB32.alpha(overrideColor));
         this.addRenderableWidget(this.color);
-        this.setupShapeAttributeButtons(((ContainerSpellAdjustments)this.menu).getShape().getPart());
-        this.setupComponentAttributeButtons(((ContainerSpellAdjustments)this.menu).getComponent().getPart());
+        var shapePart = ((ContainerSpellAdjustments)this.menu).getShape();
+        this.setupShapeAttributeButtons(shapePart != null ? shapePart.getPart() : null);
+        var compPart = ((ContainerSpellAdjustments)this.menu).getComponent();
+        this.setupComponentAttributeButtons(compPart != null ? compPart.getPart() : null);
     }
 
     private void setupShapeAttributeButtons(Shape shape) {

@@ -65,7 +65,8 @@ public class ConstructPartCasterArmRight extends ItemConstructPart implements IC
             : ItemSpell.castSpellOnUse(held, world, player, hand, this::shouldConsumeMana);
     }
 
-    public int getUseDuration(ItemStack p_41454_) {
+    @Override
+    public int getUseDuration(ItemStack p_41454_, net.minecraft.world.entity.LivingEntity entity) {
         return 99999;
     }
 

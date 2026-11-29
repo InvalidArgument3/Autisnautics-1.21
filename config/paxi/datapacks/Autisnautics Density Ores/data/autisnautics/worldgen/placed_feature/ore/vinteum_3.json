@@ -1,0 +1,45 @@
+{
+    "placement":  [
+                      {
+                          "count":  {
+                                        "distribution":  [
+                                                             {
+                                                                 "weight":  9855,
+                                                                 "data":  1
+                                                             },
+                                                             {
+                                                                 "weight":  145,
+                                                                 "data":  2
+                                                             }
+                                                         ],
+                                        "type":  "minecraft:weighted_list"
+                                    },
+                          "type":  "minecraft:count"
+                      },
+                      {
+                          "type":  "minecraft:in_square"
+                      },
+                      {
+                          "height":  {
+                                         "min_inclusive":  {
+                                                               "absolute":  205
+                                                           },
+                                         "type":  "minecraft:uniform",
+                                         "max_inclusive":  {
+                                                               "absolute":  349
+                                                           }
+                                     },
+                          "type":  "minecraft:height_range"
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ],
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "mna"
+                                }
+                            ],
+    "feature":  "autisnautics:ore/vinteum_3"
+}
