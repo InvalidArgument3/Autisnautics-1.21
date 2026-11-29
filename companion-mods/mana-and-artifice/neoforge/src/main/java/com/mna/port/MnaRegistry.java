@@ -28,18 +28,7 @@ public class MnaRegistry<T> implements Iterable<T> {
 
     public T getValue(ResourceLocation id) {
         Registry<T> backing = this.registry.get();
-        if (backing == null) {
-            return this.missingFactory == null ? null : this.missingFactory.apply(id);
-        }
-        T value = backing.get(id);
-        if (value == null && this.missingFactory != null) {
-            value = this.missingFactory.apply(id);
-            if (value != null && backing instanceof net.minecraft.core.WritableRegistry<T> writable) {
-                writable.register(net.minecraft.resources.ResourceKey.create(backing.key(), id), value,
-                        net.minecraft.core.RegistrationInfo.BUILT_IN);
-            }
-        }
-        return value;
+        return backing == null ? null : backing.get(id);
     }
 
     public ResourceLocation getKey(T value) {
