@@ -19,6 +19,7 @@ public final class MoltenSea {
         NeoForge.EVENT_BUS.addListener(MoltenSeaEvents::onCreateSource);
         if (dist.isClient()) {
             NeoForge.EVENT_BUS.addListener(MoltenSeaClient::onFog);
+            NeoForge.EVENT_BUS.addListener(MoltenSeaClient::onFogColor);
         }
         LOG.info("Molten Sea loaded");
     }

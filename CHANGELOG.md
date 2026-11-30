@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.99]
+- **Added lava-like underwater fog for submerged Molten Sea fluids (`moltensea` `1.0.4`, `companion-mods/molten-sea/`):**
+  - Updated `MoltenSeaClient` (`ViewportEvent.RenderFog` and `ViewportEvent.ComputeFogColor`) so diving unsealed into `autisnautics:molten_sea` molten metals applies vanilla lava fog color `(0.6, 0.1, 0.0)` and lava fog distances (`0.25..1.0` normally, `0.0..5.0` with Fire Resistance, half render distance in Spectator), while keeping the 96-block clear view when inside a sealed Create Deep Seas hull.
+
 ## [0.1.98]
 - **Fixed remaining viewing-angle Ambersol light-ray pop-off (`portalrenderguard` `1.0.3`, `companion-mods/portal-render-guard/`):**
   - Added `AmbersolBlockEntityMixin` to expand `AmbersolBlockEntity.getRenderBoundingBox()` from 9×9×9 (`-4..+5`) to `-14..+15` to cover the full ~12-block light-ray radius.

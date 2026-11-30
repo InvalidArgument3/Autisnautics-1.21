@@ -1,10 +1,14 @@
 package dev.wyseman.moltensea;
 
+import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
@@ -13,25 +17,62 @@ public final class MoltenSeaClient {
 
     @SubscribeEvent
     public static void onFog(ViewportEvent.RenderFog event) {
-        if (!Config.deepSeas()) {
-            return;
-        }
         Camera camera = event.getCamera();
         Entity entity = camera.getEntity();
         if (entity == null || !(entity.level() instanceof Level level)) {
             return;
         }
-        if (!DeepSeasBridge.sealed(level, entity.getEyePosition()) && !DeepSeasBridge.sealed(level, entity.position())) {
+        boolean sealed = Config.deepSeas()
+            && (DeepSeasBridge.sealed(level, entity.getEyePosition()) || DeepSeasBridge.sealed(level, entity.position()));
+        if (!isCameraInMoltenSea(level, camera, entity, sealed)) {
             return;
         }
-        BlockPos at = BlockPos.containing(camera.getPosition());
-        FluidState real = DeepSeasBridge.realFluid(level, at);
-        boolean molten = MoltenFluids.isSea(real.getType()) || MoltenFluids.isSeaType(entity.getEyeInFluidType());
-        if (!molten) {
+        if (sealed) {
+            event.setNearPlaneDistance(1.0F);
+            event.setFarPlaneDistance(96.0F);
+            event.setCanceled(true);
             return;
         }
-        event.setNearPlaneDistance(1.0F);
-        event.setFarPlaneDistance(96.0F);
+        if (entity.isSpectator()) {
+            event.setNearPlaneDistance(-8.0F);
+            event.setFarPlaneDistance(event.getFarPlaneDistance() * 0.5F);
+        } else if (entity instanceof LivingEntity living && living.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+            event.setNearPlaneDistance(0.0F);
+            event.setFarPlaneDistance(5.0F);
+        } else {
+            event.setNearPlaneDistance(0.25F);
+            event.setFarPlaneDistance(1.0F);
+        }
+        event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onFogColor(ViewportEvent.ComputeFogColor event) {
+        Camera camera = event.getCamera();
+        Entity entity = camera.getEntity();
+        if (entity == null || !(entity.level() instanceof Level level)) {
+            return;
+        }
+        boolean sealed = Config.deepSeas()
+            && (DeepSeasBridge.sealed(level, entity.getEyePosition()) || DeepSeasBridge.sealed(level, entity.position()));
+        if (sealed || !isCameraInMoltenSea(level, camera, entity, false)) {
+            return;
+        }
+        event.setRed(0.6F);
+        event.setGreen(0.1F);
+        event.setBlue(0.0F);
+    }
+
+    private static boolean isCameraInMoltenSea(Level level, Camera camera, Entity entity, boolean sealed) {
+        Vec3 camPos = camera.getPosition();
+        BlockPos at = BlockPos.containing(camPos);
+        FluidState state = sealed ? DeepSeasBridge.realFluid(level, at) : level.getFluidState(at);
+        if (MoltenFluids.isSea(state.getType())) {
+            if (sealed || camPos.y <= at.getY() + state.getHeight(level, at)) {
+                return true;
+            }
+        }
+        return MoltenFluids.isSeaType(entity.getEyeInFluidType());
     }
 }
