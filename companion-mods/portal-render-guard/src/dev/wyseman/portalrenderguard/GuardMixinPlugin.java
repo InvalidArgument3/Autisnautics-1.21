@@ -9,19 +9,24 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /** Skip the Voxy hook when that mod is not installed. The portal copy hook stays. */
 public final class GuardMixinPlugin implements IMixinConfigPlugin {
     private boolean voxy;
+    private boolean alexscaves;
 
     @Override
     public void onLoad(String mixinPackage) {
         this.voxy = true;
+        this.alexscaves = true;
         try {
             Class<?> loading = Class.forName("net.neoforged.fml.loading.LoadingModList");
             Object modList = loading.getMethod("get").invoke(null);
             if (modList != null) {
                 Object file = modList.getClass().getMethod("getModFileById", String.class).invoke(modList, "voxy");
                 this.voxy = file != null;
+                Object acFile = modList.getClass().getMethod("getModFileById", String.class).invoke(modList, "alexscaves");
+                this.alexscaves = acFile != null;
             }
         } catch (Throwable ignored) {
             this.voxy = true;
+            this.alexscaves = true;
         }
     }
 
@@ -34,6 +39,9 @@ public final class GuardMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith("VoxyRenderSystemMixin")) {
             return this.voxy;
+        }
+        if (mixinClassName.endsWith("AmbersolBlockRendererMixin")) {
+            return this.alexscaves;
         }
         return true;
     }

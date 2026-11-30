@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "portalrenderguard"
-version = "1.0.1"
+version = "1.0.2"
 displayName = "Portal Render Guard"
 authors = "Autisnautics"
 description = '''Puts GL state back after Voxy's LOD draw and after the portal framebuffer copy, through GlStateManager so its cache matches the driver. Client only.'''

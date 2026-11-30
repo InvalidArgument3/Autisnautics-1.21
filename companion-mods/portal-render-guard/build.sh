@@ -5,11 +5,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
-VERSION=1.0.1
+VERSION=1.0.2
 OUT="$REPO/.pakku/client-overrides/mods/portalrenderguard-${VERSION}.jar"
-OLD="$REPO/.pakku/client-overrides/mods/portalrenderguard-1.0.0.jar"
-VOXY="$REPO/.pakku/overrides/mods/voxy-0.2.17-alpha-sodium08-portal-lods-ipa10z.jar"
+OLD="$REPO/.pakku/client-overrides/mods/portalrenderguard-1.0.1.jar"
+VOXY="$(ls "$REPO/.pakku/overrides/mods"/voxy-*.jar | head -n1)"
 IP="$REPO/.pakku/overrides/mods/ip_aeronautics-2.8.17.jar"
+ALEXSCAVES="$HOME/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/alexscaves-2.0.10.jar"
 LIB="${LIB_DIR:-$ROOT/build/deps}"
 WORK="$ROOT/build/classes-work"
 NAMED="$LIB/client-1.21.1-mojmap.jar"
@@ -59,7 +60,12 @@ fi
 rm -rf "$WORK"
 mkdir -p "$WORK/classes" "$WORK/test"
 
-CP="$NAMED:$VOXY:$IP:$LIB/joml-1.10.5.jar:$LIB/mixin-0.8.5.jar:$LIB/asm-9.7.1.jar:$LIB/asm-tree-9.7.1.jar:$LIB/lwjgl-3.3.3.jar:$LIB/lwjgl-opengl-3.3.3.jar"
+if [[ ! -f "$ALEXSCAVES" || "$(wc -c < "$ALEXSCAVES")" -lt 1000000 ]]; then
+  echo "Need Alex's Caves jar: $ALEXSCAVES" >&2
+  exit 1
+fi
+
+CP="$NAMED:$VOXY:$IP:$ALEXSCAVES:$LIB/joml-1.10.5.jar:$LIB/mixin-0.8.5.jar:$LIB/asm-9.7.1.jar:$LIB/asm-tree-9.7.1.jar:$LIB/lwjgl-3.3.3.jar:$LIB/lwjgl-opengl-3.3.3.jar"
 
 find "$ROOT/src/dev" -name '*.java' > "$WORK/sources.list"
 javac --release 21 -proc:none -cp "$CP" -d "$WORK/classes" @"$WORK/sources.list"
@@ -72,7 +78,7 @@ javac --release 21 -cp "$LIB/asm-9.7.1.jar:$LIB/asm-tree-9.7.1.jar" -d "$WORK/te
   "$ROOT/src/test/dev/wyseman/portalrenderguard/MixinAudit.java"
 java -cp "$WORK/test:$LIB/asm-9.7.1.jar:$LIB/asm-tree-9.7.1.jar" \
   dev.wyseman.portalrenderguard.MixinAudit \
-  "$WORK/classes" "$ROOT/src/resources/portalrenderguard.mixins.json" "$VOXY" "$IP" "$NAMED"
+  "$WORK/classes" "$ROOT/src/resources/portalrenderguard.mixins.json" "$VOXY" "$IP" "$ALEXSCAVES" "$NAMED"
 
 python3 - "$WORK/classes" "$ROOT/src/resources" "$OUT" "$OLD" <<'PY'
 import json, pathlib, sys, zipfile
@@ -100,17 +106,18 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         "dev/wyseman/portalrenderguard/ClipPlane.class",
         "dev/wyseman/portalrenderguard/mixin/VoxyRenderSystemMixin.class",
         "dev/wyseman/portalrenderguard/mixin/PortalCompositeMixin.class",
+        "dev/wyseman/portalrenderguard/mixin/AmbersolBlockRendererMixin.class",
     ):
         if required not in names:
             raise SystemExit(f"missing {required}")
     if any("VoxyClipMixin" in name for name in names):
         raise SystemExit("VoxyClipMixin must not ship")
-    for banned in ("com/mojang/", "me/cortex/", "qouteall/", "org/joml/", "net/minecraft/"):
+    for banned in ("com/mojang/", "me/cortex/", "qouteall/", "org/joml/", "net/minecraft/", "com/github/alexmodguy/"):
         if any(name.startswith(banned) for name in names):
             raise SystemExit(f"dependency leaked: {banned}")
     toml = jar.read("META-INF/neoforge.mods.toml").decode()
-    if 'version = "1.0.1"' not in toml:
-        raise SystemExit("toml version is not 1.0.1")
+    if 'version = "1.0.2"' not in toml:
+        raise SystemExit("toml version is not 1.0.2")
     json.loads(jar.read("portalrenderguard.mixins.json"))
 print("wrote", out, "entries", len(names))
 PY

@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.97]
+- **Fixed Alex's Caves Ambersol light-ray flickering (`portalrenderguard` `1.0.2`, `companion-mods/portal-render-guard/`):**
+  - Added `AmbersolBlockRendererMixin` (gated on `alexscaves`) to skip `AmbersolBlockRenderer.render` and `AmbersolBlockRenderer.renderEntireBatch` when `PortalRendering.isRendering()` is true, preventing nested Immersive Portals passes from clearing `AmbersolBlockRenderer.allOnScreen` before the primary world's `AFTER_TRANSLUCENT_BLOCKS` stage runs, and explicitly flushes `ACRenderTypes.getAmbersolShine()` at the end of `renderEntireBatch`.
+
 ## [0.1.96]
 - **Increased `oceanworld:deepsea` floor rift carve height by 10 blocks (`hi: 36` -> `hi: 46`):**
   - Updated `config/autisnautics_rifts_stack.json` and `autisnauticsrifts` (`1.4.4` -> `1.4.5`, `RiftBoundary.java`) so the Deepsea floor rift (`1_2` boundary to Dimension of Caves) now carves from `y = -64` up to `y = 46`.

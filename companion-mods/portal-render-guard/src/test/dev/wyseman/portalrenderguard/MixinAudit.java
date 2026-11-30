@@ -28,17 +28,20 @@ public final class MixinAudit {
     private static final List<String> FAILURES = new ArrayList<>();
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 5) {
-            throw new IllegalArgumentException("classes mixins.json voxy.jar ip.jar minecraft.jar");
+        if (args.length != 6) {
+            throw new IllegalArgumentException("classes mixins.json voxy.jar ip.jar alexscaves.jar minecraft.jar");
         }
         Path classes = Path.of(args[0]);
         String mixinConfig = Files.readString(Path.of(args[1]));
         Map<String, byte[]> jars = new HashMap<>();
         loadJar(jars, Path.of(args[2]), "voxy");
         loadJar(jars, Path.of(args[3]), "ip");
-        loadJar(jars, Path.of(args[4]), "minecraft");
+        loadJar(jars, Path.of(args[4]), "alexscaves");
+        loadJar(jars, Path.of(args[5]), "minecraft");
 
-        if (!mixinConfig.contains("\"VoxyRenderSystemMixin\"") || !mixinConfig.contains("\"PortalCompositeMixin\"")) {
+        if (!mixinConfig.contains("\"VoxyRenderSystemMixin\"")
+            || !mixinConfig.contains("\"PortalCompositeMixin\"")
+            || !mixinConfig.contains("\"AmbersolBlockRendererMixin\"")) {
             fail("mixins.json is missing a client mixin");
         }
         if (mixinConfig.contains("VoxyClipMixin")) {
@@ -53,6 +56,7 @@ public final class MixinAudit {
 
         auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/VoxyRenderSystemMixin.class");
         auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/PortalCompositeMixin.class");
+        auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/AmbersolBlockRendererMixin.class");
         auditGlCalls(classes, jars);
         auditPlugin(classes);
 
@@ -104,7 +108,7 @@ public final class MixinAudit {
             MethodNode found = null;
             int matches = 0;
             for (MethodNode candidate : targetNode.methods) {
-                if (candidate.name.equals(targetMethod)) {
+                if (candidate.name.equals(targetMethod) || (candidate.name + candidate.desc).equals(targetMethod)) {
                     matches++;
                     found = candidate;
                 }

@@ -6,7 +6,8 @@
   "plugin": "dev.wyseman.portalrenderguard.GuardMixinPlugin",
   "client": [
     "VoxyRenderSystemMixin",
-    "PortalCompositeMixin"
+    "PortalCompositeMixin",
+    "AmbersolBlockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
