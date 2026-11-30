@@ -40,7 +40,8 @@ public final class GuardMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("VoxyRenderSystemMixin")) {
             return this.voxy;
         }
-        if (mixinClassName.endsWith("AmbersolBlockRendererMixin")) {
+        if (mixinClassName.endsWith("AmbersolBlockRendererMixin")
+            || mixinClassName.endsWith("AmbersolBlockEntityMixin")) {
             return this.alexscaves;
         }
         return true;

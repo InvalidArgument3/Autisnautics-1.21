@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.98]
+- **Fixed remaining viewing-angle Ambersol light-ray pop-off (`portalrenderguard` `1.0.3`, `companion-mods/portal-render-guard/`):**
+  - Added `AmbersolBlockEntityMixin` to expand `AmbersolBlockEntity.getRenderBoundingBox()` from 9×9×9 (`-4..+5`) to `-14..+15` to cover the full ~12-block light-ray radius.
+  - Added `shouldRenderOffScreen` override in `AmbersolBlockRendererMixin` so Sodium does not occlusion/section-cull Ambersol rays when the block's chunk section leaves the frustum or sits behind a ledge while its rays are still visible.
+
 ## [0.1.97]
 - **Fixed Alex's Caves Ambersol light-ray flickering (`portalrenderguard` `1.0.2`, `companion-mods/portal-render-guard/`):**
   - Added `AmbersolBlockRendererMixin` (gated on `alexscaves`) to skip `AmbersolBlockRenderer.render` and `AmbersolBlockRenderer.renderEntireBatch` when `PortalRendering.isRendering()` is true, preventing nested Immersive Portals passes from clearing `AmbersolBlockRenderer.allOnScreen` before the primary world's `AFTER_TRANSLUCENT_BLOCKS` stage runs, and explicitly flushes `ACRenderTypes.getAmbersolShine()` at the end of `renderEntireBatch`.

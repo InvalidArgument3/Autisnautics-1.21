@@ -7,6 +7,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -64,5 +65,9 @@ public abstract class AmbersolBlockRendererMixin {
         CallbackInfo ci
     ) {
         Minecraft.getInstance().renderBuffers().bufferSource().endBatch(ACRenderTypes.getAmbersolShine());
+    }
+
+    public boolean shouldRenderOffScreen(BlockEntity entity) {
+        return true;
     }
 }

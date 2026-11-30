@@ -41,7 +41,8 @@ public final class MixinAudit {
 
         if (!mixinConfig.contains("\"VoxyRenderSystemMixin\"")
             || !mixinConfig.contains("\"PortalCompositeMixin\"")
-            || !mixinConfig.contains("\"AmbersolBlockRendererMixin\"")) {
+            || !mixinConfig.contains("\"AmbersolBlockRendererMixin\"")
+            || !mixinConfig.contains("\"AmbersolBlockEntityMixin\"")) {
             fail("mixins.json is missing a client mixin");
         }
         if (mixinConfig.contains("VoxyClipMixin")) {
@@ -57,6 +58,7 @@ public final class MixinAudit {
         auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/VoxyRenderSystemMixin.class");
         auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/PortalCompositeMixin.class");
         auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/AmbersolBlockRendererMixin.class");
+        auditMixin(classes, jars, "dev/wyseman/portalrenderguard/mixin/AmbersolBlockEntityMixin.class");
         auditGlCalls(classes, jars);
         auditPlugin(classes);
 

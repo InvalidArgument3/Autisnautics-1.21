@@ -5,9 +5,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
-VERSION=1.0.2
+VERSION=1.0.3
 OUT="$REPO/.pakku/client-overrides/mods/portalrenderguard-${VERSION}.jar"
-OLD="$REPO/.pakku/client-overrides/mods/portalrenderguard-1.0.1.jar"
+OLD="$REPO/.pakku/client-overrides/mods/portalrenderguard-1.0.2.jar"
 VOXY="$(ls "$REPO/.pakku/overrides/mods"/voxy-*.jar | head -n1)"
 IP="$REPO/.pakku/overrides/mods/ip_aeronautics-2.8.17.jar"
 ALEXSCAVES="$HOME/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/alexscaves-2.0.10.jar"
@@ -107,6 +107,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         "dev/wyseman/portalrenderguard/mixin/VoxyRenderSystemMixin.class",
         "dev/wyseman/portalrenderguard/mixin/PortalCompositeMixin.class",
         "dev/wyseman/portalrenderguard/mixin/AmbersolBlockRendererMixin.class",
+        "dev/wyseman/portalrenderguard/mixin/AmbersolBlockEntityMixin.class",
     ):
         if required not in names:
             raise SystemExit(f"missing {required}")
@@ -116,8 +117,8 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         if any(name.startswith(banned) for name in names):
             raise SystemExit(f"dependency leaked: {banned}")
     toml = jar.read("META-INF/neoforge.mods.toml").decode()
-    if 'version = "1.0.2"' not in toml:
-        raise SystemExit("toml version is not 1.0.2")
+    if 'version = "1.0.3"' not in toml:
+        raise SystemExit("toml version is not 1.0.3")
     json.loads(jar.read("portalrenderguard.mixins.json"))
 print("wrote", out, "entries", len(names))
 PY
