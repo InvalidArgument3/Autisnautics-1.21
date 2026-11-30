@@ -205,7 +205,7 @@
     "hi": 320,
     "anchorY": 319,
     "sentinel": -2016.0,
-    "fill": "AIR",
+    "fill": "LAVA",
     "sealFluids": false
   },
   {
@@ -218,7 +218,7 @@
     "hi": 100,
     "anchorY": 0,
     "sentinel": -2012.0,
-    "fill": "LAVA",
+    "fill": "AIR",
     "sealFluids": false
   },
   {

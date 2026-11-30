@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.102]
+- **Swapped `7_8` rift fill between Nether floor and Molten Depths ceiling (`autisnauticsrifts` `1.4.6`):**
+  - Changed `minecraft:the_nether` floor rift (`7_8`) from `LAVA` to `AIR` and `autisnautics:molten_depths` ceiling rift (`7_8`) from `AIR` to `LAVA` in `config/autisnautics_rifts_stack.json` and `RiftBoundary.java`.
+
 ## [0.1.101]
 - **Tuned Molten Sea underwater/sealed-hull fog to match Deepsea's thick visibility curve in deep red (`moltensea` `1.0.6`):**
   - Changed fog color to deep molten red `(0.45, 0.04, 0.01)` and tightened distances to `4.0..20.0` inside sealed Create Deep Seas hulls (keeping the cockpit clear while matching Deepsea's ~20-block exterior visibility limit) and `-8.0..6.0` (`-4.0..10.0` with Fire Resistance) when diving unsealed.

@@ -105,12 +105,12 @@ public final class RiftBoundary {
             new Face("5_6", true, -36, 64, 63, -2009.0, 0L, -36, 64, FillType.AIR, NO_FLUID_CAP, false, true, false, "The Undergarden")
         ),
         "minecraft:the_nether", new DimensionFaces(
-            new Face("7_8", true, 0, 100, 0, -2012.0, 0L, 0, 100, FillType.LAVA, NO_FLUID_CAP, false, false, false, "Molten Depths"),
+            new Face("7_8", true, 0, 100, 0, -2012.0, 0L, 0, 100, FillType.AIR, NO_FLUID_CAP, false, false, false, "Molten Depths"),
             new Face("6_7", true, 156, 256, 255, -2011.0, 0L, 156, 256, FillType.AIR, NO_FLUID_CAP, false, true, false, "Infernal Cross")
         ),
         "autisnautics:molten_depths", new DimensionFaces(
             new Face("8_9", true, -64, 36, -64, -2017.0, 0L, -64, 36, FillType.LAVA, NO_FLUID_CAP, false, false, false, "The End"),
-            new Face("7_8", true, 220, 320, 319, -2016.0, 0L, 220, 320, FillType.AIR, NO_FLUID_CAP, false, true, false, "The Nether")
+            new Face("7_8", true, 220, 320, 319, -2016.0, 0L, 220, 320, FillType.LAVA, NO_FLUID_CAP, false, true, false, "The Nether")
         ),
         "minecraft:the_end", new DimensionFaces(
             null,
