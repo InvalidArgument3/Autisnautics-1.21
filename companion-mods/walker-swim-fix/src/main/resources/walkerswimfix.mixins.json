@@ -5,7 +5,6 @@
   "minVersion": "0.8",
   "mixins": [
     "WalkerCoreBlockEntityMixin",
-    "WalkerSwimMixin",
     "WalkerControlPayloadMixin",
     "IPShipJointsMixin",
     "LegControlsBlockEntityMixin",

@@ -98,7 +98,7 @@ public abstract class WalkerControlPayloadMixin {
                 payload.keys(),
                 core != null,
                 core != null && core.isPowered(),
-                core != null ? Math.round(Math.abs(core.getSpeed())) : 0,
+                core != null ? Math.round(Math.abs(core.driveSpeed())) : 0,
                 jetJump(core)
             );
             if (core != null) {
