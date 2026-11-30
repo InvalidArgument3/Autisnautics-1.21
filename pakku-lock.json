@@ -24081,6 +24081,49 @@
           "date_published": "2025-02-23T11:38:31.027Z"
         }
       ]
+    },
+    {
+      "pakku_id": "zij0yHF4vIkK90di",
+      "pakku_links": [],
+      "type": "MOD",
+      "side": "BOTH",
+      "slug": {
+        "modrinth": "bits-n-tracks-ce"
+      },
+      "name": {
+        "modrinth": "Create: Bits 'n' Tracks Community Edition"
+      },
+      "id": {
+        "modrinth": "g9koB07q"
+      },
+      "files": [
+        {
+          "type": "modrinth",
+          "file_name": "bits_n_tracks-3.0.4.jar",
+          "mc_versions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "neoforge"
+          ],
+          "release_type": "release",
+          "url": "https://cdn.modrinth.com/data/g9koB07q/versions/8PAIGbq2/bits_n_tracks-3.0.4.jar",
+          "id": "8PAIGbq2",
+          "parent_id": "g9koB07q",
+          "hashes": {
+            "sha512": "a09f2a94d522b043536e8241266fd6d937fb30df7fc7f3d43bca65596ac023b14462e4a989ae7aa5154c484c41c4a1cbfac6b7fd98dcc26e5a53805454b63ee2",
+            "sha1": "d6f115d64b1f8885bd71cb317f78ef742b4c60eb"
+          },
+          "required_dependencies": [
+            "T9PomCSv",
+            "oWaK0Q19",
+            "T8bvmqVZ",
+            "LNytGWDc"
+          ],
+          "size": 1289436,
+          "date_published": "2026-11-29T00:00:00Z"
+        }
+      ]
     }
   ],
   "lockfile_version": 2
