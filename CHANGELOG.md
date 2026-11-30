@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.101]
+- **Tuned Molten Sea underwater/sealed-hull fog to match Deepsea's thick visibility curve in deep red (`moltensea` `1.0.6`):**
+  - Changed fog color to deep molten red `(0.45, 0.04, 0.01)` and tightened distances to `4.0..20.0` inside sealed Create Deep Seas hulls (keeping the cockpit clear while matching Deepsea's ~20-block exterior visibility limit) and `-8.0..6.0` (`-4.0..10.0` with Fire Resistance) when diving unsealed.
+
 ## [0.1.100]
 - **Added exterior molten-sea fog for sealed Create Deep Seas hulls (`moltensea` `1.0.5`, `companion-mods/molten-sea/`):**
   - Updated `MoltenSeaClient` so that when inside a submerged, sealed Create Deep Seas vessel in `autisnautics:molten_sea`, the interior remains clear (`near = 8.0`) while exterior molten-lava fog (`(0.6, 0.1, 0.0)`) ramps in from `8.0` to `32.0` blocks instead of staying completely clear out to `96.0`.

@@ -13,6 +13,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
 public final class MoltenSeaClient {
+    private static final float MOLTEN_RED = 0.45F;
+    private static final float MOLTEN_GREEN = 0.04F;
+    private static final float MOLTEN_BLUE = 0.01F;
+
     private MoltenSeaClient() {}
 
     @SubscribeEvent
@@ -28,8 +32,8 @@ public final class MoltenSeaClient {
             return;
         }
         if (sealed) {
-            event.setNearPlaneDistance(8.0F);
-            event.setFarPlaneDistance(32.0F);
+            event.setNearPlaneDistance(4.0F);
+            event.setFarPlaneDistance(20.0F);
             event.setFogShape(FogShape.SPHERE);
             event.setCanceled(true);
             return;
@@ -38,11 +42,11 @@ public final class MoltenSeaClient {
             event.setNearPlaneDistance(-8.0F);
             event.setFarPlaneDistance(event.getFarPlaneDistance() * 0.5F);
         } else if (entity instanceof LivingEntity living && living.hasEffect(MobEffects.FIRE_RESISTANCE)) {
-            event.setNearPlaneDistance(0.0F);
-            event.setFarPlaneDistance(5.0F);
+            event.setNearPlaneDistance(-4.0F);
+            event.setFarPlaneDistance(10.0F);
         } else {
-            event.setNearPlaneDistance(0.25F);
-            event.setFarPlaneDistance(1.0F);
+            event.setNearPlaneDistance(-8.0F);
+            event.setFarPlaneDistance(6.0F);
         }
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
@@ -60,9 +64,9 @@ public final class MoltenSeaClient {
         if (!isCameraInMoltenSea(level, camera, entity, sealed)) {
             return;
         }
-        event.setRed(0.6F);
-        event.setGreen(0.1F);
-        event.setBlue(0.0F);
+        event.setRed(MOLTEN_RED);
+        event.setGreen(MOLTEN_GREEN);
+        event.setBlue(MOLTEN_BLUE);
     }
 
     private static boolean isCameraInMoltenSea(Level level, Camera camera, Entity entity, boolean sealed) {
