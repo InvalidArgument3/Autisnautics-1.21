@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.100]
+- **Added exterior molten-sea fog for sealed Create Deep Seas hulls (`moltensea` `1.0.5`, `companion-mods/molten-sea/`):**
+  - Updated `MoltenSeaClient` so that when inside a submerged, sealed Create Deep Seas vessel in `autisnautics:molten_sea`, the interior remains clear (`near = 8.0`) while exterior molten-lava fog (`(0.6, 0.1, 0.0)`) ramps in from `8.0` to `32.0` blocks instead of staying completely clear out to `96.0`.
+
 ## [0.1.99]
 - **Added lava-like underwater fog for submerged Molten Sea fluids (`moltensea` `1.0.4`, `companion-mods/molten-sea/`):**
   - Updated `MoltenSeaClient` (`ViewportEvent.RenderFog` and `ViewportEvent.ComputeFogColor`) so diving unsealed into `autisnautics:molten_sea` molten metals applies vanilla lava fog color `(0.6, 0.1, 0.0)` and lava fog distances (`0.25..1.0` normally, `0.0..5.0` with Fire Resistance, half render distance in Spectator), while keeping the 96-block clear view when inside a sealed Create Deep Seas hull.

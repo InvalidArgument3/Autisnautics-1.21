@@ -28,8 +28,9 @@ public final class MoltenSeaClient {
             return;
         }
         if (sealed) {
-            event.setNearPlaneDistance(1.0F);
-            event.setFarPlaneDistance(96.0F);
+            event.setNearPlaneDistance(8.0F);
+            event.setFarPlaneDistance(32.0F);
+            event.setFogShape(FogShape.SPHERE);
             event.setCanceled(true);
             return;
         }
@@ -56,7 +57,7 @@ public final class MoltenSeaClient {
         }
         boolean sealed = Config.deepSeas()
             && (DeepSeasBridge.sealed(level, entity.getEyePosition()) || DeepSeasBridge.sealed(level, entity.position()));
-        if (sealed || !isCameraInMoltenSea(level, camera, entity, false)) {
+        if (!isCameraInMoltenSea(level, camera, entity, sealed)) {
             return;
         }
         event.setRed(0.6F);
