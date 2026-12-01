@@ -403,6 +403,11 @@
         },
         "skinrestorer": {
             "side": "BOTH"
+        },
+        "create-steam-n-rails-1.21.1": {
+            "side": "BOTH",
+            "update_strategy": "NONE",
+            "redistributable": true
         }
     },
     "export_server_side_projects_to_client": true

@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.103]
+- **Added Steam 'n' Rails Neoforge (`0.3.0-beta.2+neoforge-mc1.21.1`):**
+  - Added `create-steam-n-rails-1.21.1` (`railways-0.3.0-beta.2+neoforge-mc1.21.1.jar`, unofficial 1.21.1 NeoForge port) to `pakku.json` and `pakku-lock.json` (`side: BOTH`).
+
 ## [0.1.102]
 - **Swapped `7_8` rift fill between Nether floor and Molten Depths ceiling (`autisnauticsrifts` `1.4.6`):**
   - Changed `minecraft:the_nether` floor rift (`7_8`) from `LAVA` to `AIR` and `autisnautics:molten_depths` ceiling rift (`7_8`) from `AIR` to `LAVA` in `config/autisnautics_rifts_stack.json` and `RiftBoundary.java`.
