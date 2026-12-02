@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.104]
+- **Allowed all harnesses to be fueled via Create Backtank (`adventurers_harness_portals` `1.2.1`):**
+  - Added `BacktankTankMixin` targeting `com.kompot.createharness.BacktankTank#hasSlot` so every Adventurer's Harness tier and variant (including Leather, Iron, Gold, Diamond, and Diamond Warrior) has the Backtank tank slot enabled instead of only Andesite/Brass and Netherite harnesses.
+
 ## [0.1.103]
 - **Added Steam 'n' Rails Neoforge (`0.3.0-beta.2+neoforge-mc1.21.1`):**
   - Added `create-steam-n-rails-1.21.1` (`railways-0.3.0-beta.2+neoforge-mc1.21.1.jar`, unofficial 1.21.1 NeoForge port) to `pakku.json` and `pakku-lock.json` (`side: BOTH`).

@@ -6,7 +6,8 @@
   "mixins": [
     "HarnessKindsMixin",
     "HarnessMiningMixin",
-    "RangedWeaponsMixin"
+    "RangedWeaponsMixin",
+    "BacktankTankMixin"
   ],
   "client": [
     "MiningInputMixin",
