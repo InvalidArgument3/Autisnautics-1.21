@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.107]
+- **Added Create Aeronautics: Gadgets & Gizmos (`2.1.3`):**
+  - Added `create-aeronautics-gadgets-and-gizmos` (`gadgets-and-gizmos-bundled-2.1.3.jar`, Modrinth `Sza3GgEL`, `side: BOTH`) to `pakku-lock.json`.
+
 ## [0.1.106]
 - **Re-enabled Biodiesel as a valid Diesel/Oil Engine fuel:**
   - Updated `config/paxi/datapacks/Autisnautics2/data/createdieselgenerators/createdieselgenerators/fuel_type/biodiesel.json` from `"#c:no_op"` to `"#c:biodiesel"` so both Create Diesel Generators and Immersive Engineering biodiesel work in Compact, Modular, and Huge Oil/Diesel Engines.

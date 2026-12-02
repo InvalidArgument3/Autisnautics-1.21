@@ -5950,6 +5950,43 @@
             ]
         },
         {
+            "pakku_id": "t7sJESXsmxC49K8J",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "create-aeronautics-gadgets-and-gizmos"
+            },
+            "name": {
+                "modrinth": "Create Aeronautics: Gadgets & Gizmos"
+            },
+            "id": {
+                "modrinth": "Sza3GgEL"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "gadgets-and-gizmos-bundled-2.1.3.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/Sza3GgEL/versions/CODdfp5P/gadgets-and-gizmos-bundled-2.1.3.jar",
+                    "id": "CODdfp5P",
+                    "parent_id": "Sza3GgEL",
+                    "hashes": {
+                        "sha512": "17c7f15cdcacb4818686e6806ce08307e834fc2daf6b90dfb0020f2be2b30c9814099574a07b2a894acadaea8ce1ad55cef037b174e6ff80a7c09699cb60d11f",
+                        "sha1": "263526a60728cef0d5a6fc98008b6e8d515d7d32"
+                    },
+                    "required_dependencies": [],
+                    "size": 48014918,
+                    "date_published": "2026-12-02T02:30:19.449838Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "oDGyxAj0uU7g7A91",
             "pakku_links": [
                 "oHFg1lmyxBbni7px"
@@ -6611,8 +6648,8 @@
                 "modrinth": "create-avionics"
             },
             "name": {
-                "curseforge": "Create: Avionics \u2014 ComputerCraft for Aeronautics",
-                "modrinth": "Create: Avionics \u2014 ComputerCraft for Aeronautics"
+                "curseforge": "Create: Avionics — ComputerCraft for Aeronautics",
+                "modrinth": "Create: Avionics — ComputerCraft for Aeronautics"
             },
             "id": {
                 "curseforge": "1539942",
@@ -6779,6 +6816,48 @@
                     ],
                     "size": 2433531,
                     "date_published": "2026-09-15T13:45:35.811596Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "zij0yHF4vIkK90di",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "bits-n-tracks-ce"
+            },
+            "name": {
+                "modrinth": "Create: Bits 'n' Tracks Community Edition"
+            },
+            "id": {
+                "modrinth": "g9koB07q"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "bits_n_tracks-3.0.4.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/g9koB07q/versions/8PAIGbq2/bits_n_tracks-3.0.4.jar",
+                    "id": "8PAIGbq2",
+                    "parent_id": "g9koB07q",
+                    "hashes": {
+                        "sha512": "a09f2a94d522b043536e8241266fd6d937fb30df7fc7f3d43bca65596ac023b14462e4a989ae7aa5154c484c41c4a1cbfac6b7fd98dcc26e5a53805454b63ee2",
+                        "sha1": "d6f115d64b1f8885bd71cb317f78ef742b4c60eb"
+                    },
+                    "required_dependencies": [
+                        "T9PomCSv",
+                        "oWaK0Q19",
+                        "T8bvmqVZ",
+                        "LNytGWDc"
+                    ],
+                    "size": 1289436,
+                    "date_published": "2026-11-29T00:00:00Z"
                 }
             ]
         },
@@ -7907,45 +7986,6 @@
                     },
                     "required_dependencies": [],
                     "size": 1240248,
-                    "date_published": "2026-11-28T00:00:00Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "LiTtLeTiLeS1211",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "curseforge": "littletiles"
-            },
-            "name": {
-                "curseforge": "LittleTiles"
-            },
-            "id": {
-                "curseforge": "257818"
-            },
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://edge.forgecdn.net/files/9847/150/LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar",
-                    "id": "9847150",
-                    "parent_id": "257818",
-                    "hashes": {
-                        "sha1": "c4616675d3b35372fa4c9df5d059c095d3111b2e",
-                        "md5": "8c7c21be88ec2b58c9a2fd240f690327"
-                    },
-                    "required_dependencies": [
-                        "257814"
-                    ],
-                    "size": 2900422,
                     "date_published": "2026-11-28T00:00:00Z"
                 }
             ]
@@ -9985,7 +10025,7 @@
                 "modrinth": "explorify"
             },
             "name": {
-                "curseforge": "Explorify \u2013 Dungeons & Structures",
+                "curseforge": "Explorify – Dungeons & Structures",
                 "modrinth": "Explorify"
             },
             "id": {
@@ -13430,8 +13470,8 @@
                 "modrinth": "jade"
             },
             "name": {
-                "curseforge": "Jade \ud83d\udd0d",
-                "modrinth": "Jade \ud83d\udd0d"
+                "curseforge": "Jade 🔍",
+                "modrinth": "Jade 🔍"
             },
             "id": {
                 "curseforge": "324717",
@@ -13840,8 +13880,8 @@
                 "modrinth": "kiwi"
             },
             "name": {
-                "curseforge": "Kiwi \ud83e\udd5d (Neo/Forge)",
-                "modrinth": "Kiwi \ud83e\udd5d"
+                "curseforge": "Kiwi 🥝 (Neo/Forge)",
+                "modrinth": "Kiwi 🥝"
             },
             "id": {
                 "curseforge": "303657",
@@ -14703,6 +14743,45 @@
                     "required_dependencies": [],
                     "size": 1023751,
                     "date_published": "2026-10-14T08:23:50.537Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "LiTtLeTiLeS1211",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "littletiles"
+            },
+            "name": {
+                "curseforge": "LittleTiles"
+            },
+            "id": {
+                "curseforge": "257818"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/9847/150/LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar",
+                    "id": "9847150",
+                    "parent_id": "257818",
+                    "hashes": {
+                        "sha1": "c4616675d3b35372fa4c9df5d059c095d3111b2e",
+                        "md5": "8c7c21be88ec2b58c9a2fd240f690327"
+                    },
+                    "required_dependencies": [
+                        "257814"
+                    ],
+                    "size": 2900422,
+                    "date_published": "2026-11-28T00:00:00Z"
                 }
             ]
         },
@@ -17203,7 +17282,7 @@
                 "modrinth": "oceans-delight"
             },
             "name": {
-                "curseforge": "Ocean's\u00a0Delight",
+                "curseforge": "Ocean's Delight",
                 "modrinth": "Ocean's Delight"
             },
             "id": {
@@ -17536,8 +17615,8 @@
                 "modrinth": "passable-foliage"
             },
             "name": {
-                "curseforge": "Passable Foliage \ud83c\udf33 (Neo/Forge)",
-                "modrinth": "Passable Foliage \ud83c\udf33"
+                "curseforge": "Passable Foliage 🌳 (Neo/Forge)",
+                "modrinth": "Passable Foliage 🌳"
             },
             "id": {
                 "curseforge": "379887",
@@ -20352,7 +20431,7 @@
                 "modrinth": "sound"
             },
             "name": {
-                "curseforge": "Sound\u200bs",
+                "curseforge": "Sound​s",
                 "modrinth": "Sounds"
             },
             "id": {
@@ -20906,6 +20985,49 @@
                     ],
                     "size": 107981,
                     "date_published": "2026-11-10T21:27:03.603Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "BEU3cai95FctgVYj",
+            "pakku_links": [
+                "F9OUhskWxYr63coj"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "create-steam-n-rails-1.21.1"
+            },
+            "name": {
+                "modrinth": "Steam 'n' Rails Neoforge"
+            },
+            "id": {
+                "modrinth": "L3Jv0QZI"
+            },
+            "update_strategy": "NONE",
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "railways-0.3.0-beta.2+neoforge-mc1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/L3Jv0QZI/versions/czVeSmZo/railways-0.3.0-beta.2%2Bneoforge-mc1.21.1.jar",
+                    "id": "czVeSmZo",
+                    "parent_id": "L3Jv0QZI",
+                    "hashes": {
+                        "sha1": "82a28ce51fdbc583477d7ae7c4c94cc6d23ec2b4",
+                        "sha512": "def5c767467bf7863e2efc1a8cc3bf3442e1090ee1504e447c4120b9ff4ff6780de93d2a7d1bf696cd19407010d465b99f00bbf780776b0a9648804fa1b45f75"
+                    },
+                    "required_dependencies": [
+                        "LNytGWDc"
+                    ],
+                    "size": 18728584,
+                    "date_published": "2026-07-27T18:47:19.656814Z"
                 }
             ]
         },
@@ -23707,7 +23829,7 @@
                 "modrinth": "create-aeronautics-toolgun"
             },
             "name": {
-                "curseforge": "create aeronautics\uff1atoolgun",
+                "curseforge": "create aeronautics：toolgun",
                 "modrinth": "Create Aeronautics: Toolgun"
             },
             "id": {
@@ -23876,8 +23998,8 @@
                 "modrinth": "owo-lib"
             },
             "name": {
-                "curseforge": "o\u03c9o (owo-lib)",
-                "modrinth": "o\u03c9o (owo-lib)"
+                "curseforge": "oωo (owo-lib)",
+                "modrinth": "oωo (owo-lib)"
             },
             "id": {
                 "curseforge": "532610",
@@ -24079,90 +24201,6 @@
                     "required_dependencies": [],
                     "size": 3642581,
                     "date_published": "2025-02-23T11:38:31.027Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "zij0yHF4vIkK90di",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "bits-n-tracks-ce"
-            },
-            "name": {
-                "modrinth": "Create: Bits 'n' Tracks Community Edition"
-            },
-            "id": {
-                "modrinth": "g9koB07q"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "bits_n_tracks-3.0.4.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/g9koB07q/versions/8PAIGbq2/bits_n_tracks-3.0.4.jar",
-                    "id": "8PAIGbq2",
-                    "parent_id": "g9koB07q",
-                    "hashes": {
-                        "sha512": "a09f2a94d522b043536e8241266fd6d937fb30df7fc7f3d43bca65596ac023b14462e4a989ae7aa5154c484c41c4a1cbfac6b7fd98dcc26e5a53805454b63ee2",
-                        "sha1": "d6f115d64b1f8885bd71cb317f78ef742b4c60eb"
-                    },
-                    "required_dependencies": [
-                        "T9PomCSv",
-                        "oWaK0Q19",
-                        "T8bvmqVZ",
-                        "LNytGWDc"
-                    ],
-                    "size": 1289436,
-                    "date_published": "2026-11-29T00:00:00Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "BEU3cai95FctgVYj",
-            "pakku_links": [
-                "F9OUhskWxYr63coj"
-            ],
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "create-steam-n-rails-1.21.1"
-            },
-            "name": {
-                "modrinth": "Steam 'n' Rails Neoforge"
-            },
-            "id": {
-                "modrinth": "L3Jv0QZI"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "railways-0.3.0-beta.2+neoforge-mc1.21.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://cdn.modrinth.com/data/L3Jv0QZI/versions/czVeSmZo/railways-0.3.0-beta.2%2Bneoforge-mc1.21.1.jar",
-                    "id": "czVeSmZo",
-                    "parent_id": "L3Jv0QZI",
-                    "hashes": {
-                        "sha1": "82a28ce51fdbc583477d7ae7c4c94cc6d23ec2b4",
-                        "sha512": "def5c767467bf7863e2efc1a8cc3bf3442e1090ee1504e447c4120b9ff4ff6780de93d2a7d1bf696cd19407010d465b99f00bbf780776b0a9648804fa1b45f75"
-                    },
-                    "required_dependencies": [
-                        "LNytGWDc"
-                    ],
-                    "size": 18728584,
-                    "date_published": "2026-07-27T18:47:19.656814Z"
                 }
             ]
         }
