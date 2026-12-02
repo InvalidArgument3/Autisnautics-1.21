@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.106]
+- **Re-enabled Biodiesel as a valid Diesel/Oil Engine fuel:**
+  - Updated `config/paxi/datapacks/Autisnautics2/data/createdieselgenerators/createdieselgenerators/fuel_type/biodiesel.json` from `"#c:no_op"` to `"#c:biodiesel"` so both Create Diesel Generators and Immersive Engineering biodiesel work in Compact, Modular, and Huge Oil/Diesel Engines.
+
 ## [0.1.105]
 - **Fixed floating Backtank model on harnesses (`adventurers_harness_portals` `1.2.2`):**
   - Added client-side `BacktankOnHarnessMixin` targeting `com.kompot.createharness.client.BacktankOnHarness#render` to cancel the `+0.25F` Z offset (and lift `0.0625F`), attaching the Backtank flush against the harness/player's back.
