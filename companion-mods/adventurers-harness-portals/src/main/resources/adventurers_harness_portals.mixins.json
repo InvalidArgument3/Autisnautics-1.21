@@ -12,7 +12,8 @@
   "client": [
     "MiningInputMixin",
     "RegisterClientExtensionsEventMixin",
-    "WarriorCoreLayerMixin"
+    "WarriorCoreLayerMixin",
+    "BacktankOnHarnessMixin"
   ],
   "injectors": {
     "defaultRequire": 1

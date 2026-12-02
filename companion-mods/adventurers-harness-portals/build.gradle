@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.2.1'
+version = '1.2.2'
 group = 'dev.wyseman.harnessportals'
 base { archivesName = 'adventurersharnessportals' }
 

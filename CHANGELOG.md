@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.105]
+- **Fixed floating Backtank model on harnesses (`adventurers_harness_portals` `1.2.2`):**
+  - Added client-side `BacktankOnHarnessMixin` targeting `com.kompot.createharness.client.BacktankOnHarness#render` to cancel the `+0.25F` Z offset (and lift `0.0625F`), attaching the Backtank flush against the harness/player's back.
+
 ## [0.1.104]
 - **Allowed all harnesses to be fueled via Create Backtank (`adventurers_harness_portals` `1.2.1`):**
   - Added `BacktankTankMixin` targeting `com.kompot.createharness.BacktankTank#hasSlot` so every Adventurer's Harness tier and variant (including Leather, Iron, Gold, Diamond, and Diamond Warrior) has the Backtank tank slot enabled instead of only Andesite/Brass and Netherite harnesses.
