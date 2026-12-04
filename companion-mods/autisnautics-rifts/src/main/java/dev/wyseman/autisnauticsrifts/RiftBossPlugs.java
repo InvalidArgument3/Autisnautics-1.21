@@ -27,6 +27,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -683,6 +685,17 @@ public final class RiftBossPlugs {
         int maxDist = RiftConfig.BOSS_UNSEAL_SEARCH_RADIUS.get();
         if (dx * dx + dz * dz > (long) maxDist * maxDist) {
             return;
+        }
+
+        // Grant max Slow Falling (60s) to all nearby players so nobody dies falling through the newly opened rift
+        long protectSq = (long) RESET_PLAYER_RANGE * RESET_PLAYER_RANGE;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive()) continue;
+            double pdx = player.getX() - deathPos.getX();
+            double pdz = player.getZ() - deathPos.getZ();
+            if (pdx * pdx + pdz * pdz <= protectSq) {
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 1200, 255, false, true, true));
+            }
         }
 
         unsealAndClear(level, floor, spec, center);

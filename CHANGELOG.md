@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.113]
+- **Slow Falling protection on rift boss defeat (`autisnauticsrifts` `1.5.4`):**
+  - Grants 60s of max-amplifier Slow Falling (`minecraft:slow_falling`) to all nearby players when any rift-plug Cataclysm boss dies so players don't die from falling through the opened rift.
+
 ## [0.1.112]
 - **Cylindrical rift clear, itemless altar summoning, & party-wipe reset (`autisnauticsrifts` `1.5.3`):**
   - Updated `RiftBossPlugs.ClearJob` to carve only the standard circular rift cylinder (`RiftLocator.isRiftColumn`) instead of a square bounding box.
