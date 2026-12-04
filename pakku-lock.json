@@ -1628,35 +1628,40 @@
             ]
         },
         {
-            "id": {
-                "curseforge": "227875"
+            "pakku_id": "ZvgA0bakGyCKgymP",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "atomicstrykers-infernal-mobs"
             },
             "name": {
                 "curseforge": "AtomicStryker's Infernal Mobs"
             },
-            "slug": {
-                "curseforge": "atomicstrykers-infernal-mobs"
+            "id": {
+                "curseforge": "227875"
             },
-            "type": "MOD",
-            "side": "BOTH",
-            "files": {
-                "curseforge": {
+            "files": [
+                {
+                    "type": "curseforge",
                     "file_name": "infernalmobs-1.21.1.3NF.jar",
-                    "hashes": {
-                        "sha1": "b5f0dae19f55e89980e4590a86f30fc2731bcf99",
-                        "sha512": "70330a3a84e7fd8d5bd7864a7571bf552ab49708b1490ed48839bd49d5449c487f06ad83171bbfcb5789e45ffc9514a272a474a2d2b0c0c21181a1263aff5bd9"
-                    },
-                    "id": "6130429",
                     "mc_versions": [
                         "1.21.1"
                     ],
                     "loaders": [
                         "neoforge"
                     ],
+                    "release_type": "release",
                     "url": "https://edge.forgecdn.net/files/6130/429/infernalmobs-1.21.1.3NF.jar",
-                    "required": true
+                    "id": "6130429",
+                    "parent_id": "227875",
+                    "hashes": {
+                        "sha1": "b5f0dae19f55e89980e4590a86f30fc2731bcf99",
+                        "md5": "d58dfa1a490c006861bda3ad623c62fa"
+                    },
+                    "required_dependencies": [],
+                    "size": 141468,
+                    "date_published": "2025-01-26T00:00:00.000Z"
                 }
-            }
+            ]
         },
         {
             "pakku_id": "Tzec4oiMN4rJrUj8",
