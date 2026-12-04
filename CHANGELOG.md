@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.116]
+- **Disabled Infernal Mobs in the Overworld (`autisnauticsrifts` `1.5.7`):**
+  - Updated `InfernalMobsScalingMixin` so `minecraft:overworld` (depth `0`) never spawns Infernal Mobs, reserving them for deeper dimensions in the stack (`1+`).
+
 ## [0.1.115]
 - **Added AtomicStryker's Infernal Mobs (`1.21.1.3NF`) with depth scaling (`autisnauticsrifts` `1.5.6`):**
   - Added `atomicstrykers-infernal-mobs` (`infernalmobs-1.21.1.3NF.jar`, CurseForge `227875`, `side: BOTH`) to `pakku-lock.json`.

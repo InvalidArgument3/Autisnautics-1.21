@@ -41,12 +41,17 @@ public abstract class InfernalMobsScalingMixin {
     @Inject(method = "processEntitySpawn", at = @At("HEAD"), cancellable = true, require = 0)
     private void autisnauticsRifts$enterProcessSpawn(LivingEntity entity, CallbackInfo ci) {
         if (entity == null) return;
+        int depth = RiftDimensionDepth.of(entity.level());
+        if (depth <= 0) {
+            ci.cancel();
+            return;
+        }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         if (EXCLUDED_ENTITIES.contains(id)) {
             ci.cancel();
             return;
         }
-        CURRENT_DEPTH.set(RiftDimensionDepth.of(entity.level()));
+        CURRENT_DEPTH.set(depth);
     }
 
     @Inject(method = "processEntitySpawn", at = @At("RETURN"), require = 0)
