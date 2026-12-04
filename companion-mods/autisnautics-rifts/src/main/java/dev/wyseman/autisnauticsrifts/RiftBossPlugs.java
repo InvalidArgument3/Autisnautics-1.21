@@ -43,13 +43,15 @@ import org.slf4j.LoggerFactory;
  * - Floor rifts for boundaries 1_2 through 7_8 (Deep Sea down to The Nether) are sealed
  *   at the bottom with an indestructible bedrock plug and capped with the corresponding
  *   Cataclysm boss structure centered directly on the rift disc.
- * - Molten Depths (8_9) and Overworld (0_1) remain unplugged.
+ * - Structure placement is time-sliced (chunk-by-chunk across ticks) so large structures
+ *   like Sunken City (~170 chunks) never stall the server thread or time out players.
  * - Defeating the mapped Cataclysm boss near a sealed rift unseals it and smoothly
  *   clears the entire structure and full rift disc across server ticks.
  */
 public final class RiftBossPlugs {
     private static final Logger LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final long PLACE_BUDGET_NS = 5_000_000L;
     private static final long CLEAR_BUDGET_NS = 6_000_000L;
     public static final int SEAL_LAYERS = 3;
 
@@ -79,8 +81,9 @@ public final class RiftBossPlugs {
 
     private record PendingPlace(ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center) {}
 
-    private static final Deque<PendingPlace> PLACE_QUEUE = new ArrayDeque<>();
-    private static final Set<String> PLACE_ENQUEUED = new HashSet<>();
+    private static final Deque<PendingPlace> PLAN_QUEUE = new ArrayDeque<>();
+    private static final Set<String> PLAN_ENQUEUED = new HashSet<>();
+    private static final Deque<PlaceJob> PLACE_JOBS = new ArrayDeque<>();
     private static final Deque<ClearJob> CLEAR_QUEUE = new ArrayDeque<>();
     private static final Set<String> CLEAR_ACTIVE = new HashSet<>();
     private static int tickCounter = 0;
@@ -99,9 +102,6 @@ public final class RiftBossPlugs {
         return BY_BOUNDARY.get(face.boundary());
     }
 
-    /**
-     * Resolves the deterministic rift center for a floor face near (x, z).
-     */
     @Nullable
     public static BlockPos resolveRiftCenter(ServerLevel level, RiftBoundary.Face face, int x, int z) {
         RiftTarget target = RiftLocator.findNearestRift(level, new BlockPos(x, face.anchorY(), z), false);
@@ -111,9 +111,6 @@ public final class RiftBossPlugs {
         return new BlockPos(target.targetX(), face.anchorY(), target.targetZ());
     }
 
-    /**
-     * Returns true if the given floor face at (x, z) is currently sealed by a boss plug.
-     */
     public static boolean isSealed(ServerLevel level, RiftBoundary.Face face, int x, int z) {
         if (specForFace(face) == null) {
             return false;
@@ -126,27 +123,6 @@ public final class RiftBossPlugs {
         return !RiftSealSavedData.get(level).isUnsealed(key);
     }
 
-    /**
-     * Returns true if the Cataclysm plug structure has already been generated for the
-     * sealed rift covering (x, z) — used by RiftPostgenCarver so it does not erase the structure.
-     */
-    public static boolean isPlugPlaced(ServerLevel level, RiftBoundary.Face face, int x, int z) {
-        if (specForFace(face) == null) {
-            return false;
-        }
-        BlockPos center = resolveRiftCenter(level, face, x, z);
-        if (center == null) {
-            return false;
-        }
-        String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
-        RiftSealSavedData seals = RiftSealSavedData.get(level);
-        return !seals.isUnsealed(key) && seals.isPlaced(key);
-    }
-
-    /**
-     * Enqueues placing the Cataclysm boss plug structure when a chunk containing or
-     * adjacent to a sealed rift center loads.
-     */
     public static void maybeSchedulePlug(ServerLevel level, RiftBoundary.Face face, int chunkX, int chunkZ) {
         PlugSpec spec = specForFace(face);
         if (spec == null) return;
@@ -156,7 +132,7 @@ public final class RiftBossPlugs {
         if (center == null) return;
         int centerCx = SectionPos.blockToSectionCoord(center.getX());
         int centerCz = SectionPos.blockToSectionCoord(center.getZ());
-        if (Math.abs(centerCx - chunkX) > 1 || Math.abs(centerCz - chunkZ) > 1) {
+        if (Math.abs(centerCx - chunkX) > 2 || Math.abs(centerCz - chunkZ) > 2) {
             return;
         }
         String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
@@ -165,15 +141,15 @@ public final class RiftBossPlugs {
             return;
         }
         String queueKey = level.dimension().location() + "|" + key;
-        if (PLACE_ENQUEUED.add(queueKey)) {
-            PLACE_QUEUE.addLast(new PendingPlace(level, face, spec, center));
+        if (PLAN_ENQUEUED.add(queueKey)) {
+            PLAN_QUEUE.addLast(new PendingPlace(level, face, spec, center));
         }
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
         if (!isActive()) return;
 
-        // 1. Periodically check near players for any sealed rifts whose plug hasn't been placed yet
+        // 1. Periodically check near players for any sealed rifts whose plug hasn't been planned yet
         if (++tickCounter % 40 == 0) {
             for (ServerLevel level : event.getServer().getAllLevels()) {
                 RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
@@ -190,8 +166,8 @@ public final class RiftBossPlugs {
                         RiftSealSavedData seals = RiftSealSavedData.get(level);
                         if (!seals.isUnsealed(key) && !seals.isPlaced(key)) {
                             String qk = level.dimension().location() + "|" + key;
-                            if (PLACE_ENQUEUED.add(qk)) {
-                                PLACE_QUEUE.addLast(new PendingPlace(level, floor, spec, center));
+                            if (PLAN_ENQUEUED.add(qk)) {
+                                PLAN_QUEUE.addLast(new PendingPlace(level, floor, spec, center));
                             }
                         }
                     }
@@ -199,30 +175,49 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 2. Process at most one plug structure placement per tick
-        PendingPlace next = PLACE_QUEUE.pollFirst();
+        // 2. Plan at most one structure start per tick (fast: no chunk gen)
+        PendingPlace next = PLAN_QUEUE.pollFirst();
         if (next != null) {
             String key = RiftSealSavedData.keyOf(next.face().boundary(), next.center().getX(), next.center().getZ());
             String qk = next.level().dimension().location() + "|" + key;
-            PLACE_ENQUEUED.remove(qk);
+            PLAN_ENQUEUED.remove(qk);
             RiftSealSavedData seals = RiftSealSavedData.get(next.level());
             if (!seals.isUnsealed(key) && !seals.isPlaced(key)) {
                 placePlugStructure(next.level(), next.face(), next.spec(), next.center());
             }
         }
 
-        // 3. Step active full-clear jobs within a 6ms/tick budget
-        long deadline = System.nanoTime() + CLEAR_BUDGET_NS;
-        while (!CLEAR_QUEUE.isEmpty() && System.nanoTime() < deadline) {
-            ClearJob job = CLEAR_QUEUE.peekFirst();
-            if (job.step(deadline)) {
-                CLEAR_QUEUE.pollFirst();
-                CLEAR_ACTIVE.remove(job.activeKey);
-                LOGGER.info("[RiftBossPlugs] Completed full clear of {} at ({}, {}) — {} blocks cleared",
-                    job.face.boundary(), job.center.getX(), job.center.getZ(), job.clearedBlocks);
-                broadcastToDimension(job.level, Component.literal(
-                    "The " + job.face.neighborName() + " Rift at (" + job.center.getX() + ", " + job.center.getZ() + ") is now completely open!"
-                ).withStyle(ChatFormatting.AQUA));
+        // 3. Time-slice chunk placement for planned plug structures (max 5ms/tick)
+        if (!PLACE_JOBS.isEmpty()) {
+            long placeDeadline = System.nanoTime() + PLACE_BUDGET_NS;
+            while (!PLACE_JOBS.isEmpty() && System.nanoTime() < placeDeadline) {
+                PlaceJob job = PLACE_JOBS.peekFirst();
+                if (job.step(placeDeadline)) {
+                    PLACE_JOBS.pollFirst();
+                    LOGGER.info("[RiftBossPlugs] Finished placing {} plug for boundary {} at ({}, {}) ({} chunks)",
+                        job.spec.structureId(), job.face.boundary(), job.center.getX(), job.center.getZ(), job.chunksPlaced);
+                } else {
+                    break;
+                }
+            }
+        }
+
+        // 4. Time-slice active full-clear jobs (max 6ms/tick)
+        if (!CLEAR_QUEUE.isEmpty()) {
+            long clearDeadline = System.nanoTime() + CLEAR_BUDGET_NS;
+            while (!CLEAR_QUEUE.isEmpty() && System.nanoTime() < clearDeadline) {
+                ClearJob job = CLEAR_QUEUE.peekFirst();
+                if (job.step(clearDeadline)) {
+                    CLEAR_QUEUE.pollFirst();
+                    CLEAR_ACTIVE.remove(job.activeKey);
+                    LOGGER.info("[RiftBossPlugs] Completed full clear of {} at ({}, {}) — {} blocks cleared",
+                        job.face.boundary(), job.center.getX(), job.center.getZ(), job.clearedBlocks);
+                    broadcastToDimension(job.level, Component.literal(
+                        "The " + job.face.neighborName() + " Rift at (" + job.center.getX() + ", " + job.center.getZ() + ") is now completely open!"
+                    ).withStyle(ChatFormatting.AQUA));
+                } else {
+                    break;
+                }
             }
         }
     }
@@ -260,7 +255,6 @@ public final class RiftBossPlugs {
             return null;
         }
 
-        // Compute raw bounding box and shift horizontally onto (center.x, center.z) and vertically onto lo + SEAL_LAYERS
         BoundingBox raw = computePiecesBox(start);
         int rawMidX = (raw.minX() + raw.maxX()) / 2;
         int rawMidZ = (raw.minZ() + raw.maxZ()) / 2;
@@ -277,30 +271,10 @@ public final class RiftBossPlugs {
             piece.move(dx, dy, dz);
         }
         BoundingBox placedBox = computePiecesBox(start);
-
-        // Record BEFORE placing so RiftPostgenCarver immediately skips carving above the bedrock seal
         seals.recordPlaced(key, face.boundary(), center.getX(), center.getZ(), placedBox);
 
-        int minCx = SectionPos.blockToSectionCoord(placedBox.minX());
-        int maxCx = SectionPos.blockToSectionCoord(placedBox.maxX());
-        int minCz = SectionPos.blockToSectionCoord(placedBox.minZ());
-        int maxCz = SectionPos.blockToSectionCoord(placedBox.maxZ());
-        for (int cx = minCx; cx <= maxCx; cx++) {
-            for (int cz = minCz; cz <= maxCz; cz++) {
-                ChunkPos cp = new ChunkPos(cx, cz);
-                level.getChunk(cx, cz);
-                BoundingBox chunkBox = new BoundingBox(
-                    cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
-                    cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ()
-                );
-                start.placeInChunk(level, level.structureManager(), chunkGen, level.getRandom(), chunkBox, cp);
-            }
-        }
-
-        // Reinforce the bedrock seal directly beneath the structure footprint inside the rift disc
-        ensureBedrockSeal(level, face, center, placedBox);
-
-        LOGGER.info("[RiftBossPlugs] Placed {} plug for boundary {} at ({}, {}) box={}",
+        PLACE_JOBS.addLast(new PlaceJob(level, face, spec, center, start, chunkGen, placedBox));
+        LOGGER.info("[RiftBossPlugs] Scheduled time-sliced {} plug for boundary {} at ({}, {}) box={}",
             spec.structureId(), face.boundary(), center.getX(), center.getZ(), placedBox);
         return placedBox;
     }
@@ -320,13 +294,16 @@ public final class RiftBossPlugs {
         return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    private static void ensureBedrockSeal(ServerLevel level, RiftBoundary.Face face, BlockPos center, BoundingBox box) {
-        DensityFunction density = level.getChunkSource().randomState().router().finalDensity();
+    private static void ensureBedrockSealInChunk(ServerLevel level, RiftBoundary.Face face, DensityFunction density, int cx, int cz) {
         int lo = Math.max(face.lo(), level.getMinBuildHeight());
         int sealTop = Math.min(lo + SEAL_LAYERS, level.getMaxBuildHeight());
+        int bx = cx * 16;
+        int bz = cz * 16;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int x = box.minX(); x <= box.maxX(); x++) {
-            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+        for (int lx = 0; lx < 16; lx++) {
+            int x = bx + lx;
+            for (int lz = 0; lz < 16; lz++) {
+                int z = bz + lz;
                 if (!RiftLocator.isRiftColumn(level, density, face, x, z)) continue;
                 for (int y = lo; y < sealTop; y++) {
                     pos.set(x, y, z);
@@ -394,6 +371,67 @@ public final class RiftBossPlugs {
     private static void broadcastToDimension(ServerLevel level, Component msg) {
         for (ServerPlayer player : level.players()) {
             player.sendSystemMessage(msg);
+        }
+    }
+
+    /**
+     * Time-sliced structure placement job: places at most one or two chunks per tick
+     * within the 5ms budget, keeping TPS smooth even for 150+ chunk structures.
+     */
+    private static final class PlaceJob {
+        final ServerLevel level;
+        final RiftBoundary.Face face;
+        final PlugSpec spec;
+        final BlockPos center;
+        final StructureStart start;
+        final ChunkGenerator chunkGen;
+        final DensityFunction density;
+        final int minCx, maxCx, minCz, maxCz;
+        int curCx, curCz;
+        int chunksPlaced = 0;
+
+        PlaceJob(ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center,
+                 StructureStart start, ChunkGenerator chunkGen, BoundingBox box) {
+            this.level = level;
+            this.face = face;
+            this.spec = spec;
+            this.center = center;
+            this.start = start;
+            this.chunkGen = chunkGen;
+            this.density = level.getChunkSource().randomState().router().finalDensity();
+            this.minCx = SectionPos.blockToSectionCoord(box.minX());
+            this.maxCx = SectionPos.blockToSectionCoord(box.maxX());
+            this.minCz = SectionPos.blockToSectionCoord(box.minZ());
+            this.maxCz = SectionPos.blockToSectionCoord(box.maxZ());
+            this.curCx = minCx;
+            this.curCz = minCz;
+        }
+
+        boolean step(long deadlineNs) {
+            while (curCx <= maxCx) {
+                while (curCz <= maxCz) {
+                    if (chunksPlaced > 0 && System.nanoTime() >= deadlineNs) {
+                        return false;
+                    }
+                    int cx = curCx;
+                    int cz = curCz++;
+                    ChunkPos cp = new ChunkPos(cx, cz);
+                    level.getChunk(cx, cz);
+                    BoundingBox chunkBox = new BoundingBox(
+                        cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
+                        cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ()
+                    );
+                    start.placeInChunk(level, level.structureManager(), chunkGen, level.getRandom(), chunkBox, cp);
+                    ensureBedrockSealInChunk(level, face, density, cx, cz);
+                    chunksPlaced++;
+                    if (System.nanoTime() >= deadlineNs) {
+                        return false;
+                    }
+                }
+                curCz = minCz;
+                curCx++;
+            }
+            return true;
         }
     }
 

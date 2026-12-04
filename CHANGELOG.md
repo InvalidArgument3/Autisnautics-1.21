@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.110]
+- **Fixed server freeze when placing large Cataclysm boss rift plugs (`autisnauticsrifts` `1.5.1`):**
+  - Time-sliced `RiftBossPlugs` structure placement chunk-by-chunk across server ticks (5ms/tick budget) instead of generating/placing ~170 chunks in a single tick, and prevented `RiftPostgenCarver` from carving above the bedrock seal on sealed rifts.
+
 ## [0.1.109]
 - **Cataclysm Boss Rift Plugs (`autisnauticsrifts` `1.5.0`):**
   - Added toggleable, Cataclysm-aware boss plugs (`[boss_plugs] cataclysmBossPlugs = true`) for floor rifts `1_2` through `7_8` (Deep Sea down to The Nether: The Leviathan, The Harbinger, Ender Guardian, Maledictus, Ancient Remnant, Netherite Monstrosity, and Ignis; Overworld `0_1` and Molten Depths `8_9` remain unplugged).

@@ -270,7 +270,6 @@ public final class RiftPostgenCarver {
             if (hi <= lo) continue;
 
             boolean sealed = RiftBossPlugs.isSealed(level, s, bx + 8, bz + 8);
-            boolean plugPlaced = sealed && RiftBossPlugs.isPlugPlaced(level, s, bx + 8, bz + 8);
             int sealTop = Math.min(lo + RiftBossPlugs.SEAL_LAYERS, hi);
             if (sealed) {
                 RiftBossPlugs.maybeSchedulePlug(level, s, cx, cz);
@@ -281,7 +280,7 @@ public final class RiftPostgenCarver {
                 for (int lz = 0; lz < 16; lz++) {
                     int z = bz + lz;
                     if (!RiftLocator.isRiftColumn(level, density, s, x, z)) continue;
-                    int effectiveHi = plugPlaced ? sealTop : hi;
+                    int effectiveHi = sealed ? sealTop : hi;
                     for (int y = lo; y < effectiveHi; y++) {
                         var section = chunk.getSection(chunk.getSectionIndex(y));
                         boolean isSealLayer = sealed && y < sealTop;
@@ -416,9 +415,8 @@ public final class RiftPostgenCarver {
         int lo = Math.max(task.legacy ? s.clearLo() : s.lo(), task.minY);
         int hi = Math.min(task.legacy ? s.clearHi() : s.hi(), task.maxY);
         boolean sealed = !task.legacy && task.phase == 2 && RiftBossPlugs.isSealed(task.level, s, task.cx * 16 + 8, task.cz * 16 + 8);
-        boolean plugPlaced = sealed && RiftBossPlugs.isPlugPlaced(task.level, s, task.cx * 16 + 8, task.cz * 16 + 8);
         int sealTop = Math.min(lo + RiftBossPlugs.SEAL_LAYERS, hi);
-        int effectiveHi = plugPlaced ? sealTop : hi;
+        int effectiveHi = sealed ? sealTop : hi;
         if (task.y == Integer.MIN_VALUE) task.y = lo;
         if (task.y >= effectiveHi) {
             task.col++; task.y = Integer.MIN_VALUE;
