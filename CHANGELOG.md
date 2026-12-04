@@ -1,4 +1,10 @@
 # Changelog
+## [0.1.112]
+- **Cylindrical rift clear, itemless altar summoning, & party-wipe reset (`autisnauticsrifts` `1.5.3`):**
+  - Updated `RiftBossPlugs.ClearJob` to carve only the standard circular rift cylinder (`RiftLocator.isRiftColumn`) instead of a square bounding box.
+  - Added itemless right-click summoning/awakening for sealed rift bosses (Leviathan `altar_of_abyss`, Ignis `altar_of_fire`, Harbinger, and Ancient Remnant).
+  - Added party-wipe reset tracking: if all living challengers near an active rift boss fall for 5 seconds, altar-summoned bosses despawn with their altar restored, and dormant/pre-spawned bosses reset to full health at their arena.
+
 ## [0.1.111]
 - **Submerged Deep Sea boss plugs & fast full-clear (`autisnauticsrifts` `1.5.2`):**
   - Added automatic water submersion and waterlogging inside water-filled (`oceanworld:deepsea`) boss plug structures so `cataclysm:sunken_city` has no surrounding air box.

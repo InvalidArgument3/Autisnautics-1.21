@@ -1,5 +1,7 @@
 package dev.wyseman.autisnauticsrifts;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -7,9 +9,11 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,10 +25,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -35,8 +46,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,48 +61,91 @@ import org.slf4j.LoggerFactory;
  * - Floor rifts for boundaries 1_2 through 7_8 (Deep Sea down to The Nether) are sealed
  *   at the bottom with an indestructible bedrock plug and capped with the corresponding
  *   Cataclysm boss structure centered directly on the rift disc.
- * - Structure placement is time-sliced (chunk-by-chunk across ticks) and water-filled
- *   rifts (Deep Sea) automatically submerge and waterlog all air inside the structure.
- * - Defeating the mapped Cataclysm boss near a sealed rift unseals it and rapidly
- *   clears the entire structure and full rift disc chunk-by-chunk via direct section writes.
+ * - Water-filled rifts (Deep Sea) automatically submerge and waterlog all air inside the
+ *   placed structure.
+ * - Item-gated Cataclysm altars and dormant bosses at sealed rifts can be summoned or
+ *   awakened simply by right-clicking (no sacrifice/offering item required).
+ * - If all players fighting a rift boss die (party wipe), the boss resets (despawning
+ *   altar-summoned bosses and restoring their altar, or resetting dormant/pre-spawned
+ *   bosses to full health at their arena).
+ * - Defeating the mapped Cataclysm boss near a sealed rift unseals it and carves out the
+ *   standard circular rift cylinder cleanly through both the structure and bedrock seal.
  */
 public final class RiftBossPlugs {
     private static final Logger LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
     private static final long PLACE_BUDGET_NS = 5_000_000L;
     private static final long CLEAR_BUDGET_NS = 8_000_000L;
+    private static final int RESET_PLAYER_RANGE = 128;
+    private static final int RESET_EMPTY_CHECKS = 5; // 5 checks * 20 ticks = 5 seconds
     public static final int SEAL_LAYERS = 3;
+
+    public enum SpawnKind {
+        ALTAR_SUMMONED,   // Leviathan, Ignis, Maledictus — despawn & restore altar on wipe
+        DORMANT_AWAKENED, // Harbinger, Ancient Remnant — return to dormant + full HP on wipe
+        PRE_SPAWNED       // Ender Guardian, Netherite Monstrosity — heal to full + return home on wipe
+    }
 
     public record PlugSpec(
         String boundary,
         ResourceLocation structureId,
         ResourceLocation bossEntityId,
-        String bossName
+        String bossName,
+        SpawnKind spawnKind,
+        @Nullable ResourceLocation altarBlockId,
+        @Nullable ResourceLocation offeringItemId
     ) {}
 
     private static final Map<String, PlugSpec> BY_BOUNDARY = Map.of(
-        "1_2", new PlugSpec("1_2", ResourceLocation.parse("cataclysm:sunken_city"), ResourceLocation.parse("cataclysm:the_leviathan"), "The Leviathan"),
-        "2_3", new PlugSpec("2_3", ResourceLocation.parse("cataclysm:ancient_factory"), ResourceLocation.parse("cataclysm:the_harbinger"), "The Harbinger"),
-        "3_4", new PlugSpec("3_4", ResourceLocation.parse("cataclysm:ruined_citadel"), ResourceLocation.parse("cataclysm:ender_guardian"), "Ender Guardian"),
-        "4_5", new PlugSpec("4_5", ResourceLocation.parse("cataclysm:frosted_prison"), ResourceLocation.parse("cataclysm:maledictus"), "Maledictus"),
-        "5_6", new PlugSpec("5_6", ResourceLocation.parse("cataclysm:cursed_pyramid"), ResourceLocation.parse("cataclysm:ancient_remnant"), "Ancient Remnant"),
-        "6_7", new PlugSpec("6_7", ResourceLocation.parse("cataclysm:soul_black_smith"), ResourceLocation.parse("cataclysm:netherite_monstrosity"), "Netherite Monstrosity"),
-        "7_8", new PlugSpec("7_8", ResourceLocation.parse("cataclysm:burning_arena"), ResourceLocation.parse("cataclysm:ignis"), "Ignis")
+        "1_2", new PlugSpec("1_2", ResourceLocation.parse("cataclysm:sunken_city"), ResourceLocation.parse("cataclysm:the_leviathan"), "The Leviathan",
+            SpawnKind.ALTAR_SUMMONED, ResourceLocation.parse("cataclysm:altar_of_abyss"), ResourceLocation.parse("cataclysm:abyssal_sacrifice")),
+        "2_3", new PlugSpec("2_3", ResourceLocation.parse("cataclysm:ancient_factory"), ResourceLocation.parse("cataclysm:the_harbinger"), "The Harbinger",
+            SpawnKind.DORMANT_AWAKENED, null, null),
+        "3_4", new PlugSpec("3_4", ResourceLocation.parse("cataclysm:ruined_citadel"), ResourceLocation.parse("cataclysm:ender_guardian"), "Ender Guardian",
+            SpawnKind.PRE_SPAWNED, null, null),
+        "4_5", new PlugSpec("4_5", ResourceLocation.parse("cataclysm:frosted_prison"), ResourceLocation.parse("cataclysm:maledictus"), "Maledictus",
+            SpawnKind.ALTAR_SUMMONED, ResourceLocation.parse("cataclysm:cursed_tombstone"), null),
+        "5_6", new PlugSpec("5_6", ResourceLocation.parse("cataclysm:cursed_pyramid"), ResourceLocation.parse("cataclysm:ancient_remnant"), "Ancient Remnant",
+            SpawnKind.DORMANT_AWAKENED, null, null),
+        "6_7", new PlugSpec("6_7", ResourceLocation.parse("cataclysm:soul_black_smith"), ResourceLocation.parse("cataclysm:netherite_monstrosity"), "Netherite Monstrosity",
+            SpawnKind.PRE_SPAWNED, null, null),
+        "7_8", new PlugSpec("7_8", ResourceLocation.parse("cataclysm:burning_arena"), ResourceLocation.parse("cataclysm:ignis"), "Ignis",
+            SpawnKind.ALTAR_SUMMONED, ResourceLocation.parse("cataclysm:altar_of_fire"), ResourceLocation.parse("cataclysm:burning_ashes"))
     );
 
     private static final Map<ResourceLocation, PlugSpec> BY_BOSS = new HashMap<>();
+    private static final Map<ResourceLocation, PlugSpec> BY_ALTAR = new HashMap<>();
     static {
         for (PlugSpec spec : BY_BOUNDARY.values()) {
             BY_BOSS.put(spec.bossEntityId(), spec);
+            if (spec.altarBlockId() != null) {
+                BY_ALTAR.put(spec.altarBlockId(), spec);
+            }
         }
     }
 
     private record PendingPlace(ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center) {}
+    private record AltarRemember(BlockPos pos, BlockState state) {}
+
+    private static final class WipeTracker {
+        final ServerLevel level;
+        final PlugSpec spec;
+        final BlockPos riftCenter;
+        int emptyChecks = 0;
+
+        WipeTracker(ServerLevel level, PlugSpec spec, BlockPos riftCenter) {
+            this.level = level;
+            this.spec = spec;
+            this.riftCenter = riftCenter;
+        }
+    }
 
     private static final Deque<PendingPlace> PLAN_QUEUE = new ArrayDeque<>();
     private static final Set<String> PLAN_ENQUEUED = new HashSet<>();
     private static final Deque<PlaceJob> PLACE_JOBS = new ArrayDeque<>();
     private static final Deque<ClearJob> CLEAR_QUEUE = new ArrayDeque<>();
     private static final Set<String> CLEAR_ACTIVE = new HashSet<>();
+    private static final Map<String, AltarRemember> REMEMBERED_ALTARS = new HashMap<>();
+    private static final Map<UUID, WipeTracker> WIPE_WATCH = new HashMap<>();
     private static int tickCounter = 0;
 
     private RiftBossPlugs() {}
@@ -150,11 +206,143 @@ public final class RiftBossPlugs {
         }
     }
 
+    // =========================================================================
+    // Free Right-Click Altar Summoning & Dormant Boss Awakening
+    // =========================================================================
+
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!isActive() || event.getHand() != InteractionHand.MAIN_HAND) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+        BlockPos pos = event.getPos();
+        BlockState state = level.getBlockState(pos);
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        PlugSpec spec = BY_ALTAR.get(blockId);
+        if (spec == null) return;
+
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) return;
+        if (!isSealed(level, floor, pos.getX(), pos.getZ())) return;
+
+        BlockPos center = resolveRiftCenter(level, floor, pos.getX(), pos.getZ());
+        if (center == null) return;
+
+        // Remember altar position/state so it can be restored if the party wipes
+        String riftKey = level.dimension().location() + "|" + RiftSealSavedData.keyOf(floor.boundary(), center.getX(), center.getZ());
+        REMEMBERED_ALTARS.put(riftKey, new AltarRemember(pos.immutable(), state));
+
+        // Cursed Tombstone already needs no item; ensure it's powered if ready
+        if (spec.offeringItemId() == null) {
+            return;
+        }
+
+        // Altar of Abyss (Leviathan) / Altar of Fire (Ignis): summon without requiring the offering item
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be == null) return;
+        try {
+            Field summoningField = be.getClass().getField("summoningthis");
+            if (summoningField.getBoolean(be)) {
+                return; // already summoning
+            }
+            Item offering = BuiltInRegistries.ITEM.get(spec.offeringItemId());
+            if (offering == null) return;
+            Method placeItem = be.getClass().getMethod("placeItem", LivingEntity.class, int.class, ItemStack.class);
+            placeItem.invoke(be, event.getEntity(), 0, new ItemStack(offering));
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        } catch (Throwable t) {
+            LOGGER.warn("[RiftBossPlugs] Failed itemless altar summon at {} ({}): {}", pos, blockId, t.toString());
+        }
+    }
+
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (!isActive() || event.getHand() != InteractionHand.MAIN_HAND) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        Entity target = event.getTarget();
+        if (!(target instanceof LivingEntity boss)) return;
+
+        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
+        PlugSpec spec = BY_BOSS.get(entityId);
+        if (spec == null || spec.spawnKind() != SpawnKind.DORMANT_AWAKENED) return;
+
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) return;
+        if (!isSealed(level, floor, boss.blockPosition().getX(), boss.blockPosition().getZ())) return;
+
+        try {
+            if ("cataclysm:the_harbinger".equals(entityId.toString())) {
+                Method getIsAct = boss.getClass().getMethod("getIsAct");
+                if (Boolean.TRUE.equals(getIsAct.invoke(boss))) return;
+                boss.getClass().getMethod("setIsAct", boolean.class).invoke(boss, true);
+                setBossHomePos(boss, GlobalPos.of(level.dimension(), boss.blockPosition()));
+                boss.heal(boss.getMaxHealth());
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            } else if ("cataclysm:ancient_remnant".equals(entityId.toString())) {
+                Method getNecklace = boss.getClass().getMethod("getNecklace");
+                if (Boolean.TRUE.equals(getNecklace.invoke(boss))) return;
+                setBossHomePos(boss, GlobalPos.of(level.dimension(), boss.blockPosition()));
+                boss.getClass().getMethod("setNecklace", boolean.class).invoke(boss, true);
+                boss.getClass().getMethod("setAttackState", int.class).invoke(boss, 2);
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
+        } catch (Throwable t) {
+            LOGGER.warn("[RiftBossPlugs] Failed itemless boss awaken for {}: {}", entityId, t.toString());
+        }
+    }
+
+    private static void setBossHomePos(LivingEntity boss, GlobalPos home) {
+        try {
+            boss.getClass().getMethod("setHomePos", GlobalPos.class).invoke(boss, home);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Nullable
+    private static GlobalPos getBossHomePos(LivingEntity boss) {
+        try {
+            Object val = boss.getClass().getMethod("getHomePos").invoke(boss);
+            return val instanceof GlobalPos gp ? gp : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    // =========================================================================
+    // Server Tick: Plug Placement, Full Clear, and Party-Wipe Reset
+    // =========================================================================
+
     public static void onServerTick(ServerTickEvent.Post event) {
         if (!isActive()) return;
+        tickCounter++;
 
-        // 1. Periodically check near players for any sealed rifts whose plug hasn't been planned yet
-        if (++tickCounter % 40 == 0) {
+        // 1. Check active party-wipe trackers every 20 ticks (1s)
+        if (tickCounter % 20 == 0 && !WIPE_WATCH.isEmpty()) {
+            Iterator<Map.Entry<UUID, WipeTracker>> it = WIPE_WATCH.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<UUID, WipeTracker> entry = it.next();
+                UUID bossId = entry.getKey();
+                WipeTracker tracker = entry.getValue();
+                Entity e = tracker.level.getEntity(bossId);
+                if (!(e instanceof LivingEntity boss) || !boss.isAlive()) {
+                    it.remove();
+                    continue;
+                }
+                if (hasLivingChallengerNearby(tracker.level, boss.blockPosition())) {
+                    tracker.emptyChecks = 0;
+                    continue;
+                }
+                tracker.emptyChecks++;
+                if (tracker.emptyChecks >= RESET_EMPTY_CHECKS) {
+                    resetBossFight(tracker.level, boss, tracker.spec, tracker.riftCenter);
+                    it.remove();
+                }
+            }
+        }
+
+        // 2. Periodically check near players for any sealed rifts whose plug hasn't been planned yet
+        if (tickCounter % 40 == 0) {
             for (ServerLevel level : event.getServer().getAllLevels()) {
                 RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
                 PlugSpec spec = specForFace(floor);
@@ -179,7 +367,7 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 2. Plan at most one structure start per tick (fast: no chunk gen)
+        // 3. Plan at most one structure start per tick (fast: no chunk gen)
         PendingPlace next = PLAN_QUEUE.pollFirst();
         if (next != null) {
             String key = RiftSealSavedData.keyOf(next.face().boundary(), next.center().getX(), next.center().getZ());
@@ -191,7 +379,7 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 3. Time-slice chunk placement for planned plug structures (max 5ms/tick)
+        // 4. Time-slice chunk placement for planned plug structures (max 5ms/tick)
         if (!PLACE_JOBS.isEmpty()) {
             long placeDeadline = System.nanoTime() + PLACE_BUDGET_NS;
             while (!PLACE_JOBS.isEmpty() && System.nanoTime() < placeDeadline) {
@@ -206,7 +394,7 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 4. Time-slice active full-clear jobs (max 8ms/tick, direct section writes)
+        // 5. Time-slice active cylindrical rift-clear jobs (max 8ms/tick, direct section writes)
         if (!CLEAR_QUEUE.isEmpty()) {
             long clearDeadline = System.nanoTime() + CLEAR_BUDGET_NS;
             while (!CLEAR_QUEUE.isEmpty() && System.nanoTime() < clearDeadline) {
@@ -214,16 +402,87 @@ public final class RiftBossPlugs {
                 if (job.step(clearDeadline)) {
                     CLEAR_QUEUE.pollFirst();
                     CLEAR_ACTIVE.remove(job.activeKey);
-                    LOGGER.info("[RiftBossPlugs] Completed full clear of {} at ({}, {}) — {} chunks, {} blocks cleared",
+                    LOGGER.info("[RiftBossPlugs] Completed cylindrical clear of {} at ({}, {}) — {} chunks, {} blocks cleared",
                         job.face.boundary(), job.center.getX(), job.center.getZ(), job.chunksCleared, job.clearedBlocks);
                     broadcastToDimension(job.level, Component.literal(
-                        "The " + job.face.neighborName() + " Rift at (" + job.center.getX() + ", " + job.center.getZ() + ") is now completely open!"
+                        "The " + job.face.neighborName() + " Rift at (" + job.center.getX() + ", " + job.center.getZ() + ") is now open!"
                     ).withStyle(ChatFormatting.AQUA));
                 } else {
                     break;
                 }
             }
         }
+    }
+
+    private static boolean hasLivingChallengerNearby(ServerLevel level, BlockPos pos) {
+        long rSq = (long) RESET_PLAYER_RANGE * RESET_PLAYER_RANGE;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
+            double dx = player.getX() - pos.getX();
+            double dz = player.getZ() - pos.getZ();
+            if (dx * dx + dz * dz <= rSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void resetBossFight(ServerLevel level, LivingEntity boss, PlugSpec spec, BlockPos riftCenter) {
+        String riftKey = level.dimension().location() + "|" + RiftSealSavedData.keyOf(spec.boundary(), riftCenter.getX(), riftCenter.getZ());
+        switch (spec.spawnKind()) {
+            case ALTAR_SUMMONED -> {
+                boss.discard();
+                AltarRemember remembered = REMEMBERED_ALTARS.get(riftKey);
+                if (remembered != null) {
+                    BlockState restore = remembered.state();
+                    if (restore.hasProperty(BlockStateProperties.POWERED)) {
+                        restore = restore.setValue(BlockStateProperties.POWERED, true);
+                    }
+                    if (restore.hasProperty(BlockStateProperties.LIT)) {
+                        restore = restore.setValue(BlockStateProperties.LIT, false);
+                    }
+                    level.setBlock(remembered.pos(), restore, Block.UPDATE_ALL);
+                }
+                LOGGER.info("[RiftBossPlugs] Party wiped vs {} at ({}, {}); despawned boss and restored altar",
+                    spec.bossName(), riftCenter.getX(), riftCenter.getZ());
+            }
+            case DORMANT_AWAKENED -> {
+                boss.setHealth(boss.getMaxHealth());
+                if (boss instanceof Mob mob) {
+                    mob.setTarget(null);
+                }
+                GlobalPos home = getBossHomePos(boss);
+                if (home != null && home.dimension().equals(level.dimension())) {
+                    boss.teleportTo(home.pos().getX() + 0.5, home.pos().getY(), home.pos().getZ() + 0.5);
+                }
+                try {
+                    if ("cataclysm:the_harbinger".equals(spec.bossEntityId().toString())) {
+                        boss.getClass().getMethod("setIsAct", boolean.class).invoke(boss, false);
+                    } else if ("cataclysm:ancient_remnant".equals(spec.bossEntityId().toString())) {
+                        boss.getClass().getMethod("setNecklace", boolean.class).invoke(boss, false);
+                        boss.getClass().getMethod("setAttackState", int.class).invoke(boss, 0);
+                    }
+                } catch (Throwable ignored) {
+                }
+                LOGGER.info("[RiftBossPlugs] Party wiped vs {} at ({}, {}); reset boss to dormant",
+                    spec.bossName(), riftCenter.getX(), riftCenter.getZ());
+            }
+            case PRE_SPAWNED -> {
+                boss.setHealth(boss.getMaxHealth());
+                if (boss instanceof Mob mob) {
+                    mob.setTarget(null);
+                }
+                GlobalPos home = getBossHomePos(boss);
+                if (home != null && home.dimension().equals(level.dimension())) {
+                    boss.teleportTo(home.pos().getX() + 0.5, home.pos().getY(), home.pos().getZ() + 0.5);
+                }
+                LOGGER.info("[RiftBossPlugs] Party wiped vs {} at ({}, {}); healed and reset boss",
+                    spec.bossName(), riftCenter.getX(), riftCenter.getZ());
+            }
+        }
+        broadcastToDimension(level, Component.literal(
+            spec.bossName() + " has reset after all challengers fell. Return and summon it again!"
+        ).withStyle(ChatFormatting.YELLOW));
     }
 
     @Nullable
@@ -384,9 +643,31 @@ public final class RiftBossPlugs {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel level)) return;
 
+        // Case A: A player died near a sealed rift boss -> start party-wipe watcher on any nearby rift boss
+        if (entity instanceof ServerPlayer) {
+            RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+            PlugSpec spec = specForFace(floor);
+            if (spec == null) return;
+            BlockPos deathPos = entity.blockPosition();
+            BlockPos center = resolveRiftCenter(level, floor, deathPos.getX(), deathPos.getZ());
+            if (center == null || !isSealed(level, floor, center.getX(), center.getZ())) return;
+            AABB search = new AABB(deathPos).inflate(RESET_PLAYER_RANGE);
+            for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class, search)) {
+                if (!nearby.isAlive()) continue;
+                ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(nearby.getType());
+                if (spec.bossEntityId().equals(id)) {
+                    WIPE_WATCH.putIfAbsent(nearby.getUUID(), new WipeTracker(level, spec, center));
+                }
+            }
+            return;
+        }
+
+        // Case B: A mapped Cataclysm boss died -> unseal and carve the circular rift cylinder
         ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         PlugSpec spec = BY_BOSS.get(entityId);
         if (spec == null) return;
+
+        WIPE_WATCH.remove(entity.getUUID());
 
         RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
         if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) {
@@ -513,10 +794,10 @@ public final class RiftBossPlugs {
     }
 
     /**
-     * Fast, chunk-based full-clear job using direct LevelChunkSection writes + block entity
-     * cleanup + chunk packet resend. Dissolves BOTH the entire Cataclysm structure bounding box
-     * AND the entire rift disc (including the bedrock seal) back to the rift's natural fill
-     * (WATER in Deep Sea, AIR in lower dimensions) in ~2-3 seconds with no lag spikes.
+     * Fast, chunk-based cylindrical rift carver using direct LevelChunkSection writes +
+     * block entity cleanup + chunk packet resend. Carves ONLY the standard circular rift
+     * cylinder (RiftLocator.isRiftColumn) from face.lo() up through both face.hi() and the
+     * placed structure's top, restoring the natural cylindrical rift shape.
      */
     private static final class ClearJob {
         final String activeKey;
@@ -540,20 +821,10 @@ public final class RiftBossPlugs {
             this.density = level.getChunkSource().randomState().router().finalDensity();
 
             int r = RiftConfig.MAX_RIFT_RADIUS.get() + 6;
-            int loX = center.getX() - r;
-            int hiX = center.getX() + r;
-            int loZ = center.getZ() - r;
-            int hiZ = center.getZ() + r;
-            if (structBox != null) {
-                loX = Math.min(loX, structBox.minX() - 2);
-                hiX = Math.max(hiX, structBox.maxX() + 2);
-                loZ = Math.min(loZ, structBox.minZ() - 2);
-                hiZ = Math.max(hiZ, structBox.maxZ() + 2);
-            }
-            this.minCx = SectionPos.blockToSectionCoord(loX);
-            this.maxCx = SectionPos.blockToSectionCoord(hiX);
-            this.minCz = SectionPos.blockToSectionCoord(loZ);
-            this.maxCz = SectionPos.blockToSectionCoord(hiZ);
+            this.minCx = SectionPos.blockToSectionCoord(center.getX() - r);
+            this.maxCx = SectionPos.blockToSectionCoord(center.getX() + r);
+            this.minCz = SectionPos.blockToSectionCoord(center.getZ() - r);
+            this.maxCz = SectionPos.blockToSectionCoord(center.getZ() + r);
             this.minY = level.getMinBuildHeight();
             this.maxY = level.getMaxBuildHeight();
             this.curCx = minCx;
@@ -562,8 +833,11 @@ public final class RiftBossPlugs {
 
         boolean step(long deadlineNs) {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            int discLo = Math.max(face.lo(), minY);
-            int discHi = Math.min(face.hi(), maxY);
+            int yLo = Math.max(face.lo(), minY);
+            int yHi = Math.min(face.hi(), maxY);
+            if (structBox != null) {
+                yHi = Math.min(Math.max(yHi, structBox.maxY() + 2), maxY);
+            }
 
             while (curCx <= maxCx) {
                 while (curCz <= maxCz) {
@@ -582,18 +856,7 @@ public final class RiftBossPlugs {
                         int x = bx + lx;
                         for (int lz = 0; lz < 16; lz++) {
                             int z = bz + lz;
-                            boolean inRift = RiftLocator.isRiftColumn(level, density, face, x, z);
-                            boolean inStruct = structBox != null
-                                && x >= structBox.minX() - 1 && x <= structBox.maxX() + 1
-                                && z >= structBox.minZ() - 1 && z <= structBox.maxZ() + 1;
-                            if (!inRift && !inStruct) continue;
-
-                            int yLo = inRift ? discLo : Math.max(structBox.minY(), minY);
-                            int yHi = inRift ? discHi : Math.min(structBox.maxY() + 2, maxY);
-                            if (inRift && inStruct) {
-                                yLo = Math.min(discLo, Math.max(structBox.minY(), minY));
-                                yHi = Math.max(discHi, Math.min(structBox.maxY() + 2, maxY));
-                            }
+                            if (!RiftLocator.isRiftColumn(level, density, face, x, z)) continue;
 
                             for (int y = yLo; y < yHi; y++) {
                                 LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
