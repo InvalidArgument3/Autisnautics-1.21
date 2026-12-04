@@ -1,4 +1,13 @@
 # Changelog
+## [0.1.109]
+- **Cataclysm Boss Rift Plugs (`autisnauticsrifts` `1.5.0`):**
+  - Added toggleable, Cataclysm-aware boss plugs (`[boss_plugs] cataclysmBossPlugs = true`) for floor rifts `1_2` through `7_8` (Deep Sea down to The Nether: The Leviathan, The Harbinger, Ender Guardian, Maledictus, Ancient Remnant, Netherite Monstrosity, and Ignis; Overworld `0_1` and Molten Depths `8_9` remain unplugged).
+  - Defeating the mapped Cataclysm boss near its sealed rift unseals it and clears the entire structure and full rift disc back to the rift's natural fill.
+  - Emptied random worldgen tags for those 7 structures in `Autisnautics Progression` so they generate exclusively as rift plugs.
+- **Patched Dimension Ore-Gating Leaks (`Autisnautics Progression`):**
+  - Disabled Overworld `autisnautics:ore/lead_galena_1..5`, `autisnautics:aquamarine_ocean_floor`, `immersiveengineering:lead`, `immersiveengineering:uranium`, `stellaris:add_overworld_ores`, and removed `_tin_`, `_lead_`, and `_uranium_` features from Overworld `autisnautics:molten_calderas`.
+  - Removed vanilla Overworld cave biomes from `infinite_abyss_biomes` and Cave Dimension biomes from `infernalcross_biomes`.
+
 ## [0.1.108]
 - **Added Copper Adventurer's Harness & set as starter harness (`adventurers_harness_portals` `1.3.0`):**
   - Added `adventurers_harness_portals:copper_harness` with 2 upper copper limbs, climbing and grapple only (no inventory, combat, mining, building, or utility modes), fueled by furnace fuel or a Create Backtank (bundle-style right-click).

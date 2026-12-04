@@ -43,6 +43,14 @@ public final class RiftRepairCommand {
                 .then(Commands.literal("floor").executes(ctx -> locate(ctx, false)))
                 .then(Commands.literal("ceiling").executes(ctx -> locate(ctx, true)))
             )
+            .then(Commands.literal("plug")
+                .requires(src -> src.hasPermission(2))
+                .executes(RiftRepairCommand::plugNearest)
+            )
+            .then(Commands.literal("unseal")
+                .requires(src -> src.hasPermission(2))
+                .executes(RiftRepairCommand::unsealNearest)
+            )
             .then(Commands.literal("preview")
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.argument("dimension", StringArgumentType.string())
@@ -74,6 +82,52 @@ public final class RiftRepairCommand {
                 )
             )
         );
+    }
+
+    private static int plugNearest(CommandContext<CommandSourceStack> ctx) {
+        if (!RiftBossPlugs.isActive()) {
+            ctx.getSource().sendFailure(Component.literal("Cataclysm boss plugs are disabled (check config or Cataclysm install)."));
+            return 0;
+        }
+        ServerLevel level = ctx.getSource().getLevel();
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        RiftBossPlugs.PlugSpec spec = RiftBossPlugs.specForFace(floor);
+        if (spec == null) {
+            ctx.getSource().sendFailure(Component.literal("No Cataclysm boss plug is configured for " + level.dimension().location() + " floor."));
+            return 0;
+        }
+        BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+        BlockPos center = RiftBossPlugs.resolveRiftCenter(level, floor, origin.getX(), origin.getZ());
+        if (center == null) {
+            ctx.getSource().sendFailure(Component.literal("No floor rift found near your position."));
+            return 0;
+        }
+        var box = RiftBossPlugs.placePlugStructure(level, floor, spec, center);
+        if (box == null) {
+            ctx.getSource().sendFailure(Component.literal("Could not place " + spec.structureId() + " at (" + center.getX() + ", " + center.getZ() + ") (already unsealed or missing structure)."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Placed " + spec.structureId() + " (" + spec.bossName() + ") plugging rift at (" + center.getX() + ", " + center.getZ() + ")."), true);
+        return 1;
+    }
+
+    private static int unsealNearest(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (floor == null || !floor.enabled()) {
+            ctx.getSource().sendFailure(Component.literal("No floor rift configured in " + level.dimension().location()));
+            return 0;
+        }
+        BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+        BlockPos center = RiftBossPlugs.resolveRiftCenter(level, floor, origin.getX(), origin.getZ());
+        if (center == null) {
+            ctx.getSource().sendFailure(Component.literal("No floor rift found near your position."));
+            return 0;
+        }
+        RiftBossPlugs.PlugSpec spec = RiftBossPlugs.specForFace(floor);
+        RiftBossPlugs.unsealAndClear(level, floor, spec, center);
+        ctx.getSource().sendSuccess(() -> Component.literal("Unsealing and clearing rift at (" + center.getX() + ", " + center.getZ() + ")."), true);
+        return 1;
     }
 
     private static int locate(CommandContext<CommandSourceStack> ctx, boolean ceiling) {

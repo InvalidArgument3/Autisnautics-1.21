@@ -15,6 +15,8 @@ public final class RiftConfig {
     public static final ModConfigSpec.IntValue MADE_IN_ABYSS_RADIUS;
     public static final ModConfigSpec.BooleanValue MADE_IN_ABYSS_DISABLES_CELLULAR_RIFTS;
     public static final ModConfigSpec.BooleanValue MADE_IN_ABYSS_END_CEILING_ONLY;
+    public static final ModConfigSpec.BooleanValue CATACLYSM_BOSS_PLUGS;
+    public static final ModConfigSpec.IntValue BOSS_UNSEAL_SEARCH_RADIUS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -59,6 +61,15 @@ public final class RiftConfig {
         MADE_IN_ABYSS_END_CEILING_ONLY = b
             .comment("If true and the bottom dimension is minecraft:the_end, the Made in Abyss central shaft stops right after piercing The End's ceiling instead of carving 3/4 of the way down.")
             .define("madeInAbyssEndCeilingOnly", true);
+        b.pop();
+
+        b.push("boss_plugs");
+        CATACLYSM_BOSS_PLUGS = b
+            .comment("If true and L_Ender's Cataclysm is installed, floor rifts for boundaries 1_2 through 7_8 (Deep Sea down to The Nether) are sealed and plugged with their corresponding Cataclysm boss structures. Defeating the boss unseals and fully clears the structure and rift disc. Automatically disabled if Cataclysm is not installed.")
+            .define("cataclysmBossPlugs", true);
+        BOSS_UNSEAL_SEARCH_RADIUS = b
+            .comment("Maximum horizontal distance (in blocks) from a defeated Cataclysm boss to its sealed rift center to unseal the rift. Default 256.")
+            .defineInRange("bossUnsealSearchRadius", 256, 64, 512);
         b.pop();
 
         SPEC = b.build();

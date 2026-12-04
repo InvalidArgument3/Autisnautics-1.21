@@ -269,20 +269,29 @@ public final class RiftPostgenCarver {
             int hi = Math.min(s.hi(), maxY);
             if (hi <= lo) continue;
 
+            boolean sealed = RiftBossPlugs.isSealed(level, s, bx + 8, bz + 8);
+            boolean plugPlaced = sealed && RiftBossPlugs.isPlugPlaced(level, s, bx + 8, bz + 8);
+            int sealTop = Math.min(lo + RiftBossPlugs.SEAL_LAYERS, hi);
+            if (sealed) {
+                RiftBossPlugs.maybeSchedulePlug(level, s, cx, cz);
+            }
+
             for (int lx = 0; lx < 16; lx++) {
                 int x = bx + lx;
                 for (int lz = 0; lz < 16; lz++) {
                     int z = bz + lz;
                     if (!RiftLocator.isRiftColumn(level, density, s, x, z)) continue;
-                    for (int y = lo; y < hi; y++) {
+                    int effectiveHi = plugPlaced ? sealTop : hi;
+                    for (int y = lo; y < effectiveHi; y++) {
                         var section = chunk.getSection(chunk.getSectionIndex(y));
-                        if (((y & 15) == 0 || y == lo) && !s.wantsFluidAt(y) && section.hasOnlyAir()) {
-                            y = Math.min(hi, (Math.floorDiv(y, 16) + 1) * 16) - 1;
+                        boolean isSealLayer = sealed && y < sealTop;
+                        if (!isSealLayer && ((y & 15) == 0 || y == lo) && !s.wantsFluidAt(y) && section.hasOnlyAir()) {
+                            y = Math.min(effectiveHi, (Math.floorDiv(y, 16) + 1) * 16) - 1;
                             continue;
                         }
                         int ly = y & 15;
                         BlockState cur = section.getBlockState(lx, ly, lz);
-                        BlockState target = s.fillBlockStateAt(y);
+                        BlockState target = isSealLayer ? Blocks.BEDROCK.defaultBlockState() : s.fillBlockStateAt(y);
                         if (cur.is(target.getBlock())) continue;
                         if (cur.isAir() && target.isAir()) continue;
                         section.setBlockState(lx, ly, lz, target, false);
@@ -308,6 +317,9 @@ public final class RiftPostgenCarver {
         boolean oldMarker = markers.hasMarker(cp.x, cp.z, true);
         if (!fresh && !marked && !oldMarker) return;
         List<RiftBoundary.Face> faces = facesForChunk(level, cp.x, cp.z);
+        for (RiftBoundary.Face f : faces) {
+            RiftBossPlugs.maybeSchedulePlug(level, f, cp.x, cp.z);
+        }
         if (!marked && !oldMarker && !chunkTouchesAnyRift(level, faces, cp.x, cp.z)) {
             return;
         }
@@ -403,8 +415,12 @@ public final class RiftPostgenCarver {
         }
         int lo = Math.max(task.legacy ? s.clearLo() : s.lo(), task.minY);
         int hi = Math.min(task.legacy ? s.clearHi() : s.hi(), task.maxY);
+        boolean sealed = !task.legacy && task.phase == 2 && RiftBossPlugs.isSealed(task.level, s, task.cx * 16 + 8, task.cz * 16 + 8);
+        boolean plugPlaced = sealed && RiftBossPlugs.isPlugPlaced(task.level, s, task.cx * 16 + 8, task.cz * 16 + 8);
+        int sealTop = Math.min(lo + RiftBossPlugs.SEAL_LAYERS, hi);
+        int effectiveHi = plugPlaced ? sealTop : hi;
         if (task.y == Integer.MIN_VALUE) task.y = lo;
-        if (task.y >= hi) {
+        if (task.y >= effectiveHi) {
             task.col++; task.y = Integer.MIN_VALUE;
             return;
         }
@@ -413,9 +429,10 @@ public final class RiftPostgenCarver {
         int z = task.cz * 16 + (task.col & 15);
         if (task.phase == 1 && insideOtherFace(task, task.col, y)) return;
 
-        if (((y & 15) == 0 || y == lo) && chunk.getSection(chunk.getSectionIndex(y)).hasOnlyAir()) {
+        boolean isSealLayer = sealed && y < sealTop;
+        if (!isSealLayer && ((y & 15) == 0 || y == lo) && chunk.getSection(chunk.getSectionIndex(y)).hasOnlyAir()) {
             if (task.legacy || task.phase != 2 || !s.wantsFluidAt(y)) {
-                int nextY = Math.min(hi, (Math.floorDiv(y, 16) + 1) * 16);
+                int nextY = Math.min(effectiveHi, (Math.floorDiv(y, 16) + 1) * 16);
                 STATS.airSkipped += nextY - y;
                 task.y = nextY;
                 return;
@@ -425,6 +442,13 @@ public final class RiftPostgenCarver {
         BlockPos pos = new BlockPos(x, y, z);
         BlockState state = chunk.getBlockState(pos);
         STATS.checks++;
+        if (isSealLayer) {
+            if (!state.is(Blocks.BEDROCK)) {
+                task.level.setBlock(pos, Blocks.BEDROCK.defaultBlockState(), QUIET);
+                STATS.sealed++;
+            }
+            return;
+        }
         if (state.isAir() && (task.legacy || task.phase != 2 || !s.wantsFluidAt(y))) return;
         boolean wet = !state.getFluidState().isEmpty();
         if (task.legacy) {

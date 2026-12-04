@@ -28,9 +28,6 @@
     {
       "id": "yungscavebiomes:frosted_caves",
       "required": false
-    },
-    "minecraft:lush_caves",
-    "minecraft:dripstone_caves",
-    "minecraft:deep_dark"
+    }
   ]
 }

@@ -1,11 +1,4 @@
 {
   "replace": true,
-  "values": [
-    "minecraft:deep_ocean",
-    "minecraft:deep_frozen_ocean",
-    {
-      "id": "alexscaves:abyssal_chasm",
-      "required": false
-    }
-  ]
+  "values": []
 }

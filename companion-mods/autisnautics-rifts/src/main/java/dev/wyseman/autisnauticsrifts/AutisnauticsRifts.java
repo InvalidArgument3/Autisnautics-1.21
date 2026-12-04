@@ -48,6 +48,8 @@ public class AutisnauticsRifts {
         NeoForge.EVENT_BUS.addListener(RiftEntityGuard::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(RiftPostgenCarver::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(RiftPostgenCarver::onServerTick);
+        NeoForge.EVENT_BUS.addListener(RiftBossPlugs::onLivingDeath);
+        NeoForge.EVENT_BUS.addListener(RiftBossPlugs::onServerTick);
         NeoForge.EVENT_BUS.addListener(RiftRepairCommand::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(RiftStackConfig::onServerStarted);
     }
