@@ -35,6 +35,8 @@ public class WalkerSwimFix {
     public static final ModConfigSpec.BooleanValue DEFAULT_SWIM_ENABLED;
     public static final ModConfigSpec.BooleanValue USE_MASS_DENSITY;
     public static final ModConfigSpec.DoubleValue MAX_BUOYANT_DENSITY;
+    public static final ModConfigSpec.IntValue MAX_HULL_BLOCKS;
+    public static final ModConfigSpec.IntValue MAX_LEG_SEGMENT_BLOCKS;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -49,6 +51,15 @@ public class WalkerSwimFix {
         MAX_BUOYANT_DENSITY = builder
             .comment("Maximum average Sable mass per non-air block that can float when swim is enabled (normal=1.0, heavy/iron=2.0).")
             .defineInRange("maxBuoyantDensity", 1.0, 0.01, 100.0);
+        builder.pop();
+
+        builder.push("assembly");
+        MAX_HULL_BLOCKS = builder
+            .comment("Maximum number of blocks in a walker hull (Let It Walk default: 4096).")
+            .defineInRange("maxHullBlocks", 40960, 1, 1048576);
+        MAX_LEG_SEGMENT_BLOCKS = builder
+            .comment("Maximum number of blocks per walker leg segment (Let It Walk default: 512).")
+            .defineInRange("maxLegSegmentBlocks", 5120, 1, 1048576);
         builder.pop();
         SPEC = builder.build();
     }

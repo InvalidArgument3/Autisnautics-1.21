@@ -7,3 +7,13 @@
 	# Default: 1.0
 	# Range: 0.01 ~ 100.0
 	maxBuoyantDensity = 1.0
+
+[assembly]
+	#Maximum number of blocks in a walker hull (Let It Walk default: 4096).
+	# Default: 40960
+	# Range: 1 ~ 1048576
+	maxHullBlocks = 40960
+	#Maximum number of blocks per walker leg segment (Let It Walk default: 512).
+	# Default: 5120
+	# Range: 1 ~ 1048576
+	maxLegSegmentBlocks = 5120

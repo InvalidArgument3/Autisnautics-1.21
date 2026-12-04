@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.117]
+- **10x Let It Walk walker block limits & 256k Simulated structure limit (`walkerswimfix` `1.3.4`):**
+  - Added `BuiltLegAssemblerMixin` in `walkerswimfix` (`1.3.4`) and `[assembly]` config options in `config/walkerswimfix-common.toml` raising Let It Walk's walker hull limit from `4096` to `40960` blocks and leg-segment limit from `512` to `5120` blocks.
+  - Doubled `maxBlocksMoved` in `config/simulated-server.toml` from `128000` to `256000` blocks for Create Aeronautics / Simulated structures.
+
 ## [0.1.116]
 - **Disabled Infernal Mobs in the Overworld (`autisnauticsrifts` `1.5.7`):**
   - Updated `InfernalMobsScalingMixin` so `minecraft:overworld` (depth `0`) never spawns Infernal Mobs, reserving them for deeper dimensions in the stack (`1+`).
