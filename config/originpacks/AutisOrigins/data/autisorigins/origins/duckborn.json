@@ -1,6 +1,6 @@
 {
     "name": "Duckborn",
-    "description": "This race's duck ancestors once lived in the swamps, in eons past, before the land rose from the sea.\n\nThey kept the waterfowl parts: a fast swim, a slow waddle, and an old grudge against the undead. The feathers take a flame badly, and a mob's melee finds the down easily.",
+    "description": "This race's Duck ancestors once lived in the swamps, in eons past before the land rose from the sea.\n\nThey have inherited their forefathers' waterfowl traits, and their ancient crusade against the undead.",
     "powers": [
         "origins:water_vision",
         "autisorigins:webbed_feet",
