@@ -6514,43 +6514,6 @@
             ]
         },
         {
-            "pakku_id": "LUMVUYidFOCHQbaL",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "create-ultimine"
-            },
-            "name": {
-                "modrinth": "Create Ultimine"
-            },
-            "id": {
-                "modrinth": "vUE54e5E"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "createultimine-1.21.1-neoforge-1.3.3.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/vUE54e5E/versions/tpYldd7D/createultimine-1.21.1-neoforge-1.3.3.jar",
-                    "id": "tpYldd7D",
-                    "parent_id": "vUE54e5E",
-                    "hashes": {
-                        "sha512": "15657afe14373bd02d263d4b4e5adadfa649dc0adc693df2d9b7779c53296d18cc5e8f141608dab8d8b4507221e4ec50d34c68d9819a00dc5bbcfbd494a0df6e",
-                        "sha1": "3c7dab6b24ebbba54c80d696dae3fb8e8a4ec687"
-                    },
-                    "required_dependencies": [],
-                    "size": 95691,
-                    "date_published": "2026-09-14T06:27:26.765683Z"
-                }
-            ]
-        },
-        {
             "pakku_id": "51WuJl4s08CMFL77",
             "pakku_links": [
                 "BbbFQRZmPG4rBone",
@@ -6648,8 +6611,8 @@
                 "modrinth": "create-avionics"
             },
             "name": {
-                "curseforge": "Create: Avionics — ComputerCraft for Aeronautics",
-                "modrinth": "Create: Avionics — ComputerCraft for Aeronautics"
+                "curseforge": "Create: Avionics \u2014 ComputerCraft for Aeronautics",
+                "modrinth": "Create: Avionics \u2014 ComputerCraft for Aeronautics"
             },
             "id": {
                 "curseforge": "1539942",
@@ -10025,7 +9988,7 @@
                 "modrinth": "explorify"
             },
             "name": {
-                "curseforge": "Explorify – Dungeons & Structures",
+                "curseforge": "Explorify \u2013 Dungeons & Structures",
                 "modrinth": "Explorify"
             },
             "id": {
@@ -10717,48 +10680,6 @@
                     ],
                     "size": 308430,
                     "date_published": "2026-11-04T14:09:06.373Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "NY46U5wtgRq1ZDkh",
-            "pakku_links": [
-                "pnA6l4VlHf6DtW9N"
-            ],
-            "type": "MOD",
-            "slug": {
-                "curseforge": "ftb-ultimine-forge"
-            },
-            "name": {
-                "curseforge": "FTB Ultimine (NeoForge)"
-            },
-            "id": {
-                "curseforge": "386134"
-            },
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "ftb-ultimine-neoforge-2101.1.15.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/8231/400/ftb-ultimine-neoforge-2101.1.15.jar",
-                    "id": "8231400",
-                    "parent_id": "386134",
-                    "hashes": {
-                        "sha1": "c96a7cc0b52bf919660ea61c1536cebd9d5773b3",
-                        "md5": "93de42bb644fad478ede2cc67d4aac16"
-                    },
-                    "required_dependencies": [
-                        "404465",
-                        "419699"
-                    ],
-                    "size": 177109,
-                    "date_published": "2026-06-11T12:02:29.113Z"
                 }
             ]
         },
@@ -13470,8 +13391,8 @@
                 "modrinth": "jade"
             },
             "name": {
-                "curseforge": "Jade 🔍",
-                "modrinth": "Jade 🔍"
+                "curseforge": "Jade \ud83d\udd0d",
+                "modrinth": "Jade \ud83d\udd0d"
             },
             "id": {
                 "curseforge": "324717",
@@ -13880,8 +13801,8 @@
                 "modrinth": "kiwi"
             },
             "name": {
-                "curseforge": "Kiwi 🥝 (Neo/Forge)",
-                "modrinth": "Kiwi 🥝"
+                "curseforge": "Kiwi \ud83e\udd5d (Neo/Forge)",
+                "modrinth": "Kiwi \ud83e\udd5d"
             },
             "id": {
                 "curseforge": "303657",
@@ -17282,7 +17203,7 @@
                 "modrinth": "oceans-delight"
             },
             "name": {
-                "curseforge": "Ocean's Delight",
+                "curseforge": "Ocean's\u00a0Delight",
                 "modrinth": "Ocean's Delight"
             },
             "id": {
@@ -17615,8 +17536,8 @@
                 "modrinth": "passable-foliage"
             },
             "name": {
-                "curseforge": "Passable Foliage 🌳 (Neo/Forge)",
-                "modrinth": "Passable Foliage 🌳"
+                "curseforge": "Passable Foliage \ud83c\udf33 (Neo/Forge)",
+                "modrinth": "Passable Foliage \ud83c\udf33"
             },
             "id": {
                 "curseforge": "379887",
@@ -20431,7 +20352,7 @@
                 "modrinth": "sound"
             },
             "name": {
-                "curseforge": "Sound​s",
+                "curseforge": "Sound\u200bs",
                 "modrinth": "Sounds"
             },
             "id": {
@@ -23829,7 +23750,7 @@
                 "modrinth": "create-aeronautics-toolgun"
             },
             "name": {
-                "curseforge": "create aeronautics：toolgun",
+                "curseforge": "create aeronautics\uff1atoolgun",
                 "modrinth": "Create Aeronautics: Toolgun"
             },
             "id": {
@@ -23998,8 +23919,8 @@
                 "modrinth": "owo-lib"
             },
             "name": {
-                "curseforge": "oωo (owo-lib)",
-                "modrinth": "oωo (owo-lib)"
+                "curseforge": "o\u03c9o (owo-lib)",
+                "modrinth": "o\u03c9o (owo-lib)"
             },
             "id": {
                 "curseforge": "532610",

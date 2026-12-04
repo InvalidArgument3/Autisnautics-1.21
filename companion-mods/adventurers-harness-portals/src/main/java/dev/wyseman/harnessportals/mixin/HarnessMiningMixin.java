@@ -3,6 +3,8 @@ package dev.wyseman.harnessportals.mixin;
 import com.kompot.adventurersharness.ability.HarnessMining;
 import com.kompot.adventurersharness.ability.HarnessServer;
 import com.kompot.adventurersharness.harness.HarnessTier;
+import com.kompot.adventurersharness.harness.WornHarness;
+import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.PortalTargetPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -20,8 +23,26 @@ import java.util.List;
 @Mixin(HarnessMining.class)
 public abstract class HarnessMiningMixin {
 
-    @Inject(method = "click", at = @At("HEAD"))
+    @Shadow(remap = false)
+    private static void send(ServerPlayer player, HarnessServer.Session session) {}
+
+    @Inject(method = "setMode", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void harnessPortals$blockCopperModes(ServerPlayer player, int mode, int shape, CallbackInfo ci) {
+        if (mode != HarnessMining.OFF && WornHarness.find(player).getItem() instanceof CopperHarnessItem) {
+            HarnessServer.Session session = HarnessServer.session(player);
+            session.mode = HarnessMining.OFF;
+            HarnessServer.say(player, "message.adventurers_harness_portals.copper_no_mining_building");
+            send(player, session);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "click", at = @At("HEAD"), cancellable = true)
     private static void harnessPortals$enterClick(ServerPlayer player, BlockPos pos, CallbackInfo ci) {
+        if (WornHarness.find(player).getItem() instanceof CopperHarnessItem) {
+            ci.cancel();
+            return;
+        }
         PortalTargetPayload.ACTIVE_CONTEXT.set(PortalTargetPayload.PENDING_BY_PLAYER.get(player.getUUID()));
     }
 
@@ -30,8 +51,12 @@ public abstract class HarnessMiningMixin {
         PortalTargetPayload.ACTIVE_CONTEXT.remove();
     }
 
-    @Inject(method = "select", at = @At("HEAD"))
+    @Inject(method = "select", at = @At("HEAD"), cancellable = true)
     private static void harnessPortals$enterSelect(ServerPlayer player, BlockPos a, BlockPos b, CallbackInfo ci) {
+        if (WornHarness.find(player).getItem() instanceof CopperHarnessItem) {
+            ci.cancel();
+            return;
+        }
         PortalTargetPayload.ACTIVE_CONTEXT.set(PortalTargetPayload.PENDING_BY_PLAYER.get(player.getUUID()));
     }
 
@@ -40,8 +65,12 @@ public abstract class HarnessMiningMixin {
         PortalTargetPayload.ACTIVE_CONTEXT.remove();
     }
 
-    @Inject(method = "build", at = @At("HEAD"))
+    @Inject(method = "build", at = @At("HEAD"), cancellable = true)
     private static void harnessPortals$enterBuild(ServerPlayer player, int shape, BlockPos a, BlockPos b, BlockPos c, CallbackInfo ci) {
+        if (WornHarness.find(player).getItem() instanceof CopperHarnessItem) {
+            ci.cancel();
+            return;
+        }
         PortalTargetPayload.ACTIVE_CONTEXT.set(PortalTargetPayload.PENDING_BY_PLAYER.get(player.getUUID()));
     }
 
@@ -62,8 +91,18 @@ public abstract class HarnessMiningMixin {
         }
     }
 
-    @Inject(method = "tick", at = @At("HEAD"))
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private static void harnessPortals$enterTick(ServerPlayer player, HarnessServer.Session session, ItemStack stack, HarnessTier tier, long gameTime, CallbackInfo ci) {
+        if (stack.getItem() instanceof CopperHarnessItem) {
+            if (session.mode != HarnessMining.OFF || session.job != null) {
+                session.mode = HarnessMining.OFF;
+                session.job = null;
+                send(player, session);
+            }
+            PortalTargetPayload.ACTIVE_CONTEXT.remove();
+            ci.cancel();
+            return;
+        }
         if (session.job != null) {
             PortalTargetPayload.ACTIVE_CONTEXT.set(PortalTargetPayload.JOB_CONTEXTS.get(session.job));
         } else {

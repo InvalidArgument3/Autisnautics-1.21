@@ -1,3 +1,8 @@
 {
-  "item.adventurers_harness_portals.diamond_warrior_harness": "Diamond Warrior Harness"
+  "item.adventurers_harness_portals.copper_harness": "Copper Adventurer's Harness",
+  "item.adventurers_harness_portals.diamond_warrior_harness": "Diamond Warrior Harness",
+  "tooltip.adventurers_harness_portals.copper_arms": "%s copper limbs · Climbing & grapple only",
+  "tooltip.adventurers_harness_portals.copper_limits": "No inventory, combat, mining, building, or utility",
+  "message.adventurers_harness_portals.copper_no_mining_building": "Copper Harness only supports climbing and grapple",
+  "message.adventurers_harness_portals.copper_no_inventory": "Copper Harness has no inventory (right-click with fuel or a Backtank to load)"
 }

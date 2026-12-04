@@ -20,6 +20,12 @@ public class AdventurersHarnessPortals {
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, MOD_ID);
 
+    public static final DeferredHolder<Item, CopperHarnessItem> COPPER_HARNESS = ITEMS.register(
+            "copper_harness",
+            () -> new CopperHarnessItem(new Item.Properties()
+                    .stacksTo(1))
+    );
+
     public static final DeferredHolder<Item, DiamondWarriorHarnessItem> DIAMOND_WARRIOR_HARNESS = ITEMS.register(
             "diamond_warrior_harness",
             () -> new DiamondWarriorHarnessItem(new Item.Properties()
@@ -49,7 +55,12 @@ public class AdventurersHarnessPortals {
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().equals(HARNESS_TAB) || event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
+        if (event.getTabKey().equals(HARNESS_TAB)) {
+            event.accept(COPPER_HARNESS.get());
+            event.accept(DIAMOND_WARRIOR_HARNESS.get());
+        } else if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+            event.accept(COPPER_HARNESS.get());
+        } else if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             event.accept(DIAMOND_WARRIOR_HARNESS.get());
         }
     }

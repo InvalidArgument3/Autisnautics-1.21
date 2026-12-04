@@ -41,7 +41,7 @@ autoChiselPowered = true
 #Whether the auto chisel requires power to function
 autoChiselNeedsPower = false
 #Enable FTB Ultimine integration (requires FTB Ultimine to be installed)
-enableUltimineCompat = true
+enableUltimineCompat = false
 #When using FTB Ultimine with a chisel, select blocks of the same type together
 ultimineGroupVariants = true
 

@@ -5,12 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "HarnessKindsMixin",
+    "HarnessServerMixin",
     "HarnessMiningMixin",
     "RangedWeaponsMixin",
     "BacktankTankMixin"
   ],
   "client": [
+    "ArmRendererMixin",
     "MiningInputMixin",
+    "RadialMenuScreenMixin",
     "RegisterClientExtensionsEventMixin",
     "WarriorCoreLayerMixin",
     "BacktankOnHarnessMixin"

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "adventurers_harness_portals:copper_harness",
     "adventurers_harness_portals:diamond_warrior_harness"
   ]
 }

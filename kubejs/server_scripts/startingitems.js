@@ -12,7 +12,7 @@ PlayerEvents.loggedIn(event => {
         event.player.give("ftbquests:book")
         event.player.give("10x cobblemon:poke_ball")
         event.player.give("16x minecraft:coal_block")
-        event.player.give("adventurers_harness:iron_harness")
+        event.player.give("adventurers_harness_portals:copper_harness")
 
         // Modern Foundry 1.6.1 drops loose Materials and You copies into the hotbar
         // on first spawn. shouldSpawnWithTinkersBook=false does nothing in this

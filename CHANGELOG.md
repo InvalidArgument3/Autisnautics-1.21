@@ -1,4 +1,12 @@
 # Changelog
+## [0.1.108]
+- **Added Copper Adventurer's Harness & set as starter harness (`adventurers_harness_portals` `1.3.0`):**
+  - Added `adventurers_harness_portals:copper_harness` with 2 upper copper limbs, climbing and grapple only (no inventory, combat, mining, building, or utility modes), fueled by furnace fuel or a Create Backtank (bundle-style right-click).
+  - Updated `kubejs/server_scripts/startingitems.js` to grant `adventurers_harness_portals:copper_harness` instead of `adventurers_harness:iron_harness`.
+- **Removed FTB Ultimine & Create Ultimine:**
+  - Removed `ftb-ultimine-forge` and `create-ultimine` from `pakku-lock.json` and deleted `config/ftbultimine-server.snbt`, `config/createultimine-server.snbt`, `config/attributefix/ftbultimine/`, Ultimine keybinds in `config/defaultoptions/keybindings.txt`, and Ultimine quest descriptions.
+  - Set `enableUltimineCompat = false` in `config/chisel-common.toml`.
+
 ## [0.1.107]
 - **Added Create Aeronautics: Gadgets & Gizmos (`2.1.3`):**
   - Added `create-aeronautics-gadgets-and-gizmos` (`gadgets-and-gizmos-bundled-2.1.3.jar`, Modrinth `Sza3GgEL`, `side: BOTH`) to `pakku-lock.json`.

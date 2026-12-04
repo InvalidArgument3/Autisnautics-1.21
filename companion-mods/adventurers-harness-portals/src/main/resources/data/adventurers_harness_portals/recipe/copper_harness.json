@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "pattern": [
+    "C C",
+    "LFL",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "adventurers_harness_portals:copper_harness"
+  }
+}

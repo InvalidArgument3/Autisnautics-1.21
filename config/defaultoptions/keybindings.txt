@@ -105,9 +105,6 @@ key_key.ftbquests.gui_quest_panel.edit_quest_props:key.keyboard.q:NONE
 key_key.ftbquests.gui_quest_panel.edit_subtitle:key.keyboard.s:NONE
 key_key.ftbquests.gui_quest_panel.edit_title:key.keyboard.t:NONE
 key_key.ftbquests.quests:key.keyboard.k:NONE
-key_ftbultimine.change_shape.next:key.keyboard.up:NONE
-key_ftbultimine.change_shape.prev:key.keyboard.down:NONE
-key_key.ftbultimine:key.keyboard.grave.accent:NONE
 key_key.immersive_aircraft.boost:key.keyboard.unknown:NONE
 key_key.immersive_aircraft.dismount:key.keyboard.unknown:NONE
 key_key.immersive_aircraft.fallback_control_backward:key.keyboard.unknown:NONE
