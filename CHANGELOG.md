@@ -1,4 +1,10 @@
 # Changelog
+## [0.1.111]
+- **Submerged Deep Sea boss plugs & fast full-clear (`autisnauticsrifts` `1.5.2`):**
+  - Added automatic water submersion and waterlogging inside water-filled (`oceanworld:deepsea`) boss plug structures so `cataclysm:sunken_city` has no surrounding air box.
+  - Rewrote `RiftBossPlugs.ClearJob` to use chunk-by-chunk direct `LevelChunkSection` writes + block-entity cleanup + chunk packet resends so defeating a boss clears the entire structure and full rift disc in ~2–3 seconds.
+  - Added block-entity cleanup in `RiftPostgenCarver.carveChunkImmediately`.
+
 ## [0.1.110]
 - **Fixed server freeze when placing large Cataclysm boss rift plugs (`autisnauticsrifts` `1.5.1`):**
   - Time-sliced `RiftBossPlugs` structure placement chunk-by-chunk across server ticks (5ms/tick budget) instead of generating/placing ~170 chunks in a single tick, and prevented `RiftPostgenCarver` from carving above the bedrock seal on sealed rifts.

@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -14,6 +15,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +26,10 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -43,16 +48,15 @@ import org.slf4j.LoggerFactory;
  * - Floor rifts for boundaries 1_2 through 7_8 (Deep Sea down to The Nether) are sealed
  *   at the bottom with an indestructible bedrock plug and capped with the corresponding
  *   Cataclysm boss structure centered directly on the rift disc.
- * - Structure placement is time-sliced (chunk-by-chunk across ticks) so large structures
- *   like Sunken City (~170 chunks) never stall the server thread or time out players.
- * - Defeating the mapped Cataclysm boss near a sealed rift unseals it and smoothly
- *   clears the entire structure and full rift disc across server ticks.
+ * - Structure placement is time-sliced (chunk-by-chunk across ticks) and water-filled
+ *   rifts (Deep Sea) automatically submerge and waterlog all air inside the structure.
+ * - Defeating the mapped Cataclysm boss near a sealed rift unseals it and rapidly
+ *   clears the entire structure and full rift disc chunk-by-chunk via direct section writes.
  */
 public final class RiftBossPlugs {
     private static final Logger LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
-    private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final long PLACE_BUDGET_NS = 5_000_000L;
-    private static final long CLEAR_BUDGET_NS = 6_000_000L;
+    private static final long CLEAR_BUDGET_NS = 8_000_000L;
     public static final int SEAL_LAYERS = 3;
 
     public record PlugSpec(
@@ -202,7 +206,7 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 4. Time-slice active full-clear jobs (max 6ms/tick)
+        // 4. Time-slice active full-clear jobs (max 8ms/tick, direct section writes)
         if (!CLEAR_QUEUE.isEmpty()) {
             long clearDeadline = System.nanoTime() + CLEAR_BUDGET_NS;
             while (!CLEAR_QUEUE.isEmpty() && System.nanoTime() < clearDeadline) {
@@ -210,8 +214,8 @@ public final class RiftBossPlugs {
                 if (job.step(clearDeadline)) {
                     CLEAR_QUEUE.pollFirst();
                     CLEAR_ACTIVE.remove(job.activeKey);
-                    LOGGER.info("[RiftBossPlugs] Completed full clear of {} at ({}, {}) — {} blocks cleared",
-                        job.face.boundary(), job.center.getX(), job.center.getZ(), job.clearedBlocks);
+                    LOGGER.info("[RiftBossPlugs] Completed full clear of {} at ({}, {}) — {} chunks, {} blocks cleared",
+                        job.face.boundary(), job.center.getX(), job.center.getZ(), job.chunksCleared, job.clearedBlocks);
                     broadcastToDimension(job.level, Component.literal(
                         "The " + job.face.neighborName() + " Rift at (" + job.center.getX() + ", " + job.center.getZ() + ") is now completely open!"
                     ).withStyle(ChatFormatting.AQUA));
@@ -273,7 +277,8 @@ public final class RiftBossPlugs {
         BoundingBox placedBox = computePiecesBox(start);
         seals.recordPlaced(key, face.boundary(), center.getX(), center.getZ(), placedBox);
 
-        PLACE_JOBS.addLast(new PlaceJob(level, face, spec, center, start, chunkGen, placedBox));
+        String jobKey = level.dimension().location() + "|" + key;
+        PLACE_JOBS.addLast(new PlaceJob(jobKey, level, face, spec, center, start, chunkGen, placedBox));
         LOGGER.info("[RiftBossPlugs] Scheduled time-sliced {} plug for boundary {} at ({}, {}) box={}",
             spec.structureId(), face.boundary(), center.getX(), center.getZ(), placedBox);
         return placedBox;
@@ -294,23 +299,82 @@ public final class RiftBossPlugs {
         return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    private static void ensureBedrockSealInChunk(ServerLevel level, RiftBoundary.Face face, DensityFunction density, int cx, int cz) {
-        int lo = Math.max(face.lo(), level.getMinBuildHeight());
-        int sealTop = Math.min(lo + SEAL_LAYERS, level.getMaxBuildHeight());
+    private static void postProcessPlugChunk(ServerLevel level, LevelChunk chunk, RiftBoundary.Face face, DensityFunction density, BoundingBox box, int cx, int cz) {
+        int minY = level.getMinBuildHeight();
+        int maxY = level.getMaxBuildHeight();
+        int lo = Math.max(face.lo(), minY);
+        int sealTop = Math.min(lo + SEAL_LAYERS, maxY);
         int bx = cx * 16;
         int bz = cz * 16;
+        boolean modified = false;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        // 1. Submerge air & waterlog blocks inside the structure box for water-filled dimensions (Deep Sea)
+        if (face.fillType() == RiftBoundary.FillType.WATER) {
+            int subLo = Math.max(box.minY(), minY);
+            int subHi = Math.min(box.maxY() + 1, maxY);
+            BlockState water = Blocks.WATER.defaultBlockState();
+            for (int y = subLo; y < subHi; y++) {
+                LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+                int ly = y & 15;
+                for (int lx = 0; lx < 16; lx++) {
+                    int x = bx + lx;
+                    if (x < box.minX() || x > box.maxX()) continue;
+                    for (int lz = 0; lz < 16; lz++) {
+                        int z = bz + lz;
+                        if (z < box.minZ() || z > box.maxZ()) continue;
+                        BlockState cur = section.getBlockState(lx, ly, lz);
+                        if (cur.isAir()) {
+                            section.setBlockState(lx, ly, lz, water, false);
+                            modified = true;
+                        } else if (cur.hasProperty(BlockStateProperties.WATERLOGGED)
+                            && !cur.getValue(BlockStateProperties.WATERLOGGED)) {
+                            section.setBlockState(lx, ly, lz, cur.setValue(BlockStateProperties.WATERLOGGED, true), false);
+                            modified = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Reinforce indestructible bedrock seal directly beneath the rift disc
+        BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
         for (int lx = 0; lx < 16; lx++) {
             int x = bx + lx;
             for (int lz = 0; lz < 16; lz++) {
                 int z = bz + lz;
                 if (!RiftLocator.isRiftColumn(level, density, face, x, z)) continue;
                 for (int y = lo; y < sealTop; y++) {
-                    pos.set(x, y, z);
-                    if (!level.getBlockState(pos).is(Blocks.BEDROCK)) {
-                        level.setBlock(pos, Blocks.BEDROCK.defaultBlockState(), QUIET);
+                    LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+                    int ly = y & 15;
+                    BlockState cur = section.getBlockState(lx, ly, lz);
+                    if (!cur.is(Blocks.BEDROCK)) {
+                        if (cur.hasBlockEntity()) {
+                            pos.set(x, y, z);
+                            chunk.removeBlockEntity(pos);
+                        }
+                        section.setBlockState(lx, ly, lz, bedrock, false);
+                        modified = true;
                     }
                 }
+            }
+        }
+
+        if (modified) {
+            chunk.setUnsaved(true);
+            resendChunk(level, chunk);
+        }
+    }
+
+    private static void resendChunk(ServerLevel level, LevelChunk chunk) {
+        ChunkPos cp = chunk.getPos();
+        var players = level.getChunkSource().chunkMap.getPlayers(cp, false);
+        if (!players.isEmpty()) {
+            ClientboundLevelChunkWithLightPacket pkt = new ClientboundLevelChunkWithLightPacket(
+                chunk, level.getLightEngine(), null, null
+            );
+            for (ServerPlayer player : players) {
+                player.connection.send(pkt);
             }
         }
     }
@@ -350,6 +414,15 @@ public final class RiftBossPlugs {
         RiftSealSavedData.PlugRecord placed = seals.getPlaced(key);
 
         String activeKey = level.dimension().location() + "|" + key;
+
+        // Cancel any in-flight PlaceJob for this rift so it doesn't write behind the ClearJob
+        Iterator<PlaceJob> it = PLACE_JOBS.iterator();
+        while (it.hasNext()) {
+            if (it.next().jobKey.equals(activeKey)) {
+                it.remove();
+            }
+        }
+
         if (CLEAR_ACTIVE.add(activeKey)) {
             CLEAR_QUEUE.addLast(new ClearJob(activeKey, level, face, center, placed != null ? placed.box() : null));
         }
@@ -375,10 +448,11 @@ public final class RiftBossPlugs {
     }
 
     /**
-     * Time-sliced structure placement job: places at most one or two chunks per tick
-     * within the 5ms budget, keeping TPS smooth even for 150+ chunk structures.
+     * Time-sliced structure placement job: places chunks within a 5ms/tick budget,
+     * submerging water-dimension structures and reinforcing the bedrock seal.
      */
     private static final class PlaceJob {
+        final String jobKey;
         final ServerLevel level;
         final RiftBoundary.Face face;
         final PlugSpec spec;
@@ -386,12 +460,14 @@ public final class RiftBossPlugs {
         final StructureStart start;
         final ChunkGenerator chunkGen;
         final DensityFunction density;
+        final BoundingBox box;
         final int minCx, maxCx, minCz, maxCz;
         int curCx, curCz;
         int chunksPlaced = 0;
 
-        PlaceJob(ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center,
+        PlaceJob(String jobKey, ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center,
                  StructureStart start, ChunkGenerator chunkGen, BoundingBox box) {
+            this.jobKey = jobKey;
             this.level = level;
             this.face = face;
             this.spec = spec;
@@ -399,6 +475,7 @@ public final class RiftBossPlugs {
             this.start = start;
             this.chunkGen = chunkGen;
             this.density = level.getChunkSource().randomState().router().finalDensity();
+            this.box = box;
             this.minCx = SectionPos.blockToSectionCoord(box.minX());
             this.maxCx = SectionPos.blockToSectionCoord(box.maxX());
             this.minCz = SectionPos.blockToSectionCoord(box.minZ());
@@ -416,13 +493,13 @@ public final class RiftBossPlugs {
                     int cx = curCx;
                     int cz = curCz++;
                     ChunkPos cp = new ChunkPos(cx, cz);
-                    level.getChunk(cx, cz);
+                    LevelChunk chunk = level.getChunk(cx, cz);
                     BoundingBox chunkBox = new BoundingBox(
                         cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
                         cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ()
                     );
                     start.placeInChunk(level, level.structureManager(), chunkGen, level.getRandom(), chunkBox, cp);
-                    ensureBedrockSealInChunk(level, face, density, cx, cz);
+                    postProcessPlugChunk(level, chunk, face, density, box, cx, cz);
                     chunksPlaced++;
                     if (System.nanoTime() >= deadlineNs) {
                         return false;
@@ -436,9 +513,10 @@ public final class RiftBossPlugs {
     }
 
     /**
-     * Time-sliced full-clear job that dissolves BOTH the entire Cataclysm structure
-     * bounding box AND the entire rift disc (including the bedrock seal) back to the
-     * rift's natural fill (WATER in Deep Sea, AIR in lower dimensions).
+     * Fast, chunk-based full-clear job using direct LevelChunkSection writes + block entity
+     * cleanup + chunk packet resend. Dissolves BOTH the entire Cataclysm structure bounding box
+     * AND the entire rift disc (including the bedrock seal) back to the rift's natural fill
+     * (WATER in Deep Sea, AIR in lower dimensions) in ~2-3 seconds with no lag spikes.
      */
     private static final class ClearJob {
         final String activeKey;
@@ -447,9 +525,10 @@ public final class RiftBossPlugs {
         final BlockPos center;
         @Nullable final BoundingBox structBox;
         final DensityFunction density;
-        final int minX, maxX, minZ, maxZ;
+        final int minCx, maxCx, minCz, maxCz;
         final int minY, maxY;
-        int curX, curZ;
+        int curCx, curCz;
+        int chunksCleared = 0;
         long clearedBlocks = 0;
 
         ClearJob(String activeKey, ServerLevel level, RiftBoundary.Face face, BlockPos center, @Nullable BoundingBox structBox) {
@@ -471,14 +550,14 @@ public final class RiftBossPlugs {
                 loZ = Math.min(loZ, structBox.minZ() - 2);
                 hiZ = Math.max(hiZ, structBox.maxZ() + 2);
             }
-            this.minX = loX;
-            this.maxX = hiX;
-            this.minZ = loZ;
-            this.maxZ = hiZ;
+            this.minCx = SectionPos.blockToSectionCoord(loX);
+            this.maxCx = SectionPos.blockToSectionCoord(hiX);
+            this.minCz = SectionPos.blockToSectionCoord(loZ);
+            this.maxCz = SectionPos.blockToSectionCoord(hiZ);
             this.minY = level.getMinBuildHeight();
             this.maxY = level.getMaxBuildHeight();
-            this.curX = loX;
-            this.curZ = loZ;
+            this.curCx = minCx;
+            this.curCz = minCz;
         }
 
         boolean step(long deadlineNs) {
@@ -486,41 +565,66 @@ public final class RiftBossPlugs {
             int discLo = Math.max(face.lo(), minY);
             int discHi = Math.min(face.hi(), maxY);
 
-            while (curX <= maxX) {
-                while (curZ <= maxZ) {
+            while (curCx <= maxCx) {
+                while (curCz <= maxCz) {
+                    if (chunksCleared > 0 && System.nanoTime() >= deadlineNs) {
+                        return false;
+                    }
+                    int cx = curCx;
+                    int cz = curCz++;
+                    int bx = cx * 16;
+                    int bz = cz * 16;
+
+                    LevelChunk chunk = level.getChunk(cx, cz);
+                    boolean modified = false;
+
+                    for (int lx = 0; lx < 16; lx++) {
+                        int x = bx + lx;
+                        for (int lz = 0; lz < 16; lz++) {
+                            int z = bz + lz;
+                            boolean inRift = RiftLocator.isRiftColumn(level, density, face, x, z);
+                            boolean inStruct = structBox != null
+                                && x >= structBox.minX() - 1 && x <= structBox.maxX() + 1
+                                && z >= structBox.minZ() - 1 && z <= structBox.maxZ() + 1;
+                            if (!inRift && !inStruct) continue;
+
+                            int yLo = inRift ? discLo : Math.max(structBox.minY(), minY);
+                            int yHi = inRift ? discHi : Math.min(structBox.maxY() + 2, maxY);
+                            if (inRift && inStruct) {
+                                yLo = Math.min(discLo, Math.max(structBox.minY(), minY));
+                                yHi = Math.max(discHi, Math.min(structBox.maxY() + 2, maxY));
+                            }
+
+                            for (int y = yLo; y < yHi; y++) {
+                                LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+                                int ly = y & 15;
+                                BlockState cur = section.getBlockState(lx, ly, lz);
+                                BlockState target = face.fillBlockStateAt(y);
+                                if (cur.is(target.getBlock()) || (cur.isAir() && target.isAir())) {
+                                    continue;
+                                }
+                                if (cur.hasBlockEntity()) {
+                                    pos.set(x, y, z);
+                                    chunk.removeBlockEntity(pos);
+                                }
+                                section.setBlockState(lx, ly, lz, target, false);
+                                modified = true;
+                                clearedBlocks++;
+                            }
+                        }
+                    }
+
+                    if (modified) {
+                        chunk.setUnsaved(true);
+                        resendChunk(level, chunk);
+                    }
+                    chunksCleared++;
                     if (System.nanoTime() >= deadlineNs) {
                         return false;
                     }
-                    int x = curX;
-                    int z = curZ++;
-
-                    boolean inRift = RiftLocator.isRiftColumn(level, density, face, x, z);
-                    boolean inStruct = structBox != null
-                        && x >= structBox.minX() - 1 && x <= structBox.maxX() + 1
-                        && z >= structBox.minZ() - 1 && z <= structBox.maxZ() + 1;
-
-                    if (!inRift && !inStruct) continue;
-
-                    int yLo = inRift ? discLo : Math.max(structBox.minY(), minY);
-                    int yHi = inRift ? discHi : Math.min(structBox.maxY() + 2, maxY);
-                    if (inRift && inStruct) {
-                        yLo = Math.min(discLo, Math.max(structBox.minY(), minY));
-                        yHi = Math.max(discHi, Math.min(structBox.maxY() + 2, maxY));
-                    }
-
-                    for (int y = yLo; y < yHi; y++) {
-                        pos.set(x, y, z);
-                        BlockState cur = level.getBlockState(pos);
-                        BlockState target = face.fillBlockStateAt(y);
-                        if (cur.is(target.getBlock()) || (cur.isAir() && target.isAir())) {
-                            continue;
-                        }
-                        level.setBlock(pos, target, QUIET);
-                        clearedBlocks++;
-                    }
                 }
-                curZ = minZ;
-                curX++;
+                curCz = minCz;
+                curCx++;
             }
             return true;
         }

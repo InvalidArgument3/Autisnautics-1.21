@@ -293,6 +293,10 @@ public final class RiftPostgenCarver {
                         BlockState target = isSealLayer ? Blocks.BEDROCK.defaultBlockState() : s.fillBlockStateAt(y);
                         if (cur.is(target.getBlock())) continue;
                         if (cur.isAir() && target.isAir()) continue;
+                        if (cur.hasBlockEntity()) {
+                            pos.set(x, y, z);
+                            chunk.removeBlockEntity(pos);
+                        }
                         section.setBlockState(lx, ly, lz, target, false);
                         modified = true;
                         STATS.removed++;
