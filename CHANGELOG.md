@@ -1,4 +1,10 @@
 # Changelog
+## [0.1.115]
+- **Added AtomicStryker's Infernal Mobs (`1.21.1.3NF`) with depth scaling (`autisnauticsrifts` `1.5.6`):**
+  - Added `atomicstrykers-infernal-mobs` (`infernalmobs-1.21.1.3NF.jar`, CurseForge `227875`, `side: BOTH`) to `pakku-lock.json`.
+  - Added `InfernalMobsScalingMixin` + `RiftDimensionDepth` in `autisnautics-rifts` so Elite, Ultra, and Infernal spawn chances ramp up smoothly with dimension stack depth (from Overworld depth `0` down to Molten Depths/The End depth `8–9`), while excluding Cataclysm rift bosses and Cobblemon.
+  - Added a duplicate-boss guard in `RiftBossPlugs.onEntityJoinLevel` so at most one rift boss can spawn per rift.
+
 ## [0.1.114]
 - **Eliminated duplicate boss plugs & main-thread chunk-gen stalls (`autisnauticsrifts` `1.5.5`):**
   - Added 128-block proximity deduplication in `RiftSealSavedData` and `RiftBossPlugs` so slight `RiftLocator` jitter never places overlapping Cataclysm structures on the same rift (which caused fluid neighbor cascades and `ServerWatchdog` hangs).

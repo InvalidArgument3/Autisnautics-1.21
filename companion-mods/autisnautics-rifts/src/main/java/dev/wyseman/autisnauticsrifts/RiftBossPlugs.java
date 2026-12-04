@@ -53,6 +53,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -653,6 +654,30 @@ public final class RiftBossPlugs {
             );
             for (ServerPlayer player : players) {
                 player.connection.send(pkt);
+            }
+        }
+    }
+
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (!isActive() || event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getEntity() instanceof LivingEntity boss)) return;
+
+        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
+        PlugSpec spec = BY_BOSS.get(entityId);
+        if (spec == null) return;
+
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) return;
+
+        // Deduplicate: never allow a second instance of the same rift boss within 160 blocks
+        AABB box = new AABB(boss.blockPosition()).inflate(160.0);
+        for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (other == boss || !other.isAlive()) continue;
+            if (entityId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
+                boss.discard();
+                event.setCanceled(true);
+                return;
             }
         }
     }

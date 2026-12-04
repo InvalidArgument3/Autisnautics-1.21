@@ -4,7 +4,8 @@
   "package": "dev.wyseman.autisnauticsrifts.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "DimStackBedrockMixin"
+    "DimStackBedrockMixin",
+    "InfernalMobsScalingMixin"
   ],
   "injectors": {
     "defaultRequire": 0
