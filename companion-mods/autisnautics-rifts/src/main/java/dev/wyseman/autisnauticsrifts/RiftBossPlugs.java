@@ -3,10 +3,12 @@ package dev.wyseman.autisnauticsrifts;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -37,12 +39,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -59,32 +62,30 @@ import org.slf4j.LoggerFactory;
 /**
  * Toggleable, Cataclysm-aware boss plug system for dimensional floor rifts.
  *
- * When enabled in RiftConfig and L_Ender's Cataclysm is installed:
- * - Floor rifts for boundaries 1_2 through 7_8 (Deep Sea down to The Nether) are sealed
- *   at the bottom with an indestructible bedrock plug and capped with the corresponding
- *   Cataclysm boss structure centered directly on the rift disc.
- * - Water-filled rifts (Deep Sea) automatically submerge and waterlog all air inside the
- *   placed structure.
- * - Item-gated Cataclysm altars and dormant bosses at sealed rifts can be summoned or
- *   awakened simply by right-clicking (no sacrifice/offering item required).
- * - If all players fighting a rift boss die (party wipe), the boss resets (despawning
- *   altar-summoned bosses and restoring their altar, or resetting dormant/pre-spawned
- *   bosses to full health at their arena).
- * - Defeating the mapped Cataclysm boss near a sealed rift unseals it and carves out the
- *   standard circular rift cylinder cleanly through both the structure and bedrock seal.
+ * Efficiency & safety guarantees:
+ * - Proximity deduplication (128 blocks) ensures at most ONE boss plug can ever be planned,
+ *   placed, or unsealed per rift even if RiftLocator jitters by a few blocks.
+ * - Non-blocking chunk placement: PlaceJob ONLY places into chunks that are already generated
+ *   and loaded (letting C2ME / vanilla generate chunks asynchronously off the main thread!),
+ *   skips chunks that do not intersect any StructurePiece, and caps placement to 1 chunk every
+ *   2 ticks so the server main thread stays smooth and never trips ServerWatchdog.
+ * - Water-filled rifts (Deep Sea) automatically submerge and waterlog air inside the structure.
+ * - Sealed rift altars & dormant bosses summon/awaken with a plain right-click (no item needed).
+ * - Party-wipe reset restores altars / dormant bosses if all challengers die.
+ * - Boss death grants 60s max Slow Falling to nearby players and carves the exact circular
+ *   rift cylinder via direct LevelChunkSection writes.
  */
 public final class RiftBossPlugs {
     private static final Logger LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
-    private static final long PLACE_BUDGET_NS = 5_000_000L;
     private static final long CLEAR_BUDGET_NS = 8_000_000L;
     private static final int RESET_PLAYER_RANGE = 128;
-    private static final int RESET_EMPTY_CHECKS = 5; // 5 checks * 20 ticks = 5 seconds
+    private static final int RESET_EMPTY_CHECKS = 5;
     public static final int SEAL_LAYERS = 3;
 
     public enum SpawnKind {
-        ALTAR_SUMMONED,   // Leviathan, Ignis, Maledictus — despawn & restore altar on wipe
-        DORMANT_AWAKENED, // Harbinger, Ancient Remnant — return to dormant + full HP on wipe
-        PRE_SPAWNED       // Ender Guardian, Netherite Monstrosity — heal to full + return home on wipe
+        ALTAR_SUMMONED,
+        DORMANT_AWAKENED,
+        PRE_SPAWNED
     }
 
     public record PlugSpec(
@@ -142,8 +143,7 @@ public final class RiftBossPlugs {
     }
 
     private static final Deque<PendingPlace> PLAN_QUEUE = new ArrayDeque<>();
-    private static final Set<String> PLAN_ENQUEUED = new HashSet<>();
-    private static final Deque<PlaceJob> PLACE_JOBS = new ArrayDeque<>();
+    private static final List<PlaceJob> PLACE_JOBS = new ArrayList<>();
     private static final Deque<ClearJob> CLEAR_QUEUE = new ArrayDeque<>();
     private static final Set<String> CLEAR_ACTIVE = new HashSet<>();
     private static final Map<String, AltarRemember> REMEMBERED_ALTARS = new HashMap<>();
@@ -181,8 +181,26 @@ public final class RiftBossPlugs {
         if (center == null) {
             return false;
         }
-        String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
-        return !RiftSealSavedData.get(level).isUnsealed(key);
+        return !RiftSealSavedData.get(level).isNearbyUnsealed(face.boundary(), center.getX(), center.getZ());
+    }
+
+    private static boolean hasPendingPlanNear(ServerLevel level, String boundary, int x, int z) {
+        long rSq = (long) RiftSealSavedData.DEDUP_RADIUS * RiftSealSavedData.DEDUP_RADIUS;
+        for (PendingPlace p : PLAN_QUEUE) {
+            if (p.level() == level && boundary.equals(p.face().boundary())) {
+                long dx = (long) p.center().getX() - x;
+                long dz = (long) p.center().getZ() - z;
+                if (dx * dx + dz * dz <= rSq) return true;
+            }
+        }
+        for (PlaceJob j : PLACE_JOBS) {
+            if (j.level == level && boundary.equals(j.face.boundary())) {
+                long dx = (long) j.center.getX() - x;
+                long dz = (long) j.center.getZ() - z;
+                if (dx * dx + dz * dz <= rSq) return true;
+            }
+        }
+        return false;
     }
 
     public static void maybeSchedulePlug(ServerLevel level, RiftBoundary.Face face, int chunkX, int chunkZ) {
@@ -197,15 +215,13 @@ public final class RiftBossPlugs {
         if (Math.abs(centerCx - chunkX) > 2 || Math.abs(centerCz - chunkZ) > 2) {
             return;
         }
-        String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
         RiftSealSavedData seals = RiftSealSavedData.get(level);
-        if (seals.isUnsealed(key) || seals.isPlaced(key)) {
+        if (seals.isNearbyUnsealed(face.boundary(), center.getX(), center.getZ())
+            || seals.findNearbyPlaced(face.boundary(), center.getX(), center.getZ()) != null
+            || hasPendingPlanNear(level, face.boundary(), center.getX(), center.getZ())) {
             return;
         }
-        String queueKey = level.dimension().location() + "|" + key;
-        if (PLAN_ENQUEUED.add(queueKey)) {
-            PLAN_QUEUE.addLast(new PendingPlace(level, face, spec, center));
-        }
+        PLAN_QUEUE.addLast(new PendingPlace(level, face, spec, center));
     }
 
     // =========================================================================
@@ -229,22 +245,20 @@ public final class RiftBossPlugs {
         BlockPos center = resolveRiftCenter(level, floor, pos.getX(), pos.getZ());
         if (center == null) return;
 
-        // Remember altar position/state so it can be restored if the party wipes
-        String riftKey = level.dimension().location() + "|" + RiftSealSavedData.keyOf(floor.boundary(), center.getX(), center.getZ());
+        RiftSealSavedData.PlugRecord rec = RiftSealSavedData.get(level).findNearbyPlaced(floor.boundary(), center.getX(), center.getZ());
+        String riftKey = level.dimension().location() + "|" + (rec != null ? rec.key() : RiftSealSavedData.keyOf(floor.boundary(), center.getX(), center.getZ()));
         REMEMBERED_ALTARS.put(riftKey, new AltarRemember(pos.immutable(), state));
 
-        // Cursed Tombstone already needs no item; ensure it's powered if ready
         if (spec.offeringItemId() == null) {
             return;
         }
 
-        // Altar of Abyss (Leviathan) / Altar of Fire (Ignis): summon without requiring the offering item
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) return;
         try {
             Field summoningField = be.getClass().getField("summoningthis");
             if (summoningField.getBoolean(be)) {
-                return; // already summoning
+                return;
             }
             Item offering = BuiltInRegistries.ITEM.get(spec.offeringItemId());
             if (offering == null) return;
@@ -312,7 +326,7 @@ public final class RiftBossPlugs {
     }
 
     // =========================================================================
-    // Server Tick: Plug Placement, Full Clear, and Party-Wipe Reset
+    // Server Tick: Non-Blocking Plug Placement, Cylindrical Clear, Wipe Reset
     // =========================================================================
 
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -356,41 +370,41 @@ public final class RiftBossPlugs {
                     long dx = center.getX() - p.getX();
                     long dz = center.getZ() - p.getZ();
                     if (dx * dx + dz * dz <= 192L * 192L) {
-                        String key = RiftSealSavedData.keyOf(floor.boundary(), center.getX(), center.getZ());
                         RiftSealSavedData seals = RiftSealSavedData.get(level);
-                        if (!seals.isUnsealed(key) && !seals.isPlaced(key)) {
-                            String qk = level.dimension().location() + "|" + key;
-                            if (PLAN_ENQUEUED.add(qk)) {
-                                PLAN_QUEUE.addLast(new PendingPlace(level, floor, spec, center));
-                            }
+                        if (!seals.isNearbyUnsealed(floor.boundary(), center.getX(), center.getZ())
+                            && seals.findNearbyPlaced(floor.boundary(), center.getX(), center.getZ()) == null
+                            && !hasPendingPlanNear(level, floor.boundary(), center.getX(), center.getZ())) {
+                            PLAN_QUEUE.addLast(new PendingPlace(level, floor, spec, center));
                         }
                     }
                 }
             }
         }
 
-        // 3. Plan at most one structure start per tick (fast: no chunk gen)
+        // 3. Plan at most one structure start per tick (pure math, zero chunk generation)
         PendingPlace next = PLAN_QUEUE.pollFirst();
         if (next != null) {
-            String key = RiftSealSavedData.keyOf(next.face().boundary(), next.center().getX(), next.center().getZ());
-            String qk = next.level().dimension().location() + "|" + key;
-            PLAN_ENQUEUED.remove(qk);
             RiftSealSavedData seals = RiftSealSavedData.get(next.level());
-            if (!seals.isUnsealed(key) && !seals.isPlaced(key)) {
+            if (!seals.isNearbyUnsealed(next.face().boundary(), next.center().getX(), next.center().getZ())
+                && seals.findNearbyPlaced(next.face().boundary(), next.center().getX(), next.center().getZ()) == null) {
                 placePlugStructure(next.level(), next.face(), next.spec(), next.center());
             }
         }
 
-        // 4. Time-slice chunk placement for planned plug structures (max 5ms/tick)
-        if (!PLACE_JOBS.isEmpty()) {
-            long placeDeadline = System.nanoTime() + PLACE_BUDGET_NS;
-            while (!PLACE_JOBS.isEmpty() && System.nanoTime() < placeDeadline) {
-                PlaceJob job = PLACE_JOBS.peekFirst();
-                if (job.step(placeDeadline)) {
-                    PLACE_JOBS.pollFirst();
-                    LOGGER.info("[RiftBossPlugs] Finished placing {} plug for boundary {} at ({}, {}) ({} chunks)",
+        // 4. Non-blocking chunk placement: at most 1 ALREADY-LOADED chunk every 2 ticks
+        //    (C2ME/vanilla generates chunks asynchronously off-thread; we never stall the main thread!)
+        if ((tickCounter & 1) == 0 && !PLACE_JOBS.isEmpty()) {
+            Iterator<PlaceJob> it = PLACE_JOBS.iterator();
+            while (it.hasNext()) {
+                PlaceJob job = it.next();
+                int res = job.stepOneLoadedChunk();
+                if (res == 2) {
+                    it.remove();
+                    LOGGER.info("[RiftBossPlugs] Finished placing {} plug for boundary {} at ({}, {}) ({} piece-chunks)",
                         job.spec.structureId(), job.face.boundary(), job.center.getX(), job.center.getZ(), job.chunksPlaced);
-                } else {
+                    break;
+                } else if (res == 1) {
+                    // Placed 1 chunk this tick — yield to keep TPS smooth
                     break;
                 }
             }
@@ -430,7 +444,8 @@ public final class RiftBossPlugs {
     }
 
     private static void resetBossFight(ServerLevel level, LivingEntity boss, PlugSpec spec, BlockPos riftCenter) {
-        String riftKey = level.dimension().location() + "|" + RiftSealSavedData.keyOf(spec.boundary(), riftCenter.getX(), riftCenter.getZ());
+        RiftSealSavedData.PlugRecord rec = RiftSealSavedData.get(level).findNearbyPlaced(spec.boundary(), riftCenter.getX(), riftCenter.getZ());
+        String riftKey = level.dimension().location() + "|" + (rec != null ? rec.key() : RiftSealSavedData.keyOf(spec.boundary(), riftCenter.getX(), riftCenter.getZ()));
         switch (spec.spawnKind()) {
             case ALTAR_SUMMONED -> {
                 boss.discard();
@@ -489,15 +504,17 @@ public final class RiftBossPlugs {
 
     @Nullable
     public static BoundingBox placePlugStructure(ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center) {
-        String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
         RiftSealSavedData seals = RiftSealSavedData.get(level);
-        if (seals.isUnsealed(key)) {
+        if (seals.isNearbyUnsealed(face.boundary(), center.getX(), center.getZ())) {
+            return null;
+        }
+        if (seals.findNearbyPlaced(face.boundary(), center.getX(), center.getZ()) != null) {
             return null;
         }
         var structRegistry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         Structure structure = structRegistry.get(spec.structureId());
         if (structure == null) {
-            LOGGER.warn("[RiftBossPlugs] Structure {} not found in registry; cannot plug rift {}", spec.structureId(), key);
+            LOGGER.warn("[RiftBossPlugs] Structure {} not found in registry; cannot plug rift {}", spec.structureId(), face.boundary());
             return null;
         }
 
@@ -536,12 +553,14 @@ public final class RiftBossPlugs {
             piece.move(dx, dy, dz);
         }
         BoundingBox placedBox = computePiecesBox(start);
+        String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
         seals.recordPlaced(key, face.boundary(), center.getX(), center.getZ(), placedBox);
 
         String jobKey = level.dimension().location() + "|" + key;
-        PLACE_JOBS.addLast(new PlaceJob(jobKey, level, face, spec, center, start, chunkGen, placedBox));
-        LOGGER.info("[RiftBossPlugs] Scheduled time-sliced {} plug for boundary {} at ({}, {}) box={}",
-            spec.structureId(), face.boundary(), center.getX(), center.getZ(), placedBox);
+        PlaceJob job = new PlaceJob(jobKey, level, face, spec, center, start, chunkGen, placedBox);
+        PLACE_JOBS.add(job);
+        LOGGER.info("[RiftBossPlugs] Scheduled non-blocking {} plug for boundary {} at ({}, {}) ({} piece-chunks, box={})",
+            spec.structureId(), face.boundary(), center.getX(), center.getZ(), job.remainingChunks.size(), placedBox);
         return placedBox;
     }
 
@@ -570,7 +589,6 @@ public final class RiftBossPlugs {
         boolean modified = false;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        // 1. Submerge air & waterlog blocks inside the structure box for water-filled dimensions (Deep Sea)
         if (face.fillType() == RiftBoundary.FillType.WATER) {
             int subLo = Math.max(box.minY(), minY);
             int subHi = Math.min(box.maxY() + 1, maxY);
@@ -598,7 +616,6 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 2. Reinforce indestructible bedrock seal directly beneath the rift disc
         BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
         for (int lx = 0; lx < 16; lx++) {
             int x = bx + lx;
@@ -645,7 +662,7 @@ public final class RiftBossPlugs {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel level)) return;
 
-        // Case A: A player died near a sealed rift boss -> start party-wipe watcher on any nearby rift boss
+        // Case A: A player died near a sealed rift boss -> watch for party wipe
         if (entity instanceof ServerPlayer) {
             RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
             PlugSpec spec = specForFace(floor);
@@ -664,7 +681,7 @@ public final class RiftBossPlugs {
             return;
         }
 
-        // Case B: A mapped Cataclysm boss died -> unseal and carve the circular rift cylinder
+        // Case B: A mapped Cataclysm boss died -> protect players & carve circular rift cylinder
         ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         PlugSpec spec = BY_BOSS.get(entityId);
         if (spec == null) return;
@@ -687,7 +704,6 @@ public final class RiftBossPlugs {
             return;
         }
 
-        // Grant max Slow Falling (60s) to all nearby players so nobody dies falling through the newly opened rift
         long protectSq = (long) RESET_PLAYER_RANGE * RESET_PLAYER_RANGE;
         for (ServerPlayer player : level.players()) {
             if (!player.isAlive()) continue;
@@ -702,34 +718,45 @@ public final class RiftBossPlugs {
     }
 
     public static boolean unsealAndClear(ServerLevel level, RiftBoundary.Face face, @Nullable PlugSpec spec, BlockPos center) {
-        String key = RiftSealSavedData.keyOf(face.boundary(), center.getX(), center.getZ());
         RiftSealSavedData seals = RiftSealSavedData.get(level);
-        boolean newlyUnsealed = seals.markUnsealed(key);
-        RiftSealSavedData.PlugRecord placed = seals.getPlaced(key);
+        RiftSealSavedData.PlugRecord placed = seals.findNearbyPlaced(face.boundary(), center.getX(), center.getZ());
+        int canonicalX = placed != null ? placed.centerX() : center.getX();
+        int canonicalZ = placed != null ? placed.centerZ() : center.getZ();
+        BlockPos canonicalCenter = new BlockPos(canonicalX, center.getY(), canonicalZ);
+
+        String key = RiftSealSavedData.keyOf(face.boundary(), canonicalX, canonicalZ);
+        boolean newlyUnsealed = !seals.isNearbyUnsealed(face.boundary(), canonicalX, canonicalZ);
+        seals.markUnsealed(key);
 
         String activeKey = level.dimension().location() + "|" + key;
 
-        // Cancel any in-flight PlaceJob for this rift so it doesn't write behind the ClearJob
+        // Cancel any in-flight PlaceJob near this rift
+        long rSq = (long) RiftSealSavedData.DEDUP_RADIUS * RiftSealSavedData.DEDUP_RADIUS;
         Iterator<PlaceJob> it = PLACE_JOBS.iterator();
         while (it.hasNext()) {
-            if (it.next().jobKey.equals(activeKey)) {
-                it.remove();
+            PlaceJob j = it.next();
+            if (j.level == level && face.boundary().equals(j.face.boundary())) {
+                long dx = (long) j.center.getX() - canonicalX;
+                long dz = (long) j.center.getZ() - canonicalZ;
+                if (dx * dx + dz * dz <= rSq) {
+                    it.remove();
+                }
             }
         }
 
         if (CLEAR_ACTIVE.add(activeKey)) {
-            CLEAR_QUEUE.addLast(new ClearJob(activeKey, level, face, center, placed != null ? placed.box() : null));
+            CLEAR_QUEUE.addLast(new ClearJob(activeKey, level, face, canonicalCenter, placed != null ? placed.box() : null));
         }
 
         if (newlyUnsealed) {
             String bossLabel = spec != null ? spec.bossName() : "The guardian";
             broadcastToDimension(level, Component.literal(
-                bossLabel + " has fallen! The " + face.neighborName() + " Rift seal at (" + center.getX() + ", " + center.getZ() + ") is shattering!"
+                bossLabel + " has fallen! The " + face.neighborName() + " Rift seal at (" + canonicalX + ", " + canonicalZ + ") is shattering!"
             ).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-            level.playSound(null, center.getX(), Math.max(face.lo() + 8, level.getMinBuildHeight() + 8), center.getZ(),
+            level.playSound(null, canonicalX, Math.max(face.lo() + 8, level.getMinBuildHeight() + 8), canonicalZ,
                 SoundEvents.END_PORTAL_SPAWN, SoundSource.AMBIENT, 2.5F, 0.75F);
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                center.getX() + 0.5, face.lo() + 8.0, center.getZ() + 0.5,
+                canonicalX + 0.5, face.lo() + 8.0, canonicalZ + 0.5,
                 8, 12.0, 6.0, 12.0, 0.1);
         }
         return true;
@@ -742,8 +769,10 @@ public final class RiftBossPlugs {
     }
 
     /**
-     * Time-sliced structure placement job: places chunks within a 5ms/tick budget,
-     * submerging water-dimension structures and reinforcing the bedrock seal.
+     * Non-blocking chunk placement job:
+     * - Pre-filters to ONLY chunks that intersect at least one StructurePiece.
+     * - Never synchronously generates unloaded chunks on the main thread (uses getChunk(..., false)).
+     * - Places at most 1 already-loaded chunk per step so TPS stays smooth and Watchdog never fires.
      */
     private static final class PlaceJob {
         final String jobKey;
@@ -755,8 +784,7 @@ public final class RiftBossPlugs {
         final ChunkGenerator chunkGen;
         final DensityFunction density;
         final BoundingBox box;
-        final int minCx, maxCx, minCz, maxCz;
-        int curCx, curCz;
+        final List<ChunkPos> remainingChunks;
         int chunksPlaced = 0;
 
         PlaceJob(String jobKey, ServerLevel level, RiftBoundary.Face face, PlugSpec spec, BlockPos center,
@@ -770,47 +798,69 @@ public final class RiftBossPlugs {
             this.chunkGen = chunkGen;
             this.density = level.getChunkSource().randomState().router().finalDensity();
             this.box = box;
-            this.minCx = SectionPos.blockToSectionCoord(box.minX());
-            this.maxCx = SectionPos.blockToSectionCoord(box.maxX());
-            this.minCz = SectionPos.blockToSectionCoord(box.minZ());
-            this.maxCz = SectionPos.blockToSectionCoord(box.maxZ());
-            this.curCx = minCx;
-            this.curCz = minCz;
-        }
 
-        boolean step(long deadlineNs) {
-            while (curCx <= maxCx) {
-                while (curCz <= maxCz) {
-                    if (chunksPlaced > 0 && System.nanoTime() >= deadlineNs) {
-                        return false;
-                    }
-                    int cx = curCx;
-                    int cz = curCz++;
-                    ChunkPos cp = new ChunkPos(cx, cz);
-                    LevelChunk chunk = level.getChunk(cx, cz);
-                    BoundingBox chunkBox = new BoundingBox(
-                        cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
-                        cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ()
-                    );
-                    start.placeInChunk(level, level.structureManager(), chunkGen, level.getRandom(), chunkBox, cp);
-                    postProcessPlugChunk(level, chunk, face, density, box, cx, cz);
-                    chunksPlaced++;
-                    if (System.nanoTime() >= deadlineNs) {
-                        return false;
+            int minCx = SectionPos.blockToSectionCoord(box.minX());
+            int maxCx = SectionPos.blockToSectionCoord(box.maxX());
+            int minCz = SectionPos.blockToSectionCoord(box.minZ());
+            int maxCz = SectionPos.blockToSectionCoord(box.maxZ());
+            this.remainingChunks = new ArrayList<>();
+            for (int cx = minCx; cx <= maxCx; cx++) {
+                int cMinX = cx << 4;
+                int cMaxX = cMinX + 15;
+                for (int cz = minCz; cz <= maxCz; cz++) {
+                    int cMinZ = cz << 4;
+                    int cMaxZ = cMinZ + 15;
+                    if (intersectsAnyPiece(start, cMinX, cMinZ, cMaxX, cMaxZ)) {
+                        this.remainingChunks.add(new ChunkPos(cx, cz));
                     }
                 }
-                curCz = minCz;
-                curCx++;
             }
-            return true;
+        }
+
+        private static boolean intersectsAnyPiece(StructureStart start, int minX, int minZ, int maxX, int maxZ) {
+            for (StructurePiece p : start.getPieces()) {
+                if (p.getBoundingBox().intersects(minX, minZ, maxX, maxZ)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * @return 0 if no loaded chunks ready right now, 1 if placed 1 chunk, 2 if completely finished.
+         */
+        int stepOneLoadedChunk() {
+            if (remainingChunks.isEmpty()) {
+                return 2;
+            }
+            var chunkSource = level.getChunkSource();
+            for (int i = 0; i < remainingChunks.size(); i++) {
+                ChunkPos cp = remainingChunks.get(i);
+                var raw = chunkSource.getChunk(cp.x, cp.z, ChunkStatus.FULL, false);
+                if (!(raw instanceof LevelChunk chunk)) {
+                    continue;
+                }
+                // Swap-remove O(1)
+                int last = remainingChunks.size() - 1;
+                remainingChunks.set(i, remainingChunks.get(last));
+                remainingChunks.remove(last);
+
+                BoundingBox chunkBox = new BoundingBox(
+                    cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
+                    cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ()
+                );
+                start.placeInChunk(level, level.structureManager(), chunkGen, level.getRandom(), chunkBox, cp);
+                postProcessPlugChunk(level, chunk, face, density, box, cp.x, cp.z);
+                chunksPlaced++;
+                return remainingChunks.isEmpty() ? 2 : 1;
+            }
+            return 0;
         }
     }
 
     /**
      * Fast, chunk-based cylindrical rift carver using direct LevelChunkSection writes +
-     * block entity cleanup + chunk packet resend. Carves ONLY the standard circular rift
-     * cylinder (RiftLocator.isRiftColumn) from face.lo() up through both face.hi() and the
-     * placed structure's top, restoring the natural cylindrical rift shape.
+     * block entity cleanup + chunk packet resend.
      */
     private static final class ClearJob {
         final String activeKey;

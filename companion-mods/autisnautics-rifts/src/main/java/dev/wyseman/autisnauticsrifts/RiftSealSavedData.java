@@ -17,11 +17,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * Per-dimension SavedData tracking sealed/unsealed boss-plugged rifts and the
- * bounding boxes of placed Cataclysm plug structures so defeating the boss can
- * cleanly dissolve both the entire structure and the full rift disc.
+ * bounding boxes of placed Cataclysm plug structures.
+ *
+ * All lookups support proximity matching (radius ~128 blocks) so slight jitter
+ * in RiftLocator.findNearestRift never causes duplicate structures or missed unseals.
  */
 public class RiftSealSavedData extends SavedData {
     private static final String NAME = "autisnautics_rifts_seals";
+    public static final int DEDUP_RADIUS = 128;
 
     public record PlugRecord(String key, String boundary, int centerX, int centerZ, BoundingBox box) {}
 
@@ -92,6 +95,30 @@ public class RiftSealSavedData extends SavedData {
         return unsealed.contains(key);
     }
 
+    public boolean isNearbyUnsealed(String boundary, int x, int z) {
+        if (unsealed.contains(keyOf(boundary, x, z))) {
+            return true;
+        }
+        long rSq = (long) DEDUP_RADIUS * DEDUP_RADIUS;
+        String prefix = boundary + "|";
+        for (String k : unsealed) {
+            if (!k.startsWith(prefix)) continue;
+            int sep = k.indexOf('|', prefix.length());
+            if (sep < 0) continue;
+            try {
+                int ux = Integer.parseInt(k.substring(prefix.length(), sep));
+                int uz = Integer.parseInt(k.substring(sep + 1));
+                long dx = (long) ux - x;
+                long dz = (long) uz - z;
+                if (dx * dx + dz * dz <= rSq) {
+                    return true;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return false;
+    }
+
     public boolean markUnsealed(String key) {
         if (unsealed.add(key)) {
             setDirty();
@@ -102,6 +129,22 @@ public class RiftSealSavedData extends SavedData {
 
     public boolean isPlaced(String key) {
         return placed.containsKey(key);
+    }
+
+    @Nullable
+    public PlugRecord findNearbyPlaced(String boundary, int x, int z) {
+        PlugRecord exact = placed.get(keyOf(boundary, x, z));
+        if (exact != null) return exact;
+        long rSq = (long) DEDUP_RADIUS * DEDUP_RADIUS;
+        for (PlugRecord rec : placed.values()) {
+            if (!boundary.equals(rec.boundary())) continue;
+            long dx = (long) rec.centerX() - x;
+            long dz = (long) rec.centerZ() - z;
+            if (dx * dx + dz * dz <= rSq) {
+                return rec;
+            }
+        }
+        return null;
     }
 
     @Nullable

@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.114]
+- **Eliminated duplicate boss plugs & main-thread chunk-gen stalls (`autisnauticsrifts` `1.5.5`):**
+  - Added 128-block proximity deduplication in `RiftSealSavedData` and `RiftBossPlugs` so slight `RiftLocator` jitter never places overlapping Cataclysm structures on the same rift (which caused fluid neighbor cascades and `ServerWatchdog` hangs).
+  - Made `PlaceJob` non-blocking: skips chunks that don't intersect any `StructurePiece`, never synchronously generates unloaded chunks on the main thread (letting C2ME/vanilla generate them asynchronously), and places at most 1 already-loaded chunk every 2 ticks.
+
 ## [0.1.113]
 - **Slow Falling protection on rift boss defeat (`autisnauticsrifts` `1.5.4`):**
   - Grants 60s of max-amplifier Slow Falling (`minecraft:slow_falling`) to all nearby players when any rift-plug Cataclysm boss dies so players don't die from falling through the opened rift.
