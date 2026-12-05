@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.120]
+- **Copper Harness fuel/Backtank menu access (`adventurersharnessportals` `1.3.1`):**
+  - Enabled opening the Copper Harness inventory (and exposed `Inventory` in its radial menu), while disabling all non-Fuel/non-Tank slots (`TOOL`, `BLOCKS`, `UTILITY`) so players can retrieve fuel and Backtanks without getting full harness storage.
+
 ## [0.1.119]
 - **Enabled Ocean Monuments, Ocean Ruins, and Shipwrecks in Deep Sea (`autisnauticsrifts` `1.5.9`):**
   - Added `DeepSeaOceanMonumentMixin` and `DeepSeaShipwreckMixin` so vanilla Ocean Monuments and underwater Shipwrecks generate in `oceanworld:deepsea` (`seaLevel > 128`) even near `alexscaves:abyssal_chasm`, leaving Overworld untouched.

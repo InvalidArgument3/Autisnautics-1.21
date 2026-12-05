@@ -55,7 +55,7 @@ public abstract class RadialMenuScreenMixin {
     )
     private List<Object> harnessPortals$filterCopperRadialNodes(Object mining, Object building, Object climbing, Object inventory) {
         if (harnessPortals$wearingCopper()) {
-            return List.of(climbing);
+            return List.of(climbing, inventory);
         }
         return List.of(mining, building, climbing, inventory);
     }
