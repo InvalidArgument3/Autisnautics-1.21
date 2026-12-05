@@ -87,9 +87,6 @@
         "particle-rain": {
             "side": "CLIENT"
         },
-        "crash-assistant": {
-            "side": "CLIENT"
-        },
         "create-aeronautics": {
             "update_strategy": "LATEST",
             "redistributable": true

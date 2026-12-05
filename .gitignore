@@ -106,7 +106,6 @@ config/emi.css
 config/darkmodeeverywhereshaders*
 config/ichunutil/themes/
 config/gtceu.yaml
-config/crash_assistant/
 config/serverreg/users.json
 config/dnl/
 config/world_preview/
