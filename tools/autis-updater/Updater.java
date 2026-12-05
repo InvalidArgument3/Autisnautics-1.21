@@ -61,8 +61,8 @@ import javax.swing.border.EmptyBorder;
  * {@code java -jar} is the Prism pre-launch command and is unchanged: it prompts,
  * then downloads the client zip. Loaded as {@code -javaagent}, {@link #premain}
  * runs that same sync on the calling thread and returns, so NeoForge scans mods
- * only after the files are in place. The agent never calls {@code System.exit}
- * and never throws out of {@code premain}.
+ * only after the files are in place. The agent never throws out of {@code premain},
+ * and only calls {@code System.exit(1)} if the user cancels launch after an error.
  */
 public class Updater {
     static final String REPO = "InvalidArgument3/Autisnautics-1.21";
@@ -73,7 +73,7 @@ public class Updater {
      * manifest and {@code updater-version.txt} in the jar. A release copy
      * older than this, or with no readable version, is never installed.
      */
-    static final int UPDATER_VERSION = 3;
+    static final int UPDATER_VERSION = 4;
     /**
      * Whole agent sync, including applying the zip after the download.
      * A dead connect still fails at the 20s connect timeout. The download
@@ -106,6 +106,7 @@ public class Updater {
     static final CountDownLatch guiExit = new CountDownLatch(1);
     static volatile boolean outcomeLogged = false;
     static volatile boolean updateApplied = false;
+    static volatile boolean abortLaunch = false;
     static String seenInstalled = "unknown";
     static String seenLatest = "unknown";
     static Path activeGameDir;
@@ -236,9 +237,9 @@ public class Updater {
             log("ERROR: cannot reach GitHub: " + e.getMessage());
             note(gameDir, "error: " + e.getMessage());
             if (mode.equals("gui")) {
-                swingError("Could not reach GitHub.\n\n" + e.getMessage()
-                        + "\n\nThe game will start with the installed pack (" + nz(installed) + ").", timeout);
-                System.exit(0);
+                boolean cancel = swingError("Could not reach GitHub.\n\n" + e.getMessage()
+                        + "\n\nInstalled pack: " + nz(installed) + ".", timeout);
+                System.exit(cancel ? 1 : 0);
             }
             System.exit(1);
             return;
@@ -246,7 +247,11 @@ public class Updater {
         if (latest == null) {
             log("ERROR: no release found");
             note(gameDir, "error: no release found");
-            exitFor(mode, 1);
+            if (mode.equals("gui")) {
+                boolean cancel = swingError("No release found on GitHub.\n\nInstalled pack: " + nz(installed) + ".", timeout);
+                System.exit(cancel ? 1 : 0);
+            }
+            System.exit(1);
             return;
         }
         seenLatest = latest;
@@ -301,7 +306,7 @@ public class Updater {
         if (!outcomeLogged) {
             note(gameDir, updateApplied ? "updated" : "dismissed");
         }
-        System.exit(0);
+        System.exit(abortLaunch ? 1 : 0);
     }
 
     /**
@@ -350,6 +355,12 @@ public class Updater {
             }
         }
         note(gameDir, result);
+        if ((result.startsWith("error:") || result.equals("timed-out"))
+                && swingError("Pack update failed.\n\n" + result
+                        + "\n\nInstalled pack: " + seenInstalled + ".", 0)) {
+            log("agent: launch cancelled after update failure");
+            System.exit(1);
+        }
     }
 
     static String syncBlocking(Path gameDir, AgentWindow window) throws Exception {
@@ -1390,21 +1401,32 @@ public class Updater {
                 });
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> {
+                    abortLaunch = true;
+                    frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
                     bar.setString("failed");
                     title.setText("Update failed");
                     detail.setText("<html><body style='width:400px'>" + escape(e.getMessage())
-                            + "<br><br>Installed pack: " + nz(installed) + ". The game will still start.</body></html>");
-                    JButton cont = new JButton("Continue");
-                    cont.addActionListener(ev -> frame.dispose());
-                    JPanel south = new JPanel(new BorderLayout());
+                            + "<br><br>Installed pack: " + nz(installed) + ".</body></html>");
+                    JButton cancel = new JButton("Cancel");
+                    cancel.addActionListener(ev -> {
+                        abortLaunch = true;
+                        frame.dispose();
+                    });
+                    JButton cont = new JButton("Launch anyway");
+                    cont.addActionListener(ev -> {
+                        abortLaunch = false;
+                        frame.dispose();
+                    });
+                    JPanel south = new JPanel(new BorderLayout(0, 8));
                     south.add(detail, BorderLayout.CENTER);
-                    JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+                    JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
                     east.add(cont);
-                    south.add(east, BorderLayout.EAST);
+                    east.add(cancel);
+                    south.add(east, BorderLayout.SOUTH);
                     panel.add(south, BorderLayout.SOUTH);
                     frame.pack();
                     frame.setLocationRelativeTo(null);
-                    cont.requestFocusInWindow();
+                    cancel.requestFocusInWindow();
                     note(gameDir, "error: " + e.getMessage());
                 });
             }
@@ -1418,25 +1440,38 @@ public class Updater {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    static void swingError(String message, int timeout) {
+    /** Shows an error dialog with Cancel and Launch anyway. Returns true if the user cancelled launch. */
+    static boolean swingError(String message, int timeout) {
         if (GraphicsEnvironment.isHeadless()) {
-            return;
+            return false;
         }
+        AtomicBoolean cancelled = new AtomicBoolean(false);
         try {
             SwingUtilities.invokeAndWait(() -> {
-                JOptionPane pane = new JOptionPane(message, JOptionPane.WARNING_MESSAGE, JOptionPane.DEFAULT_OPTION);
+                Object[] options = {"Cancel", "Launch anyway"};
+                JOptionPane pane = new JOptionPane(message, JOptionPane.WARNING_MESSAGE,
+                        JOptionPane.YES_NO_OPTION, null, options, options[0]);
                 JDialog dialog = pane.createDialog("Autisnautics 1.21 — updater");
+                AtomicBoolean timedOut = new AtomicBoolean(false);
                 if (timeout > 0) {
-                    Timer timer = new Timer(timeout * 1000, ev -> dialog.dispose());
+                    Timer timer = new Timer(timeout * 1000, ev -> {
+                        timedOut.set(true);
+                        dialog.dispose();
+                    });
                     timer.setRepeats(false);
                     timer.start();
                 }
                 dialog.setVisible(true);
+                Object choice = pane.getValue();
                 dialog.dispose();
+                if (!timedOut.get() && !"Launch anyway".equals(choice)) {
+                    cancelled.set(true);
+                }
             });
         } catch (Exception ignored) {
             // headless or a display that is not ready yet
         }
+        return cancelled.get();
     }
 
     static interface Progress {

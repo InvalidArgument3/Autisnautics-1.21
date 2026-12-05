@@ -9,7 +9,7 @@ on:
   pull_request:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: write
@@ -669,7 +669,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ needs.info.outputs.make_release == 'true' }}
     outputs:
-      url: ${{ steps.release.outputs.url }}
+      url: ${{ steps.publish_release.outputs.url }}
 
     steps:
       - name: Checkout
@@ -692,6 +692,12 @@ jobs:
           # fi
           if ! compgen -G "*-serverpack.zip" > /dev/null; then
             echo '::error::No value found for artifact `serverpack.zip`.' && exit 1
+          fi
+          if ! compgen -G "*-client.zip" > /dev/null; then
+            echo '::error::No value found for artifact `client.zip`.' && exit 1
+          fi
+          if ! compgen -G "*-prism.zip" > /dev/null; then
+            echo '::error::No value found for artifact `prism.zip`.' && exit 1
           fi
           echo "All artifacts found"
 
@@ -787,10 +793,21 @@ jobs:
             autis-updater.jar
             autis-bootstrap.ps1
             autis-bootstrap.sh
+          draft: true
           prerelease: false
-          make_latest: true
           generate_release_notes: true
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish release
+        id: publish_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          url=$(gh api -X PATCH "repos/${{ github.repository }}/releases/${{ steps.release.outputs.id }}" \
+            -F draft=false \
+            -f make_latest=true \
+            --jq .html_url)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
   # release-curseforge:
   #   name: Release to CurseForge
