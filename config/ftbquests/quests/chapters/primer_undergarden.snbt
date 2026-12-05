@@ -333,6 +333,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "undergarden:undergarden/mine_ore"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -345,8 +347,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6217050000000000"
-				item: { count: 1, id: "undergarden:raw_cloggrum" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.65d
 			y: 0.06d
@@ -631,6 +632,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "undergarden:undergarden/kill_forgotten_guardian"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -643,8 +646,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000B5"
-				item: { count: 1, id: "undergarden:forgotten_block" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 4.14d
 			y: -2.56d

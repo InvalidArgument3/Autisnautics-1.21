@@ -334,6 +334,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "tide:get_bait"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -346,8 +348,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6218050000000000"
-				item: { count: 1, id: "tide:bait" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.27d
 			y: -0.61d
@@ -386,6 +387,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "tide:pull_crate"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -398,8 +401,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6218060000000000"
-				item: { count: 1, id: "tide:wooden_crate" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.17d
 			y: 1.25d

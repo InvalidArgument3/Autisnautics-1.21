@@ -98,6 +98,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "create_enchantment_industry:gone_with_the_foil"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -110,8 +112,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6205010000000000"
-				item: { count: 1, id: "create_enchantment_industry:mechanical_grindstone" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -1.18d
 			y: -2.04d
@@ -249,6 +250,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "create_enchantment_industry:copiable_mystery"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -261,8 +264,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6205040000000000"
-				item: { count: 1, id: "create_enchantment_industry:printer" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.04d
 			y: 1.17d
@@ -366,6 +368,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "create_enchantment_industry:spirit_taking"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -378,8 +382,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000066"
-				item: { count: 1, id: "create_enchantment_industry:experience_hatch" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: -4.7d
@@ -425,6 +428,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "create_enchantment_industry:lumen_nexus"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -437,8 +442,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000067"
-				item: { count: 1, id: "create_enchantment_industry:experience_lantern" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: -7.05d
@@ -484,6 +488,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "create_enchantment_industry:born_talent_of_fire"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -496,8 +502,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000068"
-				item: { count: 1, id: "create_enchantment_industry:blaze_forger" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 2.35d
@@ -544,6 +549,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "create_enchantment_industry:blaze_enchantery"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -556,8 +563,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000069"
-				item: { count: 1, id: "create_enchantment_industry:blaze_enchanter" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.04d
 			y: 1.18d

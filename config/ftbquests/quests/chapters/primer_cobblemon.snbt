@@ -98,6 +98,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "cobblemon:agriculture/harvest_apricorn"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -110,8 +112,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6214010000000000"
-				item: { count: 1, id: "cobblemon:red_apricorn" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -0.73d
 			y: -2.23d
@@ -265,6 +266,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "cobblemon:catching/root_catching"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -277,8 +280,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6214040000000000"
-				item: { count: 1, id: "cobblemon:poke_ball" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -1.45d
 			y: -4.47d
@@ -375,6 +377,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "cobblemon:agriculture/place_campfire_pot"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -387,8 +391,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000B0"
-				item: { count: 1, id: "cobblemon:campfire_pot_red" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -1.9d
 			y: 1.38d
@@ -425,6 +428,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "cobblemon:catching/use_pasture"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -437,8 +442,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000B1"
-				item: { count: 1, id: "cobblemon:pasture" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.73d
 			y: 2.23d
@@ -486,6 +490,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "cobblemon:agriculture/use_healing_machine"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -498,8 +504,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000B2"
-				item: { count: 1, id: "cobblemon:healing_machine" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.9d
 			y: -8.94d

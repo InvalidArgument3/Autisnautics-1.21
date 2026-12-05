@@ -113,6 +113,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "psi:main/iron_cad_pickup"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -125,8 +127,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6210010000000000"
-				item: { count: 1, id: "psi:cad_assembly_iron" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.46d
 			y: -2.3d
@@ -163,6 +164,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "psi:main/psidust"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -175,8 +178,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6210020000000000"
-				item: { count: 1, id: "psi:psidust" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 2.35d
@@ -674,6 +676,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "psi:main/psigem_pickup"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -686,8 +690,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000002C"
-				item: { count: 1, id: "psi:psigem_block" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.61d
 			y: 3.91d
@@ -733,6 +736,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "psi:main/ivory_pickup"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -745,8 +750,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000002D"
-				item: { count: 1, id: "psi:ivory_psimetal_block" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -9.77d
 			y: -6.53d
@@ -794,6 +798,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "psi:main/ebony_pickup"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -806,8 +812,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000002E"
-				item: { count: 1, id: "psi:ebony_psimetal_block" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -6.53d
 			y: -9.77d
@@ -855,6 +860,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "psi:main/psimetal_pickup"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -867,8 +874,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000CA"
-				item: { count: 1, id: "psi:psimetal" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 1.83d
 			y: -9.22d
@@ -964,6 +970,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "psi:main/psimetal_assembly_pickup"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -976,8 +984,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000CC"
-				item: { count: 1, id: "psi:cad_assembly_psimetal" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.29d
 			y: -11.52d

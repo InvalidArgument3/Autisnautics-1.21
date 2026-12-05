@@ -275,6 +275,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "modernfoundry:tools/part_builder"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -287,8 +289,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6213040000000000"
-				item: { count: 1, id: "modernfoundry:part_builder" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -4.47d
 			y: -1.45d
@@ -334,6 +335,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "modernfoundry:tools/tinker_station"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -346,8 +349,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6213050000000000"
-				item: { count: 1, id: "modernfoundry:tinker_station" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -6.7d
 			y: -2.18d
@@ -435,6 +437,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "modernfoundry:smeltery/puny_smelting"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -447,8 +451,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6213070000000000"
-				item: { count: 1, id: "modernfoundry:puny_smelting" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.23d
 			y: 0.73d
@@ -553,6 +556,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "modernfoundry:smeltery/melter"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -565,8 +570,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000092"
-				item: { count: 1, id: "modernfoundry:seared_melter" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 6.7d
 			y: -2.18d
@@ -617,6 +621,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "modernfoundry:smeltery/structure"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -629,8 +635,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000093"
-				item: { count: 1, id: "modernfoundry:smeltery_controller" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 8.94d
 			y: -2.9d
@@ -678,6 +683,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "modernfoundry:foundry/structure"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -690,8 +697,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000094"
-				item: { count: 1, id: "modernfoundry:foundry_controller" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 8.94d
 			y: 2.9d
@@ -786,6 +792,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "modernfoundry:tools/modified"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -798,8 +806,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000F1"
-				item: { count: 1, id: "modernfoundry:modifier_worktable" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 4.14d
 			y: 5.7d
@@ -846,6 +853,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "modernfoundry:smeltery/tinkers_anvil"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -858,8 +867,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000F2"
-				item: { count: 1, id: "modernfoundry:tinkers_anvil" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 7.05d

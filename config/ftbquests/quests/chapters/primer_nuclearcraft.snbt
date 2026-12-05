@@ -281,6 +281,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "nuclearcraftneohaul:manufactory"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -293,8 +295,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6208040000000000"
-				item: { count: 1, id: "nuclearcraftneohaul:manufactory" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -1.67d
 			y: -3.19d
@@ -342,6 +343,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "nuclearcraftneohaul:alloy_furnace"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -354,8 +357,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6208050000000000"
-				item: { count: 1, id: "nuclearcraftneohaul:alloy_furnace" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.23d
 			y: -4.05d
@@ -450,6 +452,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "nuclearcraftneohaul:decay_generator"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -462,8 +466,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000008D"
-				item: { count: 1, id: "nuclearcraftneohaul:decay_generator" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -6.1d
 			y: 0.0d
@@ -563,6 +566,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "nuclearcraftneohaul:solid_fission_reactor_assembled"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -575,8 +580,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000008F"
-				item: { count: 1, id: "nuclearcraftneohaul:solid_fuel_fission_controller" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 4.43d
 			y: -2.21d
@@ -624,6 +628,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "nuclearcraftneohaul:turbine_assembled"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -636,8 +642,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000090"
-				item: { count: 1, id: "nuclearcraftneohaul:turbine_controller" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 5.37d
 			y: 0.25d

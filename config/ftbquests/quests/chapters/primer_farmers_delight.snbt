@@ -107,6 +107,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "farmersdelight:main/use_cutting_board"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -119,8 +121,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620C010000000000"
-				item: { count: 1, id: "farmersdelight:cutting_board" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: -2.35d
@@ -157,6 +158,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "farmersdelight:main/place_cooking_pot"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -169,8 +172,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620C020000000000"
-				item: { count: 1, id: "farmersdelight:cooking_pot" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 2.35d
@@ -216,6 +218,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "farmersdelight:main/place_skillet"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -228,8 +232,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620C030000000000"
-				item: { count: 1, id: "farmersdelight:skillet" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.17d
 			y: 0.9d
@@ -435,6 +438,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "farmersdelight:main/harvest_straw"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -447,8 +452,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000002"
-				item: { count: 1, id: "farmersdelight:straw" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 1.8d
 			y: -4.34d
@@ -597,6 +601,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "farmersdelight:main/place_organic_compost"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -609,8 +615,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000005"
-				item: { count: 1, id: "farmersdelight:organic_compost" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 6.51d
 			y: -2.7d
@@ -649,6 +654,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "farmersdelight:main/get_rich_soil"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -661,8 +668,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000006"
-				item: { count: 1, id: "farmersdelight:rich_soil" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 8.68d
 			y: -3.6d
@@ -863,6 +869,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "farmersdelight:main/place_feast"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -875,8 +883,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000000A"
-				item: { count: 1, id: "farmersdelight:honey_glazed_ham_block" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 1.38d
 			y: 6.91d

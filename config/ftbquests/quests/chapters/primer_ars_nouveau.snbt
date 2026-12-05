@@ -207,6 +207,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "ars_nouveau:imbuement_chamber"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -219,8 +221,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620E030000000000"
-				item: { count: 1, id: "ars_nouveau:imbuement_chamber" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 4.7d
 			y: 0.0d
@@ -358,6 +359,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "ars_nouveau:novice_spell_book"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -370,8 +373,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620E060000000000"
-				item: { count: 1, id: "ars_nouveau:novice_spell_book" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 5.86d
 			y: -7.35d
@@ -417,6 +419,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "ars_nouveau:magebloom_crop"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -429,8 +433,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000095"
-				item: { count: 1, id: "ars_nouveau:magebloom_crop" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.12d
 			y: 1.02d
@@ -475,6 +478,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "ars_nouveau:source_jar"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -487,8 +492,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000096"
-				item: { count: 1, id: "ars_nouveau:source_jar" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 9.4d
 			y: 0.0d
@@ -597,6 +601,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "ars_nouveau:enchanting_apparatus"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -609,8 +615,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000098"
-				item: { count: 1, id: "ars_nouveau:enchanting_apparatus" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 7.33d
 			y: -9.19d
@@ -655,6 +660,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "ars_nouveau:mob_jar"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -667,8 +674,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000099"
-				item: { count: 1, id: "ars_nouveau:mob_jar" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.09d
 			y: 9.16d
@@ -709,6 +715,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "ars_nouveau:basic_spell_turret"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -721,8 +729,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000009A"
-				item: { count: 1, id: "ars_nouveau:spell_turret" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 8.79d
 			y: -11.02d

@@ -97,6 +97,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "alexscaves:alexscaves/cave_tablet"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -109,8 +111,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6216010000000000"
-				item: { count: 1, id: "alexscaves:cave_tablet" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.21d
 			y: -0.8d
@@ -197,6 +198,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "alexscaves:alexscaves/primitive_club"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -209,8 +212,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6216030000000000"
-				item: { count: 1, id: "alexscaves:primitive_club" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.41d
 			y: -2.31d
@@ -408,6 +410,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "alexscaves:alexscaves/neodymium"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -420,8 +424,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000AD"
-				item: { count: 1, id: "alexscaves:azure_neodymium_node" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.41d
 			y: 2.31d
@@ -460,6 +463,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "alexscaves:alexscaves/pearl_on_abyssal_altar"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -472,8 +477,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000AE"
-				item: { count: 1, id: "alexscaves:abyssal_altar" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -1.44d
 			y: 2.5d
@@ -490,10 +494,7 @@
 				weekly: 0b
 			}
 			icon: {
-				components: {
-					"ftbquests:missing_item": "alexscaves:nuclear_furnace"
-				}
-				id: "ftbquests:missing_item"
+				id: "alexscaves:nuclear_furnace_component"
 			}
 			id: "66000000000000AF"
 			rewards: [
@@ -524,6 +525,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "alexscaves:alexscaves/nuclear_furnace_component"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -536,8 +539,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000AF"
-				item: { components: { "ftbquests:missing_item": "alexscaves:nuclear_furnace" }, count: 1, id: "ftbquests:missing_item" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -3.24d
 			y: 1.18d

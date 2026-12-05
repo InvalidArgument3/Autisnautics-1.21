@@ -136,40 +136,23 @@
 				weekly: 0b
 			}
 			id: "651F000000000004"
-			tasks: [
-				{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "651F000000000105"
-					item: { count: 1, id: "ae2:inscriber" }
-					type: "item"
+			tasks: [{
+				advancement: "ae2:main/charger"
+				criterion: ""
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
 				}
-				{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "651F000000000106"
-					item: { count: 1, id: "ae2:charger" }
-					type: "item"
-				}
-			]
+				id: "651F000000000105"
+				type: "advancement"
+			}]
 			x: 0.0d
 			y: 0.0d
 		}
@@ -250,56 +233,23 @@
 				weekly: 0b
 			}
 			id: "651F000000000006"
-			tasks: [
-				{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "651F000000000110"
-					item: { count: 1, id: "ae2:controller" }
-					type: "item"
+			tasks: [{
+				advancement: "ae2:main/controller"
+				criterion: ""
+				extraquests_options: {
+					aggregation: "AUTO"
+					duration: 600L
+					minimum_contribution: 0L
+					reset_damage: 0b
+					reset_death: 1b
+					reset_logout: 0b
+					shared: 0b
+					timer_enabled: 0b
+					timer_start: "FIRST_PROGRESS"
 				}
-				{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "651F000000000111"
-					item: { count: 1, id: "ae2:drive" }
-					type: "item"
-				}
-				{
-					extraquests_options: {
-						aggregation: "AUTO"
-						duration: 600L
-						minimum_contribution: 0L
-						reset_damage: 0b
-						reset_death: 1b
-						reset_logout: 0b
-						shared: 0b
-						timer_enabled: 0b
-						timer_start: "FIRST_PROGRESS"
-					}
-					id: "651F000000000112"
-					item: { count: 1, id: "ae2:crafting_terminal" }
-					type: "item"
-				}
-			]
+				id: "651F000000000110"
+				type: "advancement"
+			}]
 			x: 4.0d
 			y: 0.0d
 		}

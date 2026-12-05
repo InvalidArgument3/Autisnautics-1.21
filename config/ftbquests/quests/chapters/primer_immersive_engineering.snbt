@@ -106,6 +106,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:main/craft_hammer"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -118,8 +120,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6206010000000000"
-				item: { count: 1, id: "immersiveengineering:hammer" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.23d
 			y: -0.73d
@@ -274,6 +275,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:main/place_conveyor"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -286,8 +289,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6206040000000000"
-				item: { count: 1, id: "immersiveengineering:conveyor_basic" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -11.17d
 			y: -3.63d
@@ -394,6 +396,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:main/mb_cokeoven"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -406,8 +410,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000070"
-				item: { count: 1, id: "immersiveengineering:coke_oven" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 4.14d
 			y: -5.7d
@@ -453,6 +456,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:main/mb_blastfurnace"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -465,8 +470,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000071"
-				item: { count: 1, id: "immersiveengineering:blast_furnace" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 4.7d
@@ -511,6 +515,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:main/craft_treatedwood"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -523,8 +529,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000072"
-				item: { count: 1, id: "immersiveengineering:treated_wood_horizontal" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.9d
 			y: -8.94d
@@ -571,6 +576,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_metalpress"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -583,8 +590,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000073"
-				item: { count: 1, id: "immersiveengineering:metal_press" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 6.91d
 			y: -9.51d
@@ -689,6 +695,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:main/connect_wire"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -701,8 +709,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6700000000000075"
-				item: { count: 1, id: "immersiveengineering:coil_lv" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 8.29d
 			y: -11.41d
@@ -986,6 +993,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_dieselgen"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -998,8 +1007,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000007A"
-				item: { count: 1, id: "immersiveengineering:diesel_generator" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -13.81d
 			y: -19.01d
@@ -1049,6 +1057,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_arcfurnace"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -1061,8 +1071,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000007B"
-				item: { count: 1, id: "immersiveengineering:arc_furnace" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 24.32d
 			y: -7.9d
@@ -1110,6 +1119,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_excavator"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -1122,8 +1133,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000007C"
-				item: { count: 1, id: "immersiveengineering:excavator" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 13.81d
 			y: -19.01d

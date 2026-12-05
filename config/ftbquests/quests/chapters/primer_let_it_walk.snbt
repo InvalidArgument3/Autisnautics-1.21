@@ -627,6 +627,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "let_it_walk:up_the_wall"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -639,8 +641,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "621900000000000A"
-				item: { count: 1, id: "let_it_walk:climbing_foot" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 9.08d
 			y: -2.43d
@@ -743,6 +744,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "let_it_walk:liftoff"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -755,8 +758,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "621900000000000C"
-				item: { count: 1, id: "let_it_walk:jet_foot" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 10.72d
 			y: -2.87d
@@ -923,6 +925,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "let_it_walk:root"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -935,8 +939,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "621900000000000F"
-				item: { count: 1, id: "let_it_walk:walker_core" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -3.02d
 			y: -8.9d
@@ -985,6 +988,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "let_it_walk:first_step"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -997,8 +1002,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6219000000000010"
-				item: { count: 1, id: "let_it_walk:pilot_controls" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 3.6d
 			y: -8.68d

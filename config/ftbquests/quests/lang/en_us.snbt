@@ -1949,8 +1949,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6401060000000000.quest_subtitle: "Manual starter power"
 	quest.6401060000000000.quest_desc: ["Spin a Millstone or Mechanical Press by hand until you set up a Water Wheel."]
 	quest.6401070000000000.title: "Water Wheel"
-	quest.6401070000000000.quest_subtitle: "Steady water-driven power"
-	quest.6401070000000000.quest_desc: ["Place next to flowing water for reliable, hands-free rotational power."]
+	quest.6401070000000000.quest_subtitle: "Place and spin a Water Wheel"
+	quest.6401070000000000.quest_desc: ["Set a Water Wheel in flowing water to generate hands-free rotational torque."]
 	chapter.6502000000000000.title: "Create Aeronautics"
 	chapter.6502000000000000.chapter_subtitle: [
 		"Airships, lift, and custom physics contraptions"
@@ -2022,8 +2022,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6405000000000000.quest_subtitle: "Enchanting template item"
 	quest.6405000000000000.quest_desc: ["Crafted from a Train Schedule. Give it to a Blaze Enchanter so it knows which enchantment to apply."]
 	quest.6405010000000000.title: "Mechanical Grindstone"
-	quest.6405010000000000.quest_subtitle: "Rotational XP extractor"
-	quest.6405010000000000.quest_desc: ["Strips enchantments off gear and grinds items into Liquid Experience when supplied with rotation."]
+	quest.6405010000000000.quest_subtitle: "Disenchant an item on a Grindstone"
+	quest.6405010000000000.quest_desc: ["Spin a Mechanical Grindstone and feed it an enchanted item to strip the enchantment into Liquid Experience."]
 	quest.6405020000000000.title: "Experience Cake Base"
 	quest.6405020000000000.quest_subtitle: "Compacted egg, sugar, and lapis"
 	quest.6405020000000000.quest_desc: ["Compact an egg, sugar, and lapis lazuli in a basin under a Mechanical Press to prepare the base for Experience Cake."]
@@ -2031,8 +2031,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6405030000000000.quest_subtitle: "1000 mB Liquid XP on a base"
 	quest.6405030000000000.quest_desc: ["Spout 1000 mB of Liquid Experience onto a Cake Base. Feed it to a Blaze Enchanter for hyper-enchanting, or eat slices for XP."]
 	quest.6405040000000000.title: "Printer"
-	quest.6405040000000000.quest_subtitle: "Duplicates enchanted books"
-	quest.6405040000000000.quest_desc: ["Uses Liquid Experience as ink to copy enchanted books, written books, and custom item names."]
+	quest.6405040000000000.quest_subtitle: "Copy an Enchanted Book"
+	quest.6405040000000000.quest_desc: ["Supply a Printer with Liquid Experience and use it to duplicate an Enchanted Book."]
 	chapter.6506000000000000.title: "Immersive Engineering"
 	chapter.6506000000000000.chapter_subtitle: [
 		"Coke ovens, steel, wiring, and heavy multiblocks"
@@ -2310,8 +2310,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6411050000000000.quest_subtitle: "Starlight-transmuted iron"
 	quest.6411050000000000.quest_desc: ["Link a Collector Crystal to Iron Ore to transmute it into Starmetal Ore, then smelt it for mid- and late-tier Astral recipes."]
 	quest.6411060000000000.title: "Astrolabe"
-	quest.6411060000000000.quest_subtitle: "Night-sky constellation tool"
-	quest.6411060000000000.quest_desc: ["Used alongside a Looking Glass or Telescope at night to trace and discover constellations in the sky."]
+	quest.6411060000000000.quest_subtitle: "Spot a Focal Point at night"
+	quest.6411060000000000.quest_desc: ["Look through an Astrolabe at night to locate a glowing Starlight Focal Point column in the sky."]
 	chapter.6512000000000000.title: "Theurgy"
 	chapter.6512000000000000.chapter_subtitle: [
 		"Hermetic alchemy, ore multiplication, and transmutation"
@@ -2370,8 +2370,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6414000000000000.quest_subtitle: "Claim your Pokedex"
 	quest.6414000000000000.quest_desc: ["Free claim quest. Scan wild Pokemon and track every species you have caught or seen."]
 	quest.6414010000000000.title: "Red Apricorn"
-	quest.6414010000000000.quest_subtitle: "Harvest from wild Apricorn trees"
-	quest.6414010000000000.quest_desc: ["Right-click ripe Apricorns on trees to pick them without breaking the plant. Different colors craft different Poke Balls."]
+	quest.6414010000000000.quest_subtitle: "Harvest a ripe Apricorn"
+	quest.6414010000000000.quest_desc: ["Right-click a fully grown Apricorn on a tree to pick it without breaking the plant. Different colors craft different Poke Balls."]
 	quest.6414020000000000.title: "Apricorn Log"
 	quest.6414020000000000.quest_subtitle: "Wood from Apricorn trees"
 	quest.6414020000000000.quest_desc: ["Chop down an Apricorn tree for logs and saplings so you can plant an orchard near your base."]
@@ -2479,8 +2479,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6418050000000000.quest_subtitle: "Speeds up bites"
 	quest.6418050000000000.quest_desc: ["Keep Bait in your inventory or attach it to a rod to attract fish faster and target specific catches."]
 	quest.6418060000000000.title: "Wooden Crate"
-	quest.6418060000000000.quest_subtitle: "Portable tackle and fish box"
-	quest.6418060000000000.quest_desc: ["Stores your catches, hooks, and bait. Can be upgraded up to Purpur and Obsidian crates."]
+	quest.6418060000000000.quest_subtitle: "Reel in a Crate while fishing"
+	quest.6418060000000000.quest_desc: ["Fish up a treasure crate from the water. Crates store catches and tackle, and can be upgraded to Purpur and Obsidian tiers."]
 	quest.64010A0000000001.title: "Andesite Casing"
 	quest.64010A0000000001.quest_subtitle: "Andesite Alloy + stripped log"
 	quest.64010A0000000001.quest_desc: ["Apply Andesite Alloy to a stripped log (or craft directly for two). Structural casing for early Create machines."]
@@ -2981,8 +2981,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.660000000000002E.quest_subtitle: "End-infused dark alloy"
 	quest.660000000000002E.quest_desc: ["Crafted using Ebony Substance infused in the End. Alternative endgame CAD material with high efficiency."]
 	quest.660000000000002F.title: "Large Cogwheel"
-	quest.660000000000002F.quest_subtitle: "Changes speed and axis"
-	quest.660000000000002F.quest_desc: ["Meshes with small cogs to step RPM up or down, and connects perpendicular shafts at right angles."]
+	quest.660000000000002F.quest_subtitle: "Mesh a Large and Small Cogwheel"
+	quest.660000000000002F.quest_desc: ["Connect a Large Cogwheel to a Small Cogwheel to double or halve RPM along your drivetrain."]
 	quest.6600000000000030.title: "Gearbox"
 	quest.6600000000000030.quest_subtitle: "Splits shafts at 90 degrees"
 	quest.6600000000000030.quest_desc: ["Routes incoming rotation out to perpendicular faces. Also comes in a vertical variant."]
@@ -2996,11 +2996,11 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000033.quest_subtitle: "Compact side-by-side power"
 	quest.6600000000000033.quest_desc: ["Links adjacent blocks in a line so they all spin at the same RPM and direction, even around 90-degree bends."]
 	quest.6600000000000034.title: "Millstone"
-	quest.6600000000000034.quest_subtitle: "Early ore and grain grinder"
-	quest.6600000000000034.quest_desc: ["Crushes items into dusts and flour, including milling Netherrack into Cinder Flour for Blaze Cakes."]
+	quest.6600000000000034.quest_subtitle: "Grind an item in a Millstone"
+	quest.6600000000000034.quest_desc: ["Power a Millstone and pulverize items into dusts or flour, including milling Netherrack into Cinder Flour for Blaze Cakes."]
 	quest.6600000000000035.title: "Belt"
-	quest.6600000000000035.quest_subtitle: "Six dried kelp"
-	quest.6600000000000035.quest_desc: ["Connect two parallel shafts to move items between machines and transfer rotation at the same time."]
+	quest.6600000000000035.quest_subtitle: "Link two Shafts with a Belt"
+	quest.6600000000000035.quest_desc: ["Craft a Mechanical Belt from six dried kelp and connect two parallel shafts to move items and rotation together."]
 	quest.6600000000000036.title: "Basin"
 	quest.6600000000000036.quest_subtitle: "Mixing and compacting bowl"
 	quest.6600000000000036.quest_desc: ["Holds solid ingredients and fluids for a Mechanical Mixer or Mechanical Press placed two blocks above it."]
@@ -3008,11 +3008,11 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000037.quest_subtitle: "Bulk washing, smelting and haunting"
 	quest.6600000000000037.quest_desc: ["Blows air through water, lava, campfires, or soul fire to process entire stacks of items without fuel."]
 	quest.6600000000000038.title: "Mechanical Press"
-	quest.6600000000000038.quest_subtitle: "Flattens ingots into sheets"
-	quest.6600000000000038.quest_desc: ["Stamps ingots into sheets on a depot or belt, and compacts recipes inside a Basin."]
+	quest.6600000000000038.quest_subtitle: "Press ingots into sheets"
+	quest.6600000000000038.quest_desc: ["Power a Mechanical Press above a Depot or Belt to flatten ingots into sheets, or place it over a Basin to compact recipes."]
 	quest.6600000000000039.title: "Mechanical Mixer"
-	quest.6600000000000039.quest_subtitle: "Alloys, fluids and molten iron"
-	quest.6600000000000039.quest_desc: ["Place above a Basin to mix recipes: unheated for Andesite Alloy, heated for Brass, and superheated (with a Blaze Cake) to melt Iron Ingots into Molten Iron."]
+	quest.6600000000000039.quest_subtitle: "Mix ingredients in a Basin"
+	quest.6600000000000039.quest_desc: ["Power a Mechanical Mixer above a Basin: unheated for Andesite Alloy, heated for Brass, and superheated (Blaze Cake) for Molten Iron."]
 	quest.660000000000003A.title: "Mechanical Drill"
 	quest.660000000000003A.quest_subtitle: "Automated block breaker"
 	quest.660000000000003A.quest_desc: ["Mines blocks directly in front of it, or carves whole tunnels when mounted on a minecart or bearing contraption."]
@@ -3035,8 +3035,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000040.quest_subtitle: "Turns builds into minecart machines"
 	quest.6600000000000040.quest_desc: ["Glue blocks above the rail and power the assembler with redstone to build mobile tunnel bores and farm carts."]
 	quest.6600000000000041.title: "Copper Backtank"
-	quest.6600000000000041.quest_subtitle: "Pressurized air tank"
-	quest.6600000000000041.quest_desc: ["Charge on a spinning shaft to supply underwater air (with a Diving Helmet) and power air-driven tools."]
+	quest.6600000000000041.quest_subtitle: "Charge a Copper Backtank"
+	quest.6600000000000041.quest_desc: ["Place a Copper Backtank on a spinning shaft to build up pressurized air for diving and air-powered tools."]
 	quest.6600000000000042.title: "Spout"
 	quest.6600000000000042.quest_subtitle: "Applies fluids onto items"
 	quest.6600000000000042.quest_desc: ["Crafted from Copper Casing and dried kelp. Used to pour lava onto Blaze Cakes and 10 mB of Molten Iron onto Polished Rose Quartz for Electron Tubes."]
@@ -3053,14 +3053,14 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000046.quest_subtitle: "Drives assembled trains"
 	quest.6600000000000046.quest_desc: ["Right-click while seated on a train to steer manually, or seat a Blaze Burner/mob with a Schedule to automate routes."]
 	quest.6600000000000047.title: "Train Station"
-	quest.6600000000000047.quest_subtitle: "Assembles and names train stops"
-	quest.6600000000000047.quest_desc: ["Target a piece of track to assemble new trains and create named stops for scheduled routes."]
+	quest.6600000000000047.quest_subtitle: "Assemble your first Train"
+	quest.6600000000000047.quest_desc: ["Target a piece of track with a Train Station, build a carriage with a Bogey and Train Controls, and assemble your first Train."]
 	quest.6600000000000048.title: "Train Signal"
 	quest.6600000000000048.quest_subtitle: "Prevents train collisions"
 	quest.6600000000000048.quest_desc: ["Splits rail networks into safe blocks so multiple automated trains can share tracks without crashing."]
 	quest.6600000000000049.title: "Schedule"
-	quest.6600000000000049.quest_subtitle: "Automated train timetable"
-	quest.6600000000000049.quest_desc: ["Program station stops and wait conditions for a train conductor. Also used to craft a Blaze's Handbook."]
+	quest.6600000000000049.quest_subtitle: "Assign a Train Schedule"
+	quest.6600000000000049.quest_desc: ["Program stops on a Train Schedule and hand it to a seated Blaze Burner or mob driver on your train."]
 	quest.660000000000004A.title: "Brass Hand"
 	quest.660000000000004A.quest_subtitle: "Component for Deployers"
 	quest.660000000000004A.quest_desc: ["Crafted from Andesite Alloy and Brass Plates (not Golden Sheets). Required for Deployers and Extendo Grips."]
@@ -3071,8 +3071,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.660000000000004C.quest_subtitle: "Automated shaped crafting grid"
 	quest.660000000000004C.quest_desc: ["Connect multiple crafters together to automate big recipes like Crushing Wheels and custom pack multiblocks."]
 	quest.660000000000004D.title: "Steam Engine"
-	quest.660000000000004D.quest_subtitle: "High-output boiler power"
-	quest.660000000000004D.quest_desc: ["Attach to a heated Fluid Tank supplied with water to turn steam pressure into massive Stress Unit capacity."]
+	quest.660000000000004D.quest_subtitle: "Generate torque with steam"
+	quest.660000000000004D.quest_desc: ["Attach a Steam Engine to a heated, water-fed Fluid Tank boiler to generate high Stress Unit torque."]
 	quest.660000000000004E.title: "Rotation Speed Controller"
 	quest.660000000000004E.quest_subtitle: "Exact RPM dial"
 	quest.660000000000004E.quest_desc: ["Place a Large Cogwheel on top and scroll the side panel to lock your output shaft to any exact speed up to 256 RPM."]
@@ -3095,8 +3095,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000054.quest_subtitle: "Live factory readouts"
 	quest.6600000000000054.quest_desc: ["Links a machine, tank, or chest to a Display Board, Nixie Tube, or sign to show live stats."]
 	quest.6600000000000055.title: "Mechanical Arm"
-	quest.6600000000000055.quest_subtitle: "Robotic item transfer arm"
-	quest.6600000000000055.quest_desc: ["Right-click depots, belts, funnels, and Blaze Burners before placing to select inputs and outputs for fast item routing."]
+	quest.6600000000000055.quest_subtitle: "Transport an item with a Mechanical Arm"
+	quest.6600000000000055.quest_desc: ["Select inputs and outputs with the arm before placing, power it, and watch it move its first item."]
 	quest.6600000000000056.title: "Small Light Connector"
 	quest.6600000000000056.quest_subtitle: "Powered wire lamp"
 	quest.6600000000000056.quest_desc: ["Acts as a Small Connector while lighting up the area whenever your power network is live."]
@@ -3146,8 +3146,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000065.quest_subtitle: "Collects XP into pipes"
 	quest.6600000000000065.quest_desc: ["No crafting recipe (found as loot). Place beneath a Mechanical Grindstone to drain Liquid Experience straight into your pipe network."]
 	quest.6600000000000066.title: "Experience Hatch"
-	quest.6600000000000066.quest_subtitle: "Player-to-tank XP port"
-	quest.6600000000000066.quest_desc: ["Mount on a fluid tank to deposit your own XP levels directly into Liquid Experience storage or withdraw them later."]
+	quest.6600000000000066.quest_subtitle: "Deposit XP into a tank"
+	quest.6600000000000066.quest_desc: ["Mount an Experience Hatch on a Fluid Tank and right-click it to store your own XP levels as Liquid Experience."]
 	quest.6600000000000067.title: "Experience Lantern"
 	quest.6600000000000067.quest_subtitle: "Collects nearby XP orbs"
 	quest.6600000000000067.quest_desc: ["Vacuum-collects loose XP orbs into Liquid Experience while glowing as a small portable tank."]
@@ -3176,23 +3176,23 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.660000000000006F.quest_subtitle: "Top-tier flight propeller"
 	quest.660000000000006F.quest_desc: ["High-end propeller built with Pearlescent Levitite. Pair it with a Gyroscopic Bearing for your best airships."]
 	quest.6600000000000070.title: "Coke Oven"
-	quest.6600000000000070.quest_subtitle: "Coal to Coal Coke and Creosote"
-	quest.6600000000000070.quest_desc: ["Produces Coal Coke for steelmaking and Creosote Oil for Treated Wood. Note: Coke Block crafts are removed and Creosote cannot fuel generators."]
+	quest.6600000000000070.quest_subtitle: "Form the Coke Oven multiblock"
+	quest.6600000000000070.quest_desc: ["Build a 3x3x3 cube of Coke Bricks and right-click the center face with your Engineer's Hammer to form the Coke Oven. Note: Coke Block crafts are removed and Creosote cannot fuel generators."]
 	quest.6600000000000071.title: "Blast Furnace"
-	quest.6600000000000071.quest_subtitle: "Smelts Iron into Steel"
-	quest.6600000000000071.quest_desc: ["3x3x3 multiblock of Blast Bricks. Burns Coal Coke to turn Iron Ingots into Steel Ingots and Slag."]
+	quest.6600000000000071.quest_subtitle: "Form the Crude Blast Furnace"
+	quest.6600000000000071.quest_desc: ["Build a 3x3x3 cube of Blast Bricks and hit the center face with your Engineer's Hammer to smelt Iron and Coal Coke into Steel."]
 	quest.6600000000000072.title: "Treated Wood"
 	quest.6600000000000072.quest_subtitle: "Creosote-soaked planks"
 	quest.6600000000000072.quest_desc: ["Surround a Creosote Bucket with planks (or automate with a Spout). Core framing material for IE workbenches, scaffolding, and machines."]
 	quest.6600000000000073.title: "Metal Press"
-	quest.6600000000000073.quest_subtitle: "Stamps plates, wires and gears"
-	quest.6600000000000073.quest_desc: ["Swap in Metal Press Molds to stamp plates, wires, and rods efficiently. In this pack, IE wires are pressed rather than cut."]
+	quest.6600000000000073.quest_subtitle: "Form the Metal Press multiblock"
+	quest.6600000000000073.quest_desc: ["Assemble the Metal Press multiblock (see Engineer's Manual) and hammer the Piston to form it. In this pack, IE wires are pressed here rather than cut."]
 	quest.6600000000000074.title: "LV Capacitor"
 	quest.6600000000000074.quest_subtitle: "Low-voltage FE buffer"
 	quest.6600000000000074.quest_desc: ["Stores LV Forge Energy and lets you hammer each side to set input/output. Note: IE Dynamos, Water Wheels, Windmills, and Thermoelectric Generators are removed in this pack."]
 	quest.6600000000000075.title: "LV Coil"
-	quest.6600000000000075.quest_subtitle: "Copper wiring coil"
-	quest.6600000000000075.quest_desc: ["Connects LV Wire Connectors and crafts low-voltage electrical blocks."]
+	quest.6600000000000075.quest_subtitle: "Connect two IE Wire Connectors"
+	quest.6600000000000075.quest_desc: ["Right-click two LV Wire Connectors with an LV Wire Coil to link your first power line."]
 	quest.6600000000000076.title: "Light Engineering"
 	quest.6600000000000076.quest_subtitle: "Core multiblock component"
 	quest.6600000000000076.quest_desc: ["Required to build mid- and late-tier Immersive Engineering, Immersive Petroleum, and NuclearCraft structures."]
@@ -3206,32 +3206,32 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000079.quest_subtitle: "High-voltage FE buffer"
 	quest.6600000000000079.quest_desc: ["Top-tier IE energy storage built to feed hungry machines like the Arc Furnace and Excavator."]
 	quest.660000000000007A.title: "Diesel Generator"
-	quest.660000000000007A.quest_subtitle: "High-output oil power"
-	quest.660000000000007A.quest_desc: ["Burns Diesel to produce heavy FE output. Note: the IE Refinery and Fermenter are removed, and Creosote cannot fuel it."]
+	quest.660000000000007A.quest_subtitle: "Form the Diesel Generator multiblock"
+	quest.660000000000007A.quest_desc: ["Assemble the Diesel Generator multiblock to turn Diesel into heavy FE output. Note: the IE Refinery and Fermenter are removed, and Creosote cannot fuel it."]
 	quest.660000000000007B.title: "Arc Furnace"
-	quest.660000000000007B.quest_subtitle: "Mass smelting, alloying and recycling"
-	quest.660000000000007B.quest_desc: ["Runs on HV power and three Graphite Electrodes to smelt up to 12 stacks at once, make Steel fast, and melt down looted armor."]
+	quest.660000000000007B.quest_subtitle: "Form the Arc Furnace multiblock"
+	quest.660000000000007B.quest_desc: ["Assemble the HV Arc Furnace multiblock and load three Graphite Electrodes for mass smelting, fast steelmaking, and gear recycling."]
 	quest.660000000000007C.title: "Excavator"
-	quest.660000000000007C.quest_subtitle: "Automated bedrock ore miner"
-	quest.660000000000007C.quest_desc: ["Survey chunks with a Core Sample Drill to find mineral veins, then build an Excavator over the deposit to mine endless raw ore."]
+	quest.660000000000007C.quest_subtitle: "Form the Excavator multiblock"
+	quest.660000000000007C.quest_desc: ["Survey chunks with a Core Sample Drill for mineral veins, then assemble the Excavator multiblock over a deposit to mine endless raw ore."]
 	quest.660000000000007D.title: "Derrick"
-	quest.660000000000007D.quest_subtitle: "Drills oil wells down to bedrock"
-	quest.660000000000007D.quest_desc: ["Build over a Deepsea oil chunk (requires Light Engineering Blocks) to bore the pipe shaft a Pumpjack needs."]
+	quest.660000000000007D.quest_subtitle: "Form the Derrick multiblock"
+	quest.660000000000007D.quest_desc: ["Use the Projector to build a Derrick over a Deepsea oil chunk and hammer it to form. Drills the bedrock pipe needed by a Pumpjack."]
 	quest.660000000000007E.title: "Pumpjack"
-	quest.660000000000007E.quest_subtitle: "Extracts Crude Oil"
-	quest.660000000000007E.quest_desc: ["Place over a drilled well in the Deepsea to pump Crude Oil continuously using FE power."]
+	quest.660000000000007E.quest_subtitle: "Form the Pumpjack multiblock"
+	quest.660000000000007E.quest_desc: ["Build and form a Pumpjack over a drilled Deepsea oil well, then supply FE to pump Crude Oil continuously."]
 	quest.660000000000007F.title: "Oil Tank"
-	quest.660000000000007F.quest_subtitle: "Massive bulk fluid tank"
-	quest.660000000000007F.quest_desc: ["Multiblock steel reservoir for storing huge volumes of Crude Oil, Diesel, or Naphtha."]
+	quest.660000000000007F.quest_subtitle: "Form the Oil Tank multiblock"
+	quest.660000000000007F.quest_desc: ["Assemble the steel Oil Tank multiblock to store massive volumes of Crude Oil, Diesel, or Naphtha."]
 	quest.6600000000000080.title: "Flarestack"
 	quest.6600000000000080.quest_subtitle: "Vents unwanted flammable fluids"
 	quest.6600000000000080.quest_desc: ["Safely burns off excess oil fractions or gas so your Distillation Tower never backs up (the Portable Generator is disabled in this pack)."]
 	quest.6600000000000081.title: "Coker Unit"
-	quest.6600000000000081.quest_subtitle: "Processes heavy bitumen into Petcoke"
-	quest.6600000000000081.quest_desc: ["Turns leftover Bitumen and water into Diesel and Petcoke for high-grade fuel and graphite."]
+	quest.6600000000000081.quest_subtitle: "Form the Coker Unit multiblock"
+	quest.6600000000000081.quest_desc: ["Assemble the Coker Unit multiblock to process heavy Bitumen and water into Diesel and Petcoke."]
 	quest.6600000000000082.title: "Distillation Tower"
-	quest.6600000000000082.quest_subtitle: "Splits Crude Oil into fractions"
-	quest.6600000000000082.quest_desc: ["Heats Crude Oil into Gasoline, Diesel, Lubricant, and Bitumen simultaneously."]
+	quest.6600000000000082.quest_subtitle: "Form the Distillation Tower"
+	quest.6600000000000082.quest_desc: ["Assemble the Distillation Tower multiblock to refine Crude Oil into Gasoline, Diesel, Lubricant, and Bitumen simultaneously."]
 	quest.6600000000000083.title: "Fluix Casing"
 	quest.6600000000000083.quest_subtitle: "Two from a casing and enriched iron"
 	quest.6600000000000083.quest_desc: [
@@ -3295,23 +3295,23 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.660000000000008E.quest_subtitle: "Fission reactor shell block"
 	quest.660000000000008E.quest_desc: ["Forms the outer walls of a Solid-Fuel Fission Reactor. Requires Light Engineering progression."]
 	quest.660000000000008F.title: "Solid Fuel Fission Reactor"
-	quest.660000000000008F.quest_subtitle: "Fission multiblock core"
-	quest.660000000000008F.quest_desc: ["Controls fuel cells, moderators, and coolers inside a Fission Reactor. Balance cooling carefully so heat never climbs out of control."]
+	quest.660000000000008F.quest_subtitle: "Assemble a Solid-Fuel Fission Reactor"
+	quest.660000000000008F.quest_desc: ["Build a valid Solid-Fuel Fission Reactor multiblock with casings, fuel cells, moderators, and coolers. Balance heat carefully so it stays below meltdown."]
 	quest.6600000000000090.title: "Turbine"
-	quest.6600000000000090.quest_subtitle: "High-output steam generator"
-	quest.6600000000000090.quest_desc: ["Converts high-pressure steam from a reactor into massive amounts of FE using rotor blades and dynamo coils."]
+	quest.6600000000000090.quest_subtitle: "Assemble a Steam Turbine multiblock"
+	quest.6600000000000090.quest_desc: ["Build a complete NuclearCraft Turbine multiblock with rotor shafts, blades, and dynamo coils to turn reactor steam into massive FE."]
 	quest.6600000000000091.title: "Seared Heater"
 	quest.6600000000000091.quest_subtitle: "Solid-fuel burner for Melters"
 	quest.6600000000000091.quest_desc: ["Place directly under a Seared Melter and feed it coal or wood to melt your first ingots before switching to a lava tank."]
 	quest.6600000000000092.title: "Seared Melter"
-	quest.6600000000000092.quest_subtitle: "Starter 3-slot metal melter"
-	quest.6600000000000092.quest_desc: ["Melts early copper and gold over a Seared Heater so you can pour the Smeltery Controller."]
+	quest.6600000000000092.quest_subtitle: "Build a basic Seared Melter setup"
+	quest.6600000000000092.quest_desc: ["Combine a Seared Melter, Seared Heater or tank, Faucet, Casting Table, and Casting Basin to melt your first copper and gold."]
 	quest.6600000000000093.title: "Smeltery Controller"
-	quest.6600000000000093.quest_subtitle: "Multiblock Smeltery core"
-	quest.6600000000000093.quest_desc: ["Pour Molten Copper over a Seared Heater to craft it. Runs a scalable Smeltery for bulk ore melting and automatic alloying."]
+	quest.6600000000000093.quest_subtitle: "Build a Smeltery and open its UI"
+	quest.6600000000000093.quest_desc: ["Pour Molten Copper over a Seared Heater for the Controller, build your Seared Brick multiblock, and open the Smeltery UI."]
 	quest.6600000000000094.title: "Foundry Controller"
-	quest.6600000000000094.quest_subtitle: "Scorched Foundry byproduct core"
-	quest.6600000000000094.quest_desc: ["Unlike the Smeltery, a Scorched Foundry never mixes alloys inside the tank and yields extra byproduct metals from raw ores."]
+	quest.6600000000000094.quest_subtitle: "Build a Scorched Foundry and open its UI"
+	quest.6600000000000094.quest_desc: ["Build a Scorched Brick Foundry multiblock and open its UI. Unlike the Smeltery, it prevents accidental alloying and yields extra ore byproducts."]
 	quest.6600000000000095.title: "Magebloom"
 	quest.6600000000000095.quest_subtitle: "Magical fiber crop"
 	quest.6600000000000095.quest_desc: ["Grown from Magebloom Seeds crafted at an Enchanting Apparatus. Harvest it for Magebloom Fiber to make mage armor and threads."]
@@ -3364,8 +3364,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000A5.quest_subtitle: "Liquid Starlight crafting altar"
 	quest.66000000000000A5.quest_desc: ["Set an item on the infuser surrounded by Liquid Starlight pools and right-click with a Resonating Wand to infuse it."]
 	quest.66000000000000A6.title: "Attunement Altar"
-	quest.66000000000000A6.quest_subtitle: "Constellation attunement multiblock"
-	quest.66000000000000A6.quest_desc: ["Place Spectral Relays in a constellation's pattern at night to attune yourself or a Rock Crystal to that constellation's perk tree."]
+	quest.66000000000000A6.quest_subtitle: "Attune yourself to a Constellation"
+	quest.66000000000000A6.quest_desc: ["Place Spectral Relays on an open-sky Attunement Altar in a constellation pattern at night, then step in to attune yourself and unlock its perk tree."]
 	quest.66000000000000A7.title: "Celestial Gateway"
 	quest.66000000000000A7.quest_subtitle: "Starlight teleportation pad"
 	quest.66000000000000A7.quest_desc: ["Stand on a Celestial Gateway multiblock to look at and teleport directly to any other linked gateway, even across dimensions."]
@@ -3376,8 +3376,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000A9.quest_subtitle: "Redstone wind blower"
 	quest.66000000000000A9.quest_desc: ["Powered by redstone to fire gusts that push mobs, items, and players across a room."]
 	quest.66000000000000AA.title: "Void Worm Effigy"
-	quest.66000000000000AA.quest_subtitle: "Void Worm boss summoner"
-	quest.66000000000000AA.quest_desc: ["Drop a Mysterious Worm into the End void to summon the Void Worm; this effigy crafts from its drops."]
+	quest.66000000000000AA.quest_subtitle: "Summon and defeat the Void Worm"
+	quest.66000000000000AA.quest_desc: ["Toss a Mysterious Worm into the End void to summon the Void Worm, then slay it for endgame dimensional drops."]
 	quest.66000000000000AB.title: "Transmutation Table"
 	quest.66000000000000AB.quest_subtitle: "Farseer-tier item converter"
 	quest.66000000000000AB.quest_desc: ["Feed it items and XP to roll three random loot offers in return."]
@@ -3385,23 +3385,23 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000AC.quest_subtitle: "Primordial Caves mob spawner"
 	quest.66000000000000AC.quest_desc: ["Crafted from Primordial Caves amber. Placing one periodically summons nearby prehistoric creatures."]
 	quest.66000000000000AD.title: "Azure Neodymium"
-	quest.66000000000000AD.quest_subtitle: "Repulsive magnetic crystal"
-	quest.66000000000000AD.quest_desc: ["Blue neodymium crystal from Magnetic Caves. Pushes metallic objects away and gates AE2 crafting in this pack."]
+	quest.66000000000000AD.quest_subtitle: "Gather Scarlet and Azure Neodymium"
+	quest.66000000000000AD.quest_desc: ["Harvest both Scarlet (attractive) and Azure (repulsive) Neodymium in Magnetic Caves. Required for AE2 crafting in this pack."]
 	quest.66000000000000AE.title: "Abyssal Altar"
-	quest.66000000000000AE.quest_subtitle: "Abyssal Chasm trading pedestal"
-	quest.66000000000000AE.quest_desc: ["Found in the Abyssal Chasm. Place items on the altar to trade with Deep Ones and earn their reputation."]
+	quest.66000000000000AE.quest_subtitle: "Offer a Pearl on an Abyssal Altar"
+	quest.66000000000000AE.quest_desc: ["Find an Abyssal Altar in the Abyssal Chasm and place a Pearl on it to trade with Deep Ones and build reputation."]
 	quest.66000000000000AF.title: "Nuclear Furnace"
-	quest.66000000000000AF.quest_subtitle: "Toxic Caves hyper-smelter"
-	quest.66000000000000AF.quest_desc: ["Runs on Uranium Rods to smelt huge batches quickly, but builds up toxic waste that must be drained into barrels."]
+	quest.66000000000000AF.quest_subtitle: "Craft 8 Nuclear Furnace Components"
+	quest.66000000000000AF.quest_desc: ["Place 8 Nuclear Furnace Components in a 2x2x2 cube to form a Toxic Caves Nuclear Furnace. Runs on Uranium Rods and requires waste barrels."]
 	quest.66000000000000B0.title: "Campfire Pot"
-	quest.66000000000000B0.quest_subtitle: "Cook Pokemon treats and buffs"
-	quest.66000000000000B0.quest_desc: ["Set over a campfire to cook meals, friendship treats, and stat-boosting items for your team."]
+	quest.66000000000000B0.quest_subtitle: "Place on a lit Campfire"
+	quest.66000000000000B0.quest_desc: ["Set a Campfire Pot over a lit Campfire to cook Poke Snacks, bait, and stat-boosting treats for your team."]
 	quest.66000000000000B1.title: "Pasture"
 	quest.66000000000000B1.quest_subtitle: "Let PC Pokemon roam outside"
 	quest.66000000000000B1.quest_desc: ["Assign Pokemon from your PC to wander freely around your base and gather passive drops."]
 	quest.66000000000000B2.title: "Healing Machine"
-	quest.66000000000000B2.quest_subtitle: "Full party restore"
-	quest.66000000000000B2.quest_desc: ["Recharges over time and heals your whole party's HP, PP, and status conditions with one click."]
+	quest.66000000000000B2.quest_subtitle: "Charge and heal your party"
+	quest.66000000000000B2.quest_desc: ["Place a Healing Machine, let it finish charging, and interact with it to fully restore your team."]
 	quest.66000000000000B3.title: "Utherium Block"
 	quest.66000000000000B3.quest_subtitle: "Bonus damage vs Rotspawn"
 	quest.66000000000000B3.quest_desc: ["Crimson crystal mined deep in Depthrock. Deals extra damage to Rotspawn and gates Ars Nouveau and Iron's Spells crafting."]
@@ -3409,8 +3409,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000B4.quest_subtitle: "Chilling Shiverstone metal"
 	quest.66000000000000B4.quest_desc: ["Mined in Shiverstone pockets. Froststeel weapons slow enemies on hit and unlock Iron's Spells rune stations."]
 	quest.66000000000000B5.title: "Forgotten Block"
-	quest.66000000000000B5.quest_subtitle: "Catacombs boss metal"
-	quest.66000000000000B5.quest_desc: ["Looted from Forgotten Guardians in Catacombs. Upgrades Cloggrum gear into endgame Forgotten tools that deal bonus damage to Undergarden mobs."]
+	quest.66000000000000B5.quest_subtitle: "Slay a Forgotten Guardian"
+	quest.66000000000000B5.quest_desc: ["Explore Undergarden Catacombs and defeat a Forgotten Guardian for Forgotten Nuggets to forge endgame Forgotten tools."]
 	quest.66000000000000B6.title: "Starter Stack Upgrade"
 	quest.66000000000000B6.quest_subtitle: "1.5x stack limit per slot"
 	quest.66000000000000B6.quest_desc: ["Cheap early multiplier for backpack slots; stack upgrades go from Starter through Tier 4."]
@@ -3508,8 +3508,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000D5.quest_subtitle: "Connects storage to logistics"
 	quest.66000000000000D5.quest_desc: ["Crafted from a Lightning Rod on a Lead Casing in this pack. Place on a Packager to expose an inventory to your Stock Network."]
 	quest.66000000000000D6.title: "Stock Ticker"
-	quest.66000000000000D6.quest_subtitle: "Network request terminal"
-	quest.66000000000000D6.quest_desc: ["Seat a mob or Blaze Burner behind a Stock Ticker to browse everything in your Stock Network and order items on demand."]
+	quest.66000000000000D6.quest_subtitle: "Place an order at a Stock Ticker"
+	quest.66000000000000D6.quest_desc: ["Seat a mob or Blaze Burner behind a Stock Ticker linked to your storage network and request your first package."]
 	quest.66000000000000D7.title: "Factory Gauge"
 	quest.66000000000000D7.quest_subtitle: "Automatic stock-keeping and recipes"
 	quest.66000000000000D7.quest_desc: ["Monitors item counts on your Stock Network and automatically orders restocks or triggers crafting chains when stock dips low."]
@@ -3520,8 +3520,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000D9.quest_subtitle: "Combines and splits packages"
 	quest.66000000000000D9.quest_desc: ["Merges separate packages from the same order into one box before sending them to a Mechanical Crafter or assembly line."]
 	quest.66000000000000DA.title: "Package Frogport"
-	quest.66000000000000DA.quest_subtitle: "Chain Conveyor delivery address"
-	quest.66000000000000DA.quest_desc: ["Give each Frogport a name so packages traveling on Chain Conveyors automatically jump off at the matching station."]
+	quest.66000000000000DA.quest_subtitle: "Catch a package with a Frogport"
+	quest.66000000000000DA.quest_desc: ["Name a Frogport on a Chain Conveyor so matching addressed packages jump off automatically into its inventory."]
 	quest.66000000000000DB.title: "Redstone Requester"
 	quest.66000000000000DB.quest_subtitle: "Redstone-triggered orders"
 	quest.66000000000000DB.quest_desc: ["Configure a preset item list and address; whenever it gets a redstone pulse, your Stock Network dispatches that order."]
@@ -3632,8 +3632,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.66000000000000F0.quest_subtitle: "Crafting table with chest access"
 	quest.66000000000000F0.quest_desc: ["Keeps items in its grid when closed and lets you pull directly from an adjacent chest or Tinkers station."]
 	quest.66000000000000F1.title: "Modifier Worktable"
-	quest.66000000000000F1.quest_subtitle: "Salvages and swaps tool modifiers"
-	quest.66000000000000F1.quest_desc: ["Extract modifiers onto crystals, remove unwanted upgrades, or apply specialized trait tweaks to finished tools."]
+	quest.66000000000000F1.quest_subtitle: "Apply a modifier to a tool"
+	quest.66000000000000F1.quest_desc: ["Add your first upgrade or modifier to a Modern Foundry tool at a Tinker's Station, Anvil, or Modifier Worktable."]
 	quest.66000000000000F2.title: "Tinker's Anvil"
 	quest.66000000000000F2.quest_subtitle: "Unlocks heavy 3x3 broad tools"
 	quest.66000000000000F2.quest_desc: ["Upgraded Tinker's Station made with alloy blocks over Seared Stone. Unlocks Sledge Hammers, Excavators, Broad Axes, and Cleavers."]
@@ -3723,14 +3723,14 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6419000000000009.quest_subtitle: "Saw 1 Klaxium Ingot into 4"
 	quest.6419000000000009.quest_desc: ["Cut a Klaxium Ingot on a Mechanical Saw to craft climbing Spiked Feet."]
 	quest.641900000000000A.title: "Spiked Foot"
-	quest.641900000000000A.quest_subtitle: "Wall- and ceiling-climbing foot"
-	quest.641900000000000A.quest_desc: ["Surround a Leg Foot with four Klaxium Spikes. Equip at least half your walker's legs with Spiked Feet to scale vertical walls and ceilings."]
+	quest.641900000000000A.quest_subtitle: "Climb a wall on Spiked Feet"
+	quest.641900000000000A.quest_desc: ["Surround a Leg Foot with four Klaxium Spikes, equip at least half your walker's legs with Spiked Feet, and walk up a vertical wall."]
 	quest.641900000000000B.title: "Jet Nozzle"
 	quest.641900000000000B.quest_subtitle: "Sequenced assembly thruster"
 	quest.641900000000000B.quest_desc: ["Sequenced Assembly on a Klaxium Sheet: deploy an Iron Sheet, deploy a Fluid Pipe, spout 250 mB Lava, then press. Combines with a Leg Foot to build a Jet Foot."]
 	quest.641900000000000C.title: "Jet Foot"
-	quest.641900000000000C.quest_subtitle: "Lava-powered flight foot"
-	quest.641900000000000C.quest_desc: ["Equip at least half your walker's legs with Jet Feet and pump Lava into the Walker Core to fly."]
+	quest.641900000000000C.quest_subtitle: "Take flight on Jet Feet"
+	quest.641900000000000C.quest_desc: ["Equip at least half your walker's legs with Jet Feet, pump Lava into the Walker Core, and lift off."]
 	quest.641900000000000D.title: "Jet Mount"
 	quest.641900000000000D.quest_subtitle: "Side-mounted foot bracket"
 	quest.641900000000000D.quest_desc: ["Crafted from 2 Klaxium Nuggets and a Klaxium Sheet. Attaches a Jet Foot or Spiked Foot to the side of a hull block for dashing or grabbing."]
@@ -3741,8 +3741,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.641900000000000F.quest_subtitle: "Assembles and drives the walker"
 	quest.641900000000000F.quest_desc: ["Crafted from a Shaft, 4 Klaxium Ingots, a Stabilization Module, and a Klaxium Casing. Feed rotation into the front face to step; higher RPM unlocks faster gears."]
 	quest.6419000000000010.title: "Pilot Controls"
-	quest.6419000000000010.quest_subtitle: "Onboard cockpit helm"
-	quest.6419000000000010.quest_desc: ["Crafted from 2 Analog Levers, an Electron Tube, and a Klaxium Casing. Link to a Walker Core to drive, turn, and fly from the cockpit."]
+	quest.6419000000000010.quest_subtitle: "Assemble and walk your mech"
+	quest.6419000000000010.quest_desc: ["Link Pilot Controls to a Walker Core on a legged hull, power the Core's front shaft, and take your first step."]
 	quest.6419000000000011.title: "Remote Pilot Controller"
 	quest.6419000000000011.quest_subtitle: "Handheld wireless steering"
 	quest.6419000000000011.quest_desc: ["Crafted from 2 Analog Levers, a Redstone Link/Transmitter, and a Klaxium Sheet. Lets you pilot a linked walker remotely from anywhere."]
@@ -4051,4 +4051,32 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.652200000000000A.quest_desc: [
 		"Assemble modular magical Constructs at the Construct Workbench to automate tasks, and build an Eldrin Altar fed by Eldrin Wellsprings for Tier 3-5 crafting."
 	]
+	quest.6521000000000002.quest_subtitle: "Defeat The Leviathan in the Deepsea"
+	quest.6521000000000002.quest_desc: ["Use an Abyss Eye in Layer 2 (The Deepsea) to locate the Sunken City, summon The Leviathan, and defeat it."]
+	quest.6521000000000003.quest_subtitle: "Defeat The Harbinger in the Caves"
+	quest.6521000000000003.quest_desc: ["Use a Mech Eye in Layer 3 (Dimension of Caves) to find the Ancient Factory, awaken The Harbinger, and defeat it."]
+	quest.6521000000000004.quest_subtitle: "Defeat the Ender Guardian in the Abyss"
+	quest.6521000000000004.quest_desc: ["Use a Void Eye in Layer 4 (Infinite Abyss) to find the Ruined Citadel and defeat the Ender Guardian."]
+	quest.6521000000000005.quest_subtitle: "Defeat Maledictus in the Otherside"
+	quest.6521000000000005.quest_desc: ["Use a Cursed Eye in Layer 5 (The Otherside) to locate the Frosted Prison, summon Maledictus, and defeat him."]
+	quest.6521000000000006.quest_subtitle: "Defeat the Ancient Remnant in the Undergarden"
+	quest.6521000000000006.quest_desc: ["Use a Desert Eye in Layer 6 (The Undergarden) to find the Cursed Pyramid, excavate and wake the Ancient Remnant, and defeat it."]
+	quest.6521000000000007.quest_subtitle: "Defeat the Netherite Monstrosity in Infernal Cross"
+	quest.6521000000000007.quest_desc: ["Bring radiation protection into Layer 7 (Infernal Cross), use a Monstrous Eye to find the Soul Black Smith, and defeat the Netherite Monstrosity."]
+	quest.6521000000000008.quest_subtitle: "Defeat Ignis in The Nether"
+	quest.6521000000000008.quest_desc: ["Use a Flame Eye in Layer 8 (The Nether) to locate the Burning Arena, summon Ignis, and defeat him."]
+	quest.6521000000000009.quest_subtitle: "Defeat Scylla in The End"
+	quest.6521000000000009.quest_desc: ["Use a Storm Eye in Layer 10 (The End) to find the floating Acropolis and defeat the Storm Empress, Scylla."]
+	quest.651F000000000001.quest_subtitle: "Layer 3 beneath the Deepsea"
+	quest.651F000000000001.quest_desc: ["Tunnel below the Deepsea seabed into the Dimension of Caves to unlock Applied Energistics 2 materials."]
+	quest.651F000000000002.quest_subtitle: "Mined in Magnetic Caves"
+	quest.651F000000000002.quest_desc: ["Collect Scarlet and Azure Neodymium in Magnetic Caves to gate AE2 core machines."]
+	quest.651F000000000003.quest_subtitle: "Harvest from underground Meteorites"
+	quest.651F000000000003.quest_desc: ["Mine Certus Quartz buds and loot Processor Presses from AE2 Meteorites in the Dimension of Caves."]
+	quest.651F000000000004.quest_subtitle: "Craft your AE2 Charger"
+	quest.651F000000000004.quest_desc: ["Use Cave-layer Neodymium to build an Inscriber and Charger so you can charge Certus Quartz into Fluix."]
+	quest.651F000000000005.quest_subtitle: "Logic, Calculation, and Engineering"
+	quest.651F000000000005.quest_desc: ["Press Gold, Certus Quartz, Diamond, and Silicon in your Inscriber to make all three ME Processors."]
+	quest.651F000000000006.quest_subtitle: "Build your ME Controller"
+	quest.651F000000000006.quest_desc: ["Combine a Cave-layer Tesla Bulb, Smooth Sky Stone, and Fluix Crystals to craft an ME Controller and bring your digital storage online."]
 }

@@ -163,6 +163,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "irons_spellbooks:irons_spellbooks/make_inscription_table"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -175,8 +177,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620F020000000000"
-				item: { count: 1, id: "irons_spellbooks:inscription_table" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 1.45d
 			y: -4.47d
@@ -221,6 +222,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "irons_spellbooks:irons_spellbooks/spell_book_iron"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -233,8 +236,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "620F030000000000"
-				item: { components: { "irons_spellbooks:spell_container": { data: [ ], maxSpells: 6, mustEquip: 1b, spellWheel: 1b } }, count: 1, id: "irons_spellbooks:iron_spell_book" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -5.7d
 			y: -4.14d
@@ -442,6 +444,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "irons_spellbooks:irons_spellbooks/make_scroll_forge"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -454,8 +458,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000009D"
-				item: { count: 1, id: "irons_spellbooks:scroll_forge" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 7.05d
 			y: 0.0d
@@ -506,6 +509,8 @@
 			shape: "gear"
 			size: 1.75d
 			tasks: [{
+				advancement: "irons_spellbooks:irons_spellbooks/make_arcane_anvil"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -518,8 +523,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "670000000000009E"
-				item: { count: 1, id: "irons_spellbooks:arcane_anvil" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -9.4d
 			y: 0.0d

@@ -155,6 +155,8 @@
 				}
 			]
 			tasks: [{
+				advancement: "astralsorcery:rock_crystal"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -167,8 +169,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6211020000000000"
-				item: { count: 1, id: "astralsorcery:rock_crystal" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: -2.65d
 			y: 0.06d
@@ -365,6 +366,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "astralsorcery:focal_point"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -377,8 +380,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6211060000000000"
-				item: { count: 1, id: "astralsorcery:astrolabe" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 2.03d
 			y: -3.92d
@@ -527,6 +529,8 @@
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [{
+				advancement: "astralsorcery:attune_player"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -539,8 +543,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "67000000000000A6"
-				item: { count: 1, id: "astralsorcery:attunement_altar" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 5.18d
 			y: -0.69d

@@ -53,7 +53,8 @@
 			}
 			id: "6521000000000002"
 			tasks: [{
-				dimension: "oceanworld:deepsea"
+				advancement: "cataclysm:kill_leviathan"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -66,7 +67,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000102"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: -6.0d
 			y: 0.0d
@@ -84,7 +85,8 @@
 			}
 			id: "6521000000000003"
 			tasks: [{
-				dimension: "dimension_of_caves:cave"
+				advancement: "cataclysm:kill_harbinger"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -97,7 +99,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000103"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: -4.0d
 			y: 0.0d
@@ -115,7 +117,8 @@
 			}
 			id: "6521000000000004"
 			tasks: [{
-				dimension: "infinite_abyss:first_layer"
+				advancement: "cataclysm:kill_ender_guardian"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -128,7 +131,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000104"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: -2.0d
 			y: 0.0d
@@ -146,7 +149,8 @@
 			}
 			id: "6521000000000005"
 			tasks: [{
-				dimension: "deeperdarker:otherside"
+				advancement: "cataclysm:kill_maledictus"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -159,7 +163,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000105"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 0.0d
@@ -177,7 +181,8 @@
 			}
 			id: "6521000000000006"
 			tasks: [{
-				dimension: "undergarden:undergarden"
+				advancement: "cataclysm:kill_remnant"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -190,7 +195,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000106"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: 2.0d
 			y: 0.0d
@@ -208,7 +213,8 @@
 			}
 			id: "6521000000000007"
 			tasks: [{
-				dimension: "infernalcross:dimension"
+				advancement: "cataclysm:kill_monstrosity"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -221,7 +227,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000107"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: 4.0d
 			y: 0.0d
@@ -239,7 +245,8 @@
 			}
 			id: "6521000000000008"
 			tasks: [{
-				dimension: "minecraft:the_nether"
+				advancement: "cataclysm:kill_ignis"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -252,7 +259,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000108"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: 6.0d
 			y: 0.0d
@@ -270,7 +277,8 @@
 			}
 			id: "6521000000000009"
 			tasks: [{
-				dimension: "minecraft:the_end"
+				advancement: "cataclysm:kill_scylla"
+				criterion: ""
 				extraquests_options: {
 					aggregation: "AUTO"
 					duration: 600L
@@ -283,7 +291,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "6521000000000109"
-				type: "dimension"
+				type: "advancement"
 			}]
 			x: 8.0d
 			y: 0.0d
