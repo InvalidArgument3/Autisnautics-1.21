@@ -1,4 +1,10 @@
 # Changelog
+## [0.1.121]
+- **Removed Crash Assistant:** Removed `crash-assistant` from the modpack.
+- **Auto-updater Cancel on failure (`autis-updater` v4):** Added a **Cancel** button alongside **Launch anyway** when an update or GitHub check fails (pre-launch and agent modes), allowing players to abort launching Minecraft instead of starting with a mismatched pack.
+- **Primer quest advancements:** Converted 132 primer quests across 19 chapters to track real mod advancements, and defaulted the `announceAdvancements` gamerule to `false` on world load.
+- **Release pipeline reliability:** Prevented pushes to `main` from cancelling in-flight GitHub release uploads and switched release publishing to draft-then-publish so `/releases/latest` never exposes partial assets.
+
 ## [0.1.120]
 - **Copper Harness fuel/Backtank menu access (`adventurersharnessportals` `1.3.1`):**
   - Enabled opening the Copper Harness inventory (and exposed `Inventory` in its radial menu), while disabling all non-Fuel/non-Tank slots (`TOOL`, `BLOCKS`, `UTILITY`) so players can retrieve fuel and Backtanks without getting full harness storage.
