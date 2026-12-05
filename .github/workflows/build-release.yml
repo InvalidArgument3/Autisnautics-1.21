@@ -480,9 +480,6 @@ jobs:
           java -jar pakku.jar fetch
           java -jar pakku.jar export
 
-          mkdir -p .pakku/multimc-overrides/flame
-          mkdir -p .pakku/multimc-overrides/mods
-
       - name: Set recommended RAM and stamp the pack version
         env:
           VERSION: ${{ needs.info.outputs.project_version }}
@@ -625,28 +622,6 @@ jobs:
       #     path: ./build/modrinth/${{ needs.info.outputs.project_file_name }}-modrinth.mrpack
       #     if-no-files-found: warn
 
-      # - name: Preparing the multimc artifact
-      #   run: |
-      #     mkdir -p .pakku/multimc-overrides/flame
-      #     mkdir -p .pakku/multimc-overrides/mods
-
-      #     mv -vf .pakku/multimc-overrides ./build/multimc
-
-      #     cp -vf ./build/.cache/curseforge/manifest.json ./build/multimc/flame/manifest.json
-
-      #     cp -rf ./build/.cache/curseforge/overrides ./build/multimc/.minecraft
-      #     cp -rf ./mods ./build/multimc/.minecraft/
-
-      #     cd ./build/multimc/
-      #     zip -r ${{ needs.info.outputs.project_file_name }}-multimc.zip icon.png mmc-pack.json instance.cfg .minecraft/ flame/
-      
-      # - name: Upload the multimc artifact
-      #   uses: actions/upload-artifact@v4.6.2
-      #   with:
-      #     name: ${{ needs.info.outputs.project_file_name }}-multimc
-      #     path: ./build/multimc/${{ needs.info.outputs.project_file_name }}-multimc.zip
-      #     if-no-files-found: error
-
       - name: Preparing the server artifact
         run: |
           for f in ./build/serverpack/*.zip; do
@@ -780,7 +755,7 @@ jobs:
 
             - Prism Launcher: the Prism zip (`*-prism.zip`).
             - CurseForge app: the CurseForge zip (`*-curseforge.zip`).
-            - Anything else (MultiMC, the Modrinth app, or a folder you unzip yourself): the client zip (`*-client.zip`).
+            - Anything else (Modrinth app or manual install): the client zip (`*-client.zip`).
             - A server: the server pack (`*-serverpack.zip`).
 
             Importing the CurseForge zip into Prism works. Prism downloads the mods during that import.
