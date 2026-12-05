@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.124]
+- **Welcome quest dynamic keybinds & harness mobility guide:** Updated the `Welcome` chapter to use live Minecraft `{"keybind":...}` JSON components so displayed controls automatically follow each player's bindings, and added a starter mobility guide for the soulbound Copper Adventurer's Harness (equip in Body slot, radial menu for Climbing/Fuel/Backtank, Grapple).
+- **Suppressed Cobblemon first-join notifications:** Added `kubejs/server_scripts/cobblemon_no_starter_toast.js` and tracked `config/toastcontrol-client.toml` blocking `CobblemonToast` so new players don't get the first-join starter/party tutorial popups (starter selection remains available anytime via `Right Arrow` or `~` → Cobblemon).
+- **CI cleanup:** Removed leftover dead MultiMC workflow steps and release-note mention.
+
 ## [0.1.123]
 - **Starting gear:** Added a Sophisticated Backpack (`sophisticatedbackpacks:backpack`) to new-player starting items (`kubejs/server_scripts/startingitems.js`).
 - **Introductory quests rework:** Removed the unfinished `Tutorial` group (`Basic Info` and `Starting Gear`) and replaced the CABIN-derived `Welcome` chapter with a 7-node hub-and-branch intro written for Autisnautics 1.21 (covering Starting Gear, Controls & `~` EZ Actions radial menu, Origins & Stacked Dimensions, Tech/Vehicles/Storage, Magic/Combat/Exploration, and Server/Multiplayer tools).
