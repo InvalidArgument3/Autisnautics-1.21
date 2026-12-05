@@ -1,4 +1,13 @@
 # Changelog
+## [0.1.122]
+- **Default keybinds cleanup & conflict resolution:**
+  - Moved Adventurer's Harness radial menu back to its default `X`, and moved Ars Nouveau previous/next spell slot to `,` / `.` (`<` / `>`).
+  - Unbound `accessories.key.open_accessories_screen` (accessible via inventory UI and radial menu) and `key.geo_mod.open_config`.
+  - Resolved all unmanaged keybind conflicts for newly-added mods (`L_Ender's Cataclysm` on `F8`/`F9`/`Home`/`End`, `Fight or Flight` start battle on `Z`, `Thaumaturge` hover/focus/misc on `H`/`'`/`\`, `Walker Swim Fix` on `Insert`, `LittleTiles` on Numpad `0–9`, keeping `GuideME` GUI-only on `G` and `Walker Pistons` on `Page Up`/`Page Down`).
+  - Synced Raw's Visual Keybinder preset (`Autisnautics Default`) 1:1 with `config/defaultoptions/keybindings.txt` and removed stale entries from removed mods.
+- **EZ Actions radial menu (`~` / `` ` ``):**
+  - Bound EZ Actions radial menu to `` ` `` (`~`) and populated `config/ezactions/menu.json` with quick access to Backpack, Quests (`K`), Accessories, Harness Menu, World Map, Waypoints, Cobblemon Summary, and a **More…** submenu (Thaumonomicon, New Waypoint, Voice Chat, Sound Muffler, Origin Info, Keybinds).
+
 ## [0.1.121]
 - **Removed Crash Assistant:** Removed `crash-assistant` from the modpack.
 - **Auto-updater Cancel on failure (`autis-updater` v4):** Added a **Cancel** button alongside **Launch anyway** when an update or GitHub check fails (pre-launch and agent modes), allowing players to abort launching Minecraft instead of starting with a mismatched pack.

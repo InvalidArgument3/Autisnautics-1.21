@@ -33,7 +33,7 @@ key.hotbar.6:key.keyboard.6
 key.hotbar.7:key.keyboard.7
 key.hotbar.8:key.keyboard.8
 key.hotbar.9:key.keyboard.9
-accessories.key.open_accessories_screen:key.keyboard.h
+accessories.key.open_accessories_screen:key.keyboard.unknown
 key.ars_nouveau.familiar_toggle:key.keyboard.unknown
 key.ars_nouveau.head_curio_hotkey:key.keyboard.unknown
 key.ars_nouveau.next_slot:key.keyboard.period
@@ -529,7 +529,7 @@ key.rotateup:key.keyboard.keypad.8
 key.rotatedown:key.keyboard.keypad.2
 key.rotateleft:key.keyboard.keypad.4
 key.rotateright:key.keyboard.keypad.6
-key.thaumaturge.toggle_hover:key.keyboard.i
+key.thaumaturge.toggle_hover:key.keyboard.h
 key.thaumaturge.change_focus:key.keyboard.apostrophe
 key.thaumaturge.misc_toggle:key.keyboard.backslash
 key.thaumaturge.thaumonomicon:key.keyboard.unknown

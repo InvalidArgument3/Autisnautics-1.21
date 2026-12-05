@@ -26,12 +26,12 @@ The audit’s KEEP / REMAP / BLANK plan is the base. These maintainer choices re
 | NeoOrigins second ability | `key.neoorigins.skill_2` | F7 |
 | Ars Nouveau prev / next slot | `key.ars_nouveau.previous_slot` / `next_slot` | `,` / `.` |
 | Fight or Flight start battle | `key.fightorflight.startbattle` | Z |
-| Thaumaturge hover / focus / misc | `toggle_hover` / `change_focus` / `misc_toggle` | I / `'` / `\` |
+| Thaumaturge hover / focus / misc | `toggle_hover` / `change_focus` / `misc_toggle` | H / `'` / `\` |
 | Cataclysm ability / helmet / chest / boots | `key.cataclysm.*` | F8 / F9 / Home / End |
 | Walker pistons extend / retract / swim | `walkerpistons.*` / `walkerswimfix.toggle_swim` | Page Up / Page Down / Insert |
 | LittleTiles suite | `key.little.*` / `key.rotate*` | Numpad `0–9` (+ `Shift+KP 0`) |
 
-NeoOrigins skill 1 is F6 (first active power, e.g. Angel Envy of Flight) and skill 2 is F7 (second active power, e.g. Angel swoop). F3 stays free for vanilla debug. Harness radial menu uses its own default `X` since it is used frequently, so Ars Nouveau prev/next spell slot move to `,` / `.` (`<` / `>`), freeing `I` (Thaumaturge hover harness) and `Z` (Fight or Flight start battle on foot). `key.geo_mod.open_config` stays unbound; `key.guideme.guide` keeps `G` because it is `KeyConflictContext.GUI` (inventory hover only). `key.thaumaturge.thaumonomicon` stays unbound and is accessible from the EZ Actions radial menu.
+NeoOrigins skill 1 is F6 (first active power, e.g. Angel Envy of Flight) and skill 2 is F7 (second active power, e.g. Angel swoop). F3 stays free for vanilla debug. Harness radial menu uses its own default `X` since it is used frequently, so Ars Nouveau prev/next spell slot move to `,` / `.` (`<` / `>`), freeing `Z` (Fight or Flight start battle on foot). Accessories (`accessories.key.open_accessories_screen`) is unbound since it is already an inventory UI button (and on the EZ Actions radial menu), letting Thaumaturge hover harness keep its own default `H`. `key.geo_mod.open_config` stays unbound; `key.guideme.guide` keeps `G` because it is `KeyConflictContext.GUI` (inventory hover only). `key.thaumaturge.thaumonomicon` stays unbound and is accessible from the EZ Actions radial menu.
 
 ## EZ Actions radial menu (`~` / `` ` ``)
 
