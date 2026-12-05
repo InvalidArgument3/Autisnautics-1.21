@@ -3797,7 +3797,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6900000000000001.quest_desc: [
 		"You begin high above on the Overworld Skylands. Descend into the world and pass through the dimensional barriers to reach ever lower depths, attaining the resources needed to eventually build a rocket and reach the stars."
 	]
-	quest.6900000000000002.title: "Create Kinetics & Metallurgy"
+	quest.6900000000000002.title: "Create Kinetics \\& Metallurgy"
 	quest.6900000000000002.quest_subtitle: "Overworld Tech Foundation"
 	quest.6900000000000002.quest_desc: [
 		"Build Create contraptions, Kinetic Mechanisms, and Brass alloys on the Overworld. These form the backbone of every deeper tech tier."
@@ -3811,15 +3811,15 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6900000000000004.quest_subtitle: "Drop below the Skylands"
 	quest.6900000000000004.quest_desc: [
 		"Fall or dive beneath the Overworld islands into the Deepsea ocean."
-		"All crude oil reservoirs (Immersive Petroleum & Create Diesel Generators) are gated to this layer."
+		"All crude oil reservoirs (Immersive Petroleum \\& Create Diesel Generators) are gated to this layer."
 	]
 	quest.6900000000000005.title: "Offshore Oil Rigs"
 	quest.6900000000000005.quest_subtitle: "Deepsea Crude Extraction"
 	quest.6900000000000005.quest_desc: [
 		"Craft Sealed Mechanisms with Rubber and Copper, then set up a Pumpjack in Deepsea oil chunks to extract Crude Oil."
 	]
-	quest.6900000000000006.title: "Diesel & Rocket Fuel Refining"
-	quest.6900000000000006.quest_subtitle: "Power & Space Fuel"
+	quest.6900000000000006.title: "Diesel \\& Rocket Fuel Refining"
+	quest.6900000000000006.quest_subtitle: "Power \\& Space Fuel"
 	quest.6900000000000006.quest_desc: [
 		"Distill Deepsea Crude Oil into Diesel for heavy power—and refine Stellaris Rocket Fuel for your eventual launch to Space."
 	]
@@ -3834,12 +3834,12 @@ quest.7C31A0611CC62360.quest_desc: [
 		"Tunnel beneath the Deepsea seabed to enter the Dimension of Caves."
 		"This layer is the exclusive home of AE2 Meteorites, Certus Quartz, and Alex's Caves Neodymium."
 	]
-	quest.6900000000000009.title: "Neodymium & Certus Quartz"
+	quest.6900000000000009.title: "Neodymium \\& Certus Quartz"
 	quest.6900000000000009.quest_subtitle: "Cave-Layer Exclusives"
 	quest.6900000000000009.quest_desc: [
-		"Mine Scarlet & Azure Neodymium in Magnetic Caves and harvest Certus Quartz from underground AE2 Meteorites."
+		"Mine Scarlet \\& Azure Neodymium in Magnetic Caves and harvest Certus Quartz from underground AE2 Meteorites."
 	]
-	quest.690000000000000A.title: "AE2 Inscriber & Charger"
+	quest.690000000000000A.title: "AE2 Inscriber \\& Charger"
 	quest.690000000000000A.quest_subtitle: "Neodymium-Gated AE2"
 	quest.690000000000000A.quest_desc: [
 		"Craft your AE2 Inscriber, Charger, and Processor Presses using Cave-layer Neodymium."
@@ -3856,7 +3856,7 @@ quest.7C31A0611CC62360.quest_desc: [
 		"Astral Sorcery's starter ores and crystals are gated to this dark layer."
 	]
 	quest.690000000000000D.title: "Abyssal Starlight Minerals"
-	quest.690000000000000D.quest_subtitle: "Rock Crystal & Aquamarine"
+	quest.690000000000000D.quest_subtitle: "Rock Crystal \\& Aquamarine"
 	quest.690000000000000D.quest_desc: [
 		"Mine Rock Crystal Ore and Aquamarine Shale in the Infinite Abyss."
 	]
@@ -3881,8 +3881,8 @@ quest.7C31A0611CC62360.quest_desc: [
 		"Break through into the Undergarden."
 		"All Ars Nouveau and Iron's Spells 'n Spellbooks starter stations—plus Mithril Ore—are gated here."
 	]
-	quest.6900000000000012.title: "Undergarden Alloys & Mithril"
-	quest.6900000000000012.quest_subtitle: "Cloggrum, Utherium & Mithril"
+	quest.6900000000000012.title: "Undergarden Alloys \\& Mithril"
+	quest.6900000000000012.quest_subtitle: "Cloggrum, Utherium \\& Mithril"
 	quest.6900000000000012.quest_desc: [
 		"Mine Cloggrum, Froststeel, Utherium, and Mithril Ore in Depthrock and Shiverstone."
 	]
@@ -3907,7 +3907,7 @@ quest.7C31A0611CC62360.quest_desc: [
 		"Equip your Hazmat Suit and descend into Infernal Cross."
 		"All NuclearCraft: Neohaul ores (Uranium, Thorium, Boron, Lithium, Magnesium, Tin) spawn exclusively in this dimension."
 	]
-	quest.6900000000000017.title: "NuclearCraft Ores & Fission"
+	quest.6900000000000017.title: "NuclearCraft Ores \\& Fission"
 	quest.6900000000000017.quest_subtitle: "Infernal Cross Mining"
 	quest.6900000000000017.quest_desc: [
 		"Mine NuclearCraft ores embedded in Blackstone and Netherrack to unlock fission reactors and endgame alloys."
@@ -3917,7 +3917,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6900000000000018.quest_desc: [
 		"Descend below Infernal Cross into The Nether to harvest Blaze Rods and Glowstone for superheated Create mixing."
 	]
-	quest.6900000000000019.title: "Blaze Burners & Chromatic Compound"
+	quest.6900000000000019.title: "Blaze Burners \\& Chromatic Compound"
 	quest.6900000000000019.quest_subtitle: "Superheated Mixing"
 	quest.6900000000000019.quest_desc: [
 		"Feed Blaze Burners with Blaze Cakes to superheat Polished Rose Quartz, Glowstone, and Powdered Obsidian into Chromatic Compound."
@@ -3937,10 +3937,10 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.690000000000001C.quest_desc: [
 		"Tap the layered molten metal pools and complete Precision Mechanisms to finalize high-tier rocket components."
 	]
-	quest.690000000000001D.title: "Shadow Steel & Refined Radiance"
-	quest.690000000000001D.quest_subtitle: "Rocket Hull & Nose Cone"
+	quest.690000000000001D.title: "Shadow Steel \\& Refined Radiance"
+	quest.690000000000001D.quest_subtitle: "Rocket Hull \\& Nose Cone"
 	quest.690000000000001D.quest_desc: [
-		"Superheat Chromatic Compound with Echo Shards & Obsidian for Shadow Steel (rocket body), and fill Chromatic Compound with Lumisene for Refined Radiance (nose cone)."
+		"Superheat Chromatic Compound with Echo Shards \\& Obsidian for Shadow Steel (rocket body), and fill Chromatic Compound with Lumisene for Refined Radiance (nose cone)."
 	]
 	quest.690000000000001E.title: "Layer 10: The End"
 	quest.690000000000001E.quest_subtitle: "Bottom of the Stack"
@@ -3952,7 +3952,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.690000000000001F.quest_desc: [
 		"Use a Storm Eye in The End to locate the floating Acropolis and challenge Scylla."
 	]
-	quest.6900000000000030.title: "Rocket Station & Space Suit"
+	quest.6900000000000030.title: "Rocket Station \\& Space Suit"
 	quest.6900000000000030.quest_subtitle: "Ascend to the Top"
 	quest.6900000000000030.quest_desc: [
 		"Return to the Overworld Skylands with your Shadow Steel, Refined Radiance, and Deepsea Rocket Fuel. Build a Rocket Station, Rocket Nose Cone, and Space Suit."
@@ -3967,7 +3967,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.651F000000000001.title: "Enter the Dimension of Caves"
 	quest.651F000000000002.title: "Magnet Caves Neodymium"
 	quest.651F000000000003.title: "Certus Quartz"
-	quest.651F000000000004.title: "Neodymium Inscriber & Charger"
+	quest.651F000000000004.title: "Neodymium Inscriber \\& Charger"
 	quest.651F000000000005.title: "ME Processors"
 	quest.651F000000000006.title: "Tesla-Powered ME Network"
 
@@ -3979,8 +3979,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6520000000000002.title: "The Thaumonomicon"
 	quest.6520000000000003.title: "Thaumometer"
 	quest.6520000000000004.title: "Arcane Workbench"
-	quest.6520000000000005.title: "Crucible & Research Table"
-	quest.6520000000000006.title: "Goggles of Revealing & Infusion"
+	quest.6520000000000005.title: "Crucible \\& Research Table"
+	quest.6520000000000006.title: "Goggles of Revealing \\& Infusion"
 
 	chapter.6521000000000000.title: "Cataclysm Bosses (Optional)"
 	quest.6521000000000001.title: "No Bosses on the Overworld"
@@ -4026,7 +4026,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6522000000000005.quest_desc: [
 		"Place ingredients on the Manaweaving Altar, then draw the required manaweave patterns nearby with your wand to complete the craft."
 	]
-	quest.6522000000000006.title: "Wizard's Chalk & Rituals"
+	quest.6522000000000006.title: "Wizard's Chalk \\& Rituals"
 	quest.6522000000000006.quest_subtitle: "Draw ritual circles to advance tiers"
 	quest.6522000000000006.quest_desc: [
 		"Use Wizard's Chalk to scribe ritual runes on the ground. Rituals advance you through Tiers 2-5, bind you to a faction, and summon faction bosses."
@@ -4036,7 +4036,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6522000000000007.quest_desc: [
 		"Combine Shapes, Components, and Modifiers on Vellum at the Inscription Table, then craft the resulting Spell Recipe at a Manaweaving Altar."
 	]
-	quest.6522000000000008.title: "Runescribing & Runeforging"
+	quest.6522000000000008.title: "Runescribing \\& Runeforging"
 	quest.6522000000000008.quest_subtitle: "Carve clay patterns and forge runes"
 	quest.6522000000000008.quest_desc: [
 		"Chisel rune patterns on the Runescribing Table, heat Vinteum Ingots in the Runeforge, and hammer them into finished runes on a Runic Anvil."
@@ -4046,7 +4046,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6522000000000009.quest_desc: [
 		"A Grimoire holds multiple custom spells and lets you swap between them on the fly as you build rote mastery."
 	]
-	quest.652200000000000A.title: "Constructs & Eldrin Power"
+	quest.652200000000000A.title: "Constructs \\& Eldrin Power"
 	quest.652200000000000A.quest_subtitle: "Build modular golems and tap Wellsprings"
 	quest.652200000000000A.quest_desc: [
 		"Assemble modular magical Constructs at the Construct Workbench to automate tasks, and build an Eldrin Altar fed by Eldrin Wellsprings for Tier 3-5 crafting."
