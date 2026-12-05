@@ -1,46 +1,152 @@
 [
   {
-    "id": "inventory",
-    "title": "Inventory",
-    "icon": "minecraft:chest",
+    "id": "backpack",
+    "title": "Backpack",
+    "icon": "sophisticatedbackpacks:backpack",
     "action": {
       "type": "KEY",
-      "name": "key.inventory",
+      "name": "key.sophisticatedbackpacks.open_backpack",
       "toggle": false,
       "mode": "AUTO"
     }
   },
   {
-    "id": "advancements",
-    "title": "Advancements",
-    "icon": "minecraft:book",
+    "id": "quests",
+    "title": "Quests",
+    "icon": "ftbquests:book",
     "action": {
       "type": "KEY",
-      "name": "key.advancements",
+      "name": "key.ftbquests.quests",
       "toggle": false,
       "mode": "AUTO"
     }
   },
   {
-    "id": "chat",
-    "title": "Open Chat",
-    "icon": "minecraft:paper",
+    "id": "accessories",
+    "title": "Accessories",
+    "icon": "irons_spellbooks:silver_ring",
     "action": {
       "type": "KEY",
-      "name": "key.chat",
+      "name": "accessories.key.open_accessories_screen",
       "toggle": false,
       "mode": "AUTO"
     }
   },
   {
-    "id": "saytime",
-    "title": "Say /time query",
-    "icon": "minecraft:clock",
+    "id": "harness_menu",
+    "title": "Harness Menu",
+    "icon": "adventurers_harness_portals:copper_harness",
     "action": {
-      "type": "COMMAND",
-      "command": "/time query daytime",
-      "delayTicks": 0,
-      "cycleCommands": false
+      "type": "KEY",
+      "name": "key.adventurers_harness.radial_menu",
+      "toggle": false,
+      "mode": "AUTO"
     }
+  },
+  {
+    "id": "world_map",
+    "title": "World Map",
+    "icon": "minecraft:filled_map",
+    "action": {
+      "type": "KEY",
+      "name": "gui.xaero_open_map",
+      "toggle": false,
+      "mode": "AUTO"
+    }
+  },
+  {
+    "id": "waypoints",
+    "title": "Waypoints",
+    "icon": "minecraft:compass",
+    "action": {
+      "type": "KEY",
+      "name": "gui.xaero_waypoints_key",
+      "toggle": false,
+      "mode": "AUTO"
+    }
+  },
+  {
+    "id": "cobblemon_summary",
+    "title": "Cobblemon",
+    "icon": "cobblemon:poke_ball",
+    "action": {
+      "type": "KEY",
+      "name": "key.cobblemon.summary",
+      "toggle": false,
+      "mode": "AUTO"
+    }
+  },
+  {
+    "id": "utilities",
+    "title": "More...",
+    "icon": "minecraft:comparator",
+    "children": [
+      {
+        "id": "thaumonomicon",
+        "title": "Thaumonomicon",
+        "icon": "thaumaturge:thaumonomicon",
+        "action": {
+          "type": "KEY",
+          "name": "key.thaumaturge.thaumonomicon",
+          "toggle": false,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "id": "new_waypoint",
+        "title": "New Waypoint",
+        "icon": "minecraft:lodestone",
+        "action": {
+          "type": "KEY",
+          "name": "gui.xaero_new_waypoint",
+          "toggle": false,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "id": "voice_chat",
+        "title": "Voice Chat",
+        "icon": "minecraft:note_block",
+        "action": {
+          "type": "KEY",
+          "name": "key.voice_chat",
+          "toggle": false,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "id": "sound_muffler",
+        "title": "Sound Muffler",
+        "icon": "minecraft:jukebox",
+        "action": {
+          "type": "KEY",
+          "name": "key.open_muffler_gui",
+          "toggle": false,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "id": "origin_info",
+        "title": "Origin Info",
+        "icon": "minecraft:nether_star",
+        "action": {
+          "type": "KEY",
+          "name": "key.neoorigins.view_info",
+          "toggle": false,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "id": "visual_keybinder",
+        "title": "Keybinds",
+        "icon": "minecraft:writable_book",
+        "action": {
+          "type": "KEY",
+          "name": "key.raws_visual_keybinder.open_screen",
+          "toggle": false,
+          "mode": "AUTO"
+        }
+      }
+    ]
   }
 ]

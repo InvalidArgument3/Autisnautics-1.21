@@ -1,4 +1,4 @@
-# Keybind defaults (0.0.91 layout)
+# Keybind defaults
 
 `config/defaultoptions/keybindings.txt` is what DefaultOptions writes into a new client’s `options.txt`. It has one line per live key id from the 1.21.1 pack (34 vanilla lines, kept as they already were, then every live mod bind). Ids from mods that are no longer in the pack are gone.
 
@@ -16,15 +16,26 @@ The audit’s KEEP / REMAP / BLANK plan is the base. These maintainer choices re
 | Voice push-to-talk | `key.push_to_talk` | Caps Lock |
 | Voice menu | `key.voice_chat` | J |
 | Just Zoom | `justzoom.keybinds.keybind.zoom` | N |
-| Harness menu | `key.adventurers_harness.radial_menu` | I |
+| Harness menu | `key.adventurers_harness.radial_menu` | X |
 | Harness grapple | `key.adventurers_harness.grapple` | Mouse 5 |
+| Radial menu (EZ Actions) | `key.ezactions.open` | `` ` `` (`~`) |
 | Gun reload | `key.irons_artifice.reload` | O |
 | Quests | `key.ftbquests.quests` | K |
 | New waypoint | `gui.xaero_new_waypoint` | `;` |
 | NeoOrigins primary ability | `key.neoorigins.skill_1` | F6 |
 | NeoOrigins second ability | `key.neoorigins.skill_2` | F7 |
+| Ars Nouveau prev / next slot | `key.ars_nouveau.previous_slot` / `next_slot` | `,` / `.` |
+| Fight or Flight start battle | `key.fightorflight.startbattle` | Z |
+| Thaumaturge hover / focus / misc | `toggle_hover` / `change_focus` / `misc_toggle` | I / `'` / `\` |
+| Cataclysm ability / helmet / chest / boots | `key.cataclysm.*` | F8 / F9 / Home / End |
+| Walker pistons extend / retract / swim | `walkerpistons.*` / `walkerswimfix.toggle_swim` | Page Up / Page Down / Insert |
+| LittleTiles suite | `key.little.*` / `key.rotate*` | Numpad `0–9` (+ `Shift+KP 0`) |
 
-NeoOrigins skill 1 is F6. That slot is the first active power on the origin the player has selected. For Angel it is Envy of Flight. F6 is not used by any other bind in this file. Skill 2 is F7, the second active power (Angel swoop, blobbian ender slime). F7 is not used by any other bind in this file. F3 stays free because vanilla uses it for the debug screen even though it is not a line in this file. The mod’s own default for skill 1 is V, which is already the Ars selection HUD, Let It Walk crab, and Octolegs toggle-legs keys, so it stays off V. Skill 3 through skill 6 stay unbound. N, I, and O stay zoom, harness menu, and reload. Z and C were the obvious zoom keys; Z is the Ars spellbook previous-slot key (and walker / Octolegs suspension), and C is the spell wheel. X was the harness menu’s own default, and it is the Ars next-slot key plus walker and Octolegs controls. R is Cobblemon throw, so reload cannot stay there.
+NeoOrigins skill 1 is F6 (first active power, e.g. Angel Envy of Flight) and skill 2 is F7 (second active power, e.g. Angel swoop). F3 stays free for vanilla debug. Harness radial menu uses its own default `X` since it is used frequently, so Ars Nouveau prev/next spell slot move to `,` / `.` (`<` / `>`), freeing `I` (Thaumaturge hover harness) and `Z` (Fight or Flight start battle on foot). `key.geo_mod.open_config` stays unbound; `key.guideme.guide` keeps `G` because it is `KeyConflictContext.GUI` (inventory hover only). `key.thaumaturge.thaumonomicon` stays unbound and is accessible from the EZ Actions radial menu.
+
+## EZ Actions radial menu (`~` / `` ` ``)
+
+`config/ezactions/menu.json` puts the pack’s most-used screens on `` ` `` (`~`): Backpack, Quests, Accessories, Harness Menu, World Map, Waypoints, Cobblemon Summary, and a **More…** submenu (Thaumonomicon, New Waypoint, Voice Chat, Sound Muffler, Origin Info, Visual Keybinder). EZ Actions fires unbound keybinds via `TICK` mode automatically, so Thaumonomicon, Sound Muffler, and Origin Info work from the radial menu without needing keyboard slots.
 
 Harness climbing (`key.adventurers_harness.climbing`, default C) and harness inventory stay unbound. In `adventurers_harness` 1.2 the radial menu already sends climb-toggle and open-inventory (`RadialMenuScreen` → `C2S$ClimbToggle` / `C2S$OpenInventory`). Grapple is not on that menu, so it keeps Mouse 5, which nothing else uses. Just Zoom’s options key stays unbound (it was B, the backpack key). Zoom in / zoom out stay unbound. The gun modifier menu stays unbound (it was G, which is now cast).
 
