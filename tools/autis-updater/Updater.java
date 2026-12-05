@@ -73,7 +73,7 @@ public class Updater {
      * manifest and {@code updater-version.txt} in the jar. A release copy
      * older than this, or with no readable version, is never installed.
      */
-    static final int UPDATER_VERSION = 4;
+    static final int UPDATER_VERSION = 5;
     /**
      * Whole agent sync, including applying the zip after the download.
      * A dead connect still fails at the 20s connect timeout. The download
@@ -265,8 +265,17 @@ public class Updater {
             return;
         }
         Asset chosen = resolveAsset(latest, asset);
+        if (chosen == null) {
+            log("release " + latest + " is incomplete (no downloadable pack zip yet) — skipping update");
+            note(gameDir, "skipped-incomplete-release");
+            if (mode.equals("check")) {
+                System.out.println("release " + latest + " incomplete, skipped");
+            }
+            System.exit(0);
+            return;
+        }
         String url = chosen.url;
-        long size = contentLength(url);
+        long size = chosen.size;
         if (mode.equals("check")) {
             System.out.println("update available: " + nz(installed) + " -> " + latest
                     + " (" + (size > 0 ? human(size) : "size unknown") + ")");
@@ -394,8 +403,12 @@ public class Updater {
             return "up-to-date";
         }
         Asset chosen = resolveAsset(latest, DEFAULT_ASSET);
+        if (chosen == null) {
+            log("release " + latest + " is incomplete (no downloadable pack zip yet) — skipping update");
+            return "skipped-incomplete-release";
+        }
         String url = chosen.url;
-        long size = contentLength(url);
+        long size = chosen.size;
         if (agentAbort || Thread.currentThread().isInterrupted()) {
             return "timed-out";
         }
@@ -669,42 +682,41 @@ public class Updater {
     /**
      * The client zip is the pack the game runs. A release that only published
      * the Prism instance falls back to that zip, which stores the game under
-     * {@code .minecraft/}.
+     * {@code .minecraft/}. Returns {@code null} when neither asset is uploaded
+     * yet so partial / in-progress GitHub releases are never applied.
      */
     static Asset resolveAsset(String version, String template) {
         String name = template.replace("{version}", version);
         String url = "https://github.com/" + REPO + "/releases/download/" + version + "/" + name;
-        String prismName = "Autisnautics-1.21-" + version + "-prism.zip";
-        String prismUrl = "https://github.com/" + REPO + "/releases/download/" + version + "/" + prismName;
-        if (!headOk(url) && headOk(prismUrl)) {
-            if (verbose) {
-                log("asset " + name + " missing, using " + prismName);
+        long size = headReadyLength(url);
+        if (size > 0) {
+            return new Asset(name, url, size);
+        }
+        if (template.equals(DEFAULT_ASSET)) {
+            String prismName = "Autisnautics-1.21-" + version + "-prism.zip";
+            String prismUrl = "https://github.com/" + REPO + "/releases/download/" + version + "/" + prismName;
+            long prismSize = headReadyLength(prismUrl);
+            if (prismSize > 0) {
+                if (verbose) {
+                    log("asset " + name + " missing, using " + prismName);
+                }
+                return new Asset(prismName, prismUrl, prismSize);
             }
-            return new Asset(prismName, prismUrl);
         }
-        return new Asset(name, url);
+        return null;
     }
 
-    static boolean headOk(String url) {
+    /** Returns Content-Length (> 0) if HEAD gets 2xx, else -1. */
+    static long headReadyLength(String url) {
         try {
             HttpResponse<Void> response = HTTP.send(HttpRequest.newBuilder(URI.create(url))
                     .timeout(requestTimeout(Duration.ofSeconds(20)))
                     .header("User-Agent", "autis-updater/2.0")
                     .method("HEAD", HttpRequest.BodyPublishers.noBody())
                     .build(), HttpResponse.BodyHandlers.discarding());
-            return response.statusCode() / 100 == 2;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    static long contentLength(String url) {
-        try {
-            HttpResponse<Void> response = HTTP.send(HttpRequest.newBuilder(URI.create(url))
-                    .timeout(requestTimeout(Duration.ofSeconds(20)))
-                    .header("User-Agent", "autis-updater/2.0")
-                    .method("HEAD", HttpRequest.BodyPublishers.noBody())
-                    .build(), HttpResponse.BodyHandlers.discarding());
+            if (response.statusCode() / 100 != 2) {
+                return -1L;
+            }
             return response.headers().firstValueAsLong("content-length").orElse(-1L);
         } catch (Exception e) {
             if (verbose) {
@@ -1481,10 +1493,12 @@ public class Updater {
     static final class Asset {
         final String name;
         final String url;
+        final long size;
 
-        Asset(String name, String url) {
+        Asset(String name, String url, long size) {
             this.name = name;
             this.url = url;
+            this.size = size;
         }
     }
 

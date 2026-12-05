@@ -50,6 +50,7 @@ JAVAP="C:/Program Files/Zulu/zulu-21/bin/javap"
 TARGETS="$("$JAVAP" -p -classpath "$(cygpath -w "$NAMED")" net.minecraft.client.GameNarrator)"
 for needle in \
   "boolean isActive()" \
+  "void checkStatus(boolean)" \
   "void sayChat(net.minecraft.network.chat.Component)" \
   "void say(net.minecraft.network.chat.Component)" \
   "void sayNow(net.minecraft.network.chat.Component)" \

@@ -45,7 +45,30 @@ final class CurseUpdate {
         if (slash >= 0) {
             tag = tag.substring(0, slash);
         }
-        return tag.isBlank() ? null : tag;
+        if (tag.isBlank()) {
+            return null;
+        }
+        return releaseHasPackZip(http, tag) ? tag : null;
+    }
+
+    /** True only when the release already has a downloadable client or prism zip. */
+    private static boolean releaseHasPackZip(HttpClient http, String tag) {
+        String base = "https://github.com/InvalidArgument3/Autisnautics-1.21/releases/download/" + tag + "/Autisnautics-1.21-" + tag;
+        return headReady(http, base + "-client.zip") || headReady(http, base + "-prism.zip");
+    }
+
+    private static boolean headReady(HttpClient http, String url) {
+        try {
+            HttpResponse<Void> res = http.send(HttpRequest.newBuilder(URI.create(url))
+                    .timeout(TIMEOUT)
+                    .header("User-Agent", "autis-updater/2.0")
+                    .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                    .build(), HttpResponse.BodyHandlers.discarding());
+            return res.statusCode() / 100 == 2
+                    && res.headers().firstValueAsLong("content-length").orElse(-1L) > 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Same numeric compare as {@code Updater.compareVersions}. */

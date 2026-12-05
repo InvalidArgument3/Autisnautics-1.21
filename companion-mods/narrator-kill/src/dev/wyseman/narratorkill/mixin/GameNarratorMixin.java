@@ -38,6 +38,11 @@ public class GameNarratorMixin {
         ci.setReturnValue(false);
     }
 
+    @Inject(method = "checkStatus", at = @At("HEAD"), cancellable = true, remap = false)
+    private void narratorkill$skipCheckStatus(boolean isFirstLoad, CallbackInfo ci) {
+        ci.cancel();
+    }
+
     @Inject(method = "updateNarratorStatus", at = @At("HEAD"), cancellable = true, remap = false)
     private void narratorkill$dropStatus(NarratorStatus status, CallbackInfo ci) {
         ci.cancel();
