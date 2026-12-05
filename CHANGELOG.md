@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.118]
+- **Updated Rift Compass recipe (`autisnauticsrifts` `1.5.8`):**
+  - Changed `autisnautics_rifts:rift_compass` crafting recipe to 1 Compass, 4 Diamonds, and 4 Lapis Lazuli (`DLD / LCL / DLD`).
+
 ## [0.1.117]
 - **10x Let It Walk walker block limits & 256k Simulated structure limit (`walkerswimfix` `1.3.4`):**
   - Added `BuiltLegAssemblerMixin` in `walkerswimfix` (`1.3.4`) and `[assembly]` config options in `config/walkerswimfix-common.toml` raising Let It Walk's walker hull limit from `4096` to `40960` blocks and leg-segment limit from `512` to `5120` blocks.
