@@ -1,4 +1,10 @@
 # Changelog
+## [0.1.123]
+- **Starting gear:** Added a Sophisticated Backpack (`sophisticatedbackpacks:backpack`) to new-player starting items (`kubejs/server_scripts/startingitems.js`).
+- **Introductory quests rework:** Removed the unfinished `Tutorial` group (`Basic Info` and `Starting Gear`) and replaced the CABIN-derived `Welcome` chapter with a 7-node hub-and-branch intro written for Autisnautics 1.21 (covering Starting Gear, Controls & `~` EZ Actions radial menu, Origins & Stacked Dimensions, Tech/Vehicles/Storage, Magic/Combat/Exploration, and Server/Multiplayer tools).
+- **Silenced Create Deep Seas update popup:** Tracked `config/create_submarine-client.toml` (`disableStartupScreens = true`) in git so players no longer get the Deep Seas startup/update screen.
+- **Version config sync (`bcc-common.toml`):** Updated `config/bcc-common.toml` to `0.1.123` and wired `build-release.yml` to stamp `modpackVersion` automatically on every build.
+
 ## [0.1.122]
 - **Default keybinds cleanup & conflict resolution:**
   - Moved Adventurer's Harness radial menu back to its default `X`, and moved Ars Nouveau previous/next spell slot to `,` / `.` (`<` / `>`).

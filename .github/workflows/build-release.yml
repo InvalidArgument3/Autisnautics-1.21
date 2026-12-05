@@ -439,6 +439,7 @@ jobs:
           MINECRAFT_VERSION=${{ needs.info.outputs.mc_version }}
 
           jq --arg version "$VERSION" '.version = $version' pakku.json > pakku.json.tmp && mv pakku.json.tmp pakku.json
+          sed -i -E "s/^([[:space:]]*modpackVersion[[:space:]]*=[[:space:]]*\").*(\")/\1${VERSION}\2/" config/bcc-common.toml
           
           # sed -i -e "s/DEV/${VERSION}/g" config/mod-director/modpack.json
           # sed -i -e "s/DEV/${VERSION}/g" config/fancymenu/customization/gui_main_menu.txt
