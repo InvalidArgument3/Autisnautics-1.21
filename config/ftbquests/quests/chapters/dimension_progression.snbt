@@ -7,16 +7,7 @@
 		id: "stellaris:rocket"
 	}
 	id: "6900000000000000"
-	images: [{
-		height: 32.0d
-		id: "6900000000000F01"
-		image: "kubejs:textures/quests/dimension_stack_bg.png"
-		order: -10
-		rotation: 0.0d
-		width: 18.0d
-		x: 0.0d
-		y: 0.0d
-	}]
+	images: [ ]
 	order_index: 0
 	quest_links: [ ]
 	quests: [
