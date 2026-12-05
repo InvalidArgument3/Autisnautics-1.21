@@ -145,6 +145,9 @@ ItemEvents.modifyTooltips(tooltip => {
         Text.of(".").color(0xc7954b)
     )
     )
+
+    // Soulbound items
+    tooltip.add("adventurers_harness_portals:copper_harness", Text.aqua("Soulbound (kept on death)"))
 });
 
 // unfortunately can't seem add to it as an actual fuel in JEI without making a mixin mod
