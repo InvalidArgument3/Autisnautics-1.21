@@ -20,7 +20,7 @@
 		""
 		"[\"\",{\"text\":\"You also start with this Quest Book (\"},{\"keybind\":\"key.ftbquests.quests\",\"color\":\"yellow\"},{\"text\":\"), 10 Poké Balls, and 16 Coal Blocks to fuel your harness.\"}]"
 	]
-	quest.407236D2B1D2257D.title: "Controls \& Radial Menu"
+	quest.407236D2B1D2257D.title: "Controls \\& Radial Menu"
 	quest.407236D2B1D2257D.quest_subtitle: "Quick actions radial menu and keybind preset"
 	quest.407236D2B1D2257D.quest_desc: [
 		"[\"\",{\"text\":\"Hold \"},{\"keybind\":\"key.ezactions.open\",\"color\":\"yellow\"},{\"text\":\" to open the \"},{\"text\":\"EZ Actions\",\"color\":\"aqua\"},{\"text\":\" radial menu: Backpack, Quests, Accessories, Harness Menu, World Map, Waypoints, Cobblemon Summary, plus a More submenu (Thaumonomicon, Voice Chat, Sound Muffler, Origin Info, Keybinds).\"}]"
@@ -29,7 +29,7 @@
 		""
 		"[\"\",{\"text\":\"Updating from an older install? Press \"},{\"keybind\":\"key.raws_visual_keybinder.open_screen\",\"color\":\"yellow\"},{\"text\":\" (Visual Keybinder) -> Presets -> \"},{\"text\":\"Autisnautics Default\",\"color\":\"aqua\"},{\"text\":\" to load the clean, conflict-free bindings.\"}]"
 	]
-	quest.2C7ADB6C11B918B1.title: "Origins \& Stacked Dimensions"
+	quest.2C7ADB6C11B918B1.title: "Origins \\& Stacked Dimensions"
 	quest.2C7ADB6C11B918B1.quest_subtitle: "Pick your race and descend the rift stack"
 	quest.2C7ADB6C11B918B1.quest_desc: [
 		"[\"\",{\"text\":\"Origins\",\"color\":\"aqua\"},{\"text\":\": Every player picks an origin with its own perks, active abilities (\"},{\"keybind\":\"key.neoorigins.skill_1\",\"color\":\"yellow\"},{\"text\":\" / \"},{\"keybind\":\"key.neoorigins.skill_2\",\"color\":\"yellow\"},{\"text\":\"), and quest chapter. Check \"},{\"text\":\"! Origin Selector\",\"color\":\"aqua\"},{\"text\":\" in the sidebar.\"}]"
@@ -38,7 +38,7 @@
 		""
 		"Open &bDimension Progression&r for the full layer order and Rift Compass details."
 	]
-	quest.1947C6CE179EBAC6.title: "Tech, Vehicles \& Storage"
+	quest.1947C6CE179EBAC6.title: "Tech, Vehicles \\& Storage"
 	quest.1947C6CE179EBAC6.quest_subtitle: "Airships, walkers, submarines, and automation"
 	quest.1947C6CE179EBAC6.quest_desc: [
 		"&bCreate&r anchors the pack, alongside &bCreate Aeronautics&r (airships), &bLet It Walk&r (walkers), &bCreate Deep Seas&r (submarines), Diesel Generators, Crafts \\& Additions, Enchantment Industry, Hypertubes, and Big Cannons."
@@ -47,7 +47,7 @@
 		""
 		"See &bMod Primers&r in the sidebar for a short starter chain on each mod."
 	]
-	quest.00003FCBB33E62C4.title: "Magic, Combat \& Exploration"
+	quest.00003FCBB33E62C4.title: "Magic, Combat \\& Exploration"
 	quest.00003FCBB33E62C4.quest_subtitle: "Spellcraft, Cobblemon, and dangerous biomes"
 	quest.00003FCBB33E62C4.quest_desc: [
 		"[\"\",{\"text\":\"Magic\",\"color\":\"aqua\"},{\"text\":\": Ars Nouveau (\"},{\"keybind\":\"key.ars_nouveau.previous_slot\",\"color\":\"yellow\"},{\"text\":\" / \"},{\"keybind\":\"key.ars_nouveau.next_slot\",\"color\":\"yellow\"},{\"text\":\" slots, \"},{\"keybind\":\"key.ars_nouveau.selection_hud\",\"color\":\"yellow\"},{\"text\":\" HUD), Iron's Spells 'n Spellbooks (\"},{\"keybind\":\"key.irons_spellbooks.spell_wheel\",\"color\":\"yellow\"},{\"text\":\" wheel, \"},{\"keybind\":\"key.irons_spellbooks.spellbook_cast\",\"color\":\"yellow\"},{\"text\":\" cast), Thaumaturge (\"},{\"keybind\":\"key.thaumaturge.toggle_hover\",\"color\":\"yellow\"},{\"text\":\" hover, book on \"},{\"keybind\":\"key.ezactions.open\",\"color\":\"yellow\"},{\"text\":\"), Astral Sorcery, Theurgy, Psi, and Enigmatic Legacy.\"}]"
@@ -56,7 +56,7 @@
 		""
 		"Note: Fungal Infection Spore only spawns in snowy biomes."
 	]
-	quest.58E38BA6D927409F.title: "Server \& Multiplayer"
+	quest.58E38BA6D927409F.title: "Server \\& Multiplayer"
 	quest.58E38BA6D927409F.quest_subtitle: "Claims, voice chat, and in-game bug reports"
 	quest.58E38BA6D927409F.quest_desc: [
 		"&bTeams \\& Claims&r: Use &bFTB Teams&r for shared quest progress and &bOpen Parties \\& Claims&r to protect your builds."
