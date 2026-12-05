@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.125]
+- **Fixed narrator TTS initialization dialog (`narratorkill` `1.0.0`):** Cancelled `GameNarrator.checkStatus(boolean)` in `GameNarratorMixin` so players without system speech synthesis no longer see the `"Failed to initialize text-to-speech library"` dialog on startup or accessibility checks.
+- **Skip incomplete GitHub releases in auto-updater (`autis-updater` v5 & `autis_updater_setup` `1.0.2`):** Verified the target release asset (`client.zip` or `prism.zip` fallback) returns HTTP 2xx with `Content-Length > 0` before prompting or downloading, preventing updates against partially uploaded releases (`skipped-incomplete-release`).
+
 ## [0.1.124]
 - **Welcome quest dynamic keybinds & harness mobility guide:** Updated the `Welcome` chapter to use live Minecraft `{"keybind":...}` JSON components so displayed controls automatically follow each player's bindings, and added a starter mobility guide for the soulbound Copper Adventurer's Harness (equip in Body slot, radial menu for Climbing/Fuel/Backtank, Grapple).
 - **Suppressed Cobblemon first-join notifications:** Added `kubejs/server_scripts/cobblemon_no_starter_toast.js` and tracked `config/toastcontrol-client.toml` blocking `CobblemonToast` so new players don't get the first-join starter/party tutorial popups (starter selection remains available anytime via `Right Arrow` or `~` → Cobblemon).
