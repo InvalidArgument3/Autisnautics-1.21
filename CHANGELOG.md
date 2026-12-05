@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.119]
+- **Enabled Ocean Monuments, Ocean Ruins, and Shipwrecks in Deep Sea (`autisnauticsrifts` `1.5.9`):**
+  - Added `DeepSeaOceanMonumentMixin` and `DeepSeaShipwreckMixin` so vanilla Ocean Monuments and underwater Shipwrecks generate in `oceanworld:deepsea` (`seaLevel > 128`) even near `alexscaves:abyssal_chasm`, leaving Overworld untouched.
+  - Added `alexscaves:abyssal_chasm` to `#minecraft:has_structure/ocean_ruin_cold` so Ocean Ruins also spawn across `oceanworld:deepsea`.
+
 ## [0.1.118]
 - **Updated Rift Compass recipe (`autisnauticsrifts` `1.5.8`):**
   - Changed `autisnautics_rifts:rift_compass` crafting recipe to 1 Compass, 4 Diamonds, and 4 Lapis Lazuli (`DLD / LCL / DLD`).
