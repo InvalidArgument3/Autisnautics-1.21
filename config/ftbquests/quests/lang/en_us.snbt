@@ -5,18 +5,20 @@
 	quest.09356B3BEF298E06.quest_desc: [
 		"You spawn on a floating starter island. Natural hostile mobs cannot spawn within 128 blocks of 0, 0 (Cobblemon still do), so you have a safe place to get settled."
 		""
+		"You start with a soulbound &bCopper Adventurer's Harness&r as your starter mobility rig—equip it to climb walls and grapple across floating islands right away (powered by your starting Coal Blocks or a Create Backtank later). Check &bStarting Gear&r for the controls."
+		""
 		"Nothing in this book is mandatory. Check this node to unlock the intro cards around it, browse &bOrigins&r and &bDimension Progression&r when you are ready, and open &bMod Primers&r whenever you want a quick guide to a mod."
 	]
 	quest.69D55492A8F42A94.title: "Starting Gear"
-	quest.69D55492A8F42A94.quest_subtitle: "Harness, Backpack, and Guide Tome"
+	quest.69D55492A8F42A94.quest_subtitle: "Starter mobility harness, Backpack, and Guide Tome"
 	quest.69D55492A8F42A94.quest_desc: [
-		"&bCopper Adventurer's Harness&r: Soulbound (kept on death). Press &eX&r for its radial menu—open Inventory there to load coal or a Create Backtank, and press &eMouse 5&r to grapple."
+		"&bCopper Adventurer's Harness&r (Starter Mobility): Equip it in your Accessories &eBody&r slot (does not block your chestplate or Backpack). It is &bsoulbound&r (kept on death with its fuel). Press &eX&r for its radial menu to toggle &eClimbing&r or open &eInventory&r to load furnace fuel (like your starting Coal Blocks) or a Create Backtank, and press &eMouse 5&r to &eGrapple&r across islands and cliffs. Upgrade to higher-tier harnesses later for mining and building arms."
 		""
 		"&bBackpack&r: Put it in your Back slot or inventory and press &eB&r (or open it from the &e~&r radial menu) to access it."
 		""
 		"&bAutisnautics Guide&r (Akashic Tome): Holds the pack's mod guidebooks in one item. Right-click to pick a book; punch the air to revert it."
 		""
-		"You also start with this Quest Book (&eK&r), 10 Poké Balls, and 16 Coal Blocks."
+		"You also start with this Quest Book (&eK&r), 10 Poké Balls, and 16 Coal Blocks to fuel your harness."
 	]
 	quest.407236D2B1D2257D.title: "Controls \& Radial Menu"
 	quest.407236D2B1D2257D.quest_subtitle: "Hold ~ for quick actions, F10 for keybind preset"
