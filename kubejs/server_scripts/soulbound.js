@@ -26,31 +26,40 @@ ServerEvents.tags('item', event => {
 })
 
 function isSoulboundStack(stack) {
-    if (!stack || stack.isEmpty()) return false
-    let wrapped = Item.of(stack)
-    return wrapped.id == 'adventurers_harness_portals:copper_harness' || wrapped.hasTag(SOULBOUND_TAG)
+    try {
+        if (!stack || stack.isEmpty()) return false
+        let wrapped = Item.of(stack)
+        return wrapped.id == 'adventurers_harness_portals:copper_harness' || wrapped.hasTag(SOULBOUND_TAG)
+    } catch (e) {
+        console.error('[soulbound] isSoulboundStack error: ' + e)
+        return false
+    }
 }
 
 function restoreSoulboundItems(player) {
-    if (!(player instanceof $ServerPlayer)) return
-    let data = player.getPersistentData()
-    if (!data.contains(SOULBOUND_DATA_KEY, $Tag.TAG_LIST)) return
+    try {
+        if (!(player instanceof $ServerPlayer)) return
+        let data = player.persistentData
+        if (!data.contains(SOULBOUND_DATA_KEY, $Tag.TAG_LIST)) return
 
-    let saved = data.getList(SOULBOUND_DATA_KEY, $Tag.TAG_COMPOUND)
-    data.remove(SOULBOUND_DATA_KEY)
+        let saved = data.getList(SOULBOUND_DATA_KEY, $Tag.TAG_COMPOUND)
+        data.remove(SOULBOUND_DATA_KEY)
 
-    let inv = player.getInventory()
-    let access = player.registryAccess()
-    for (let i = 0; i < saved.size(); i++) {
-        let entry = saved.getCompound(i)
-        let slot = entry.getInt('Slot')
-        let stack = $ItemStack.parseOptional(access, entry.getCompound('Item'))
-        if (stack.isEmpty()) continue
-        if (slot >= 0 && slot < inv.getContainerSize() && inv.getItem(slot).isEmpty()) {
-            inv.setItem(slot, stack)
-        } else if (!inv.add(stack)) {
-            player.drop(stack, false)
+        let inv = player.getInventory()
+        let access = player.level.registryAccess()
+        for (let i = 0; i < saved.size(); i++) {
+            let entry = saved.getCompound(i)
+            let slot = entry.getInt('Slot')
+            let stack = $ItemStack.parseOptional(access, entry.getCompound('Item'))
+            if (stack.isEmpty()) continue
+            if (slot >= 0 && slot < inv.getContainerSize() && inv.getItem(slot).isEmpty()) {
+                inv.setItem(slot, stack)
+            } else if (!inv.add(stack)) {
+                player.drop(stack, false)
+            }
         }
+    } catch (e) {
+        console.error('[soulbound] restoreSoulboundItems error: ' + e)
     }
 }
 
@@ -59,42 +68,50 @@ NativeEvents.onEvent($DropRulesEvent, event => {
 })
 
 NativeEvents.onEvent($EventPriority.HIGH, $LivingDeathEvent, event => {
-    let entity = event.getEntity()
-    if (!(entity instanceof $ServerPlayer)) return
-    if (entity.level().getGameRules().getBoolean($GameRules.RULE_KEEPINVENTORY)) return
+    try {
+        let entity = event.getEntity()
+        if (!(entity instanceof $ServerPlayer)) return
+        if (entity.level.getGameRules().getBoolean($GameRules.RULE_KEEPINVENTORY)) return
 
-    let inv = entity.getInventory()
-    let data = entity.getPersistentData()
-    let saved = data.contains(SOULBOUND_DATA_KEY, $Tag.TAG_LIST)
-        ? data.getList(SOULBOUND_DATA_KEY, $Tag.TAG_COMPOUND)
-        : new $ListTag()
+        let inv = entity.getInventory()
+        let data = entity.persistentData
+        let saved = data.contains(SOULBOUND_DATA_KEY, $Tag.TAG_LIST)
+            ? data.getList(SOULBOUND_DATA_KEY, $Tag.TAG_COMPOUND)
+            : new $ListTag()
 
-    let access = entity.registryAccess()
-    let size = inv.getContainerSize()
-    for (let slot = 0; slot < size; slot++) {
-        let stack = inv.getItem(slot)
-        if (!isSoulboundStack(stack)) continue
-        let entry = new $CompoundTag()
-        entry.putInt('Slot', slot)
-        entry.put('Item', stack.save(access))
-        saved.add(entry)
-        inv.setItem(slot, $ItemStack.EMPTY)
-    }
+        let access = entity.level.registryAccess()
+        let size = inv.getContainerSize()
+        for (let slot = 0; slot < size; slot++) {
+            let stack = inv.getItem(slot)
+            if (!isSoulboundStack(stack)) continue
+            let entry = new $CompoundTag()
+            entry.putInt('Slot', slot)
+            entry.put('Item', stack.save(access))
+            saved.add(entry)
+            inv.setItem(slot, $ItemStack.EMPTY)
+        }
 
-    if (!saved.isEmpty()) {
-        data.put(SOULBOUND_DATA_KEY, saved)
+        if (!saved.isEmpty()) {
+            data.put(SOULBOUND_DATA_KEY, saved)
+        }
+    } catch (e) {
+        console.error('[soulbound] LivingDeathEvent error: ' + e)
     }
 })
 
 NativeEvents.onEvent($PlayerCloneEvent, event => {
-    if (!event.isWasDeath()) return
-    let oldData = event.getOriginal().getPersistentData()
-    if (!oldData.contains(SOULBOUND_DATA_KEY, $Tag.TAG_LIST)) return
-    event.getEntity().getPersistentData().put(
-        SOULBOUND_DATA_KEY,
-        oldData.getList(SOULBOUND_DATA_KEY, $Tag.TAG_COMPOUND).copy()
-    )
-    oldData.remove(SOULBOUND_DATA_KEY)
+    try {
+        if (!event.isWasDeath()) return
+        let oldData = event.getOriginal().persistentData
+        if (!oldData.contains(SOULBOUND_DATA_KEY, $Tag.TAG_LIST)) return
+        event.getEntity().persistentData.put(
+            SOULBOUND_DATA_KEY,
+            oldData.getList(SOULBOUND_DATA_KEY, $Tag.TAG_COMPOUND).copy()
+        )
+        oldData.remove(SOULBOUND_DATA_KEY)
+    } catch (e) {
+        console.error('[soulbound] PlayerCloneEvent error: ' + e)
+    }
 })
 
 PlayerEvents.respawned(event => {
