@@ -127,3 +127,33 @@
 	# Default: 4000
 	# Range: 500 ~ 20000
 	fetchMaxChars = 4000
+
+#In-game GitHub issue reporting (/report <message> and @bot report_issue tool).
+#The GitHub token is NOT stored here. Set LLMCHAT_GITHUB_TOKEN in the server
+#environment (e.g. /etc/llmchat/env) or put it in a root-only file outside the
+#server directory. Use a fine-grained PAT scoped to Issues: Read & Write only.
+[issues]
+	#Enable /report and GitHub issue creation.
+	enabled = true
+	#Target GitHub repository in owner/repo format.
+	repo = "InvalidArgument3/Autisnautics-1.21"
+	#Optional path to a file holding the GitHub token when LLMCHAT_GITHUB_TOKEN
+	#and LLMCHAT_GITHUB_TOKEN_FILE are unset. Holds a PATH, never the token.
+	tokenFile = "/etc/llmchat/github-token"
+	#Labels applied to issues created from in-game reports.
+	labels = ["in-game-report"]
+	#Per-player cooldown between reports (ops exempt). 0 = no limit.
+	# Default: 60
+	# Range: 0 ~ 3600
+	cooldownSeconds = 60
+	#Maximum characters in the generated GitHub issue title.
+	# Default: 100
+	# Range: 20 ~ 256
+	maxTitleChars = 100
+	#Maximum characters in the player's report text.
+	# Default: 1500
+	# Range: 100 ~ 10000
+	maxBodyChars = 1500
+	#Let regular players ask @bot to file a GitHub issue via the report_issue tool.
+	#Players never get file/mod/web op tools -- only report_issue.
+	allowViaChat = true

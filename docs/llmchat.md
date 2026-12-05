@@ -49,14 +49,31 @@ The mod warns in the log if the key file is group/world readable or sits inside 
 server directory (where a backup or export would swallow it), and it only ever logs the
 last four characters. `/llmstatus` prints the source and that masked fingerprint.
 
-## Ops commands (permission level 2)
+## Commands
 
-| Command | What it does |
-|---|---|
-| `/llmstatus` | model, endpoint, key source + `****1234` fingerprint |
-| `/llmreload` | re-read the key and the knowledge file without a restart |
-| `/llmreset` | clear the shared conversation memory |
-| `/llmtest <text>` | run a synthetic chat line through the real handler (console/RCON) |
+| Command | Who | What it does |
+|---|---|---|
+| `/report <message>` | Everyone | Files a GitHub issue to `issues.repo` (quotes optional) with username, dimension, coords, and held item attached; replies with clickable issue URL |
+| `/llmstatus` | Ops (2) | model, endpoint, key source + `****1234` fingerprint, GitHub issues repo & token fingerprint |
+| `/llmreload` | Ops (2) | re-read API key, GitHub token, and knowledge file without a restart |
+| `/llmreset` | Ops (2) | clear the shared conversation memory |
+| `/llmtest <text>` | Ops (2) | run a synthetic chat line through the real handler (console/RCON) |
+
+## GitHub issue reporting (`1.2.0`)
+
+Players can file issues to `InvalidArgument3/Autisnautics-1.21` in two ways:
+- Direct command: `/report "This item is not working"` (or without quotes).
+- Through chat: `@bot can you report that the copper harness isn't climbing?` — when `issues.allowViaChat = true` and a GitHub token is configured, regular players get **only** the `report_issue` tool (never op file/mod/web tools).
+
+Every report automatically attaches the player's username, dimension, coordinates, and held item ID/name, applies `issues.labels` (`["in-game-report"]`), and enforces `issues.cooldownSeconds` (default 60s; ops exempt).
+
+Create a **fine-grained GitHub PAT** scoped strictly to `InvalidArgument3/Autisnautics-1.21` with **Issues: Read and write**, then add it to `/etc/llmchat/env` on CT109:
+
+```bash
+printf 'LLMCHAT_GITHUB_TOKEN=github_pat_...\n' >> /etc/llmchat/env
+chmod 600 /etc/llmchat/env
+systemctl restart minecraft
+```
 
 `/llmtest @bot hello` is the fastest check — it exercises trigger parsing, the HTTP call,
 the reply parser and the broadcast, and works from the server console or RCON.
@@ -73,6 +90,10 @@ the reply parser and the broadcast, and works from the server console or RCON.
 | `behaviour.historySize` | 24 | shared memory, 0 = off |
 | `behaviour.maxTokens` / `maxReplyChars` | 400 / 1200 | keeps answers chat-sized |
 | `limits.cooldownSeconds` | 15 | per player |
+| `issues.enabled` / `issues.repo` | `true` / `InvalidArgument3/Autisnautics-1.21` | target GitHub repo (`owner/repo`) |
+| `issues.allowViaChat` | `true` | lets `@bot` call `report_issue` for all players |
+| `issues.cooldownSeconds` | 60 | per-player report cooldown (ops exempt) |
+| `issues.labels` | `["in-game-report"]` | labels applied to new issues |
 
 ## Where it lives
 
