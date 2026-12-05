@@ -1,4 +1,68 @@
 {
+	chapter.2EE5FBD9BD7C0265.title: "Welcome"
+	quest.09356B3BEF298E06.title: "Welcome to Autisnautics 1.21"
+	quest.09356B3BEF298E06.quest_subtitle: "Floating islands, stacked dimensions, and ~400 mods"
+	quest.09356B3BEF298E06.quest_desc: [
+		"You spawn on a floating starter island. Natural hostile mobs cannot spawn within 128 blocks of 0, 0 (Cobblemon still do), so you have a safe place to get settled."
+		""
+		"Nothing in this book is mandatory. Check this node to unlock the intro cards around it, browse &bOrigins&r and &bDimension Progression&r when you are ready, and open &bMod Primers&r whenever you want a quick guide to a mod."
+	]
+	quest.69D55492A8F42A94.title: "Starting Gear"
+	quest.69D55492A8F42A94.quest_subtitle: "Harness, Backpack, and Guide Tome"
+	quest.69D55492A8F42A94.quest_desc: [
+		"&bCopper Adventurer's Harness&r: Soulbound (kept on death). Press &eX&r for its radial menu—open Inventory there to load coal or a Create Backtank, and press &eMouse 5&r to grapple."
+		""
+		"&bBackpack&r: Put it in your Back slot or inventory and press &eB&r (or open it from the &e~&r radial menu) to access it."
+		""
+		"&bAutisnautics Guide&r (Akashic Tome): Holds the pack's mod guidebooks in one item. Right-click to pick a book; punch the air to revert it."
+		""
+		"You also start with this Quest Book (&eK&r), 10 Poké Balls, and 16 Coal Blocks."
+	]
+	quest.407236D2B1D2257D.title: "Controls \& Radial Menu"
+	quest.407236D2B1D2257D.quest_subtitle: "Hold ~ for quick actions, F10 for keybind preset"
+	quest.407236D2B1D2257D.quest_desc: [
+		"Hold &e~ (grave/tilde)&r to open the &bEZ Actions&r radial menu: Backpack, Quests, Accessories, Harness Menu, World Map, Waypoints, Cobblemon Summary, plus a More submenu (Thaumonomicon, Voice Chat, Sound Muffler, Origin Info, Keybinds)."
+		""
+		"Key defaults: &eK&r Quests, &eB&r Backpack, &eX&r Harness Menu, &eM&r World Map, &eU&r Waypoints, &eN&r Zoom, &eR&r Throw Cobblemon, &eArrow Keys&r Cobblemon party/summary, &eF6/F7&r Origin skills."
+		""
+		"Updating from an older install? Press &eF10&r (Visual Keybinder) -> Presets -> &bAutisnautics Default&r to load the clean, conflict-free bindings."
+	]
+	quest.2C7ADB6C11B918B1.title: "Origins \& Stacked Dimensions"
+	quest.2C7ADB6C11B918B1.quest_subtitle: "Pick your race and descend the rift stack"
+	quest.2C7ADB6C11B918B1.quest_desc: [
+		"&bOrigins&r: Every player picks an origin with its own perks, active abilities (&eF6&r / &eF7&r), and quest chapter. Check &b! Origin Selector&r in the sidebar."
+		""
+		"&bVertical Dimensions&r: Dimensions are stacked vertically and separated by sealed Rifts guarded by Cataclysm bosses—from the Aether and floating Overworld down through the Deep Sea, Undergarden, Nether, Deeper \& Darker, Molten Depths, and The End."
+		""
+		"Open &bDimension Progression&r for the full layer order and Rift Compass details."
+	]
+	quest.1947C6CE179EBAC6.title: "Tech, Vehicles \& Storage"
+	quest.1947C6CE179EBAC6.quest_subtitle: "Airships, walkers, submarines, and automation"
+	quest.1947C6CE179EBAC6.quest_desc: [
+		"&bCreate&r anchors the pack, alongside &bCreate Aeronautics&r (airships), &bLet It Walk&r (walkers), &bCreate Deep Seas&r (submarines), Diesel Generators, Crafts \& Additions, Enchantment Industry, Hypertubes, and Big Cannons."
+		""
+		"For heavy industry and storage: &bApplied Energistics 2&r, &bImmersive Engineering \& Petroleum&r, &bModern Foundry&r, &bNuclearCraft: Neohaul&r, &bCC: Tweaked&r, and &bSophisticated Storage \& Backpacks&r."
+		""
+		"See &bMod Primers&r in the sidebar for a short starter chain on each mod."
+	]
+	quest.00003FCBB33E62C4.title: "Magic, Combat \& Exploration"
+	quest.00003FCBB33E62C4.quest_subtitle: "Spellcraft, Cobblemon, and dangerous biomes"
+	quest.00003FCBB33E62C4.quest_desc: [
+		"&bMagic&r: Ars Nouveau (&e,&r / &e.&r slots, &eV&r HUD), Iron's Spells 'n Spellbooks (&eC&r wheel, &eG&r cast), Thaumaturge (&eH&r hover, book on &e~&r), Astral Sorcery, Theurgy, Psi, and Enigmatic Legacy."
+		""
+		"&bCombat \& World&r: Better Combat melee combos, Cobblemon + Fight or Flight (&eZ&r to battle angered Pokemon), Alex's Caves \& Mobs, Cataclysm bosses, Tide fishing, and YUNG's / Explorify dungeons."
+		""
+		"Note: Fungal Infection Spore only spawns in snowy biomes."
+	]
+	quest.58E38BA6D927409F.title: "Server \& Multiplayer"
+	quest.58E38BA6D927409F.quest_subtitle: "Claims, voice chat, and in-game bug reports"
+	quest.58E38BA6D927409F.quest_desc: [
+		"&bTeams \& Claims&r: Use &bFTB Teams&r for shared quest progress and &bOpen Parties \& Claims&r to protect your builds."
+		""
+		"&bVoice \& QoL&r: Simple Voice Chat (&eCaps Lock&r PTT, &eJ&r menu), Waystones for fast travel, Corpse on death, EMI for recipes, Jade for block/entity info, and Carry On (&eLeft Alt&r + right-click) to pick up chests or mobs."
+		""
+		"&bNeed help or hit a bug?&r Mention &e@bot&r in chat to ask questions, or run &e/report <message>&r to file an issue directly to the Autisnautics 1.21 GitHub tracker."
+	]
 	chapter.052B4DEA706D3A24.title: "{cabin.chapter.052B4DEA706D3A24.title}"
 	chapter.0F40BB44472F412C.title: "FLAOT.jpg"
 	chapter.102E012616516E5D.title: "{cabin.chapter.102E012616516E5D.title}"
@@ -6,7 +70,6 @@
 	chapter.27A8EC11B6702416.title: "! Origin Selector"
 	chapter.2E3CEFA2473F96EE.title: "The Big Cheese"
 	chapter.2EB3EC9861015754.title: "Ghost in the Machine"
-	chapter.2EE5FBD9BD7C0265.title: "{cabin.chapter.2EE5FBD9BD7C0265.title}"
 	chapter.2FDA7DFC0C684E58.title: "{cabin.chapter.2FDA7DFC0C684E58.title}"
 	chapter.38327310ED73E177.title: "The Sevenfold Curse"
 	chapter.3B9012879CADD3FC.title: "blobbiy quest"
@@ -52,29 +115,10 @@
 	quest.6BA9A176EDA001A3.title: "Space Suit"
 	quest.3AD7553F3C8593F9.title: "Oxygen Distributor"
 	quest.25B76A897D97C9F1.title: "Rocket Fuel"
-	chapter.56284ADB6BDA71D8.title: "Basic Info"
-	chapter.714C446FA51AFBB3.title: "Starting Gear"
 	chapter.75CF8B6BAC6A01EF.title: "{cabin.chapter.75CF8B6BAC6A01EF.title}"
 	chapter.7C67100AFA5B43EA.title: "Munitions Plant"
 	chapter_group.0BFB33D75F4EAD91.title: "&bOrigins"
 	chapter_group.331B6409EF6A7840.title: "{cabin.chapter_group.331B6409EF6A7840}"
-	chapter_group.79DBEF62FF5CD2D9.title: "Tutorial"
-	quest.00003FCBB33E62C4.quest_desc: [
-		"{cabin.quest.00003FCBB33E62C4.description1}"
-
-		"{cabin.quest.00003FCBB33E62C4.description2}"
-
-		"{cabin.quest.00003FCBB33E62C4.description3}"
-
-		"{cabin.quest.00003FCBB33E62C4.description4}"
-
-		"{cabin.quest.00003FCBB33E62C4.description5}"
-
-		"{cabin.quest.00003FCBB33E62C4.description6}"
-
-		"{cabin.quest.00003FCBB33E62C4.description7}"
-	]
-	quest.00003FCBB33E62C4.title: "Quality of Life"
 	quest.00565042E29AD1B1.title: "Hook Launchers"
 	quest.005F2C4E203E7E62.quest_subtitle: "{cabin.quest.352F5F851045653A.subtitle}"
 	quest.005F2C4E203E7E62.title: "{cabin.quest.005F2C4E203E7E62.title}"
@@ -171,43 +215,6 @@ quest.08367CEDF13CB65C.quest_desc: [
 	quest.08716DBF9C882623.title: "Apple Cider"
 	quest.087659F192F41C6E.quest_desc: ["{cabin.quest.087659F192F41C6E.description1}"]
 	quest.087659F192F41C6E.title: "Chest"
-	quest.09356B3BEF298E06.quest_desc: [
-		"{cabin.quest.09356B3BEF298E06.description1}"
-
-		"{cabin.quest.09356B3BEF298E06.description2}"
-
-		"{cabin.quest.09356B3BEF298E06.description3}"
-
-		"{cabin.quest.09356B3BEF298E06.description4}"
-	]
-	quest.09356B3BEF298E06.title: "Autisnautics"
-	quest.0937A1CC74795CF4.quest_desc: [
-		"&7Spear hook"
-		"- attaches to any block except blocks with high hardness (metal blocks, obsidian, etc.)"
-		"- breaks glass"
-		"- makes damage to entities on hit"
-		"- long distance"
-		"- medium rope elasticity"
-		"- medium fire resistance"
-		""
-		"&9Web hook"
-		"- sticks to any surface except sandy blocks"
-		"- safe for other players (makes no damage)"
-		"- long distance"
-		"- high rope elasticity"
-		"- low fire resistance"
-		""
-		"&4Pudge hook"
-		"- attaches to tree leaves, poles, iron bars and fences"
-		"- rips out torches, bells and lanterns"
-		"- pulls entities and players"
-		"- dismounts riding entities"
-		"- auto-pulling"
-		"- medium distance"
-		"- high hook strength"
-		"- high fire resistance"
-	]
-	quest.0937A1CC74795CF4.title: "Choose Starting Hook"
 	quest.0940460C24391D32.quest_desc: [
 		"While Cactoids have a reputation for spewing all sorts of things, gunpowder is the most famous. Endosymbiotic glands in every Cactoid's digestive tract can rapidly digest rotten flesh into gunpowder, which is immediately vomited back up."
 		""
@@ -390,8 +397,6 @@ quest.0AD8C8E5491278E1.quest_desc: [
 	]
 	quest.174E3A810535CAAC.quest_subtitle: "Heat under a basin"
 	quest.174E3A810535CAAC.title: "Blaze Burner"
-	quest.17817EA324333BE9.quest_desc: [" Most mod controls have been unbound. There's a handy new binding UI in the settings menu, make sure to use it!"]
-	quest.17817EA324333BE9.quest_subtitle: "I WILL NOT BE BOUND"
 	quest.17AA221C7B7E6734.quest_subtitle: "Standard mod recipe (check EMI)"
 	quest.17AA221C7B7E6734.title: "Lead Casing"
 quest.17AA221C7B7E6734.quest_desc: [
@@ -406,12 +411,6 @@ quest.17AA221C7B7E6734.quest_desc: [
 	quest.1861E583C9DAA0BA.title: "Rose Quartz"
 	quest.18EDB4CD525CE110.quest_subtitle: "{cabin.quest.18EDB4CD525CE110.subtitle}"
 	quest.18EDB4CD525CE110.title: "{cabin.quest.18EDB4CD525CE110.title}"
-	quest.1947C6CE179EBAC6.quest_desc: [
-		"{cabin.quest.1947C6CE179EBAC6.description1}"
-
-		"{cabin.quest.1947C6CE179EBAC6.description2}"
-	]
-	quest.1947C6CE179EBAC6.title: "Exploration"
 	quest.19715EBCBBA1B4AD.quest_desc: [
 		"A precision mechanism is two electron tubes deployed onto a kinetic mechanism, then the wire cutters."
 		"The Brass Machine is brass casing around it, and the infernal and logistic lines both start here."
@@ -675,12 +674,6 @@ quest.2C196D41B3B087C6.quest_desc: [
 	]
 	quest.2C40901DB42DD8F8.quest_subtitle: "Fertilizer for the colour line"
 	quest.2C40901DB42DD8F8.title: "Bone Meal"
-	quest.2C7ADB6C11B918B1.quest_desc: [
-		"{cabin.quest.2C7ADB6C11B918B1.description1}"
-
-		"{cabin.quest.2C7ADB6C11B918B1.description2}"
-	]
-	quest.2C7ADB6C11B918B1.title: "The Magic Mods"
 	quest.2C81D358594C4352.quest_desc: [
 		"Quartz enriched iron anchors the chromatic singularity mix."
 		"The heated mix is a crushing wheel, two of these ingots, an ender pearl, and red, yellow, green, blue, and magenta dye."
@@ -761,14 +754,6 @@ quest.31DA3A80C6E23004.quest_desc: [
 		"A uranium rod is the fuel a fission reactor burns."
 		"Enrichment is the work of turning uranium into rods like this."
 	]
-	quest.31EDFA6D2FF86CB0.quest_desc: [
-		"{cabin.quest.31EDFA6D2FF86CB0.description1}"
-
-		"{cabin.quest.31EDFA6D2FF86CB0.description2}"
-
-		"{cabin.quest.31EDFA6D2FF86CB0.description3}"
-	]
-	quest.31EDFA6D2FF86CB0.title: "Off You Go"
 	quest.3249CD08992F2BCD.quest_desc: [
 		"Charcoal is a cooked log."
 		"It feeds coal coke, and the printed-calculation pause sits beside that cook."
@@ -839,7 +824,6 @@ quest.31DA3A80C6E23004.quest_desc: [
 	]
 	quest.375C9A43FE5620B6.quest_subtitle: "{cabin.quest.375C9A43FE5620B6.subtitle}"
 	quest.375C9A43FE5620B6.title: "Ender Pearls"
-	quest.376F399A85832658.title: "Basic Information"
 	quest.381F8F373605BB97.quest_desc: [
 		"Yellow dye is the second spectrum dye in that same mix, between red and green."
 		"The compound those dyes drain into is the next bright material."
@@ -962,7 +946,6 @@ quest.31DA3A80C6E23004.quest_desc: [
 	quest.3EB5CD9776DF0E63.quest_desc: [
 		"Another scoria reagent for the netherrack row, after the opening jars of stone, granite, and scoria."
 	]
-	quest.3EEF098FB1D343AD.quest_desc: ["{image: width:100 height:100 align:center}"]
 	quest.3EF5F89DBD6959E3.quest_desc: [
 		"Rubber is cooked raw rubber."
 		"Two rubber seal a kinetic mechanism. Belts are dried kelp."
@@ -991,14 +974,6 @@ quest.31DA3A80C6E23004.quest_desc: [
 	]
 	quest.4064D448404CD639.quest_subtitle: "{cabin.quest.4064D448404CD639.subtitle}"
 	quest.4064D448404CD639.title: "Obsidian"
-	quest.407236D2B1D2257D.quest_desc: [
-		"{cabin.quest.407236D2B1D2257D.description1}"
-
-		"{cabin.quest.407236D2B1D2257D.description2}"
-
-		"{cabin.quest.407236D2B1D2257D.description3}"
-	]
-	quest.407236D2B1D2257D.title: "Create and the Tech Mods"
 	quest.40923F4758A50D9C.quest_desc: [
 		"Among the fleshminds, it is said that advanced technology is indistinguishable from magic. Daemonkind knows better: technology is the source of magic."
 		""
@@ -1248,16 +1223,6 @@ quest.4815DA7B77DD7175.quest_desc: [
 	quest.58B534C4AEB4139D.quest_subtitle: "{cabin.quest.58B534C4AEB4139D.subtitle}"
 	quest.58B534C4AEB4139D.title: "Lodestone"
 	quest.58CD5739BCB8A790.title: "Ether Metal"
-	quest.58E38BA6D927409F.quest_desc: [
-		"{cabin.quest.58E38BA6D927409F.description1}"
-
-		"{cabin.quest.58E38BA6D927409F.description2}"
-
-		"{cabin.quest.58E38BA6D927409F.description3}"
-
-		"{cabin.quest.58E38BA6D927409F.description4}"
-	]
-	quest.58E38BA6D927409F.title: "Multiplayer"
 	quest.5943F8F91AA79D59.quest_desc: [
 		"Uranium is the metal the enrichment line is built around."
 		"With radaway and crushed iron, it asks for a logistic mechanism."
@@ -1437,14 +1402,6 @@ quest.6199E449AF2BADBA.quest_desc: [
 	]
 	quest.69311E02A8B3451D.quest_subtitle: "{cabin.quest.69311E02A8B3451D.subtitle}"
 	quest.69311E02A8B3451D.title: "Computation Matrix"
-	quest.69D55492A8F42A94.quest_desc: [
-		"{cabin.quest.69D55492A8F42A94.description1}"
-
-		"{cabin.quest.69D55492A8F42A94.description2}"
-
-		"{cabin.quest.69D55492A8F42A94.description3}"
-	]
-	quest.69D55492A8F42A94.title: "What Is In This Book"
 	quest.69FDD93C8097E0FB.quest_desc: [
 		"The CAD might not run on gunpowder, but it probably counts as a gun, too."
 		"It could be a useful alternative for traversing the islands - if you can figure out how to program it with the right spells."
@@ -1476,8 +1433,6 @@ quest.6199E449AF2BADBA.quest_desc: [
 		"The space suit is the helmet, chest, legs, and boots worn off-world."
 		"It is what you stand in once the rocket leaves."
 	]
-	quest.6BC4C7084350D5D7.quest_subtitle: ">minecraft combat"
-	quest.6BC4C7084350D5D7.title: "Better™® Combat"
 	quest.6BC864CC7CB2C316.quest_desc: [
 		"{cabin.quest.6BC864CC7CB2C316.description1}"
 		""
