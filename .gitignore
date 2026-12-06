@@ -75,6 +75,7 @@ build/
 !/config/create-client.toml
 !/config/create_submarine-client.toml
 !/config/toastcontrol-client.toml
+!/config/voicechat/voicechat-client.properties
 
 # Configs (generaly ones that tend to edit the date on launch)
 config/fml.toml

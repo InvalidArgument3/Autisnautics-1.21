@@ -461,7 +461,7 @@ quark.keybind.sort_player:key.keyboard.unknown
 quark.keybind.transfer_extract:key.keyboard.unknown
 quark.keybind.transfer_insert:key.keyboard.unknown
 quark.keybind.variant_selector:key.keyboard.unknown
-key.regex_search.search:key.keyboard.unknown
+key.regex_search.search:key.keyboard.f:CONTROL
 keybind.reliquary.fortune_coin:key.keyboard.unknown
 key.simplyswords.mainhand_ability:key.keyboard.unknown
 key.simplyswords.offhand_ability:key.keyboard.unknown

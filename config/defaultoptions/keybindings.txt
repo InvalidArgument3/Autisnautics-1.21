@@ -460,7 +460,7 @@ key_quark.keybind.sort_player:key.keyboard.unknown:NONE
 key_quark.keybind.transfer_extract:key.keyboard.unknown:NONE
 key_quark.keybind.transfer_insert:key.keyboard.unknown:NONE
 key_quark.keybind.variant_selector:key.keyboard.unknown:NONE
-key_key.regex_search.search:key.keyboard.unknown:NONE
+key_key.regex_search.search:key.keyboard.f:CONTROL
 key_keybind.reliquary.fortune_coin:key.keyboard.unknown:NONE
 key_key.simplyswords.mainhand_ability:key.keyboard.unknown:NONE
 key_key.simplyswords.offhand_ability:key.keyboard.unknown:NONE

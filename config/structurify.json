@@ -144,26 +144,6 @@
       "is_disabled": true
     },
     {
-      "name": "cobgyms:gym_entrance_aquatic",
-      "is_disabled": true
-    },
-    {
-      "name": "cobgyms:gym_entrance_volcanic",
-      "is_disabled": true
-    },
-    {
-      "name": "cobgyms:gym_entrance_volcanic_redsand",
-      "is_disabled": true
-    },
-    {
-      "name": "cobgyms:gym_entrance_volcanic_sand",
-      "is_disabled": true
-    },
-    {
-      "name": "cobgyms:gym_entrance_woodland",
-      "is_disabled": true
-    },
-    {
       "name": "enigmaticlegacyplus:spellstone_hut",
       "is_disabled": true
     },
@@ -1141,10 +1121,6 @@
     },
     {
       "name": "bosses_of_mass_destruction:void_blossom",
-      "is_disabled": true
-    },
-    {
-      "name": "cobgyms:gym_structure_set",
       "is_disabled": true
     },
     {
