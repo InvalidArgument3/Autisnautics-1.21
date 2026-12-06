@@ -410,26 +410,26 @@
         if (cmd === 'testBlobbianXp') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var mode = str(req.mode)
+            let mode = str(req.mode)
             if (mode === 'direct') {
                 p.giveExperiencePoints(25)
                 return { ok: true, totalExperience: Number(p.totalExperience), experienceLevel: Number(p.experienceLevel) }
             }
             if (mode === 'orb') {
-                var ExperienceOrb = Java.loadClass('net.minecraft.world.entity.ExperienceOrb')
-                var orb = new ExperienceOrb(p.level, p.x, p.y, p.z, 15)
+                let ExperienceOrb = Java.loadClass('net.minecraft.world.entity.ExperienceOrb')
+                let orb = new ExperienceOrb(p.level, p.x, p.y, p.z, 15)
                 p.level.addFreshEntity(orb)
                 return { ok: true }
             }
             if (mode === 'nugget') {
-                var BuiltInRegistries4 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-                var ResourceLocation7 = Java.loadClass('net.minecraft.resources.ResourceLocation')
-                var ItemStack4 = Java.loadClass('net.minecraft.world.item.ItemStack')
-                var InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
-                var NeoForge2 = Java.loadClass('net.neoforged.neoforge.common.NeoForge')
-                var RightClickItem = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickItem')
-                var nugItem = BuiltInRegistries4.ITEM.get(ResourceLocation7.parse('create:experience_nugget'))
-                var nugStack = new ItemStack4(nugItem, 4)
+                let BuiltInRegistries4 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+                let ResourceLocation7 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+                let ItemStack4 = Java.loadClass('net.minecraft.world.item.ItemStack')
+                let InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
+                let NeoForge2 = Java.loadClass('net.neoforged.neoforge.common.NeoForge')
+                let RightClickItem = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickItem')
+                let nugItem = BuiltInRegistries4.ITEM.get(ResourceLocation7.parse('create:experience_nugget'))
+                let nugStack = new ItemStack4(nugItem, 4)
                 p.setItemInHand(InteractionHand.MAIN_HAND, nugStack)
                 NeoForge2.EVENT_BUS.post(new RightClickItem(p, InteractionHand.MAIN_HAND))
                 nugItem.use(p.level, p, InteractionHand.MAIN_HAND)
