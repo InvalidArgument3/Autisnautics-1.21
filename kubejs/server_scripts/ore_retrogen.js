@@ -2,7 +2,7 @@
 // Calls the exact same PlacedFeatures from "Autisnautics Density Ores" via Minecraft's
 // native PlacedFeature.placeWithBiomeCheck + ChunkGenerator pipeline.
 // Persists a 1-byte marker per chunk in chunk NBT so each chunk runs at most once.
-var autisOreRetrogen = null
+let autisOreRetrogen = null
 ;(function () {
     const RETROGEN_KEY = 'autis_retrogen_lead_gold_v1'
     const CHUNKS_PER_TICK = 2

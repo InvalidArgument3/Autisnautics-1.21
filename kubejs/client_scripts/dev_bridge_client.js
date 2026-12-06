@@ -81,40 +81,40 @@
             return { ok: true, muted: muted, masterVolume: vol }
         }
         if (cmd === 'openPonder') {
-            var ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var PonderIndex = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
-            var PonderUI = Java.loadClass('net.createmod.ponder.foundation.ui.PonderUI')
-            var rl = ResourceLocation.parse(str(req.item))
-            var access = PonderIndex.getSceneAccess()
-            var exists = access.doScenesExistForId(rl)
+            let ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let PonderIndex = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
+            let PonderUI = Java.loadClass('net.createmod.ponder.foundation.ui.PonderUI')
+            let rl = ResourceLocation.parse(str(req.item))
+            let access = PonderIndex.getSceneAccess()
+            let exists = access.doScenesExistForId(rl)
             if (!exists) return { ok: false, item: str(req.item), exists: false }
-            var scenes = access['compile(net.minecraft.resources.ResourceLocation)'](rl)
-            var ids = []
-            for (var i = 0; i < scenes.size(); i++) {
+            let scenes = access['compile(net.minecraft.resources.ResourceLocation)'](rl)
+            let ids = []
+            for (let i = 0; i < scenes.size(); i++) {
                 ids.push(String(scenes.get(i).getId()))
             }
-            var ui = PonderUI['of(net.minecraft.resources.ResourceLocation)'](rl)
+            let ui = PonderUI['of(net.minecraft.resources.ResourceLocation)'](rl)
             mc.setScreen(ui)
             return { ok: true, item: str(req.item), sceneCount: scenes.size(), scenes: ids }
         }
         if (cmd === 'ponderAudit') {
-            var ResourceLocation2 = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var PonderIndex2 = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
-            var access2 = PonderIndex2.getSceneAccess()
-            var items = req.items || ['create:basin', 'create:crushing_wheel', 'create:millstone', 'create:mechanical_press', 'create:mechanical_mixer', 'create:cogwheel']
-            var results = []
+            let ResourceLocation2 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let PonderIndex2 = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
+            let access2 = PonderIndex2.getSceneAccess()
+            let items = req.items || ['create:basin', 'create:crushing_wheel', 'create:millstone', 'create:mechanical_press', 'create:mechanical_mixer', 'create:cogwheel']
+            let results = []
             for (var k = 0; k < items.length; k++) {
-                var itemId = String(items[k])
+                let itemId = String(items[k])
                 try {
-                    var rl2 = ResourceLocation2.parse(itemId)
-                    var ex = access2.doScenesExistForId(rl2)
+                    let rl2 = ResourceLocation2.parse(itemId)
+                    let ex = access2.doScenesExistForId(rl2)
                     if (!ex) {
                         results.push({ item: itemId, exists: false })
                         continue
                     }
-                    var sc = access2['compile(net.minecraft.resources.ResourceLocation)'](rl2)
-                    var sIds = []
-                    for (var j = 0; j < sc.size(); j++) sIds.push(String(sc.get(j).getId()))
+                    let sc = access2['compile(net.minecraft.resources.ResourceLocation)'](rl2)
+                    let sIds = []
+                    for (let j = 0; j < sc.size(); j++) sIds.push(String(sc.get(j).getId()))
                     results.push({ item: itemId, exists: true, count: sc.size(), scenes: sIds })
                 } catch (e) {
                     results.push({ item: itemId, error: String(e) })
@@ -123,22 +123,22 @@
             return { ok: true, results: results }
         }
         if (cmd === 'ponderAuditAll') {
-            var PonderIndex3 = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
-            var access3 = PonderIndex3.getSceneAccess()
-            var entries = access3.getRegisteredEntries()
-            var seen = {}
-            var checked = 0
-            var failures = []
-            var it3 = entries.iterator()
+            let PonderIndex3 = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
+            let access3 = PonderIndex3.getSceneAccess()
+            let entries = access3.getRegisteredEntries()
+            let seen = {}
+            let checked = 0
+            let failures = []
+            let it3 = entries.iterator()
             while (it3.hasNext()) {
-                var ent = it3.next()
-                var key = ent.getKey()
-                var kstr = String(key)
+                let ent = it3.next()
+                let key = ent.getKey()
+                let kstr = String(key)
                 if (seen[kstr]) continue
                 seen[kstr] = true
                 checked++
                 try {
-                    var sc3 = access3['compile(net.minecraft.resources.ResourceLocation)'](key)
+                    let sc3 = access3['compile(net.minecraft.resources.ResourceLocation)'](key)
                     if (sc3.isEmpty()) failures.push({ item: kstr, error: 'compiled 0 scenes' })
                 } catch (e3) {
                     failures.push({ item: kstr, error: String(e3) })
@@ -148,10 +148,10 @@
         }
         if (cmd === 'clientEffects') {
             if (!p) return { ok: false, error: 'no client player' }
-            var ceff = []
-            var ceit = p.getActiveEffects().iterator()
+            let ceff = []
+            let ceit = p.getActiveEffects().iterator()
             while (ceit.hasNext()) {
-                var cef = ceit.next()
+                let cef = ceit.next()
                 ceff.push({ id: String(cef.getEffect().getRegisteredName()), amp: Number(cef.getAmplifier()), dur: Number(cef.getDuration()) })
             }
             return {
@@ -170,15 +170,15 @@
             return { ok: true }
         }
         if (cmd === 'activateOriginSlot') {
-            var PacketDistributor = Java.loadClass('net.neoforged.neoforge.network.PacketDistributor')
-            var ActivatePowerPayload = Java.loadClass('com.cyberday1.neoorigins.network.payload.ActivatePowerPayload')
-            var slot = Number(req.slot || 0)
+            let PacketDistributor = Java.loadClass('net.neoforged.neoforge.network.PacketDistributor')
+            let ActivatePowerPayload = Java.loadClass('com.cyberday1.neoorigins.network.payload.ActivatePowerPayload')
+            let slot = Number(req.slot || 0)
             PacketDistributor.sendToServer(new ActivatePowerPayload(slot))
             return { ok: true, slot: slot }
         }
         if (cmd === 'activateOriginKey') {
-            var PacketDistributor2 = Java.loadClass('net.neoforged.neoforge.network.PacketDistributor')
-            var ActivatePowerByKeyPayload = Java.loadClass('com.cyberday1.neoorigins.network.payload.ActivatePowerByKeyPayload')
+            let PacketDistributor2 = Java.loadClass('net.neoforged.neoforge.network.PacketDistributor')
+            let ActivatePowerByKeyPayload = Java.loadClass('com.cyberday1.neoorigins.network.payload.ActivatePowerByKeyPayload')
             var k = str(req.key)
             PacketDistributor2.sendToServer(new ActivatePowerByKeyPayload(k, !!req.held))
             return { ok: true, key: k }

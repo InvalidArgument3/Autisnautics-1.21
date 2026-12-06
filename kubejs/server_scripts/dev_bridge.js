@@ -160,58 +160,58 @@
         if (cmd === 'inspectPlayer') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
-            var OriginAttachments = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
-            var ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var odata = p.getData(OriginAttachments.originData())
-            var origin = odata.getOrigin(ResourceLocation.parse('neoorigins:origin'))
+            let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+            let OriginAttachments = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
+            let ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let odata = p.getData(OriginAttachments.originData())
+            let origin = odata.getOrigin(ResourceLocation.parse('neoorigins:origin'))
             if (origin == null) origin = odata.getOrigin(ResourceLocation.parse('origins:origin'))
-            var maxHpAttr = p.getAttribute(Attributes.MAX_HEALTH)
-            var mods = []
+            let maxHpAttr = p.getAttribute(Attributes.MAX_HEALTH)
+            let mods = []
             if (maxHpAttr != null) {
-                var mit = maxHpAttr.getModifiers().iterator()
+                let mit = maxHpAttr.getModifiers().iterator()
                 while (mit.hasNext()) {
-                    var m = mit.next()
+                    let m = mit.next()
                     mods.push({ id: String(m.id()), amount: Number(m.amount()), op: String(m.operation()) })
                 }
             }
-            var effects = []
-            var eit = p.getActiveEffects().iterator()
+            let effects = []
+            let eit = p.getActiveEffects().iterator()
             while (eit.hasNext()) {
-                var ef = eit.next()
+                let ef = eit.next()
                 effects.push({ id: String(ef.getEffect().getRegisteredName()), amp: Number(ef.getAmplifier()), dur: Number(ef.getDuration()) })
             }
-            var tags = []
-            var tit = p.getTags().iterator()
+            let tags = []
+            let tit = p.getTags().iterator()
             while (tit.hasNext()) tags.push(String(tit.next()))
-            var inv = {}
-            for (var si = 0; si < p.inventory.getContainerSize(); si++) {
-                var st = p.inventory.getItem(si)
+            let inv = {}
+            for (let si = 0; si < p.inventory.getContainerSize(); si++) {
+                let st = p.inventory.getItem(si)
                 if (!st.isEmpty()) {
-                    var sid = String(st.id)
+                    let sid = String(st.id)
                     inv[sid] = (inv[sid] || 0) + Number(st.count)
                 }
             }
-            var scaleAttr = p.getAttribute(Attributes.SCALE)
-            var jumpAttr = p.getAttribute(Attributes.JUMP_STRENGTH)
-            var dmgAttr = p.getAttribute(Attributes.ATTACK_DAMAGE)
-            var spdAttr = p.getAttribute(Attributes.MOVEMENT_SPEED)
-            var reachAttr = p.getAttribute(Attributes.ENTITY_INTERACTION_RANGE)
-            var bReachAttr = p.getAttribute(Attributes.BLOCK_INTERACTION_RANGE)
-            var HarnessServer = Java.loadClass('com.kompot.adventurersharness.ability.HarnessServer')
-            var ClimbingMode = Java.loadClass('com.kompot.adventurersharness.ability.ClimbingMode')
-            var ActiveOriginService = Java.loadClass('com.cyberday1.neoorigins.service.ActiveOriginService')
-            var hSession = HarnessServer.peek(p)
-            var activePowers = []
+            let scaleAttr = p.getAttribute(Attributes.SCALE)
+            let jumpAttr = p.getAttribute(Attributes.JUMP_STRENGTH)
+            let dmgAttr = p.getAttribute(Attributes.ATTACK_DAMAGE)
+            let spdAttr = p.getAttribute(Attributes.MOVEMENT_SPEED)
+            let reachAttr = p.getAttribute(Attributes.ENTITY_INTERACTION_RANGE)
+            let bReachAttr = p.getAttribute(Attributes.BLOCK_INTERACTION_RANGE)
+            let HarnessServer = Java.loadClass('com.kompot.adventurersharness.ability.HarnessServer')
+            let ClimbingMode = Java.loadClass('com.kompot.adventurersharness.ability.ClimbingMode')
+            let ActiveOriginService = Java.loadClass('com.cyberday1.neoorigins.service.ActiveOriginService')
+            let hSession = HarnessServer.peek(p)
+            let activePowers = []
             try {
-                var apList = ActiveOriginService.activePowers(p)
-                for (var api = 0; api < apList.size(); api++) {
+                let apList = ActiveOriginService.activePowers(p)
+                for (let api = 0; api < apList.size(); api++) {
                     activePowers.push(String(apList.get(api).id()))
                 }
             } catch (eAp) {}
-            var pehkuiHeight = null
+            let pehkuiHeight = null
             try {
-                var ScaleTypes = Java.loadClass('virtuoel.pehkui.api.ScaleTypes')
+                let ScaleTypes = Java.loadClass('virtuoel.pehkui.api.ScaleTypes')
                 pehkuiHeight = Number(ScaleTypes.HEIGHT.getScaleData(p).getScale())
             } catch (ePk) {}
             return {
@@ -245,60 +245,60 @@
         if (cmd === 'testDamage') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var dname = String(p.getGameProfile().getName())
-            var before = Number(p.getHealth())
-            var dt = str(req.damageType)
-            var damt = num(req.amount, 2.0)
-            var dRes = server.runCommandSilent('damage ' + dname + ' ' + damt + ' ' + dt)
-            var after = Number(p.getHealth())
+            let dname = String(p.getGameProfile().getName())
+            let before = Number(p.getHealth())
+            let dt = str(req.damageType)
+            let damt = num(req.amount, 2.0)
+            let dRes = server.runCommandSilent('damage ' + dname + ' ' + damt + ' ' + dt)
+            let after = Number(p.getHealth())
             return { ok: true, damageType: dt, hurt: after < before, cmdResult: dRes, healthBefore: before, healthAfter: after }
         }
         if (cmd === 'testEatRottenFlesh') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var Items = Java.loadClass('net.minecraft.world.item.Items')
-            var ItemStack3 = Java.loadClass('net.minecraft.world.item.ItemStack')
-            var MobEffects = Java.loadClass('net.minecraft.world.effect.MobEffects')
-            var MobEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
-            var NeoForge = Java.loadClass('net.neoforged.neoforge.common.NeoForge')
-            var FinishEvent = Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent$Finish')
+            let Items = Java.loadClass('net.minecraft.world.item.Items')
+            let ItemStack3 = Java.loadClass('net.minecraft.world.item.ItemStack')
+            let MobEffects = Java.loadClass('net.minecraft.world.effect.MobEffects')
+            let MobEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
+            let NeoForge = Java.loadClass('net.neoforged.neoforge.common.NeoForge')
+            let FinishEvent = Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent$Finish')
             // Guarantee Hunger is present right as rotten flesh finishes (vanilla chance is 80%)
             p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 600, 0))
-            var rf = new ItemStack3(Items.ROTTEN_FLESH, 1)
-            var beforeRf = rf.copy()
-            var resStack = rf.finishUsingItem(p.level, p)
+            let rf = new ItemStack3(Items.ROTTEN_FLESH, 1)
+            let beforeRf = rf.copy()
+            let resStack = rf.finishUsingItem(p.level, p)
             NeoForge.EVENT_BUS.post(new FinishEvent(p, beforeRf, 0, resStack))
             return { ok: true }
         }
         if (cmd === 'injectOrphanMod') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var Attributes2 = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
-            var AttributeModifier = Java.loadClass('net.minecraft.world.entity.ai.attributes.AttributeModifier')
-            var ResourceLocation6 = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var mhInst = p.getAttribute(Attributes2.MAX_HEALTH)
-            var fakeId = ResourceLocation6.parse('neoorigins:power_autisorigins_miniature_key0_mod_0_generic.max_health_add_value_c0180000')
+            let Attributes2 = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+            let AttributeModifier = Java.loadClass('net.minecraft.world.entity.ai.attributes.AttributeModifier')
+            let ResourceLocation6 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let mhInst = p.getAttribute(Attributes2.MAX_HEALTH)
+            let fakeId = ResourceLocation6.parse('neoorigins:power_autisorigins_miniature_key0_mod_0_generic.max_health_add_value_c0180000')
             mhInst.addOrReplacePermanentModifier(new AttributeModifier(fakeId, -6.0, AttributeModifier.Operation.ADD_VALUE))
             return { ok: true, maxHealthAfterInject: Number(p.getMaxHealth()) }
         }
         if (cmd === 'simulateOriginLogin') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var PowerDataManager = Java.loadClass('com.cyberday1.neoorigins.data.PowerDataManager')
-            var OriginDataManager = Java.loadClass('com.cyberday1.neoorigins.data.OriginDataManager')
-            var OriginAttachments2 = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
-            var ResourceLocation3 = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var odata2 = p.getData(OriginAttachments2.originData())
-            var origId = odata2.getOrigin(ResourceLocation3.parse('neoorigins:origin'))
+            let PowerDataManager = Java.loadClass('com.cyberday1.neoorigins.data.PowerDataManager')
+            let OriginDataManager = Java.loadClass('com.cyberday1.neoorigins.data.OriginDataManager')
+            let OriginAttachments2 = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
+            let ResourceLocation3 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let odata2 = p.getData(OriginAttachments2.originData())
+            let origId = odata2.getOrigin(ResourceLocation3.parse('neoorigins:origin'))
             if (origId == null) origId = odata2.getOrigin(ResourceLocation3.parse('origins:origin'))
             if (origId == null) return { ok: false, error: 'no origin' }
-            var origOpt = OriginDataManager.INSTANCE.getOrigin(origId)
+            let origOpt = OriginDataManager.INSTANCE.getOrigin(origId)
             if (origOpt.isEmpty()) return { ok: false, error: 'origin not found: ' + origId }
-            var plist = origOpt.get().powers()
-            var fired = 0
-            for (var pi = 0; pi < plist.size(); pi++) {
-                var pid = plist.get(pi)
-                var phOpt = PowerDataManager.INSTANCE.getPower(pid)
+            let plist = origOpt.get().powers()
+            let fired = 0
+            for (let pi = 0; pi < plist.size(); pi++) {
+                let pid = plist.get(pi)
+                let phOpt = PowerDataManager.INSTANCE.getPower(pid)
                 if (!phOpt.isEmpty()) {
                     phOpt.get().onLogin(p)
                     fired++
@@ -307,23 +307,23 @@
             return { ok: true, origin: String(origId), powersFired: fired }
         }
         if (cmd === 'checkCharcoal') {
-            var ResourceLocation4 = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var BuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-            var ItemStack = Java.loadClass('net.minecraft.world.item.ItemStack')
-            var HarnessFuel = Java.loadClass('com.kompot.adventurersharness.harness.HarnessFuel')
-            var TagKey = Java.loadClass('net.minecraft.tags.TagKey')
-            var Registries2 = Java.loadClass('net.minecraft.core.registries.Registries')
-            var rm = server.getRecipeManager()
-            var chiselRec = !rm.byKey(ResourceLocation4.parse('chisel:charcoal/raw')).isEmpty()
-            var quarkRec = !rm.byKey(ResourceLocation4.parse('quark:building/crafting/compressed/charcoal_block')).isEmpty()
-            var qItem = BuiltInRegistries.ITEM.get(ResourceLocation4.parse('quark:charcoal_block'))
-            var qStack = new ItemStack(qItem)
-            var isFuel = !!HarnessFuel.isFuel(qStack)
-            var carveTag = TagKey.create(Registries2.ITEM, ResourceLocation4.parse('chisel:carving/charcoal'))
-            var inCarveTag = !!qStack['is(net.minecraft.tags.TagKey)'](carveTag)
-            var brassUnheatedOpt = rm.byKey(ResourceLocation4.parse('kubejs:mixing/modernfoundry_molten_brass'))
-            var brassHeatedPresent = !rm.byKey(ResourceLocation4.parse('modernfoundry:compat/create/alloys/brass')).isEmpty()
-            var brassHeat = null
+            let ResourceLocation4 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let BuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+            let ItemStack = Java.loadClass('net.minecraft.world.item.ItemStack')
+            let HarnessFuel = Java.loadClass('com.kompot.adventurersharness.harness.HarnessFuel')
+            let TagKey = Java.loadClass('net.minecraft.tags.TagKey')
+            let Registries2 = Java.loadClass('net.minecraft.core.registries.Registries')
+            let rm = server.getRecipeManager()
+            let chiselRec = !rm.byKey(ResourceLocation4.parse('chisel:charcoal/raw')).isEmpty()
+            let quarkRec = !rm.byKey(ResourceLocation4.parse('quark:building/crafting/compressed/charcoal_block')).isEmpty()
+            let qItem = BuiltInRegistries.ITEM.get(ResourceLocation4.parse('quark:charcoal_block'))
+            let qStack = new ItemStack(qItem)
+            let isFuel = !!HarnessFuel.isFuel(qStack)
+            let carveTag = TagKey.create(Registries2.ITEM, ResourceLocation4.parse('chisel:carving/charcoal'))
+            let inCarveTag = !!qStack['is(net.minecraft.tags.TagKey)'](carveTag)
+            let brassUnheatedOpt = rm.byKey(ResourceLocation4.parse('kubejs:mixing/modernfoundry_molten_brass'))
+            let brassHeatedPresent = !rm.byKey(ResourceLocation4.parse('modernfoundry:compat/create/alloys/brass')).isEmpty()
+            let brassHeat = null
             if (!brassUnheatedOpt.isEmpty()) {
                 brassHeat = String(brassUnheatedOpt.get().value().getRequiredHeat())
             }
@@ -341,54 +341,54 @@
         if (cmd === 'testHarnessLeafFall') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            var HarnessServer2 = Java.loadClass('com.kompot.adventurersharness.ability.HarnessServer')
-            var ClimbingMode2 = Java.loadClass('com.kompot.adventurersharness.ability.ClimbingMode')
-            var WornHarness = Java.loadClass('com.kompot.adventurersharness.harness.WornHarness')
-            var HarnessData = Java.loadClass('com.kompot.adventurersharness.harness.HarnessData')
-            var BuiltInRegistries2 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-            var ResourceLocation5 = Java.loadClass('net.minecraft.resources.ResourceLocation')
-            var ItemStack2 = Java.loadClass('net.minecraft.world.item.ItemStack')
-            var worn = WornHarness.find(p)
+            let HarnessServer2 = Java.loadClass('com.kompot.adventurersharness.ability.HarnessServer')
+            let ClimbingMode2 = Java.loadClass('com.kompot.adventurersharness.ability.ClimbingMode')
+            let WornHarness = Java.loadClass('com.kompot.adventurersharness.harness.WornHarness')
+            let HarnessData = Java.loadClass('com.kompot.adventurersharness.harness.HarnessData')
+            let BuiltInRegistries2 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+            let ResourceLocation5 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let ItemStack2 = Java.loadClass('net.minecraft.world.item.ItemStack')
+            let worn = WornHarness.find(p)
             if (worn != null && !worn.isEmpty()) {
-                var fArr = HarnessData.fuel(worn)
-                var qcb = BuiltInRegistries2.ITEM.get(ResourceLocation5.parse('quark:charcoal_block'))
+                let fArr = HarnessData.fuel(worn)
+                let qcb = BuiltInRegistries2.ITEM.get(ResourceLocation5.parse('quark:charcoal_block'))
                 fArr[0] = new ItemStack2(qcb, 16)
                 HarnessData.setFuel(worn, fArr)
             }
-            var sess = HarnessServer2.session(p)
+            let sess = HarnessServer2.session(p)
             if (req.enableClimb && !ClimbingMode2.on(sess)) {
                 ClimbingMode2.toggle(p)
             } else if (req.enableClimb === false && ClimbingMode2.on(sess)) {
                 ClimbingMode2.toggle(p)
             }
-            var hBefore = Number(p.getHealth())
-            var dealt = !!p.causeFallDamage(20.0, 0.5, p.damageSources().fall())
-            var hAfter = Number(p.getHealth())
+            let hBefore = Number(p.getHealth())
+            let dealt = !!p.causeFallDamage(20.0, 0.5, p.damageSources().fall())
+            let hAfter = Number(p.getHealth())
             return { ok: true, climbOn: ClimbingMode2.on(sess), dealt: dealt, healthBefore: hBefore, healthAfter: hAfter }
         }
         if (cmd === 'testRetrogen') {
-            var rt = typeof autisOreRetrogen !== 'undefined' ? autisOreRetrogen : null
+            let rt = typeof autisOreRetrogen !== 'undefined' ? autisOreRetrogen : null
             if (!rt) return { ok: false, error: 'autisOreRetrogen not loaded' }
-            var BlockPos2 = Java.loadClass('net.minecraft.core.BlockPos')
-            var BuiltInRegistries3 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
-            var ov = server.overworld()
-            var stBefore = rt.stats()
-            var cx = Math.floor(num(req.cx, 2))
-            var cz = Math.floor(num(req.cz, 2))
-            var forceRes = req.force ? rt.forceChunk(ov, cx, cz) : null
-            var leadCount = 0
-            var goldCount = 0
-            var minY = Math.floor(num(req.minY, 350))
-            var maxY = Math.floor(num(req.maxY, 484))
+            let BlockPos2 = Java.loadClass('net.minecraft.core.BlockPos')
+            let BuiltInRegistries3 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+            let ov = server.overworld()
+            let stBefore = rt.stats()
+            let cx = Math.floor(num(req.cx, 2))
+            let cz = Math.floor(num(req.cz, 2))
+            let forceRes = req.force ? rt.forceChunk(ov, cx, cz) : null
+            let leadCount = 0
+            let goldCount = 0
+            let minY = Math.floor(num(req.minY, 350))
+            let maxY = Math.floor(num(req.maxY, 484))
             if (req.scan) {
-                var bx0 = cx << 4
-                var bz0 = cz << 4
-                var mut = new BlockPos2.MutableBlockPos()
-                for (var y = minY; y <= maxY; y++) {
-                    for (var dx = 0; dx < 16; dx++) {
-                        for (var dz = 0; dz < 16; dz++) {
+                let bx0 = cx << 4
+                let bz0 = cz << 4
+                let mut = new BlockPos2.MutableBlockPos()
+                for (let y = minY; y <= maxY; y++) {
+                    for (let dx = 0; dx < 16; dx++) {
+                        for (let dz = 0; dz < 16; dz++) {
                             mut.set(bx0 + dx, y, bz0 + dz)
-                            var bid = String(BuiltInRegistries3.BLOCK.getKey(ov.getBlockState(mut).getBlock()))
+                            let bid = String(BuiltInRegistries3.BLOCK.getKey(ov.getBlockState(mut).getBlock()))
                             if (bid === 'immersiveengineering:ore_lead' || bid === 'immersiveengineering:deepslate_ore_lead') leadCount++
                             else if (bid === 'minecraft:gold_ore' || bid === 'minecraft:deepslate_gold_ore') goldCount++
                         }
