@@ -1,31 +1,38 @@
 {
     "name": "Catalyzing Glands",
-    "description": "Mutant organs turn rotten flesh into gunpowder when you finish eating it, and you cough the powder back up.",
-    "type": "origins:action_on_item_use",
-    "entity_action": {
-        "type": "origins:and",
-        "actions": [
-            {
-                "type": "origins:give",
-                "stack": {
-                    "item": "minecraft:gunpowder",
-                    "amount": 1
+    "description": "Mutant organs turn rotten flesh into gunpowder when you finish eating it, and your stomach digests it without getting the Hunger debuff.",
+    "type": "origins:multiple",
+    "gunpowder": {
+        "type": "origins:action_on_item_use",
+        "entity_action": {
+            "type": "origins:and",
+            "actions": [
+                {
+                    "type": "origins:give",
+                    "stack": {
+                        "item": "minecraft:gunpowder",
+                        "amount": 1
+                    }
+                },
+                {
+                    "type": "origins:play_sound",
+                    "sound": "minecraft:entity.drowned.hurt_water",
+                    "volume": 1,
+                    "pitch": 1
                 }
-            },
-            {
-                "type": "origins:play_sound",
-                "sound": "minecraft:entity.drowned.hurt_water",
-                "volume": 1,
-                "pitch": 1
+            ]
+        },
+        "item_condition": {
+            "type": "origins:ingredient",
+            "ingredient": {
+                "item": "minecraft:rotten_flesh"
             }
-        ]
+        },
+        "trigger": "finish",
+        "priority": 0
     },
-    "item_condition": {
-        "type": "origins:ingredient",
-        "ingredient": {
-            "item": "minecraft:rotten_flesh"
-        }
-    },
-    "trigger": "finish",
-    "priority": 0
+    "hunger_immunity": {
+        "type": "origins:effect_immunity",
+        "effect": "minecraft:hunger"
+    }
 }

@@ -189,6 +189,7 @@ PlayerEvents.loggedIn(event => {
 // nested tool_content before the next inventory sync and player save.
 const TomeRegistries = Java.loadClass('vazkii.akashictome.Registries')
 const ToolContentComponent = Java.loadClass('vazkii.akashictome.data_components.ToolContentComponent')
+const DataComponentPatch = Java.loadClass('net.minecraft.core.component.DataComponentPatch')
 const IdentityHashMap = Java.loadClass('java.util.IdentityHashMap')
 const ArrayList = Java.loadClass('java.util.ArrayList')
 const JavaList = Java.loadClass('java.util.List')
@@ -215,7 +216,10 @@ function repairTomeStack(stack) {
         }
         kept.add(inner)
     }
-    if (changed) stack.set(contentType, new ToolContentComponent(JavaList.copyOf(kept)))
+    if (changed) {
+        let patch = DataComponentPatch.builder().set(contentType, new ToolContentComponent(JavaList.copyOf(kept))).build()
+        stack.applyComponents(patch)
+    }
 }
 
 function repairPlayerTomes(player) {
