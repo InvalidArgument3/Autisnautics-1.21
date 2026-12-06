@@ -7,7 +7,7 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/give @p youkaishomecoming:americano"
+            "command": "/give @s youkaishomecoming:americano"
         }
     },
     "quests": {
@@ -15,11 +15,11 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p complete 1688D58F977334FB"
+            "command": "/ftbquests change_progress @s complete 1688D58F977334FB"
         },
         "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p reset 1688D58F977334FB"
+            "command": "/ftbquests change_progress @s reset 1688D58F977334FB"
         }
     }
 }

@@ -7,7 +7,7 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/give @p farmersdelight:hamburger"
+            "command": "/give @s farmersdelight:hamburger"
         }
     },
     "quests": {
@@ -15,11 +15,11 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p complete 085150E24AC92F5C"
+            "command": "/ftbquests change_progress @s complete 085150E24AC92F5C"
         },
         "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p reset 085150E24AC92F5C"
+            "command": "/ftbquests change_progress @s reset 085150E24AC92F5C"
         }
     }
 }

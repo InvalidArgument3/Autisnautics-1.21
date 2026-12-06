@@ -1,10 +1,21 @@
 {
     "name": "Thorns",
-    "description": "Cactus thorns prick whoever hits you in melee.",
-    "type": "origins:action_when_hit",
-    "bientity_action": {
-        "type": "origins:damage",
-        "amount": 2,
-        "damage_type": "minecraft:thorns"
+    "description": "Cactus thorns prick whoever hits you in melee, and you are immune to damage from cacti, sweet berry bushes, and thorns.",
+    "type": "origins:multiple",
+    "retaliate": {
+        "type": "origins:action_when_hit",
+        "bientity_action": {
+            "type": "origins:damage",
+            "amount": 2,
+            "damage_type": "minecraft:thorns"
+        }
+    },
+    "immunity": {
+        "type": "neoorigins:invulnerability",
+        "damage_types": [
+            "minecraft:cactus",
+            "minecraft:sweet_berry_bush",
+            "minecraft:thorns"
+        ]
     }
 }

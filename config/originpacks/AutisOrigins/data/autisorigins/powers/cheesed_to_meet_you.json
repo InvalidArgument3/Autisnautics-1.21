@@ -8,9 +8,20 @@
             {
                 "type": "origins:apply_effect",
                 "effect": {
-                    "effect": "alexscaves:sugar_rush",
+                    "effect": "minecraft:speed",
                     "duration": 200,
-                    "amplifier": 2,
+                    "amplifier": 1,
+                    "is_ambient": true,
+                    "show_particles": true,
+                    "show_icon": true
+                }
+            },
+            {
+                "type": "origins:apply_effect",
+                "effect": {
+                    "effect": "minecraft:haste",
+                    "duration": 200,
+                    "amplifier": 1,
                     "is_ambient": true,
                     "show_particles": true,
                     "show_icon": true
@@ -25,7 +36,7 @@
                 "tag": "brewinandchewin:cheese_wedges"
             },
             {
-                "tag": "forge:cheese"
+                "tag": "c:foods/cheese"
             },
             {
                 "item": "brewinandchewin:cheesy_pasta"

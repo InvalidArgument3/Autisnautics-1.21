@@ -7,7 +7,7 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/give @p alexscaves:gelatin_green"
+            "command": "/give @s alexscaves:gelatin_green"
         }
     },
     "quests": {
@@ -15,11 +15,11 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p complete 4EAB29CE8895395E"
+            "command": "/ftbquests change_progress @s complete 4EAB29CE8895395E"
         },
         "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p reset 4EAB29CE8895395E"
+            "command": "/ftbquests change_progress @s reset 4EAB29CE8895395E"
         }
     }
 }

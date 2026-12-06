@@ -1,6 +1,7 @@
 
 const originId = function (event) {
-    return event.player.getNbt().getCompound("neoforge:attachments").getCompound("neoorigins:origin_data").getCompound("origins").getString("origins:origin")
+    let origins = event.player.getNbt().getCompound("neoforge:attachments").getCompound("neoorigins:origin_data").getCompound("origins")
+    return origins.getString("neoorigins:origin") || origins.getString("origins:origin")
 }
 
 // Alchemist potion duping
@@ -125,17 +126,24 @@ ServerEvents.basicCommand('lower_sugar', event => {
 // later, the effect that just landed is replaced with one at half the duration.
 let $WeakFleshAdded = Java.loadClass('net.neoforged.neoforge.event.entity.living.MobEffectEvent$Added')
 let $WeakFleshAttachments = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
-let $WeakFleshLayer = Java.loadClass('net.minecraft.resources.ResourceLocation').parse('origins:origin')
+let $WeakFleshLayer = Java.loadClass('net.minecraft.resources.ResourceLocation').parse('neoorigins:origin')
+let $WeakFleshLegacyLayer = Java.loadClass('net.minecraft.resources.ResourceLocation').parse('origins:origin')
 let $WeakFleshDaemon = Java.loadClass('net.minecraft.resources.ResourceLocation').parse('autisorigins:daemon')
 let $WeakFleshPlayer = Java.loadClass('net.minecraft.server.level.ServerPlayer')
 let $WeakFleshInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
+
+function getPlayerMainOrigin(player) {
+    let data = player.getData($WeakFleshAttachments.originData())
+    let origin = data.getOrigin($WeakFleshLayer)
+    return origin != null ? origin : data.getOrigin($WeakFleshLegacyLayer)
+}
 
 NativeEvents.onEvent($WeakFleshAdded, event => {
     try {
         let entity = event.getEntity()
         if (!(entity instanceof $WeakFleshPlayer)) return
         if (entity.level.isClientSide()) return
-        let origin = entity.getData($WeakFleshAttachments.originData()).getOrigin($WeakFleshLayer)
+        let origin = getPlayerMainOrigin(entity)
         if (origin == null || !origin.equals($WeakFleshDaemon)) return
         let inst = event.getEffectInstance()
         if (inst == null || inst.getDuration() < 0) return
@@ -164,7 +172,7 @@ function ensureHadAllOrigins(player) {
     try {
         if (!(player instanceof $WeakFleshPlayer)) return
         let data = player.getData($WeakFleshAttachments.originData())
-        if (!data.isHadAllOrigins() && data.getOrigin($WeakFleshLayer) != null) {
+        if (!data.isHadAllOrigins() && getPlayerMainOrigin(player) != null) {
             data.setHadAllOrigins(true)
         }
     } catch (err) {

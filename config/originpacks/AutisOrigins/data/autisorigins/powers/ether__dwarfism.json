@@ -1,65 +1,26 @@
 {
     "name": "Dwarfism",
     "description": "Everything feels bigger. You shrink.",
-    "type": "origins:multiple",
-    "key0": {
-        "type": "origins:attribute",
-        "modifiers": [
-            {
-                "attribute": "minecraft:player.entity_interaction_range",
-                "operation": "addition",
-                "value": -0.25,
-                "name": "Attack Range Reduced"
-            },
-            {
-                "attribute": "minecraft:player.block_interaction_range",
-                "operation": "addition",
-                "value": -0.25,
-                "name": "Block Reach Reduced"
-            }
-        ],
-        "update_health": true
-    },
-    "key1": {
-        "type": "origins:action_on_callback",
-        "execute_chosen_when_orb": true,
-        "entity_action_gained": {
-            "type": "origins:and",
-            "actions": [
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:height 0.75 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:width 0.9 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale persist set true @s"
-                }
-            ]
+    "type": "origins:attribute",
+    "modifiers": [
+        {
+            "attribute": "minecraft:player.entity_interaction_range",
+            "operation": "addition",
+            "value": -0.25,
+            "name": "Attack Range Reduced"
         },
-        "entity_action_lost": {
-            "type": "origins:execute_command",
-            "command": "scale reset @s"
+        {
+            "attribute": "minecraft:player.block_interaction_range",
+            "operation": "addition",
+            "value": -0.25,
+            "name": "Block Reach Reduced"
         },
-        "entity_action_respawned": {
-            "type": "origins:and",
-            "actions": [
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:height 0.75 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:width 0.9 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale persist set true @s"
-                }
-            ]
+        {
+            "attribute": "minecraft:generic.scale",
+            "operation": "multiply_total",
+            "value": -0.25,
+            "name": "Dwarfism Scale"
         }
-    }
+    ],
+    "update_health": true
 }

@@ -7,7 +7,7 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/give @p alexscaves:purple_soda_bottle"
+            "command": "/give @s alexscaves:purple_soda_bottle"
         }
     },
     "quests": {
@@ -15,11 +15,11 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p complete 5866040E9BF5CB9F"
+            "command": "/ftbquests change_progress @s complete 5866040E9BF5CB9F"
         },
         "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p reset 5866040E9BF5CB9F"
+            "command": "/ftbquests change_progress @s reset 5866040E9BF5CB9F"
         }
     }
 }

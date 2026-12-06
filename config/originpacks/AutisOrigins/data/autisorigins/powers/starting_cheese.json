@@ -7,7 +7,7 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/give @p brewinandchewin:flaxen_cheese_wedge"
+            "command": "/give @s brewinandchewin:flaxen_cheese_wedge"
         }
     },
     "quests": {
@@ -15,11 +15,11 @@
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p complete 4FE493562DC11639"
+            "command": "/ftbquests change_progress @s complete 4FE493562DC11639"
         },
         "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/ftbquests change_progress @p reset 4FE493562DC11639"
+            "command": "/ftbquests change_progress @s reset 4FE493562DC11639"
         }
     }
 }

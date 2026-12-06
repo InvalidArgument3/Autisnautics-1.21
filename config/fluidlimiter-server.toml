@@ -2,17 +2,17 @@
 	#Hard per-level per-tick callback cap. Deferred events remain in vanilla chunk containers.
 	# Default: 512
 	# Range: 1 ~ 65536
-	waterTicksPerTick = 512
+	waterTicksPerTick = 2048
 	# Default: 128
 	# Range: 1 ~ 65536
-	lavaTicksPerTick = 128
+	lavaTicksPerTick = 256
 	# Default: 128
 	# Range: 1 ~ 65536
-	otherFluidTicksPerTick = 128
+	otherFluidTicksPerTick = 256
 	#Soft budget including collection. Zero disables time limit. At least one of each queued family can run even after expiration.
 	# Default: 2.0
 	# Range: 0.0 ~ 1000.0
-	budgetMs = 2.0
+	budgetMs = 8.0
 	#Maximum due events collected/examined per level tick; bounds deferral overhead.
 	# Default: 2048
 	# Range: 16 ~ 65536

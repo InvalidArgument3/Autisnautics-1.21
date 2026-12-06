@@ -1,11 +1,20 @@
 {
     "name": "Pounce",
-    "description": "Sprint and jump and you launch higher, the way a cat pounces. The jump key is the same as everyone else's: Space, in the pack defaults.",
-    "type": "neoorigins:attribute_modifier",
-    "attribute": "minecraft:generic.jump_strength",
-    "amount": 0.5,
-    "operation": "add_multiplied_base",
-    "condition": {
-        "type": "neoorigins:sprinting"
+    "description": "Feline legs jump higher at all times, and sprinting into a jump launches you much higher like a pouncing cat. The jump key is Space in the pack defaults.",
+    "type": "origins:multiple",
+    "base_jump": {
+        "type": "neoorigins:attribute_modifier",
+        "attribute": "minecraft:generic.jump_strength",
+        "amount": 0.25,
+        "operation": "add_multiplied_base"
+    },
+    "sprint_pounce": {
+        "type": "neoorigins:attribute_modifier",
+        "attribute": "minecraft:generic.jump_strength",
+        "amount": 0.85,
+        "operation": "add_multiplied_base",
+        "condition": {
+            "type": "neoorigins:sprinting"
+        }
     }
 }

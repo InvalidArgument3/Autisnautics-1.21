@@ -1,4 +1,13 @@
 # Changelog
+## [0.1.127]
+- **AutisOrigins pass, FluidLimiter tuning, and Voxy thread auto-sizing:**
+  - **Rat (`bite-sized`, `cheesed_to_meet_you`):** Replaced broken Pehkui commands with `minecraft:generic.scale` (`-0.45`, ~1 block tall), replaced `alexscaves:sugar_rush` with Speed II + Haste II, and updated `forge:cheese` to `c:foods/cheese`.
+  - **Cactoid (`thorns`):** Added `neoorigins:invulnerability` for `minecraft:cactus`, `minecraft:sweet_berry_bush`, and `minecraft:thorns`.
+  - **Khajiit (`sprint_jump`, `moon_sugar`, `eye_of_night`):** Added `+0.25` base jump + `+0.85` sprint pounce, replaced `alexscaves:sugar_rush` (shader) with Speed III + Haste II, and switched `eye_of_night` to toggleable `neoorigins:persistent_effect` night vision.
+  - **General Origins fixes:** Switched `miniature`, `ether__dwarfism`, and `ether__gigantism` from Pehkui to `minecraft:generic.scale`; changed `@p` to `@s` in all 13 `starting_*.json` powers; fixed `_autisoriginsKube.js` to read `neoorigins:origin` (with `origins:origin` fallback).
+  - **FluidLimiter (`config/fluidlimiter-server.toml`):** Increased `budgetMs` (`2.0` -> `8.0`), `waterTicksPerTick` (`512` -> `2048`), and `lavaTicksPerTick`/`otherFluidTicksPerTick` (`128` -> `256`) so high-backlog worlds don't stall water flow.
+  - **Voxy (`config/voxy-config.json`):** Removed hardcoded `service_threads: 5` so Voxy auto-sizes threads per CPU core count and remains configurable in-game.
+
 ## [0.1.126]
 - **Fixed Corpse & death crash in soulbound harness script (`kubejs/server_scripts/soulbound.js`):** Replaced `entity.level()` with the KubeJS `entity.level` property (fixing `TypeError: Cannot call property level... It is not a function` that aborted `LivingDeathEvent` before Corpse could spawn), switched to `persistentData` / `level.registryAccess()`, and added `try/catch` guards on all handlers.
 
@@ -31,7 +40,6 @@
 - **Auto-updater Cancel on failure (`autis-updater` v4):** Added a **Cancel** button alongside **Launch anyway** when an update or GitHub check fails (pre-launch and agent modes), allowing players to abort launching Minecraft instead of starting with a mismatched pack.
 - **Primer quest advancements:** Converted 132 primer quests across 19 chapters to track real mod advancements, and defaulted the `announceAdvancements` gamerule to `false` on world load.
 - **Release pipeline reliability:** Prevented pushes to `main` from cancelling in-flight GitHub release uploads and switched release publishing to draft-then-publish so `/releases/latest` never exposes partial assets.
-
 ## [0.1.120]
 - **Copper Harness fuel/Backtank menu access (`adventurersharnessportals` `1.3.1`):**
   - Enabled opening the Copper Harness inventory (and exposed `Inventory` in its radial menu), while disabling all non-Fuel/non-Tank slots (`TOOL`, `BLOCKS`, `UTILITY`) so players can retrieve fuel and Backtanks without getting full harness storage.

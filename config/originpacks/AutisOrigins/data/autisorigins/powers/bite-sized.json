@@ -1,71 +1,32 @@
 {
     "name": "Bite-Sized",
-    "description": "You are much smaller than a typical Autist, with half the health and a shorter reach.",
-    "type": "origins:multiple",
-    "key0": {
-        "type": "origins:attribute",
-        "modifiers": [
-            {
-                "attribute": "minecraft:generic.max_health",
-                "operation": "addition",
-                "value": -10,
-                "name": "Max Health Reduced"
-            },
-            {
-                "attribute": "minecraft:player.entity_interaction_range",
-                "operation": "addition",
-                "value": -1,
-                "name": "Attack Range Reduced"
-            },
-            {
-                "attribute": "minecraft:player.block_interaction_range",
-                "operation": "addition",
-                "value": -1,
-                "name": "Block Reach Reduced"
-            }
-        ],
-        "update_health": true
-    },
-    "key1": {
-        "type": "origins:action_on_callback",
-        "entity_action_chosen": {
-            "type": "origins:and",
-            "actions": [
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:height 0.25 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:width 0.25 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale persist set true @s"
-                }
-            ]
+    "description": "You are shrunk to one block tall, with half the health and a shorter reach.",
+    "type": "origins:attribute",
+    "modifiers": [
+        {
+            "attribute": "minecraft:generic.max_health",
+            "operation": "addition",
+            "value": -10,
+            "name": "Max Health Reduced"
         },
-        "execute_chosen_when_orb": true,
-        "entity_action_lost": {
-            "type": "origins:execute_command",
-            "command": "scale reset @s"
+        {
+            "attribute": "minecraft:player.entity_interaction_range",
+            "operation": "addition",
+            "value": -1,
+            "name": "Attack Range Reduced"
         },
-        "entity_action_respawned": {
-            "type": "origins:and",
-            "actions": [
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:height 0.25 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale set pehkui:width 0.25 @s"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "scale persist set true @s"
-                }
-            ]
+        {
+            "attribute": "minecraft:player.block_interaction_range",
+            "operation": "addition",
+            "value": -1,
+            "name": "Block Reach Reduced"
+        },
+        {
+            "attribute": "minecraft:generic.scale",
+            "operation": "multiply_total",
+            "value": -0.45,
+            "name": "Bite-Sized Scale"
         }
-    }
+    ],
+    "update_health": true
 }
