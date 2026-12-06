@@ -380,6 +380,8 @@
             let forceRes = req.force ? rt.forceChunk(ov, cx, cz) : null
             let leadCount = 0
             let goldCount = 0
+            let tinCount = 0
+            let silverCount = 0
             let minY = Math.floor(num(req.minY, 350))
             let maxY = Math.floor(num(req.maxY, 484))
             if (req.scan) {
@@ -393,6 +395,8 @@
                             let bid = String(BuiltInRegistries3.BLOCK.getKey(ov.getBlockState(mut).getBlock()))
                             if (bid === 'immersiveengineering:ore_lead' || bid === 'immersiveengineering:deepslate_ore_lead') leadCount++
                             else if (bid === 'minecraft:gold_ore' || bid === 'minecraft:deepslate_gold_ore') goldCount++
+                            else if (bid === 'nuclearcraftneohaul:tin_ore' || bid === 'nuclearcraftneohaul:tin_deepslate_ore') tinCount++
+                            else if (bid === 'immersiveengineering:ore_silver' || bid === 'immersiveengineering:deepslate_ore_silver') silverCount++
                         }
                     }
                 }
@@ -404,7 +408,45 @@
                 forceRes: forceRes,
                 isDone: rt.isDone(cx, cz),
                 leadCount: leadCount,
-                goldCount: goldCount
+                goldCount: goldCount,
+                tinCount: tinCount,
+                silverCount: silverCount
+            }
+        }
+        if (cmd === 'checkOreProgression') {
+            let Registries2 = Java.loadClass('net.minecraft.core.registries.Registries')
+            let BuiltInRegistries5 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+            let ResourceLocation8 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let ra = server.registryAccess()
+            let cfReg = ra.registryOrThrow(Registries2.CONFIGURED_FEATURE)
+            let bReg = ra.registryOrThrow(Registries2.BIOME)
+            let cfType = function (id) {
+                let cf = cfReg.get(ResourceLocation8.parse(id))
+                return cf ? String(BuiltInRegistries5.FEATURE.getKey(cf.feature())) : null
+            }
+            let biomeHasFeature = function (biomeId, featureId) {
+                let b = bReg.get(ResourceLocation8.parse(biomeId))
+                if (!b) return false
+                let fSets = b.getGenerationSettings().features()
+                for (let i = 0; i < fSets.size(); i++) {
+                    let hs = fSets.get(i)
+                    for (let j = 0; j < hs.size(); j++) {
+                        let keyOpt = hs.get(j).unwrapKey()
+                        if (keyOpt.isPresent() && String(keyOpt.get().location()) === featureId) return true
+                    }
+                }
+                return false
+            }
+            return {
+                ok: true,
+                ncUraniumType: cfType('nuclearcraftneohaul:uranium_large'),
+                ncBoronType: cfType('nuclearcraftneohaul:boron_large'),
+                ncLeadType: cfType('nuclearcraftneohaul:lead_large'),
+                owHasLead: biomeHasFeature('minecraft:plains', 'autisnautics:ore/lead_galena_3'),
+                owHasTin: biomeHasFeature('minecraft:plains', 'autisnautics:ore/tin_cassiterite_3'),
+                owHasUranium: biomeHasFeature('minecraft:plains', 'autisnautics:ore/uranium_3'),
+                icBasaltHasUranium: biomeHasFeature('minecraft:basalt_deltas', 'nuclearcraftneohaul:uranium_placed_large'),
+                icForlornHasUranium: biomeHasFeature('alexscaves:forlorn_hollows', 'nuclearcraftneohaul:uranium_placed_large')
             }
         }
         if (cmd === 'testBlobbianXp') {

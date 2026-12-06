@@ -4,11 +4,15 @@
 // Persists a 1-byte marker per chunk in chunk NBT so each chunk runs at most once.
 let autisOreRetrogen = null
 ;(function () {
-    const RETROGEN_KEY = 'autis_retrogen_lead_gold_v1'
+    const RETROGEN_KEY = 'autis_retrogen_basic_metals_v2'
     const CHUNKS_PER_TICK = 2
     const FEATURE_IDS = [
         'autisnautics:ore/lead_galena_3',
         'autisnautics:ore/lead_galena_4',
+        'autisnautics:ore/silver_3',
+        'autisnautics:ore/silver_4',
+        'autisnautics:ore/tin_cassiterite_3',
+        'autisnautics:ore/tin_cassiterite_4',
         'autisnautics:ore/gold_3',
         'autisnautics:ore/gold_4',
         'autisnautics:ore/gold_5'

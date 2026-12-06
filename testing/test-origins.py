@@ -308,17 +308,28 @@ def main():
         rt0["ok"] and rt0["statsAfter"]["errors"] == 0 and rt0["statsAfter"]["doneCount"] > 0,
         str(rt0["statsAfter"]),
     )
-    # Build a clean stone column in chunk (2,2) across B4 (350..484), force retrogen, scan for lead/gold
-    srv_cmd("fill 32 350 32 47 417 47 minecraft:stone")
-    srv_cmd("fill 32 418 32 47 484 47 minecraft:stone")
-    rt1 = call("server", {"cmd": "testRetrogen", "cx": 2, "cz": 2, "force": True, "scan": True, "minY": 350, "maxY": 484})
+    # Build a clean stone column in chunk (2,2) across B3 (205..349, guaranteed >=3 veins: lead_3, tin_3, gold_3), force retrogen, scan
+    srv_cmd("fill 32 205 32 47 277 47 minecraft:stone")
+    srv_cmd("fill 32 278 32 47 349 47 minecraft:stone")
+    rt1 = call("server", {"cmd": "testRetrogen", "cx": 2, "cz": 2, "force": True, "scan": True, "minY": 205, "maxY": 349})
     # Clean up test stone column
-    srv_cmd("fill 32 350 32 47 417 47 minecraft:air")
-    srv_cmd("fill 32 418 32 47 484 47 minecraft:air")
+    srv_cmd("fill 32 205 32 47 277 47 minecraft:air")
+    srv_cmd("fill 32 278 32 47 349 47 minecraft:air")
     check(
-        "ore retrogen places Lead/Gold veins into existing stone chunk via native PlacedFeatures",
-        rt1["ok"] and rt1["isDone"] and (rt1["leadCount"] + rt1["goldCount"]) > 0 and rt1["statsAfter"]["errors"] == 0,
-        f"lead={rt1.get('leadCount')} gold={rt1.get('goldCount')} forceRes={rt1.get('forceRes')} stats={rt1.get('statsAfter')}",
+        "ore retrogen places Lead/Tin/Silver/Gold veins into existing stone chunk via native PlacedFeatures",
+        rt1["ok"] and rt1["isDone"] and (rt1["leadCount"] + rt1["goldCount"] + rt1.get("tinCount", 0) + rt1.get("silverCount", 0)) > 0 and rt1["statsAfter"]["errors"] == 0,
+        f"lead={rt1.get('leadCount')} tin={rt1.get('tinCount')} silver={rt1.get('silverCount')} gold={rt1.get('goldCount')} forceRes={rt1.get('forceRes')} stats={rt1.get('statsAfter')}",
+    )
+    op = call("server", {"cmd": "checkOreProgression"})
+    check(
+        "Overworld enables Lead & Tin while keeping Uranium gated to Infernal Cross",
+        op["ok"] and op["owHasLead"] and op["owHasTin"] and (not op["owHasUranium"]),
+        str(op),
+    )
+    check(
+        "Infernal Cross NC ores restored from no_op to minecraft:ore across all biomes",
+        op["ok"] and op["ncUraniumType"] == "minecraft:ore" and op["ncBoronType"] == "minecraft:ore" and op["icBasaltHasUranium"] and op["icForlornHasUranium"],
+        str(op),
     )
 
     # Restore creative & clean origin
