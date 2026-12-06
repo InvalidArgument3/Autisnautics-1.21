@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.128]
+- **Steam Chat <-> Minecraft bridge (server-side, CT109):**
+  - Added server-side NeoForge 1.21.1 companion mod (`companion-mods/steam-chat-bridge`, dormant unless `STEAMBRIDGE_TOKEN` is set; clients install nothing) forwarding chat, join/leave, death, and status events over loopback HTTP, plus `/steambridge status`.
+  - Added CT109 Node.js Steam Chat daemon (`tools/server/steam-chat-bridge`, `steam-user` v5 `SteamChatRoomClient` + `steam-session` refresh tokens, burst coalescing, `!players` command), systemd units, and setup docs (`docs/steam-chat-bridge.md`).
+
 ## [0.1.127]
 - **AutisOrigins pass, FluidLimiter tuning, and Voxy thread auto-sizing:**
   - **Rat (`bite-sized`, `cheesed_to_meet_you`):** Replaced broken Pehkui commands with `minecraft:generic.scale` (`-0.45`, ~1 block tall), replaced `alexscaves:sugar_rush` with Speed II + Haste II, and updated `forge:cheese` to `c:foods/cheese`.
