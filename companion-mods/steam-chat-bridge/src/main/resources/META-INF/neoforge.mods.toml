@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "steamchatbridge"
+version = "${mod_version}"
+displayName = "Steam Chat Bridge"
+authors = "invalidargument3"
+description = '''
+Server-side NeoForge 1.21.1 bridge forwarding Minecraft chat and events over loopback HTTP
+to a local Steam chat daemon. Dormant when STEAMBRIDGE_TOKEN is unset; clients install nothing.
+'''
+
+[[dependencies.steamchatbridge]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.steamchatbridge]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"

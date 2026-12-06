@@ -1,0 +1,21 @@
+[Unit]
+Description=Autisnautics Steam Chat <-> Minecraft bridge daemon
+After=network-online.target minecraft.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=minecraft
+Group=minecraft
+WorkingDirectory=/opt/steam-chat-bridge
+EnvironmentFile=/etc/steam-chat-bridge/env
+StateDirectory=steam-chat-bridge
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /opt/steam-chat-bridge/bridge.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
