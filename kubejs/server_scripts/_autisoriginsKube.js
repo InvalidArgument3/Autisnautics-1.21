@@ -250,3 +250,92 @@ PlayerEvents.tick(event => {
         resetLegacyPehkuiScale(event.player)
     }
 })
+
+// #49: Blobbian ("Brainless") should only gain XP from crunchy snacks or tasty XP drinks
+// (nuggets, cakes, gems, bottles o' enchanting). apothic_attributes:experience_gained -100%
+// only zeroes block-break and mob-kill drops, leaving furnaces, quests, loose orbs, etc. open.
+let $BlobbianOrigin = Java.loadClass('net.minecraft.resources.ResourceLocation').parse('autisorigins:blobbian')
+let $PickupXpEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerXpEvent$PickupXp')
+let $XpChangeEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerXpEvent$XpChange')
+let $LevelChangeEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerXpEvent$LevelChange')
+let $BlobbianXpItems = {
+    'create:experience_nugget': true,
+    'create_enchantment_industry:super_experience_nugget': true,
+    'create_enchantment_industry:experience_cake': true,
+    'create_enchantment_industry:experience_cake_slice': true,
+    'minecraft:experience_bottle': true,
+    'ars_nouveau:experience_gem': true,
+    'ars_nouveau:greater_experience_gem': true
+}
+let $BlobbianXpAllowUntil = {}
+
+function isBlobbianPlayer(player) {
+    if (!(player instanceof $WeakFleshPlayer)) return false
+    let origin = getPlayerMainOrigin(player)
+    return origin != null && origin.equals($BlobbianOrigin)
+}
+
+function grantBlobbianXpWindow(player, ticks) {
+    $BlobbianXpAllowUntil[String(player.stringUUID)] = player.tickCount + ticks
+}
+
+function hasBlobbianXpWindow(player) {
+    let until = $BlobbianXpAllowUntil[String(player.stringUUID)]
+    let now = player.tickCount
+    return until != null && now <= until && (until - now) <= 120
+}
+
+ItemEvents.rightClicked(event => {
+    try {
+        if (!isBlobbianPlayer(event.player)) return
+        if ($BlobbianXpItems[String(event.item.id)]) {
+            grantBlobbianXpWindow(event.player, 80)
+        }
+    } catch (err) {
+        console.log('[blobbian xp] rightClick err: ' + err)
+    }
+})
+
+BlockEvents.rightClicked(event => {
+    try {
+        if (!isBlobbianPlayer(event.player)) return
+        if (String(event.block.id) === 'create_enchantment_industry:experience_cake') {
+            grantBlobbianXpWindow(event.player, 40)
+        }
+    } catch (err) {
+        console.log('[blobbian xp] blockClick err: ' + err)
+    }
+})
+
+NativeEvents.onEvent($PickupXpEvent, event => {
+    try {
+        let p = event.getEntity()
+        if (isBlobbianPlayer(p) && !hasBlobbianXpWindow(p)) {
+            event.setCanceled(true)
+        }
+    } catch (err) {
+        console.log('[blobbian xp] pickup err: ' + err)
+    }
+})
+
+NativeEvents.onEvent($XpChangeEvent, event => {
+    try {
+        let p = event.getEntity()
+        if (event.getAmount() > 0 && isBlobbianPlayer(p) && !hasBlobbianXpWindow(p)) {
+            event.setCanceled(true)
+        }
+    } catch (err) {
+        console.log('[blobbian xp] xpChange err: ' + err)
+    }
+})
+
+NativeEvents.onEvent($LevelChangeEvent, event => {
+    try {
+        let p = event.getEntity()
+        if (event.getLevels() > 0 && isBlobbianPlayer(p) && !hasBlobbianXpWindow(p)) {
+            event.setCanceled(true)
+        }
+    } catch (err) {
+        console.log('[blobbian xp] levelChange err: ' + err)
+    }
+})

@@ -237,6 +237,32 @@ def main():
     st = set_origin(player, "daemon")
     check("daemon maxHealth == 16", st["maxHealth"] == 16, f"maxHealth={st['maxHealth']}")
 
+    # 9b. Blobbian (#49): blocks direct XP & loose orbs, allows crunchy XP snacks (experience_nugget)
+    set_origin(player, "blobbian")
+    srv_cmd(f"xp set {player} 0 points")
+    srv_cmd(f"xp set {player} 0 levels")
+    srv_cmd("kill @e[type=minecraft:experience_orb]")
+    time.sleep(0.3)
+    xp_base = call("server", {"cmd": "inspectPlayer"})["totalExperience"]
+    res_dir = call("server", {"cmd": "testBlobbianXp", "mode": "direct"})
+    check("blobbian blocks direct XP gain (#49)", res_dir["totalExperience"] == xp_base, f"base={xp_base} after={res_dir}")
+    call("server", {"cmd": "testBlobbianXp", "mode": "orb"})
+    time.sleep(0.7)
+    st_orb = call("server", {"cmd": "inspectPlayer"})
+    check("blobbian ignores loose XP orbs (#49)", st_orb["totalExperience"] == xp_base, f"base={xp_base} after={st_orb['totalExperience']}")
+    srv_cmd("kill @e[type=minecraft:experience_orb]")
+    call("server", {"cmd": "testBlobbianXp", "mode": "nugget"})
+    time.sleep(0.8)
+    st_nug = call("server", {"cmd": "inspectPlayer"})
+    check("blobbian gains XP from create:experience_nugget (#49)", st_nug["totalExperience"] > xp_base, f"base={xp_base} xp={st_nug['totalExperience']} lvl={st_nug['experienceLevel']}")
+    # Non-Blobbian still gains direct XP normally
+    set_origin(player, "autist")
+    srv_cmd(f"xp set {player} 0 points")
+    srv_cmd(f"xp set {player} 0 levels")
+    xp_aut_base = call("server", {"cmd": "inspectPlayer"})["totalExperience"]
+    res_aut = call("server", {"cmd": "testBlobbianXp", "mode": "direct"})
+    check("non-blobbian still gains direct XP normally (#49)", res_aut["totalExperience"] >= xp_aut_base + 25, f"base={xp_aut_base} after={res_aut}")
+
     # 10. Pack regression: #35 Charcoal block recipe & fuel & chisel tag
     ch = call("server", {"cmd": "checkCharcoal"})
     check("chisel:charcoal/raw recipe removed (#35)", not ch["chiselRawRecipePresent"], str(ch))

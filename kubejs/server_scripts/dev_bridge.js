@@ -229,6 +229,8 @@
                 maxHealthModifiers: mods,
                 scale: scaleAttr != null ? Number(scaleAttr.getValue()) : null,
                 pehkuiHeight: pehkuiHeight,
+                totalExperience: Number(p.totalExperience),
+                experienceLevel: Number(p.experienceLevel),
                 jumpStrength: jumpAttr != null ? Number(jumpAttr.getValue()) : null,
                 attackDamage: dmgAttr != null ? Number(dmgAttr.getValue()) : null,
                 moveSpeed: spdAttr != null ? Number(spdAttr.getValue()) : null,
@@ -404,6 +406,36 @@
                 leadCount: leadCount,
                 goldCount: goldCount
             }
+        }
+        if (cmd === 'testBlobbianXp') {
+            p = getTargetPlayer(server, str(req.player))
+            if (!p) return { ok: false, error: 'no player online' }
+            var mode = str(req.mode)
+            if (mode === 'direct') {
+                p.giveExperiencePoints(25)
+                return { ok: true, totalExperience: Number(p.totalExperience), experienceLevel: Number(p.experienceLevel) }
+            }
+            if (mode === 'orb') {
+                var ExperienceOrb = Java.loadClass('net.minecraft.world.entity.ExperienceOrb')
+                var orb = new ExperienceOrb(p.level, p.x, p.y, p.z, 15)
+                p.level.addFreshEntity(orb)
+                return { ok: true }
+            }
+            if (mode === 'nugget') {
+                var BuiltInRegistries4 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+                var ResourceLocation7 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+                var ItemStack4 = Java.loadClass('net.minecraft.world.item.ItemStack')
+                var InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
+                var NeoForge2 = Java.loadClass('net.neoforged.neoforge.common.NeoForge')
+                var RightClickItem = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickItem')
+                var nugItem = BuiltInRegistries4.ITEM.get(ResourceLocation7.parse('create:experience_nugget'))
+                var nugStack = new ItemStack4(nugItem, 4)
+                p.setItemInHand(InteractionHand.MAIN_HAND, nugStack)
+                NeoForge2.EVENT_BUS.post(new RightClickItem(p, InteractionHand.MAIN_HAND))
+                nugItem.use(p.level, p, InteractionHand.MAIN_HAND)
+                return { ok: true }
+            }
+            return { ok: false, error: 'unknown mode: ' + mode }
         }
         return { ok: false, error: 'unknown cmd: ' + cmd }
     }
