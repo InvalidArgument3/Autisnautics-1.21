@@ -133,3 +133,18 @@ java -cp mods\spark-1.10.124-neoforge.jar testing\SparkReader.java config\spark\
   Invoke-RestMethod -Uri "http://127.0.0.1:$($cfg.port)/api/reload/client" -Method Post -Headers $hdr
   Invoke-RestMethod -Uri "http://127.0.0.1:$($cfg.port)/api/reload/server" -Method Post -Headers $hdr
   ```
+
+## Remote Testing (`THEWORKSTATIONTM`)
+
+`THEWORKSTATIONTM` (`invalid@192.168.1.84`, Linux KDE Wayland + Xwayland `:0`, RTX 3060) hosts a mirrored Prism instance (`/home/invalid/.local/share/PrismLauncher/instances/Autisnautics 1.21`) with a Linux bash harness (`testing/{bridge,launch-sp,watch-smoke,stop-game}.sh`) wrapped by `/home/invalid/bin/autis-test`.
+
+- **Agent skill:** `~/.agents/skills/autisnautics-remote-test/SKILL.md` (full step-by-step workflow and failure recovery).
+- **Quick commands from `CHIMERA`:**
+  ```powershell
+  ssh theworkstationtm "/home/invalid/bin/autis-test launch --headless --world AutisTest"
+  ssh theworkstationtm "/home/invalid/bin/autis-test watch 600"
+  ssh theworkstationtm "/home/invalid/bin/autis-test client '{\"cmd\":\"closeScreen\"}'"
+  ssh theworkstationtm "/home/invalid/bin/autis-test server '{\"cmd\":\"ping\"}'"
+  ssh theworkstationtm "/home/invalid/bin/autis-test stop"
+  ```
+- **Sync updates:** `ssh theworkstationtm "/home/invalid/bin/autis-test pull"` for tracked files; `cmd /c 'tar -C "U:\Games-NVME\Prism Launcher\instances\Autisnautics 1.21\minecraft" -cf - mods | ssh -T theworkstationtm "/home/invalid/bin/autis-test untar"'` for gitignored `mods/`.
