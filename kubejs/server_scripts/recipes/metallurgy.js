@@ -192,6 +192,20 @@ ServerEvents.recipes(event => {
         moltenAlloy("molten_constantan", "tconstruct:molten_copper", "tconstruct:molten_nickel")
         moltenAlloy("molten_rose_gold", "tconstruct:molten_copper", "tconstruct:molten_gold")
         moltenAlloy("molten_electrum", "tconstruct:molten_silver", "tconstruct:molten_gold")
+    } else if (Platform.isLoaded("modernfoundry")) {
+        // Allow pre-Nether Brass via Seared Melter + unheated Create Mechanical Mixer
+        // (modernfoundry:compat/create/alloys/brass requires a Blaze Burner).
+        event.remove({ id: "modernfoundry:compat/create/alloys/brass" })
+        custom({
+            "type": "create:mixing",
+            "ingredients": [
+                { "type": "neoforge:tag", "amount": 90, "tag": "c:molten_copper" },
+                { "type": "neoforge:tag", "amount": 90, "tag": "c:molten_zinc" }
+            ],
+            "results": [
+                { "amount": 180, "id": "modernfoundry:molten_brass" }
+            ]
+        }).id("kubejs:mixing/modernfoundry_molten_brass")
     }
     // remove existing smelter recipes because they accept dusts
     // restored original: event.remove({ id: "thermal:machines/smelter/smelter_alloy_constantan" })

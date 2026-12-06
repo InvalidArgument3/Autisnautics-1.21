@@ -6,8 +6,21 @@
         "type": "origins:action_on_callback",
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
+            "type": "origins:and",
+            "actions": [
+                {
+                    "type": "origins:execute_command",
+                    "command": "/execute as @s[tag=!autis_starting_gelatin] run give @s alexscaves:gelatin_green"
+                },
+                {
+                    "type": "origins:execute_command",
+                    "command": "/tag @s add autis_starting_gelatin"
+                }
+            ]
+        },
+        "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/give @s alexscaves:gelatin_green"
+            "command": "/tag @s remove autis_starting_gelatin"
         }
     },
     "quests": {

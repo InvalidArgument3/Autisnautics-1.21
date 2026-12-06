@@ -2969,7 +2969,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000038.quest_desc: ["Power a Mechanical Press above a Depot or Belt to flatten ingots into sheets, or place it over a Basin to compact recipes."]
 	quest.6600000000000039.title: "Mechanical Mixer"
 	quest.6600000000000039.quest_subtitle: "Mix ingredients in a Basin"
-	quest.6600000000000039.quest_desc: ["Power a Mechanical Mixer above a Basin: unheated for Andesite Alloy, heated for Brass, and superheated (Blaze Cake) for Molten Iron."]
+	quest.6600000000000039.quest_desc: ["Power a Mechanical Mixer above a Basin: unheated for Andesite Alloy or molten Copper + Zinc (melted in a Modern Foundry Seared Melter) into Molten Brass, heated for solid Brass ingots, and superheated (Blaze Cake) for Molten Iron."]
 	quest.660000000000003A.title: "Mechanical Drill"
 	quest.660000000000003A.quest_subtitle: "Automated block breaker"
 	quest.660000000000003A.quest_desc: ["Mines blocks directly in front of it, or carves whole tunnels when mounted on a minecart or bearing contraption."]
@@ -3262,7 +3262,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000091.quest_desc: ["Place directly under a Seared Melter and feed it coal or wood to melt your first ingots before switching to a lava tank."]
 	quest.6600000000000092.title: "Seared Melter"
 	quest.6600000000000092.quest_subtitle: "Build a basic Seared Melter setup"
-	quest.6600000000000092.quest_desc: ["Combine a Seared Melter, Seared Heater or tank, Faucet, Casting Table, and Casting Basin to melt your first copper and gold."]
+	quest.6600000000000092.quest_desc: ["Combine a Seared Melter, Seared Heater or tank, Faucet, Casting Table, and Casting Basin to melt your first copper, zinc, and gold. Tip: pipe or bucket Molten Copper and Molten Zinc into an unheated Create Mechanical Mixer to make pre-Nether Brass without a Blaze Burner, then cast or compact it into Brass Ingots."]
 	quest.6600000000000093.title: "Smeltery Controller"
 	quest.6600000000000093.quest_subtitle: "Build a Smeltery and open its UI"
 	quest.6600000000000093.quest_desc: ["Pour Molten Copper over a Seared Heater for the Controller, build your Seared Brick multiblock, and open the Smeltery UI."]
@@ -3617,7 +3617,7 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6600000000000102.quest_desc: ["Run a Copper Ingot under a Mechanical Press. Apply to a stripped log for Copper Casings and fluid pipes."]
 	quest.6600000000000103.title: "Brass Sheet"
 	quest.6600000000000103.quest_subtitle: "Pressed Brass Ingot"
-	quest.6600000000000103.quest_desc: ["Mix Copper and Zinc over a heated Blaze Burner to make Brass, then press it into sheets for Brass Casings and Brass Hands."]
+	quest.6600000000000103.quest_desc: ["Make Brass before the Nether by melting Copper and Zinc in a Modern Foundry Seared Melter (Grout = Clay + Sand + Gravel) and mixing the molten metals in an unheated Mechanical Mixer (then cast or compact into ingots)—or mix ingots over a heated Blaze Burner, or use an IE Alloy Kiln. Press Brass Ingots into sheets for Brass Casings and Brass Hands."]
 	quest.6600000000000108.title: "Whisk"
 	quest.6600000000000108.quest_subtitle: "Mechanical Mixer part"
 	quest.6600000000000108.quest_desc: ["Crafted from Iron Sheets and Andesite Alloy to build the Mechanical Mixer."]
@@ -3758,6 +3758,8 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6900000000000002.quest_subtitle: "Overworld Tech Foundation"
 	quest.6900000000000002.quest_desc: [
 		"Build Create contraptions, Kinetic Mechanisms, and Brass alloys on the Overworld. These form the backbone of every deeper tech tier."
+		""
+		"&ePre-Nether Brass Tip:&r You do not need a Blaze Burner or NuclearCraft Alloy Furnace for early Brass. Craft Grout (Clay + Sand + Gravel) -> Seared Bricks for a Modern Foundry Seared Melter + Heater, melt Copper and Zinc, and combine the molten metals in an unheated Create Mechanical Mixer (or alloy directly in a Smeltery / IE Alloy Kiln), then cast or compact into Brass Ingots."
 	]
 	quest.6900000000000003.title: "Thaumaturge"
 	quest.6900000000000003.quest_subtitle: "Ungated Overworld Magic"

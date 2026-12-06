@@ -6,4 +6,7 @@ ServerEvents.recipes(event => {
         S: "minecraft:string",
         L: "minecraft:leather",
     })
+
+    // #35: 9x charcoal should craft quark:charcoal_block (furnace/harness fuel), not chisel:charcoal/raw
+    event.remove({ id: "chisel:charcoal/raw" })
 })

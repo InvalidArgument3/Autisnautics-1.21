@@ -9,6 +9,7 @@ Lightweight file-queue bridge and test harness for driving a running Minecraft c
 - `testing/bridge.ps1` — PowerShell CLI helper that stamps a request `id`, writes the request file, and waits for the matching response.
 - `testing/launch-sp.ps1` — launches Prism into `AutisTest` with `-Headless` (muted + no Prism window) or `-ShowWindow` (normal UI + audio).
 - `testing/run-smoke.ps1` — end-to-end smoke test runner (`-Headless`, `-ShowWindow`, `-KeepRunning`).
+- `testing/test-origins.py` — automated NeoOrigins & pack regression suite via `~/bin/autis-test` (tests all 14 origins, starting-item non-dupe, active skills, immunities, charcoal recipe/fuel, Harness+PassableFoliage, and Ponder compile audit).
 - `testing/stop-game.ps1` — stops Minecraft/Prism and restores `soundCategory_master` in `options.txt` if `-Headless` muted it.
 - `testing/SparkReader.java` — parses local Spark `.sparkprofile` and `.sparkheap` protobuf dumps without uploading.
 

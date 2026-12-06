@@ -1,6 +1,6 @@
 {
     "name": "Bite-Sized",
-    "description": "You are shrunk to one block tall, with half the health and a shorter reach.",
+    "description": "You are shrunk to quarter size, with half the health and a shorter reach.",
     "type": "origins:attribute",
     "modifiers": [
         {
@@ -24,7 +24,7 @@
         {
             "attribute": "minecraft:generic.scale",
             "operation": "multiply_total",
-            "value": -0.45,
+            "value": -0.75,
             "name": "Bite-Sized Scale"
         }
     ],

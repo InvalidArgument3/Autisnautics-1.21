@@ -6,8 +6,21 @@
         "type": "origins:action_on_callback",
         "execute_chosen_when_orb": true,
         "entity_action_gained": {
+            "type": "origins:and",
+            "actions": [
+                {
+                    "type": "origins:execute_command",
+                    "command": "/execute as @s[tag=!autis_starting_onigili] run give @s youkaishomecoming:onigili"
+                },
+                {
+                    "type": "origins:execute_command",
+                    "command": "/tag @s add autis_starting_onigili"
+                }
+            ]
+        },
+        "entity_action_lost": {
             "type": "origins:execute_command",
-            "command": "/give @s youkaishomecoming:onigili"
+            "command": "/tag @s remove autis_starting_onigili"
         }
     },
     "quests": {

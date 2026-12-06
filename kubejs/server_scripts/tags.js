@@ -304,6 +304,9 @@ ServerEvents.tags("item", event => {
         .add("projectred_exploration:basalt")
         .add("projectred_exploration:basalt_brick")
         .add("projectred_exploration:basalt_cobble")
+    // #35: allow chiseling quark:charcoal_block into chisel charcoal variants
+    event.get("chisel:carving/charcoal")
+        .add("quark:charcoal_block")
 
     // 1.21 chapter 2c: coke cakes stand up
     event.get("create:upright_on_belt")
@@ -423,6 +426,9 @@ ServerEvents.tags("block", event => {
         .add("projectred_exploration:basalt")
         .add("projectred_exploration:basalt_brick")
         .add("projectred_exploration:basalt_cobble")
+    // #35: allow chiseling quark:charcoal_block into chisel charcoal variants
+    event.get("chisel:carving/charcoal")
+        .add("quark:charcoal_block")
 
 })
 

@@ -15,7 +15,10 @@
         "damage_types": [
             "minecraft:cactus",
             "minecraft:sweet_berry_bush",
-            "minecraft:thorns"
+            "minecraft:thorns",
+            "ars_nouveau:sourceberry_bush",
+            "undergarden:blisterberry_bush",
+            "yungscavebiomes:prickly_vines"
         ]
     }
 }

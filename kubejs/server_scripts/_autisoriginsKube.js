@@ -180,12 +180,73 @@ function ensureHadAllOrigins(player) {
     }
 }
 
+// #36: Commit 5114d719 flattened miniature, bite-sized, ether__dwarfism, and ether__gigantism
+// from origins:multiple (sub-power *_key0) to top-level origins:attribute. Existing players
+// kept orphaned *_key0 permanent attribute modifiers stacked alongside the new ones (e.g.
+// Angel losing 6 hearts instead of 3 hearts / 30%). Strip those orphaned modifiers on login.
+let $OriginAttributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+let $OrphanOriginModRe = /^neoorigins:power_autisorigins_(miniature|bite-sized|ether__dwarfism|ether__gigantism)_key0_/
+
+function cleanupOrphanedOriginModifiers(player) {
+    try {
+        if (!(player instanceof $WeakFleshPlayer)) return
+        let attrs = [
+            $OriginAttributes.MAX_HEALTH,
+            $OriginAttributes.ENTITY_INTERACTION_RANGE,
+            $OriginAttributes.BLOCK_INTERACTION_RANGE,
+            $OriginAttributes.SCALE
+        ]
+        for (let i = 0; i < attrs.length; i++) {
+            let inst = player.getAttribute(attrs[i])
+            if (inst == null) continue
+            let toRemove = []
+            let it = inst.getModifiers().iterator()
+            while (it.hasNext()) {
+                let mod = it.next()
+                if ($OrphanOriginModRe.test(String(mod.id()))) {
+                    toRemove.push(mod.id())
+                }
+            }
+            for (let j = 0; j < toRemove.length; j++) {
+                inst['removeModifier(net.minecraft.resources.ResourceLocation)'](toRemove[j])
+                console.log('[origin orphan fix] removed ' + toRemove[j] + ' from ' + player.getName().getString())
+            }
+        }
+    } catch (err) {
+        console.log('[origin orphan fix] ' + err)
+    }
+}
+
+// #47: One-time Pehkui scale reset for pre-5114d719 players who still have
+// persistent pehkui:height/width (scale persist set true) stacked with generic.scale.
+function resetLegacyPehkuiScale(player) {
+    try {
+        if (!(player instanceof $WeakFleshPlayer)) return
+        if (player.getTags().contains('autis_pehkui_reset_v1')) return
+        player.addTag('autis_pehkui_reset_v1')
+        player.server.runCommandSilent('scale reset ' + player.getName().getString())
+        console.log('[origin pehkui fix] reset legacy Pehkui scale on ' + player.getName().getString())
+    } catch (err) {
+        console.log('[origin pehkui fix] ' + err)
+    }
+}
+
 PlayerEvents.loggedIn(event => {
     ensureHadAllOrigins(event.player)
+    cleanupOrphanedOriginModifiers(event.player)
+    resetLegacyPehkuiScale(event.player)
+})
+
+PlayerEvents.respawned(event => {
+    ensureHadAllOrigins(event.player)
+    cleanupOrphanedOriginModifiers(event.player)
+    resetLegacyPehkuiScale(event.player)
 })
 
 PlayerEvents.tick(event => {
-    if (event.player.age % 20 === 0) {
+    if (event.player.tickCount % 20 === 0) {
         ensureHadAllOrigins(event.player)
+        cleanupOrphanedOriginModifiers(event.player)
+        resetLegacyPehkuiScale(event.player)
     }
 })

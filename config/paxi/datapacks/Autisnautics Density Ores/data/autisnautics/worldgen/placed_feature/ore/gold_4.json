@@ -8,11 +8,11 @@
         "distribution": [
           {
             "data": 0,
-            "weight": 9560
+            "weight": 3500
           },
           {
             "data": 1,
-            "weight": 440
+            "weight": 6500
           }
         ]
       }

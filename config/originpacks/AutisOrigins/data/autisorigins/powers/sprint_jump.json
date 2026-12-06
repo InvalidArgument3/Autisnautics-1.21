@@ -1,6 +1,6 @@
 {
     "name": "Pounce",
-    "description": "Feline legs jump higher at all times, and sprinting into a jump launches you much higher like a pouncing cat. The jump key is Space in the pack defaults.",
+    "description": "Feline legs jump higher at all times. Press NeoOrigins Skill 2 (pack default F7) while on the ground to launch into a feline super jump.",
     "type": "origins:multiple",
     "base_jump": {
         "type": "neoorigins:attribute_modifier",
@@ -8,13 +8,20 @@
         "amount": 0.25,
         "operation": "add_multiplied_base"
     },
-    "sprint_pounce": {
-        "type": "neoorigins:attribute_modifier",
-        "attribute": "minecraft:generic.jump_strength",
-        "amount": 0.85,
-        "operation": "add_multiplied_base",
+    "pounce": {
+        "type": "origins:launch",
+        "cooldown": 30,
+        "speed": 0.9,
         "condition": {
-            "type": "neoorigins:sprinting"
+            "type": "origins:on_block"
+        },
+        "hud_render": {
+            "should_render": true,
+            "bar_index": 4
+        },
+        "key": {
+            "key": "key.origins.secondary_active",
+            "continuous": false
         }
     }
 }
