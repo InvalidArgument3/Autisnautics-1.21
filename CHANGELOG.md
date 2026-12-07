@@ -1,7 +1,8 @@
 # Changelog
 ## [0.1.134]
-- **Backpack crafting upgrade crash (`autisnauticsrifts` `1.5.14`):**
-  - Added `ResultContainerNullStackMixin`, which turns a `null` stack into `ItemStack.EMPTY` in `ResultContainer.setItem` before Truly Modular (Miapi) sees it. Sophisticated Core's crafting upgrade passes `null` there, and Miapi's `VisualModularItem.isVisualModularItem` threw a `NullPointerException` every tick, which Neruina handled by kicking the player.
+- **Backpack crafting upgrade crashes (`autisnauticsrifts` `1.5.15`):** Sophisticated Core's crafting upgrade could throw a `NullPointerException` in two places, both from a `null` crafting result:
+  - `ResultContainerNullStackMixin` turns a `null` stack into `ItemStack.EMPTY` in `ResultContainer.setItem` before Truly Modular (Miapi) sees it. Miapi's `VisualModularItem.isVisualModularItem` threw every tick, which Neruina handled by kicking the player.
+  - `SophisticatedCraftingNullResultMixin` treats a `null` from `CraftingRecipe.assemble` as empty inside `CraftingUpgradeContainer.updateCraftingResult`. Before this, a backpack whose saved crafting grid matched a recipe that assembled to `null` could not be opened at all (`BackpackOpenPayload` failed on `itemStack.copy()` every time).
 - **Accessories Pocket slot removed:** `config/accessories_compat.json5` `addPocketSlot` is `false` again (it was switched on in `711511f9` with no stated reason and nothing references the slot).
 - **Cobblemon Battle Extras:** `Open Battle Logs` is unbound by default (it clashed with Sophisticated Backpacks on `B`).
 - **Default brightness:** new installs start on Moody via a minimal `config/defaultoptions/options.txt`.
