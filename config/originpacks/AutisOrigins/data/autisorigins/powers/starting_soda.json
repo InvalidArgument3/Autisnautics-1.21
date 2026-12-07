@@ -2,31 +2,6 @@
     "name": "Start Item: Mask & Soda",
     "description": "You wake up with a gas mask and one last drink.",
     "type": "origins:multiple",
-    "equipment": {
-        "type": "origins:action_on_callback",
-        "execute_chosen_when_orb": true,
-        "entity_action_gained": {
-            "type": "origins:and",
-            "actions": [
-                {
-                    "type": "origins:execute_command",
-                    "command": "/execute as @s[tag=!autis_starting_soda] run give @s alexscaves:purple_soda_bottle"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "/execute as @s[tag=!autis_starting_soda] run give @s createbigcannons:gas_mask"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "/tag @s add autis_starting_soda"
-                }
-            ]
-        },
-        "entity_action_lost": {
-            "type": "origins:execute_command",
-            "command": "/tag @s remove autis_starting_soda"
-        }
-    },
     "quests": {
         "type": "origins:action_on_callback",
         "execute_chosen_when_orb": true,

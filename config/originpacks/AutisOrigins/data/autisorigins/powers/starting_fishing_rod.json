@@ -2,27 +2,6 @@
     "name": "Start Item: Rod",
     "description": "You wake up with a fishing rod, and no food.",
     "type": "origins:multiple",
-    "equipment": {
-        "type": "origins:action_on_callback",
-        "execute_chosen_when_orb": true,
-        "entity_action_gained": {
-            "type": "origins:and",
-            "actions": [
-                {
-                    "type": "origins:execute_command",
-                    "command": "/execute as @s[tag=!autis_starting_fishing_rod] run give @s minecraft:fishing_rod"
-                },
-                {
-                    "type": "origins:execute_command",
-                    "command": "/tag @s add autis_starting_fishing_rod"
-                }
-            ]
-        },
-        "entity_action_lost": {
-            "type": "origins:execute_command",
-            "command": "/tag @s remove autis_starting_fishing_rod"
-        }
-    },
     "quests": {
         "type": "origins:action_on_callback",
         "execute_chosen_when_orb": true,

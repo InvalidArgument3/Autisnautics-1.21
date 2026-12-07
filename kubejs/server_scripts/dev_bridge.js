@@ -286,27 +286,60 @@
         if (cmd === 'simulateOriginLogin') {
             p = getTargetPlayer(server, str(req.player))
             if (!p) return { ok: false, error: 'no player online' }
-            let PowerDataManager = Java.loadClass('com.cyberday1.neoorigins.data.PowerDataManager')
-            let OriginDataManager = Java.loadClass('com.cyberday1.neoorigins.data.OriginDataManager')
+            let ActiveOriginService2 = Java.loadClass('com.cyberday1.neoorigins.service.ActiveOriginService')
             let OriginAttachments2 = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
             let ResourceLocation3 = Java.loadClass('net.minecraft.resources.ResourceLocation')
             let odata2 = p.getData(OriginAttachments2.originData())
             let origId = odata2.getOrigin(ResourceLocation3.parse('neoorigins:origin'))
             if (origId == null) origId = odata2.getOrigin(ResourceLocation3.parse('origins:origin'))
             if (origId == null) return { ok: false, error: 'no origin' }
-            let origOpt = OriginDataManager.INSTANCE.getOrigin(origId)
-            if (origOpt.isEmpty()) return { ok: false, error: 'origin not found: ' + origId }
-            let plist = origOpt.get().powers()
+            ActiveOriginService2.invalidate(p.uuid)
+            let allPowers = ActiveOriginService2.allPowers(p)
             let fired = 0
-            for (let pi = 0; pi < plist.size(); pi++) {
-                let pid = plist.get(pi)
-                let phOpt = PowerDataManager.INSTANCE.getPower(pid)
-                if (!phOpt.isEmpty()) {
-                    phOpt.get().onLogin(p)
-                    fired++
-                }
+            for (let pi = 0; pi < allPowers.size(); pi++) {
+                allPowers.get(pi).onLogin(p)
+                fired++
             }
             return { ok: true, origin: String(origId), powersFired: fired }
+        }
+        if (cmd === 'simulateOriginReload') {
+            p = getTargetPlayer(server, str(req.player))
+            if (!p) return { ok: false, error: 'no player online' }
+            let ActiveOriginService3 = Java.loadClass('com.cyberday1.neoorigins.service.ActiveOriginService')
+            let OriginAttachments3 = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
+            let ResourceLocation3b = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let odata3 = p.getData(OriginAttachments3.originData())
+            let origId3 = odata3.getOrigin(ResourceLocation3b.parse('neoorigins:origin'))
+            if (origId3 == null) origId3 = odata3.getOrigin(ResourceLocation3b.parse('origins:origin'))
+            if (origId3 == null) return { ok: false, error: 'no origin' }
+            ActiveOriginService3.invalidate(p.uuid)
+            let allPowers3 = ActiveOriginService3.allPowers(p)
+            let fired3 = 0
+            for (let pi = 0; pi < allPowers3.size(); pi++) {
+                let holder3 = allPowers3.get(pi)
+                holder3.onRevoked(p)
+                holder3.onGranted(p)
+                fired3++
+            }
+            return { ok: true, origin: String(origId3), powersReloaded: fired3 }
+        }
+        if (cmd === 'resetOriginStarting') {
+            p = getTargetPlayer(server, str(req.player))
+            if (!p) return { ok: false, error: 'no player online' }
+            let OriginAttachments4 = Java.loadClass('com.cyberday1.neoorigins.attachment.OriginAttachments')
+            let odata4 = p.getData(OriginAttachments4.originData())
+            odata4.clearGrantedEquipment()
+            p.persistentData.remove('autis_starting_granted')
+            let toRemoveTags = []
+            let tit4 = p.getTags().iterator()
+            while (tit4.hasNext()) {
+                let t4 = String(tit4.next())
+                if (t4.indexOf('autis_starting_') === 0) toRemoveTags.push(t4)
+            }
+            for (let ti = 0; ti < toRemoveTags.length; ti++) {
+                p.removeTag(toRemoveTags[ti])
+            }
+            return { ok: true, tagsCleared: toRemoveTags }
         }
         if (cmd === 'checkCharcoal') {
             let ResourceLocation4 = Java.loadClass('net.minecraft.resources.ResourceLocation')

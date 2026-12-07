@@ -79,7 +79,26 @@ def main():
     srv_cmd(f"effect give {player} minecraft:saturation 1 10 true")
     time.sleep(1.0)
 
-    # 1. Layer assignment & non-dupe starting items across ALL 14 origins
+    # 1. Layer assignment & once-ever starting items across ALL 14 origins (#45, #53)
+    EXPECTED_STARTING_ITEMS = {
+        "accursed_one": {},
+        "alchemist": {"alexscaves:purple_soda_bottle": 1, "createbigcannons:gas_mask": 1},
+        "angel": {"supplementaries:candy": 1},
+        "autist": {"stellaris:small_red_can": 1},
+        "blobbian": {"alexscaves:gelatin_green": 1},
+        "cactoid": {"farmersdelight:hamburger": 1},
+        "clockwork": {},
+        "daemon": None,  # youkaishomecoming:americano absent in 1.21.1; still verify no dupe
+        "duckborn": {"alexscaves:gingerbread_crumbs": 1},
+        "haniwa": {"youkaisfeasts:onigili": 1},
+        "hedgehog": {"brewinandchewin:pizza_slice": 1},
+        "khajiit": {"minecraft:sugar": 1},
+        "rat": {"brewinandchewin:flaxen_cheese_wedge": 1},
+        "snail": {"minecraft:fishing_rod": 1},
+    }
+    # Start from a clean origin & reset starting-item grant state so every origin is tested fresh
+    set_origin(player, "clockwork")
+    call("server", {"cmd": "resetOriginStarting"})
     for orig in ORIGINS:
         srv_cmd(f"clear {player}")
         srv_cmd(f"effect clear {player}")
@@ -90,14 +109,40 @@ def main():
             f"origin={st.get('origin')} hadAll={st.get('hadAllOrigins')}",
         )
         inv_before = dict(st.get("inventory", {}))
-        call("server", {"cmd": "simulateOriginLogin"})
-        time.sleep(0.5)
+        expected_inv = EXPECTED_STARTING_ITEMS[orig]
+        if expected_inv is not None:
+            check(
+                f"origin:{orig} grants expected starting item(s) on first pick (#53)",
+                inv_before == expected_inv,
+                f"expected={expected_inv} got={inv_before}",
+            )
+        sim_login = call("server", {"cmd": "simulateOriginLogin"})
+        time.sleep(0.4)
         st2 = call("server", {"cmd": "inspectPlayer"})
-        inv_after = dict(st2.get("inventory", {}))
+        inv_after_login = dict(st2.get("inventory", {}))
         check(
-            f"origin:{orig} no login item dupe (#45)",
-            inv_before == inv_after,
-            f"before={inv_before} after={inv_after}",
+            f"origin:{orig} no login item dupe (#45/#53)",
+            sim_login.get("ok") and sim_login.get("powersFired", 0) > 0 and inv_before == inv_after_login,
+            f"sim={sim_login} before={inv_before} after={inv_after_login}",
+        )
+        sim_reload = call("server", {"cmd": "simulateOriginReload"})
+        time.sleep(0.4)
+        st3 = call("server", {"cmd": "inspectPlayer"})
+        inv_after_reload = dict(st3.get("inventory", {}))
+        check(
+            f"origin:{orig} no reload/pack-update item dupe (#53)",
+            sim_reload.get("ok") and sim_reload.get("powersReloaded", 0) > 0 and inv_before == inv_after_reload,
+            f"sim={sim_reload} before={inv_before} after={inv_after_reload}",
+        )
+    # Re-picking previously owned origins must NOT grant starting items a second time (#53)
+    for repick_orig in ("blobbian", "cactoid", "alchemist"):
+        set_origin(player, "clockwork")
+        srv_cmd(f"clear {player}")
+        st_re = set_origin(player, repick_orig)
+        check(
+            f"origin:{repick_orig} once-ever persists across re-pick (#53)",
+            dict(st_re.get("inventory", {})) == {},
+            f"inv={st_re.get('inventory')}",
         )
 
     # 2. Angel (#36): 30% less health (14 HP = 7 hearts), scale 0.55, orphan *_key0_* cleanup
@@ -127,6 +172,7 @@ def main():
     # 4. Alchemist (#38): spawns with gas mask + soda, debuffs when mask unequipped
     srv_cmd(f"clear {player}")
     srv_cmd(f"effect clear {player}")
+    call("server", {"cmd": "resetOriginStarting"})
     st = set_origin(player, "alchemist")
     inv = st.get("inventory", {})
     check(
@@ -142,12 +188,17 @@ def main():
     # 5. Cactoid (#45, #46): starting burger once, bush immunities
     srv_cmd(f"clear {player}")
     srv_cmd(f"effect clear {player}")
+    call("server", {"cmd": "resetOriginStarting"})
     st = set_origin(player, "cactoid")
     check("cactoid spawns with 1 hamburger", st["inventory"].get("farmersdelight:hamburger", 0) == 1, f"inv={st['inventory']}")
-    call("server", {"cmd": "simulateOriginLogin"})
+    sim_cact = call("server", {"cmd": "simulateOriginLogin"})
     time.sleep(0.5)
     st = call("server", {"cmd": "inspectPlayer"})
-    check("cactoid hamburger NOT duped on login (#45)", st["inventory"].get("farmersdelight:hamburger", 0) == 1, f"inv={st['inventory']}")
+    check(
+        "cactoid hamburger NOT duped on login (#45)",
+        sim_cact.get("ok") and st["inventory"].get("farmersdelight:hamburger", 0) == 1,
+        f"sim={sim_cact} inv={st['inventory']}",
+    )
     for dt in [
         "minecraft:cactus",
         "minecraft:sweet_berry_bush",

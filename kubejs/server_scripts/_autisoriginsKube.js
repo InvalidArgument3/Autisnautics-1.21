@@ -339,3 +339,197 @@ NativeEvents.onEvent($LevelChangeEvent, event => {
         console.log('[blobbian xp] levelChange err: ' + err)
     }
 })
+
+// #53: Once-ever origin starting items for ALL origins with starting_* powers.
+//
+// NeoOrigins' CompatPower.onLogin() falls back to onGranted() whenever onLogin is
+// unset (which origins:action_on_callback never sets), re-firing entity_action_gained
+// on every login/restart. The 0.1.129 scoreboard-tag guard also removed its tag in
+// entity_action_lost, so PowerReloadReconciler (/reload or pack updates) and origin
+// re-applies stripped the tag and re-granted items, and pre-0.1.129 players had no tag.
+//
+// All 12 item-granting starting_*.json powers now only handle UI display + FTB Quests,
+// while item grants happen exclusively on PowerGrantedEvent (which NEVER fires on login,
+// respawn, restart, or datapack reload) and persist across 3 redundant stores:
+//   1. PlayerOriginData.grantedEquipmentPowers (neoorigins:origin_data attachment, copyOnDeath)
+//   2. player.persistentData.autis_starting_granted (copied on PlayerEvent$Clone)
+//   3. Permanent entity scoreboard tag autis_starting_<key> (never removed)
+;(function () {
+    const PowerGrantedEvent = Java.loadClass('com.cyberday1.neoorigins.api.event.PowerGrantedEvent')
+    const PlayerCloneEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone')
+    const CompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag')
+    const Tag = Java.loadClass('net.minecraft.nbt.Tag')
+
+    const PDATA_KEY = 'autis_starting_granted'
+
+    const ORIGIN_STARTING_ITEMS = {
+        'autisorigins:duckborn': {
+            key: 'starting_breadcrumbs',
+            tag: 'autis_starting_breadcrumbs',
+            items: ['alexscaves:gingerbread_crumbs']
+        },
+        'autisorigins:cactoid': {
+            key: 'starting_burger',
+            tag: 'autis_starting_burger',
+            items: ['farmersdelight:hamburger']
+        },
+        'autisorigins:angel': {
+            key: 'starting_candy',
+            tag: 'autis_starting_candy',
+            items: ['supplementaries:candy']
+        },
+        'autisorigins:autist': {
+            key: 'starting_canned_food',
+            tag: 'autis_starting_canned_food',
+            items: ['stellaris:small_red_can[food={nutrition:4,saturation:0.8f}]']
+        },
+        'autisorigins:rat': {
+            key: 'starting_cheese',
+            tag: 'autis_starting_cheese',
+            items: ['brewinandchewin:flaxen_cheese_wedge']
+        },
+        'autisorigins:daemon': {
+            key: 'starting_coffee',
+            tag: 'autis_starting_coffee',
+            items: ['youkaishomecoming:americano']
+        },
+        'autisorigins:snail': {
+            key: 'starting_fishing_rod',
+            tag: 'autis_starting_fishing_rod',
+            items: ['minecraft:fishing_rod']
+        },
+        'autisorigins:blobbian': {
+            key: 'starting_gelatin',
+            tag: 'autis_starting_gelatin',
+            items: ['alexscaves:gelatin_green']
+        },
+        'autisorigins:haniwa': {
+            key: 'starting_onigili',
+            tag: 'autis_starting_onigili',
+            items: ['youkaishomecoming:onigili']
+        },
+        'autisorigins:hedgehog': {
+            key: 'starting_pizza',
+            tag: 'autis_starting_pizza',
+            items: ['brewinandchewin:pizza_slice']
+        },
+        'autisorigins:alchemist': {
+            key: 'starting_soda',
+            tag: 'autis_starting_soda',
+            items: ['alexscaves:purple_soda_bottle', 'createbigcannons:gas_mask']
+        },
+        'autisorigins:khajiit': {
+            key: 'starting_sugar',
+            tag: 'autis_starting_sugar',
+            items: ['minecraft:sugar']
+        }
+    }
+
+    const STARTING_ENTRIES = []
+    const STARTING_BY_POWER = {}
+    for (let originKey in ORIGIN_STARTING_ITEMS) {
+        let entry = ORIGIN_STARTING_ITEMS[originKey]
+        STARTING_ENTRIES.push(entry)
+        STARTING_BY_POWER['autisorigins:' + entry.key] = entry
+        STARTING_BY_POWER['autisorigins:' + entry.key + '_quests'] = entry
+        STARTING_BY_POWER['autisorigins:' + entry.key + '_equipment'] = entry
+    }
+
+    function grantIdFor(entry) {
+        return 'autisorigins:' + entry.key
+    }
+
+    function hasGrantedStarting(player, entry) {
+        let odata = player.getData($WeakFleshAttachments.originData())
+        if (odata.hasGrantedEquipment(grantIdFor(entry))) return true
+        if (player.getTags().contains(entry.tag)) return true
+        let pdata = player.persistentData
+        if (pdata.contains(PDATA_KEY, Tag.TAG_COMPOUND) && pdata.getCompound(PDATA_KEY).getBoolean(entry.key)) {
+            return true
+        }
+        return false
+    }
+
+    function markStartingGranted(player, entry) {
+        let odata = player.getData($WeakFleshAttachments.originData())
+        let gid = grantIdFor(entry)
+        if (!odata.hasGrantedEquipment(gid)) {
+            odata.markEquipmentGranted(gid)
+        }
+        if (!player.getTags().contains(entry.tag)) {
+            player.addTag(entry.tag)
+        }
+        let pdata = player.persistentData
+        let map = pdata.contains(PDATA_KEY, Tag.TAG_COMPOUND) ? pdata.getCompound(PDATA_KEY) : new CompoundTag()
+        if (!map.getBoolean(entry.key)) {
+            map.putBoolean(entry.key, true)
+            pdata.put(PDATA_KEY, map)
+        }
+    }
+
+    function grantStartingItemsOnce(player, entry) {
+        if (!(player instanceof $WeakFleshPlayer)) return
+        if (hasGrantedStarting(player, entry)) {
+            // Keep all three persistent stores synchronized without re-granting.
+            markStartingGranted(player, entry)
+            return
+        }
+        // Mark BEFORE giving so any error or re-entry can never double-grant.
+        markStartingGranted(player, entry)
+        let pname = player.getName().getString()
+        for (let i = 0; i < entry.items.length; i++) {
+            player.server.runCommandSilent('give ' + pname + ' ' + entry.items[i])
+        }
+    }
+
+    function backfillExistingOriginStarting(player) {
+        try {
+            if (!(player instanceof $WeakFleshPlayer)) return
+            // Existing players logging in with an already-assigned origin (pre-0.1.129
+            // or 0.1.129-0.1.134) have their current origin's starting item marked
+            // granted silently so pack updates never grant another copy.
+            let origin = getPlayerMainOrigin(player)
+            if (origin != null) {
+                let currentEntry = ORIGIN_STARTING_ITEMS[String(origin)]
+                if (currentEntry) {
+                    markStartingGranted(player, currentEntry)
+                }
+            }
+            // Mirror any existing grant record (e.g. legacy scoreboard tags) across all 3 stores.
+            for (let i = 0; i < STARTING_ENTRIES.length; i++) {
+                let entry = STARTING_ENTRIES[i]
+                if (hasGrantedStarting(player, entry)) {
+                    markStartingGranted(player, entry)
+                }
+            }
+        } catch (err) {
+            console.log('[origin starting backfill] ' + err)
+        }
+    }
+
+    NativeEvents.onEvent(PowerGrantedEvent, event => {
+        try {
+            let player = event.getEntity()
+            if (!(player instanceof $WeakFleshPlayer)) return
+            let entry = STARTING_BY_POWER[String(event.getPowerId())]
+            if (!entry) return
+            grantStartingItemsOnce(player, entry)
+        } catch (err) {
+            console.log('[origin starting grant] ' + err)
+        }
+    })
+
+    NativeEvents.onEvent(PlayerCloneEvent, event => {
+        try {
+            let oldData = event.getOriginal().persistentData
+            if (!oldData.contains(PDATA_KEY, Tag.TAG_COMPOUND)) return
+            event.getEntity().persistentData.put(PDATA_KEY, oldData.getCompound(PDATA_KEY).copy())
+        } catch (err) {
+            console.log('[origin starting clone] ' + err)
+        }
+    })
+
+    PlayerEvents.loggedIn(event => {
+        backfillExistingOriginStarting(event.player)
+    })
+})()
