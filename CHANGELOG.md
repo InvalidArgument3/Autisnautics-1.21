@@ -1,5 +1,18 @@
 # Changelog
 ## [0.1.134]
+- **3-tier Thaumaturge harness line (`adventurersharnessportals` `1.3.2`):**
+  - Added `Greatwood Thaumaturge's Harness` (Tier 1 starter: 3 arms, 5x5 selection, 4 reach; Arcane Workbench recipe), `Thaumaturge's Harness` (Tier 2 standard: Diamond tier, Thaumostatic astrolabe 3D model; Infusion Altar recipe), and `Thaumaturge's Warrior Harness` (Tier 3 combat: Void Robe base, 9 armor, 3.0 toughness, 0.1 knockback resistance, 25 enchantability, 5% Vis discount, Void self-repair, -15% magic/fire ward; Infusion Altar recipe).
+  - Added scoped energy/fire Vis crystal fuel support (`ignis`/`lux` 800, `praecantatio` 1200, `potentia` 1600, `auram` 2400) isolated to the Thaumaturge-line harnesses.
+- **Keep Inventory Penalty (`3.0.0`) & death rules:**
+  - Added `Keep Inventory Penalty` (`3.0.0`), defaulted `keepInventory=true` on world load (`kubejs/server_scripts/gamerules.js`), and added `kubejs/server_scripts/keep_inventory_penalty.js` to enforce `penaltyPercentage=1.0` with a full 100% XP wipe (levels, partial bar progress, and total XP) on death.
+- **Create Ponder + `ip_aeronautics` belt crash fix (`#44`, `autisnauticsrifts` `1.5.21`):**
+  - Added `IpMcHelperEntityGetterGuardMixin` to guard `McHelper.traverseEntities` against synthetic `Level` entity getters (such as Create Ponder's `DummyLevelEntityGetter`), preventing the `ClassCastException` crash when a Ponder scene ticks a belt to its end.
+- **Modern Foundry, Cobblemon toast & Rift carver fixes (`autisnauticsrifts` `1.5.20`):**
+  - Added `ModernFoundryLazyResultNullMixin` to guard Modern Foundry's `LazyResultContainer` against `null` recipe results during JEI transfers or table ticks.
+  - Fixed `kubejs/server_scripts/cobblemon_no_starter_toast.js` to pass `player.getUUID()` to `getGenericData`, avoiding overload errors when suppressing starter/party toasts.
+  - Fixed `RiftPostgenCarver` in Deep Sea to accept water-fluid blocks as resolved water and retire blocked exit bands after 4 verification retries instead of looping forever.
+- **Voxy direct patch (`voxy-0.2.17-alpha-sodium08-portal-lods-ipa11l`, `autisnauticsrifts` `1.5.18`):**
+  - Patched Voxy directly (replacing `ipa11k`) for disabled-client spam, terrain sync opt-out, `NodeManager` warning spam, removed-mod missing block states, and server idle-world stalls, removing the temporary Voxy mixins from `autisnauticsrifts`.
 - **Backpack crafting upgrade crashes (`autisnauticsrifts` `1.5.15`):** Sophisticated Core's crafting upgrade could throw a `NullPointerException` in two places, both from a `null` crafting result:
   - `ResultContainerNullStackMixin` turns a `null` stack into `ItemStack.EMPTY` in `ResultContainer.setItem` before Truly Modular (Miapi) sees it. Miapi's `VisualModularItem.isVisualModularItem` threw every tick, which Neruina handled by kicking the player.
   - `SophisticatedCraftingNullResultMixin` treats a `null` from `CraftingRecipe.assemble` as empty inside `CraftingUpgradeContainer.updateCraftingResult`. Before this, a backpack whose saved crafting grid matched a recipe that assembled to `null` could not be opened at all (`BackpackOpenPayload` failed on `itemStack.copy()` every time).
@@ -9,6 +22,7 @@
 - **Accessories Pocket slot removed:** `config/accessories_compat.json5` `addPocketSlot` is `false` again (it was switched on in `711511f9` with no stated reason and nothing references the slot).
 - **Cobblemon Battle Extras:** `Open Battle Logs` is unbound by default (it clashed with Sophisticated Backpacks on `B`).
 - **Default brightness:** new installs start on Moody via a minimal `config/defaultoptions/options.txt`.
+- **CI (`build-release.yml`):** info/build/release jobs run on the self-hosted runner when `AUTIS_RUNNER` is set (PRs remain on `ubuntu-latest`).
 
 ## [0.1.133]
 - **Hotfix (`kubejs/server_scripts/universal_tome.js`):**
