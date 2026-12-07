@@ -12,18 +12,13 @@
     "ResultContainerNullStackMixin",
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",
-    "SoulElytraCooldownMixin",
-    "VoxyIdleWorldTimeoutMixin",
-    "VoxyMissingBlockStateMixin"
+    "SoulElytraCooldownMixin"
   ],
   "client": [
     "GliderUpdraftCacheMixin",
     "GogglesCacheMixin",
     "LevititeItemEntityMixin",
-    "ParticleRainBiomeCacheMixin",
-    "VoxyLevelRendererGuardMixin",
-    "VoxyLoggerFilterMixin",
-    "VoxyNetworkDisabledGuardMixin"
+    "ParticleRainBiomeCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 0
