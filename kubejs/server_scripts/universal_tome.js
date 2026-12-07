@@ -232,7 +232,10 @@ function repairPlayerTomes(player) {
 }
 
 NativeEvents.onEvent(PlayerTickPre, event => {
-    repairPlayerTomes(event.entity)
+    let player = event.entity
+    if (player == null || player.level().isClientSide()) return
+    if ((player.tickCount % 40) !== 0) return
+    repairPlayerTomes(player)
 })
 
 ItemEvents.dropped(event => {

@@ -11,6 +11,12 @@
     "SoulElytraCooldownMixin",
     "VoxyMissingBlockStateMixin"
   ],
+  "client": [
+    "GliderUpdraftCacheMixin",
+    "GogglesCacheMixin",
+    "LevititeItemEntityMixin",
+    "ParticleRainBiomeCacheMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

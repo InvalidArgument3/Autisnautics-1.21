@@ -1,4 +1,12 @@
 # Changelog
+## [0.1.131]
+- **Client performance optimizations (`#52`, `autisnauticsrifts` `1.5.12` + KubeJS):**
+  - **ParticleRain (`ParticleRainBiomeCacheMixin`):** Added a zero-allocation, per-tick 64-entry biome quart cache around `ClientLevel.getBiome` in `ParticleSpawner.tickBlockFX()` to eliminate 8–10x redundant `PalettedContainer` lookups per random block tick.
+  - **Gliders (`GliderUpdraftCacheMixin`):** Fast-rejects non-updraft blocks and grounded players in `ClientUtil.updraftParticles()` before invoking `GliderUtil.isGlidingWithActiveGlider()` (Curios/Accessories capability rebuilds).
+  - **Create / PowerGrid (`GogglesCacheMixin`):** Caches `GogglesItem.isWearingGoggles(player)` for the local player per client tick so `ip_aeronautics` remote ship world ticks don't repeatedly rebuild Curios/Accessories capabilities.
+  - **Levitite (`LevititeItemEntityMixin`):** Moved the client-side `aeronautics:levitating` strip from KubeJS's per-entity `EntityTickEvent.Pre` Rhino hook (`kubejs/startup_scripts/autisnautics_levitite.js`) into a native Java `ItemEntity.tick` mixin.
+  - **Universal Tome (`kubejs/server_scripts/universal_tome.js`):** Guarded `PlayerTickPre` to server-side only and throttled inventory/ender-chest scans to once every 40 ticks.
+
 ## [0.1.130]
 - **Voxy cache crash fix (`autisnauticsrifts` `1.5.11`):**
   - Added `VoxyMissingBlockStateMixin` to guard `Mapper$StateEntry.deserialize` against `IllegalArgumentException` from `DataFixers` when deserializing cached block states from removed mods (such as `cobgyms`), allowing Voxy to fall back cleanly to `minecraft:air` instead of crashing on world join.

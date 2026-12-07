@@ -101,15 +101,6 @@ NativeEvents.onEvent($AutisEntityJoin, event => {
     autisStripLevititeEntity(event.getEntity());
 });
 
-// Pre runs before ItemEntity.tick, so the mixin sees the component already gone.
-// Join is not enough on the client: the spawn packet can replace the stack
-// afterwards, and an empty patch from a stripped server prototype is filled back
-// in from this side's prototype. The dedicated server does not need the per-entity
-// tick; its prototype strip is what makes the drop fall, and the join listener
-// covers a stack that still has the component. This listener does not write
-// motion or gravity.
-if (Platform.isClientEnvironment()) {
-    NativeEvents.onEvent($AutisEntityTickPre, event => {
-        autisStripLevititeEntity(event.getEntity());
-    });
-}
+// Client-side per-ItemEntity stripping is handled in Java by
+// autisnautics-rifts' LevititeItemEntityMixin to avoid running a Rhino
+// callback on every EntityTickEvent.Pre across all client entities.
