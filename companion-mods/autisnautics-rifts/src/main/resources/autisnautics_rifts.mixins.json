@@ -8,6 +8,7 @@
     "DeepSeaShipwreckMixin",
     "DimStackBedrockMixin",
     "InfernalMobsScalingMixin",
+    "KubeJsModifyResultNullMixin",
     "ResultContainerNullStackMixin",
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",

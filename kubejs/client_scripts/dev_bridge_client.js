@@ -193,6 +193,36 @@
                 diamondLight: diamondLight
             }
         }
+        if (cmd === 'assembleRecipe') {
+            // Dev-only: build a grid from a shaped recipe's own ingredients and call assemble() on this side.
+            // A KubeJS .modifyResult recipe returns null here on the client (no server scripts), which crashes
+            // Modern Foundry's Crafting Station lazy result slot.
+            let RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let CraftingInput = Java.loadClass('net.minecraft.world.item.crafting.CraftingInput')
+            let ArrayList = Java.loadClass('java.util.ArrayList')
+            let ItemStackCls = Java.loadClass('net.minecraft.world.item.ItemStack')
+            let lvl = mc.level
+            if (!lvl) return { ok: false, error: 'no level' }
+            let opt = mc.level.getRecipeManager().byKey(RL.parse(str(req.recipe)))
+            if (!opt.isPresent()) return { ok: false, error: 'recipe not found', recipe: str(req.recipe) }
+            let recipe = opt.get().value()
+            let ings = recipe.getIngredients()
+            let grid = new ArrayList()
+            for (let i = 0; i < ings.size(); i++) {
+                grid.add(ings.get(i).getFirst().copy())
+            }
+            let input = CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid)
+            let matched = recipe.matches(input, lvl)
+            let out = recipe.assemble(input, lvl.registryAccess())
+            return {
+                ok: true,
+                recipe: str(req.recipe),
+                recipeClass: String(recipe).split('@')[0],
+                matches: Boolean(matched),
+                resultIsNull: out == null,
+                result: out == null ? 'NULL' : String(out)
+            }
+        }
         return { ok: false, error: 'unknown cmd: ' + cmd }
     }
 
