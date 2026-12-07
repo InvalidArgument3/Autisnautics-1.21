@@ -1,4 +1,11 @@
 # Changelog
+## [0.1.134]
+- **Backpack crafting upgrade crash (`autisnauticsrifts` `1.5.14`):**
+  - Added `ResultContainerNullStackMixin`, which turns a `null` stack into `ItemStack.EMPTY` in `ResultContainer.setItem` before Truly Modular (Miapi) sees it. Sophisticated Core's crafting upgrade passes `null` there, and Miapi's `VisualModularItem.isVisualModularItem` threw a `NullPointerException` every tick, which Neruina handled by kicking the player.
+- **Accessories Pocket slot removed:** `config/accessories_compat.json5` `addPocketSlot` is `false` again (it was switched on in `711511f9` with no stated reason and nothing references the slot).
+- **Cobblemon Battle Extras:** `Open Battle Logs` is unbound by default (it clashed with Sophisticated Backpacks on `B`).
+- **Default brightness:** new installs start on Moody via a minimal `config/defaultoptions/options.txt`.
+
 ## [0.1.133]
 - **Hotfix (`kubejs/server_scripts/universal_tome.js`):**
   - Fixed `TypeError: Cannot call property level` in `PlayerTickPre` (`player.level.isClientSide()` instead of `player.level().isClientSide()`) that caused Neruina to kick players for a `Ticking player` exception.
