@@ -30,7 +30,9 @@ env:
 jobs:    
   info:
     name: Project Info
-    runs-on: ubuntu-latest
+    # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
+    # Pull requests always use GitHub-hosted runners. Clear the variable to fall back to ubuntu-latest.
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
     if: ${{  github.repository_owner == 'InvalidArgument3' }}  # Change this! (This is to prevent forks from running the workflow and failing due to not having access to secrets.)
     outputs:
       project_version: ${{ steps.check.outputs.project_version }}
@@ -430,7 +432,9 @@ jobs:
   build-project:
     name: Build Project
     needs: [info]
-    runs-on: ubuntu-latest
+    # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
+    # Pull requests always use GitHub-hosted runners. Clear the variable to fall back to ubuntu-latest.
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5.0.0
@@ -651,7 +655,9 @@ jobs:
   release-github:
     name: Release to GitHub
     needs: [info, build-project]
-    runs-on: ubuntu-latest
+    # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
+    # Pull requests always use GitHub-hosted runners. Clear the variable to fall back to ubuntu-latest.
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
     if: ${{ needs.info.outputs.make_release == 'true' }}
     outputs:
       url: ${{ steps.publish_release.outputs.url }}
