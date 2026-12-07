@@ -3,6 +3,7 @@ package dev.wyseman.harnessportals.mixin;
 import com.kompot.adventurersharness.harness.HarnessKinds;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.DiamondWarriorHarnessItem;
+import dev.wyseman.harnessportals.GreatwoodHarnessItem;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,36 +13,47 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = HarnessKinds.class, remap = false)
 public abstract class HarnessKindsMixin {
     @Inject(method = "arms(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"), cancellable = true)
-    private static void harnessPortals$copperArms(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+    private static void harnessPortals$customArms(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         if (stack.getItem() instanceof CopperHarnessItem) {
             cir.setReturnValue(CopperHarnessItem.COPPER_ARMS);
+        } else if (stack.getItem() instanceof GreatwoodHarnessItem) {
+            cir.setReturnValue(GreatwoodHarnessItem.GREATWOOD_ARMS);
         }
     }
 
     @Inject(method = "selection(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"), cancellable = true)
-    private static void harnessPortals$copperNoSelection(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+    private static void harnessPortals$customSelection(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         if (stack.getItem() instanceof CopperHarnessItem) {
             cir.setReturnValue(0);
+        } else if (stack.getItem() instanceof GreatwoodHarnessItem) {
+            cir.setReturnValue(GreatwoodHarnessItem.GREATWOOD_SELECTION);
+        }
+    }
+
+    @Inject(method = "reach(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"), cancellable = true)
+    private static void harnessPortals$customReach(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        if (stack.getItem() instanceof GreatwoodHarnessItem) {
+            cir.setReturnValue(GreatwoodHarnessItem.GREATWOOD_REACH);
         }
     }
 
     @Inject(method = "combat(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
-    private static void harnessPortals$copperNoCombat(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem) {
+    private static void harnessPortals$customNoCombat(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (stack.getItem() instanceof CopperHarnessItem || stack.getItem() instanceof GreatwoodHarnessItem) {
             cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "ranged(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
-    private static void harnessPortals$copperNoRanged(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem) {
+    private static void harnessPortals$customNoRanged(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (stack.getItem() instanceof CopperHarnessItem || stack.getItem() instanceof GreatwoodHarnessItem) {
             cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "weaponSlots(Lnet/minecraft/world/item/ItemStack;)I", at = @At("RETURN"), cancellable = true)
     private static void harnessPortals$limitWeaponSlots(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem) {
+        if (stack.getItem() instanceof CopperHarnessItem || stack.getItem() instanceof GreatwoodHarnessItem) {
             cir.setReturnValue(0);
         } else if (stack.getItem() instanceof DiamondWarriorHarnessItem && cir.getReturnValueI() > 1) {
             cir.setReturnValue(1);
@@ -49,8 +61,8 @@ public abstract class HarnessKindsMixin {
     }
 
     @Inject(method = "ammoColumns(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"), cancellable = true)
-    private static void harnessPortals$copperNoAmmo(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem) {
+    private static void harnessPortals$customNoAmmo(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        if (stack.getItem() instanceof CopperHarnessItem || stack.getItem() instanceof GreatwoodHarnessItem) {
             cir.setReturnValue(0);
         }
     }

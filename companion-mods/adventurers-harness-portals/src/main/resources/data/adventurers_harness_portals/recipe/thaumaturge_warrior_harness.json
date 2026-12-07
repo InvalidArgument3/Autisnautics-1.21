@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturge"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "adventurers_harness_portals:thaumaturge_harness"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:void_robe_chest"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "tag": "c:plates/void_metal"
+    },
+    {
+      "tag": "c:plates/void_metal"
+    },
+    {
+      "tag": "c:plates/void_metal"
+    },
+    {
+      "tag": "c:plates/void_metal"
+    },
+    {
+      "tag": "c:plates/thaumium"
+    },
+    {
+      "tag": "c:plates/thaumium"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 64
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 40
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 40
+    }
+  ],
+  "instability": 8,
+  "result": {
+    "id": "adventurers_harness_portals:thaumaturge_warrior_harness",
+    "count": 1
+  }
+}

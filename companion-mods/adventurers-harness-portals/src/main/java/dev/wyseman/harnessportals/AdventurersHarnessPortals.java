@@ -34,6 +34,28 @@ public class AdventurersHarnessPortals {
                     .rarity(Rarity.RARE))
     );
 
+    public static final DeferredHolder<Item, GreatwoodHarnessItem> GREATWOOD_HARNESS = ITEMS.register(
+            "greatwood_harness",
+            () -> new GreatwoodHarnessItem(new Item.Properties()
+                    .stacksTo(1))
+    );
+
+    public static final DeferredHolder<Item, ThaumaturgeHarnessItem> THAUMATURGE_HARNESS = ITEMS.register(
+            "thaumaturge_harness",
+            () -> new ThaumaturgeHarnessItem(new Item.Properties()
+                    .stacksTo(1)
+                    .rarity(Rarity.RARE))
+    );
+
+    public static final DeferredHolder<Item, ThaumaturgeWarriorHarnessItem> THAUMATURGE_WARRIOR_HARNESS = ITEMS.register(
+            "thaumaturge_warrior_harness",
+            () -> new ThaumaturgeWarriorHarnessItem(new Item.Properties()
+                    .stacksTo(1)
+                    .durability(610)
+                    .fireResistant()
+                    .rarity(Rarity.EPIC))
+    );
+
     private static final ResourceKey<CreativeModeTab> HARNESS_TAB = ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("adventurers_harness", "main")
@@ -58,10 +80,16 @@ public class AdventurersHarnessPortals {
         if (event.getTabKey().equals(HARNESS_TAB)) {
             event.accept(COPPER_HARNESS.get());
             event.accept(DIAMOND_WARRIOR_HARNESS.get());
+            event.accept(GREATWOOD_HARNESS.get());
+            event.accept(THAUMATURGE_HARNESS.get());
+            event.accept(THAUMATURGE_WARRIOR_HARNESS.get());
         } else if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(COPPER_HARNESS.get());
+            event.accept(GREATWOOD_HARNESS.get());
+            event.accept(THAUMATURGE_HARNESS.get());
         } else if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             event.accept(DIAMOND_WARRIOR_HARNESS.get());
+            event.accept(THAUMATURGE_WARRIOR_HARNESS.get());
         }
     }
 }

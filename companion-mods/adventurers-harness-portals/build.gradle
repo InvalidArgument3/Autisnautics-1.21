@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.3.1'
+version = '1.3.2'
 group = 'dev.wyseman.harnessportals'
 base { archivesName = 'adventurersharnessportals' }
 
@@ -18,7 +18,8 @@ if (!ipJar.isFile() || ipJar.length() < 1_000_000) {
 
 def harnessCandidates = [
     file("${rootDir}/../../mods/adventurers_harness-1.3-NeoForge-1.21.1.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/adventurers_harness-1.3-NeoForge-1.21.1.jar")
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/adventurers_harness-1.3-NeoForge-1.21.1.jar"),
+    file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/adventurers_harness-1.3-NeoForge-1.21.1.jar")
 ]
 def harnessJar = harnessCandidates.find { it.isFile() && it.length() > 100_000 }
 if (harnessJar == null) {
@@ -27,7 +28,8 @@ if (harnessJar == null) {
 
 def ironsArtificeCandidates = [
     file("${rootDir}/../../mods/irons_artifice-1.21.1-1.1.1.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/irons_artifice-1.21.1-1.1.1.jar")
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/irons_artifice-1.21.1-1.1.1.jar"),
+    file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/irons_artifice-1.21.1-1.1.1.jar")
 ]
 def ironsArtificeJar = ironsArtificeCandidates.find { it.isFile() && it.length() > 100_000 }
 if (ironsArtificeJar == null) {
@@ -36,11 +38,22 @@ if (ironsArtificeJar == null) {
 
 def geckoCandidates = [
     file("${rootDir}/../../mods/geckolib-neoforge-1.21.1-4.9.3.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.3.jar")
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.3.jar"),
+    file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.3.jar")
 ]
 def geckoJar = geckoCandidates.find { it.isFile() && it.length() > 100_000 }
 if (geckoJar == null) {
     throw new GradleException("Could not find geckolib-neoforge-1.21.1-4.9.3.jar in ${geckoCandidates}")
+}
+
+def thaumaturgeCandidates = [
+    file("${rootDir}/../../.pakku/overrides/mods/thaumaturge-1.21.1-NeoForge-1.1.0.jar"),
+    file("${rootDir}/../../mods/thaumaturge-1.21.1-NeoForge-1.1.0.jar"),
+    file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/thaumaturge-1.21.1-NeoForge-1.1.0.jar")
+]
+def thaumaturgeJar = thaumaturgeCandidates.find { it.isFile() && it.length() > 100_000 }
+if (thaumaturgeJar == null) {
+    throw new GradleException("Could not find thaumaturge-1.21.1-NeoForge-1.1.0.jar in ${thaumaturgeCandidates}")
 }
 
 neoForge {
@@ -51,7 +64,7 @@ neoForge {
 }
 
 dependencies {
-    compileOnly files(ipJar, harnessJar, ironsArtificeJar, geckoJar)
+    compileOnly files(ipJar, harnessJar, ironsArtificeJar, geckoJar, thaumaturgeJar)
 }
 
 tasks.withType(JavaCompile).configureEach {
