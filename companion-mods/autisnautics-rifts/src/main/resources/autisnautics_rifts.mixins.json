@@ -9,6 +9,7 @@
     "DimStackBedrockMixin",
     "InfernalMobsScalingMixin",
     "KubeJsModifyResultNullMixin",
+    "MiapiTeleportBlockGuardMixin",
     "ResultContainerNullStackMixin",
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",
