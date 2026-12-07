@@ -183,6 +183,16 @@
             PacketDistributor2.sendToServer(new ActivatePowerByKeyPayload(k, !!req.held))
             return { ok: true, key: k }
         }
+        if (cmd === 'checkGeoAmethyst') {
+            let GeoNativeRenderer = Java.loadClass('io.github.deftesthawk.geo_mod.client.render.GeoNativeRenderer_neoforge')
+            let amethystLight = Number(GeoNativeRenderer.configuredLightLevel('minecraft:amethyst_block'))
+            let diamondLight = Number(GeoNativeRenderer.configuredLightLevel('minecraft:diamond_ore'))
+            return {
+                ok: true,
+                amethystLight: amethystLight,
+                diamondLight: diamondLight
+            }
+        }
         return { ok: false, error: 'unknown cmd: ' + cmd }
     }
 

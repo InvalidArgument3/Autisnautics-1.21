@@ -479,6 +479,41 @@
             }
             return { ok: false, error: 'unknown mode: ' + mode }
         }
+        if (cmd === 'checkFlour') {
+            let BuiltInRegistries6 = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+            let ResourceLocation9 = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let ItemStack5 = Java.loadClass('net.minecraft.world.item.ItemStack')
+            let TagKey2 = Java.loadClass('net.minecraft.tags.TagKey')
+            let Registries3 = Java.loadClass('net.minecraft.core.registries.Registries')
+            let createFlour = new ItemStack5(BuiltInRegistries6.ITEM.get(ResourceLocation9.parse('create:wheat_flour')))
+            let tmtedFlour = new ItemStack5(BuiltInRegistries6.ITEM.get(ResourceLocation9.parse('tmted:wheat_flour')))
+            let wheatFlourTag = TagKey2.create(Registries3.ITEM, ResourceLocation9.parse('c:flours/wheat'))
+            let rm2 = server.getRecipeManager()
+            let accepts = function (recipeId, stack) {
+                let opt = rm2.byKey(ResourceLocation9.parse(recipeId))
+                if (!opt.isPresent()) return null
+                let r = opt.get().value()
+                let ings = r.getIngredients()
+                for (let i = 0; i < ings.size(); i++) {
+                    if (ings.get(i).test(stack)) return true
+                }
+                if (typeof r.input !== 'undefined' && r.input && typeof r.input.test === 'function') {
+                    return !!r.input.test(stack)
+                }
+                return false
+            }
+            return {
+                ok: true,
+                createTagged: createFlour['is(net.minecraft.tags.TagKey)'](wheatFlourTag),
+                tmtedTagged: tmtedFlour['is(net.minecraft.tags.TagKey)'](wheatFlourTag),
+                createSplashAcceptsTmted: accepts('create:splashing/wheat_flour', tmtedFlour),
+                createDoughAcceptsTmted: accepts('create:crafting/appliances/dough', tmtedFlour),
+                tmtedEggDoughAcceptsCreate: accepts('tmted:wheat_dough_from_egg', createFlour),
+                tmtedWaterDoughAcceptsCreate: accepts('tmted:wheat_dough_from_water', createFlour),
+                tmtedBottlingPresent: rm2.byKey(ResourceLocation9.parse('tmted:bottling/bottling_wheat_dough')).isPresent(),
+                tmtedFermenterPresent: rm2.byKey(ResourceLocation9.parse('tmted:fermenter/ethanol_from_wheat_flour')).isPresent()
+            }
+        }
         return { ok: false, error: 'unknown cmd: ' + cmd }
     }
 

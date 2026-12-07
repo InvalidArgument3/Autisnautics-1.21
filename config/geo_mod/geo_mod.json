@@ -1,7 +1,9 @@
 {
   "schemaVersion": 4,
   "defaultEmissiveLightLevel": 15,
-  "disabledEntries": [],
+  "disabledEntries": [
+    "minecraft:amethyst_block"
+  ],
   "namespaceModOverrides": {},
   "emissiveLightLevels": {}
 }

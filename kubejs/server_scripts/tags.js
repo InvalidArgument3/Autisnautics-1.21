@@ -315,6 +315,10 @@ ServerEvents.tags("item", event => {
 
     // 1.21: oredict alexscaves:sulfur_dust
     event.add("c:dusts/sulfur", "alexscaves:sulfur_dust")
+
+    // #51: unify Create & Engineer's Delight wheat flour
+    event.add("c:flours", "tmted:wheat_flour")
+    event.add("c:flours/wheat", "tmted:wheat_flour")
 })
 
 ServerEvents.tags("block", event => {
