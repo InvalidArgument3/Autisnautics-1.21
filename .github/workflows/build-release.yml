@@ -583,7 +583,7 @@ jobs:
           cp -f .pakku/client-overrides/autis/updater.jar build/prism/.minecraft/autis/updater.jar
           mkdir -p build/prism/.minecraft/.autis
           printf '%s\n' "$VERSION" > build/prism/.minecraft/.autis/version.txt
-          # instance.cfg (memory, pre-launch hook), mmc-pack.json and the icon key it names
+          # instance.cfg (memory, JVM args, pre-launch hook), mmc-pack.json and the icon key it names
           cp -r .pakku/prism-overrides/. build/prism/
           cp -f icon.png build/prism/a2.png
           ( cd build/prism && zip -qr "$GITHUB_WORKSPACE/build/Autisnautics-1.21-$VERSION-prism.zip" . )
@@ -591,11 +591,17 @@ jobs:
           import sys, zipfile
           version, path, arc = sys.argv[1:]
           payload = (version.strip() + "\n").encode("ascii")
+          expected_jvm = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M"
           with zipfile.ZipFile(path) as zf:
               got = zf.read(arc)
+              cfg = zf.read("instance.cfg").decode("utf-8").splitlines()
           if got != payload:
               raise SystemExit(f"{path} {arc} is {got!r}")
-          print(path, arc, "=", version.strip())
+          if "OverrideJavaArgs=true" not in cfg:
+              raise SystemExit(f"{path} instance.cfg is missing OverrideJavaArgs=true")
+          if f'JvmArgs="{expected_jvm}"' not in cfg and f"JvmArgs={expected_jvm}" not in cfg:
+              raise SystemExit(f"{path} instance.cfg is missing expected JvmArgs")
+          print(path, arc, "=", version.strip(), "+ instance.cfg JvmArgs ok")
           PY
           ls -l build/*-prism.zip
 

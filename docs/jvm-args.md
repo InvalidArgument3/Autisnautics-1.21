@@ -1,0 +1,31 @@
+# Client JVM Arguments (Prism Launcher)
+
+Fresh imports of `Autisnautics-1.21-<version>-prism.zip` ship with recommended G1GC JVM arguments enabled in `.pakku/prism-overrides/instance.cfg`:
+
+```ini
+OverrideJavaArgs=true
+JvmArgs="-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M"
+```
+
+(The surrounding quotes are Qt `QSettings::IniFormat` / Prism `INIFile` quoting for values containing `=`; Prism strips them on load so the JVM receives the six flags cleanly.)
+
+## Flags and Rationale
+
+| Flag | Purpose |
+|---|---|
+| `-XX:+UnlockExperimentalVMOptions` | Required by HotSpot so `-XX:G1NewSizePercent=20` is accepted. |
+| `-XX:+UseG1GC` | Selects the G1 garbage collector. G1 is already the default collector on Java 21, and keeping the flag explicit guarantees consistent behavior across Java builds and launcher defaults. |
+| `-XX:G1NewSizePercent=20` | Sets a 20% minimum young-generation floor (default is 5%) to absorb high short-lived client allocation rates during chunk meshing, rendering, and entity updates. |
+| `-XX:G1ReservePercent=20` | Reserves 20% of the heap as headroom against evacuation ("to-space exhausted") pauses during allocation spikes. |
+| `-XX:MaxGCPauseMillis=50` | Targets sub-50 ms GC pause times to reduce frame-time hitches on a 12 GB client heap (`MaxMemAlloc=12288`). |
+| `-XX:G1HeapRegionSize=32M` | Uses 32 MB G1 regions so large client buffers and textures do not immediately become humongous allocations. |
+
+## Scope & Server Notes
+
+- **Client-only tuning:** These flags live exclusively in `.pakku/prism-overrides/instance.cfg`, which is packaged only into the Prism client artifact (`*-prism.zip`) by `.github/workflows/build-release.yml`. They tune client-side heap/GC behavior and caches for interactive frame pacing.
+- **Dedicated server is tuned separately:** The server pack does not inherit Prism instance settings; the dedicated server is already tuned separately via its host `user_jvm_args.txt` and `jemalloc`.
+- **Existing Prism instances:** `autis/updater.jar` intentionally skips `instance.cfg` (`ROOT_SKIP`) during pack updates so local player settings are never overwritten. Existing players who want these flags can enable **Java arguments** in Prism (**Edit -> Settings -> Java**) and paste:
+
+```text
+-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M
+```
