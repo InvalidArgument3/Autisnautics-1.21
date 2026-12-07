@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.132]
+- **Aeronautics / Sable physics explosion guard (`autisnauticsrifts` `1.5.13`):**
+  - Added `SablePhysicsGuardMixin` targeting `SubLevelPhysicsSystem.updatePose` to reject non-finite (`NaN`/`Infinity`) poses, out-of-bounds coordinates, or extreme single-tick jumps (>256 blocks), zeroing velocity and invoking `recoverSubLevel()` at the ship's last valid pose instead of launching ships and riders into the void.
+  - Increased `sub_level_substeps_per_tick` from `2` to `4` in `config/sable-server.toml` to improve rotary constraint stability (rudders, bearings, propellers).
+
 ## [0.1.131]
 - **Client performance optimizations (`#52`, `autisnauticsrifts` `1.5.12` + KubeJS):**
   - **ParticleRain (`ParticleRainBiomeCacheMixin`):** Added a zero-allocation, per-tick 64-entry biome quart cache around `ClientLevel.getBiome` in `ParticleSpawner.tickBlockFX()` to eliminate 8–10x redundant `PalettedContainer` lookups per random block tick.
