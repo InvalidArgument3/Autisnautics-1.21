@@ -3915,6 +3915,71 @@
             ]
         },
         {
+            "pakku_id": "6QyCxOhTHYEbsso5",
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "cobblemon-battle-extras",
+                "modrinth": "cobblemon-battle-extras"
+            },
+            "name": {
+                "curseforge": "Cobblemon Battle Extras",
+                "modrinth": "Cobblemon Battle Extras"
+            },
+            "id": {
+                "curseforge": "1396525",
+                "modrinth": "2iY8VFqL"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "cobblemon-battle-extras-neoforge-1.13.47.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9519/271/cobblemon-battle-extras-neoforge-1.13.47.jar",
+                    "id": "9519271",
+                    "parent_id": "1396525",
+                    "hashes": {
+                        "sha1": "a22494e92b0b05c4b432af247f5f1a3cbf399c95",
+                        "md5": "5a5102b53beacd84307e723bbf59c695"
+                    },
+                    "required_dependencies": [
+                        "687131"
+                    ],
+                    "size": 1656193,
+                    "date_published": "2026-11-08T23:59:34.737Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "cobblemon-battle-extras-neoforge-1.13.47.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/2iY8VFqL/versions/kXNdY5X7/cobblemon-battle-extras-neoforge-1.13.47.jar",
+                    "id": "kXNdY5X7",
+                    "parent_id": "2iY8VFqL",
+                    "hashes": {
+                        "sha512": "361a566c093cd7ecf336972e753c1f46c04d285e49b34894178c7701cd9a12505a0649bc5eec2b07ec038c0d4efc509d254b5820dfc516a9601d3e914b501c92",
+                        "sha1": "a22494e92b0b05c4b432af247f5f1a3cbf399c95"
+                    },
+                    "required_dependencies": [
+                        "MdwFAVRL"
+                    ],
+                    "size": 1656193,
+                    "date_published": "2026-11-08T23:59:33.488134Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "D7hRz8vtNNFxnePd",
             "type": "MOD",
             "side": "BOTH",
