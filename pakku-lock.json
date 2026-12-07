@@ -8,6 +8,75 @@
     },
     "projects": [
         {
+            "pakku_id": "xfdfdPe99txKKEYG",
+            "type": "MOD",
+            "side": "SERVER",
+            "slug": {
+                "curseforge": "ai-improvements",
+                "modrinth": "ai-improvements"
+            },
+            "name": {
+                "curseforge": "AI Improvements: Performance Tuning",
+                "modrinth": "AI Improvements: Performance Tuning"
+            },
+            "id": {
+                "curseforge": "233019",
+                "modrinth": "DSVgwcji"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "AI-Improvements-1.21-0.5.3.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.4",
+                        "1.21.1",
+                        "1.21.3",
+                        "1.21.2"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/5426/792/AI-Improvements-1.21-0.5.3.jar",
+                    "id": "5426792",
+                    "parent_id": "233019",
+                    "hashes": {
+                        "sha1": "b4a8e11384454bcc341043b251db7fb5afdfdf45",
+                        "md5": "fd80ae9f154ac230e60fb138f9b5453f"
+                    },
+                    "required_dependencies": [],
+                    "size": 28984,
+                    "date_published": "2024-06-14T06:55:01.610Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "AI-Improvements-1.21-0.5.3.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1",
+                        "1.21.2",
+                        "1.21.3",
+                        "1.21.4"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/DSVgwcji/versions/dGNP90t0/AI-Improvements-1.21-0.5.3.jar",
+                    "id": "dGNP90t0",
+                    "parent_id": "DSVgwcji",
+                    "hashes": {
+                        "sha512": "ded870e90953ea915d24ac4c81799b95b321dda39936cd4cd620302b48882141fa3b9f1af658bdc6c25dc48de003223b91f3669b69efcc92c8666a3983f0fccc",
+                        "sha1": "b4a8e11384454bcc341043b251db7fb5afdfdf45"
+                    },
+                    "required_dependencies": [],
+                    "size": 28984,
+                    "date_published": "2024-06-14T06:55:27.341149Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "B6U8aJ5n2qWhwclE",
             "pakku_links": [
                 "81cXawKTyhmPoba1"

@@ -234,7 +234,7 @@
 	radiation_immune_players = []
 	# Default: 5
 	# Range: 1 ~ 400
-	radiation_level_chunks_per_tick = 5
+	radiation_level_chunks_per_tick = 2
 	# Default: 5
 	# Range: 1 ~ 400
 	radiation_player_tick_rate = 5
