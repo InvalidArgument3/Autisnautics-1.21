@@ -13747,6 +13747,43 @@
             ]
         },
         {
+            "pakku_id": "OoahoQt07fljDXu7",
+            "type": "MOD",
+            "side": "SERVER",
+            "slug": {
+                "modrinth": "keep-inventory-penalty"
+            },
+            "name": {
+                "modrinth": "Keep Inventory Penalty"
+            },
+            "id": {
+                "modrinth": "AhchOgvh"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "keepinventorypenalty-neoforge-1.21.1-3.0.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/AhchOgvh/versions/D9NIrmfs/keepinventorypenalty-neoforge-1.21.1-3.0.0.jar",
+                    "id": "D9NIrmfs",
+                    "parent_id": "AhchOgvh",
+                    "hashes": {
+                        "sha512": "dd6d7604e9f02b4ba352c2bd375b32121e9db969ebebe553b62dbfec0476505cbe0ab7f7168a0a8c27a4b2f5174b7a80171f19074688f31e00eec91c87f164e8",
+                        "sha1": "094f3f2ec630bf14a33a39e67b392aca6cb392b6"
+                    },
+                    "required_dependencies": [],
+                    "size": 19490,
+                    "date_published": "2025-07-03T12:48:44.939387Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "QkO3qsCWYGgbpBto",
             "type": "MOD",
             "side": "CLIENT",
