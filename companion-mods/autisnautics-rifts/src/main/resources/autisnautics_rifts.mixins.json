@@ -10,6 +10,7 @@
     "InfernalMobsScalingMixin",
     "KubeJsModifyResultNullMixin",
     "MiapiTeleportBlockGuardMixin",
+    "ModernFoundryLazyResultNullMixin",
     "ResultContainerNullStackMixin",
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",

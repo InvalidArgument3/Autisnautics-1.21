@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -544,7 +545,13 @@ public final class RiftPostgenCarver {
         BlockState state = chunk.getBlockState(pos);
         STATS.checks++;
         if (!task.legacy && s.wantsFluidAt(y)) {
-            if (!state.is(s.fillBlockStateAt(y).getBlock())) task.unresolved++;
+            BlockState fill = s.fillBlockStateAt(y);
+            if (!state.is(fill.getBlock())) {
+                if (fill.is(Blocks.WATER) && state.getFluidState().is(Fluids.WATER)) {
+                    return;
+                }
+                task.unresolved++;
+            }
             return;
         }
         if (state.isAir()) return;
@@ -634,9 +641,16 @@ public final class RiftPostgenCarver {
             if (result == 3) {
                 STATS.verifyRetries++;
                 task.verifyFails++;
+                if (task.verifyFails >= 4) {
+                    PENDING.remove(task.key);
+                    if (!task.verifyLogged) {
+                        task.verifyLogged = true;
+                        LOGGER.warn("[RiftPerf] exit band still blocked {} after {} tries; retiring", task.key, task.verifyFails);
+                    }
+                    continue;
+                }
                 task.resetPass();
-                task.due = clock + (task.verifyFails >= 4 ? 200 : 20);
-                if (task.verifyFails >= 4) task.verifyFails = 0;
+                task.due = clock + 40L * task.verifyFails;
                 if (!task.verifyLogged) {
                     task.verifyLogged = true;
                     LOGGER.warn("[RiftPerf] exit band still blocked {}; marker kept", task.key);

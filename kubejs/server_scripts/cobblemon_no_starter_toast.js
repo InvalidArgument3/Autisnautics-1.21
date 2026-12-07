@@ -7,7 +7,7 @@ PlayerEvents.loggedIn(event => {
     try {
         let player = event.player
         let mgr = $CobblemonMain.INSTANCE.getPlayerDataManager()
-        let data = mgr.getGenericData(player)
+        let data = mgr.getGenericData(player.getUUID())
         if (!data.getStarterPrompted() || !data.getPartySelectTutorialDone()) {
             data.setStarterPrompted(true)
             data.setPartySelectTutorialDone(true)
