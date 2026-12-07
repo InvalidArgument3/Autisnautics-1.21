@@ -7,6 +7,15 @@ on:
     branches:
       - "**"
   pull_request:
+  # Releases are never automatic. A push only builds. To publish, run this workflow
+  # on main by hand with "release" ticked (or: gh workflow run build-release.yml --ref main -f release=true).
+  # The release tag still comes from the top CHANGELOG.md heading, and is skipped if that tag exists.
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub release for the top CHANGELOG.md version"
+        type: boolean
+        default: false
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -261,7 +270,7 @@ jobs:
           echo "project_name=${{ steps.pakku_info.outputs.name }}" >> $GITHUB_OUTPUT
           echo "release_type=${{ steps.pakku_info.outputs.release_type }}" >> $GITHUB_OUTPUT
           echo "exists=${{ steps.check_tag.outputs.exists }}" >> $GITHUB_OUTPUT
-          echo "make_release=${{ steps.check_tag.outputs.exists == 'false' && env.DEV_ENVIRONMENT == 'false' }}" >> $GITHUB_OUTPUT
+          echo "make_release=${{ steps.check_tag.outputs.exists == 'false' && env.DEV_ENVIRONMENT == 'false' && github.event_name == 'workflow_dispatch' && github.event.inputs.release == 'true' }}" >> $GITHUB_OUTPUT
           # Only a push to dev opens the release PR. Other branches just build.
           echo "make_pr=${{ github.event_name == 'push' && github.ref_name == 'dev' && steps.check_tag.outputs.exists == 'false' }}" >> $GITHUB_OUTPUT
 
