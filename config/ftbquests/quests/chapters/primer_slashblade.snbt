@@ -1,0 +1,105 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "primer_slashblade"
+	group: "61A0000000000001"
+	icon: {
+		id: "slashblade:slashblade_white"
+	}
+	id: "6524000000000000"
+	images: [ ]
+	order_index: 29
+	quest_links: [ ]
+	quests: [
+		{
+			id: "6524000000000001"
+			tasks: [{
+				advancement: "slashblade:root"
+				criterion: ""
+				id: "6524000000000101"
+				type: "advancement"
+			}]
+			x: -4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6524000000000001"]
+			id: "6524000000000002"
+			tasks: [
+				{
+					advancement: "slashblade:blade/s_wood"
+					criterion: ""
+					id: "6524000000000102"
+					type: "advancement"
+				}
+				{
+					advancement: "slashblade:blade/s_bamboo"
+					criterion: ""
+					id: "6524000000000103"
+					type: "advancement"
+				}
+			]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6524000000000002"]
+			id: "6524000000000003"
+			tasks: [
+				{
+					advancement: "slashblade:material/proudsoul"
+					criterion: ""
+					id: "6524000000000104"
+					type: "advancement"
+				}
+				{
+					id: "6524000000000105"
+					item: { count: 1, id: "slashblade:proudsoul" }
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6524000000000003"]
+			id: "6524000000000004"
+			tasks: [
+				{
+					advancement: "slashblade:tips/refine"
+					criterion: ""
+					id: "6524000000000106"
+					type: "advancement"
+				}
+				{
+					advancement: "slashblade:tips/bladestand"
+					criterion: ""
+					id: "6524000000000107"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6524000000000003"]
+			id: "6524000000000005"
+			tasks: [
+				{
+					advancement: "slashblade:arts/combo_a"
+					criterion: ""
+					id: "6524000000000108"
+					type: "advancement"
+				}
+				{
+					advancement: "slashblade:arts/judgement_cut"
+					criterion: ""
+					id: "6524000000000109"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+	]
+}

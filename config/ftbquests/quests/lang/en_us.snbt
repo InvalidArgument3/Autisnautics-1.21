@@ -4038,4 +4038,67 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.651F000000000005.quest_desc: ["Press Gold, Certus Quartz, Diamond, and Silicon in your Inscriber to make all three ME Processors."]
 	quest.651F000000000006.quest_subtitle: "Build your ME Controller"
 	quest.651F000000000006.quest_desc: ["Combine a Cave-layer Tesla Bulb, Smooth Sky Stone, and Fluix Crystals to craft an ME Controller and bring your digital storage online."]
+	chapter.6523000000000000.title: "Roots"
+	chapter.6523000000000000.chapter_subtitle: ["Early Overworld druidic magic"]
+	quest.6523000000000001.title: "Roots Beginnings"
+	quest.6523000000000001.quest_subtitle: "Available right on the surface"
+	quest.6523000000000001.quest_desc: ["Gather herbs and grove moss in the Overworld to begin Roots."]
+	quest.6523000000000002.title: "Mortar \\& Pestle"
+	quest.6523000000000002.quest_subtitle: "Grind herbs and reagents"
+	quest.6523000000000002.quest_desc: ["Craft a Mortar and Pestle to grind herbs into spell dusts and ritual ingredients."]
+	quest.6523000000000003.title: "The Pyre"
+	quest.6523000000000003.quest_subtitle: "Perform druidic rituals"
+	quest.6523000000000003.quest_desc: ["Build a Pyre, place ritual items on it, and light it with Flint and Steel."]
+	quest.6523000000000004.title: "Druidic Staff \\& Pouches"
+	quest.6523000000000004.quest_subtitle: "Channel and carry your spells"
+	quest.6523000000000004.quest_desc: ["Craft a Staff to cast Roots spells and a Herb Pouch to store reagents."]
+	quest.6523000000000005.title: "Grove Crafter \\& Stones"
+	quest.6523000000000005.quest_subtitle: "Expand your grove magic"
+	quest.6523000000000005.quest_desc: ["Set up a Grove Crafter and activate Grove Stones to unlock advanced Roots crafts."]
+	chapter.6524000000000000.title: "SlashBlade: Resharped"
+	chapter.6524000000000000.chapter_subtitle: ["Stylish katana combat and Proud Soul progression"]
+	quest.6524000000000001.title: "The Way of the Blade"
+	quest.6524000000000001.quest_subtitle: "Unlock the SlashBlade advancement tree"
+	quest.6524000000000001.quest_desc: ["Begin your SlashBlade progression in the Overworld."]
+	quest.6524000000000002.title: "Wooden \\& Bamboo Blades"
+	quest.6524000000000002.quest_subtitle: "Craft your first katanas"
+	quest.6524000000000002.quest_desc: ["Craft the Anonymity -Wood- and upgrade it into Anonymity -Bamboo Light-."]
+	quest.6524000000000003.title: "Proud Soul"
+	quest.6524000000000003.quest_subtitle: "Harvest soul fragments from combat"
+	quest.6524000000000003.quest_desc: ["Fight with your SlashBlade and smelt or break worn blades to earn Proud Souls."]
+	quest.6524000000000004.title: "Refinement \\& Blade Stand"
+	quest.6524000000000004.quest_subtitle: "Repair, refine, and display blades"
+	quest.6524000000000004.quest_desc: ["Refine your blade with Proud Souls and place a Blade Stand to store or enchant blades."]
+	quest.6524000000000005.title: "Combat Arts \\& Judgement Cut"
+	quest.6524000000000005.quest_subtitle: "Master combos and Sword Arts"
+	quest.6524000000000005.quest_desc: ["Build your style rank in combat and master Combo A and Judgement Cut."]
+	chapter.6525000000000000.title: "Neo Vitae (Blood Magic)"
+	chapter.6525000000000000.chapter_subtitle: ["Gated at Layer 8 (The Nether)"]
+	quest.6525000000000001.title: "Scriptura Vitae"
+	quest.6525000000000001.quest_subtitle: "Read the Blood Magic guidebook"
+	quest.6525000000000001.quest_desc: ["Craft Scriptura Vitae (Book + Glass) for full 3D altar previews and ritual guides."]
+	quest.6525000000000002.title: "Ara Vitae (Nether Gate)"
+	quest.6525000000000002.quest_subtitle: "Requires Blaze Rod and Nether Bricks from Layer 8"
+	quest.6525000000000002.quest_desc: ["In Autisnautics, the Ara Vitae (Blood Altar) requires a Blaze Rod and Nether Bricks from Layer 8 (The Nether)."]
+	quest.6525000000000003.title: "Self-Sacrifice \\& Novicius Orb"
+	quest.6525000000000003.quest_subtitle: "Fill the Ara Vitae and infuse a Diamond"
+	quest.6525000000000003.quest_desc: ["Generate Essentia Vitae at the Ara Vitae and infuse a Diamond to create and bind your Novicius Orb of Vitae."]
+	quest.6525000000000004.title: "Tabula Rasa \\& Blank Runes"
+	quest.6525000000000004.quest_subtitle: "Upgrade your Ara Vitae to Tier 2+"
+	quest.6525000000000004.quest_desc: ["Infuse stone into Tabula Rasa slates and craft Blank Runes to expand your altar structure."]
+	quest.6525000000000005.title: "Hellfire Forge"
+	quest.6525000000000005.quest_subtitle: "Harness Demon Will"
+	quest.6525000000000005.quest_desc: ["Craft a Hellfire Forge to channel Demon Will into Tartaric Gems, Sentient tools, and Hellforged gear."]
+	quest.6525000000000006.title: "Rituals \\& Sigils"
+	quest.6525000000000006.quest_subtitle: "Automate and empower with Blood Magic"
+	quest.6525000000000006.quest_desc: ["Craft your first Sigil and activate a Ritual using Master Ritual Stones."]
+	quest.6900000000000032.title: "Roots (Overworld Magic)"
+	quest.6900000000000032.quest_subtitle: "Early-game druidic magic on the surface"
+	quest.6900000000000032.quest_desc: ["Entry-level nature magic available right in the Overworld. See the Roots primer chapter for Mortar, Pyre, and Grove progression."]
+	quest.6900000000000033.title: "SlashBlade: Resharped"
+	quest.6900000000000033.quest_subtitle: "Katana combat and Proud Soul forging"
+	quest.6900000000000033.quest_desc: ["Start with a Wooden SlashBlade in the Overworld and refine it with Proud Souls. See the SlashBlade primer chapter."]
+	quest.6900000000000034.title: "Neo Vitae (Blood Magic)"
+	quest.6900000000000034.quest_subtitle: "Gated at Layer 8 (The Nether)"
+	quest.6900000000000034.quest_desc: ["The Ara Vitae requires a Blaze Rod and Nether Bricks from The Nether. See the Neo Vitae primer chapter for altar, Hellfire Forge, and ritual progression."]
 }

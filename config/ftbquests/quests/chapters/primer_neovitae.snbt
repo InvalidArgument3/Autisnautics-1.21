@@ -1,0 +1,99 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "primer_neovitae"
+	group: "61A0000000000001"
+	icon: {
+		id: "neovitae:ara_vitae"
+	}
+	id: "6525000000000000"
+	images: [ ]
+	order_index: 30
+	quest_links: [ ]
+	quests: [
+		{
+			id: "6525000000000001"
+			tasks: [{
+				id: "6525000000000101"
+				item: { count: 1, id: "neovitae:guide_book" }
+				type: "item"
+			}]
+			x: -4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6525000000000001"]
+			id: "6525000000000002"
+			tasks: [{
+				advancement: "neovitae:neovitae/root"
+				criterion: ""
+				id: "6525000000000102"
+				type: "advancement"
+			}]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6525000000000002"]
+			id: "6525000000000003"
+			tasks: [{
+				advancement: "neovitae:neovitae/self_sacrifice"
+				criterion: ""
+				id: "6525000000000103"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6525000000000003"]
+			id: "6525000000000004"
+			tasks: [
+				{
+					id: "6525000000000104"
+					item: { count: 1, id: "neovitae:tabula_rasa" }
+					type: "item"
+				}
+				{
+					id: "6525000000000105"
+					item: { count: 1, id: "neovitae:rune_blank" }
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6525000000000004"]
+			id: "6525000000000005"
+			tasks: [{
+				advancement: "neovitae:neovitae/hellfire_forge"
+				criterion: ""
+				id: "6525000000000106"
+				type: "advancement"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6525000000000005"]
+			id: "6525000000000006"
+			tasks: [
+				{
+					advancement: "neovitae:neovitae/first_ritual"
+					criterion: ""
+					id: "6525000000000107"
+					type: "advancement"
+				}
+				{
+					advancement: "neovitae:neovitae/first_sigil"
+					criterion: ""
+					id: "6525000000000108"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+	]
+}

@@ -2,6 +2,15 @@
 ## [0.1.133]
 - **Hotfix (`kubejs/server_scripts/universal_tome.js`):**
   - Fixed `TypeError: Cannot call property level` in `PlayerTickPre` (`player.level.isClientSide()` instead of `player.level().isClientSide()`) that caused Neruina to kick players for a `Ticking player` exception.
+- **Server tick lag:**
+  - Added `AI Improvements: Performance Tuning` (`0.5.3`, server) to cut vanilla mob AI cost.
+  - `config/nuclearcraftneohaul-common.toml`: `radiation_level_chunks_per_tick` `5` -> `2` (radiation update was ~12% of the server tick).
+  - `config/cobblemon/main.json`: `ticksBetweenSpawnAttempts` `20` -> `40` and `maximumSpawnsPerPass` `4` -> `2` to reduce loaded Pokemon.
+- **Pokemon battle speed doubled:** Added `Cobblemon Battle Extras` (`1.13.47`, both sides) and set `battleSpeedMultiplier` to `2.0` in `config/cobblemon-battle-extras-server.json` (shortens each battle wait to half).
+- **New mods:** Added `Neo Vitae` (`neovitae`), `Roots 4` (`roots`) and `SlashBlade: Resharped` (`slashblade-resharped`), each with a quest primer chapter (`primer_neovitae`, `primer_roots`, `primer_slashblade`) and an entry in the dimension progression chapter.
+- **Neo Vitae Nether gate (`kubejs/server_scripts/recipes/autis_dimension_gates.js`):** `neovitae:ara_vitae` now uses a Nether-gated recipe (Nether bricks, blaze rod, furnace, gold).
+- **Keybindings:** Added default `NONE` bindings for the Roots keys in `config/defaultoptions/keybindings.txt`.
+- **Updater source (`tools/autis-updater`):** `Updater.java` now streams the pack download with live speed, ETA and phase status instead of sitting at 0%, and `UPDATER_VERSION` is `6`. The source and manifest are updated, but the bundled `autis/updater.jar` has not been rebuilt in this release.
 
 ## [0.1.132]
 - **Aeronautics / Sable physics explosion guard (`autisnauticsrifts` `1.5.13`):**

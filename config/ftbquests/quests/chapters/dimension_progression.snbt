@@ -1392,5 +1392,62 @@
 			x: 6.0d
 			y: -15.0d
 		}
+		{
+			dependencies: ["6900000000000001"]
+			id: "6900000000000032"
+			tasks: [
+				{
+					advancement: "roots:root"
+					criterion: ""
+					id: "6900000000000153"
+					type: "advancement"
+				}
+				{
+					id: "6900000000000154"
+					item: { count: 1, id: "roots:mortar" }
+					type: "item"
+				}
+			]
+			x: -8.5d
+			y: -11.5d
+		}
+		{
+			dependencies: ["6900000000000001"]
+			id: "6900000000000033"
+			tasks: [
+				{
+					advancement: "slashblade:root"
+					criterion: ""
+					id: "6900000000000155"
+					type: "advancement"
+				}
+				{
+					id: "6900000000000156"
+					item: { count: 1, id: "slashblade:slashblade_wood" }
+					type: "item"
+				}
+			]
+			x: -8.5d
+			y: -10.0d
+		}
+		{
+			dependencies: ["6900000000000018"]
+			id: "6900000000000034"
+			tasks: [
+				{
+					advancement: "neovitae:neovitae/root"
+					criterion: ""
+					id: "6900000000000157"
+					type: "advancement"
+				}
+				{
+					id: "6900000000000158"
+					item: { count: 1, id: "neovitae:ara_vitae" }
+					type: "item"
+				}
+			]
+			x: -8.5d
+			y: 8.0d
+		}
 	]
 }

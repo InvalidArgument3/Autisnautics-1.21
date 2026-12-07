@@ -1,0 +1,91 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "primer_roots"
+	group: "61A0000000000001"
+	icon: {
+		id: "roots:staff"
+	}
+	id: "6523000000000000"
+	images: [ ]
+	order_index: 28
+	quest_links: [ ]
+	quests: [
+		{
+			id: "6523000000000001"
+			tasks: [{
+				advancement: "roots:root"
+				criterion: ""
+				id: "6523000000000101"
+				type: "advancement"
+			}]
+			x: -4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6523000000000001"]
+			id: "6523000000000002"
+			tasks: [
+				{
+					id: "6523000000000102"
+					item: { count: 1, id: "roots:mortar" }
+					type: "item"
+				}
+				{
+					id: "6523000000000103"
+					item: { count: 1, id: "roots:pestle" }
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6523000000000002"]
+			id: "6523000000000003"
+			tasks: [{
+				id: "6523000000000104"
+				item: { count: 1, id: "roots:pyre" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6523000000000002"]
+			id: "6523000000000004"
+			tasks: [
+				{
+					id: "6523000000000105"
+					item: { count: 1, id: "roots:staff" }
+					type: "item"
+				}
+				{
+					id: "6523000000000106"
+					item: { count: 1, id: "roots:herb_pouch" }
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["6523000000000003"]
+			id: "6523000000000005"
+			tasks: [
+				{
+					id: "6523000000000107"
+					item: { count: 1, id: "roots:grove_crafter" }
+					type: "item"
+				}
+				{
+					id: "6523000000000108"
+					item: { count: 1, id: "roots:primal_grove_stone" }
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+	]
+}

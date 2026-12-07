@@ -16364,6 +16364,77 @@
             ]
         },
         {
+            "pakku_id": "QdLy4hwVCGhVcCgD",
+            "pakku_links": [
+                "BedXKjMTSgwH4kqe",
+                "vy3mfp3HWqXJk193"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "neovitae",
+                "modrinth": "neovitae"
+            },
+            "name": {
+                "curseforge": "Neo Vitae",
+                "modrinth": "Neo Vitae"
+            },
+            "id": {
+                "curseforge": "1404763",
+                "modrinth": "rvaW4C93"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "neovitae-1.21.1-1.1.55.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10025/744/neovitae-1.21.1-1.1.55.jar",
+                    "id": "10025744",
+                    "parent_id": "1404763",
+                    "hashes": {
+                        "sha1": "59660508e4328579f847aa848475ae9249d5464f",
+                        "md5": "0e62e2d4c7cd52c0240aeb33f9cec56b"
+                    },
+                    "required_dependencies": [
+                        "538392",
+                        "388172"
+                    ],
+                    "size": 12706596,
+                    "date_published": "2026-12-04T02:10:19.823Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "neovitae-1.21.1-1.1.55.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/rvaW4C93/versions/BbmpgYXw/neovitae-1.21.1-1.1.55.jar",
+                    "id": "BbmpgYXw",
+                    "parent_id": "rvaW4C93",
+                    "hashes": {
+                        "sha512": "6384cacfcc0d4a57eefe3e02972dc5642ff7a3ad6ad43554fa0407e573c5ee87d49da2207bdedc02424eba15d058fca4cb22e6f68c7d4ae4be08faafb3097d88",
+                        "sha1": "59660508e4328579f847aa848475ae9249d5464f"
+                    },
+                    "required_dependencies": [
+                        "8BmcQJ2H",
+                        "692GClaE"
+                    ],
+                    "size": 12706596,
+                    "date_published": "2026-12-04T02:10:17.962271Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "NowirZ1wOj0bEJdR",
             "type": "MOD",
             "side": "BOTH",
@@ -19206,6 +19277,42 @@
             ]
         },
         {
+            "pakku_id": "fe0KnN6ByyhDuduN",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "roots"
+            },
+            "name": {
+                "curseforge": "Roots 4"
+            },
+            "id": {
+                "curseforge": "246183"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "roots-4.0.0.31-alpha.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "alpha",
+                    "url": "https://edge.forgecdn.net/files/8788/962/roots-4.0.0.31-alpha.jar",
+                    "id": "8788962",
+                    "parent_id": "246183",
+                    "hashes": {
+                        "sha1": "51d7065d0c3475ad95beca00d731f7efaec08f4c",
+                        "md5": "440b22ff9c0659a122c818d8916be3e5"
+                    },
+                    "required_dependencies": [],
+                    "size": 4702584,
+                    "date_published": "2026-09-01T23:57:40.827Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "zdQ6Po1pRBEmzaRv",
             "type": "MOD",
             "side": "BOTH",
@@ -20017,6 +20124,67 @@
                     "required_dependencies": [],
                     "size": 1905514,
                     "date_published": "2026-10-18T17:14:48.940Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "1lt1HdjFl9weLBba",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "slashblade-resharped",
+                "modrinth": "slashblade-resharped"
+            },
+            "name": {
+                "curseforge": "SlashBlade: Resharped",
+                "modrinth": "SlashBlade:Resharped"
+            },
+            "id": {
+                "curseforge": "1022428",
+                "modrinth": "8T53F0sy"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9862/512/SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "id": "9862512",
+                    "parent_id": "1022428",
+                    "hashes": {
+                        "sha1": "043fa6887ef5d38965456fab842c520c87a672cb",
+                        "md5": "2c38369504a04cdf3db09582effc6495"
+                    },
+                    "required_dependencies": [],
+                    "size": 3972508,
+                    "date_published": "2026-11-28T04:26:05.677Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/8T53F0sy/versions/uXPc64zC/SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "id": "uXPc64zC",
+                    "parent_id": "8T53F0sy",
+                    "hashes": {
+                        "sha512": "9cadc117bde53c4c72790d6eb6401e32cac1ba0ce8eb424613ff9362e2c39111e734191d5105820f166779f3051ebca598bb16313fa86dc79c27612938f8b05b",
+                        "sha1": "57d7ecb63ddc63a643273f56780d9da813b3fa6b"
+                    },
+                    "required_dependencies": [],
+                    "size": 3972507,
+                    "date_published": "2026-11-28T04:23:04.012440Z"
                 }
             ]
         },

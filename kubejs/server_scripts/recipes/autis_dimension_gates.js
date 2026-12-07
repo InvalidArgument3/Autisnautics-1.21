@@ -3,6 +3,7 @@
 // - Layer 3 (dimension_of_caves:cave): AE2 + Alex's Caves Neodymium
 // - Layer 6 (undergarden:undergarden): Ars Nouveau & Iron's Spells starter gates
 // - Layer 7 (infernalcross:dimension): Pre-Infernal NuclearCraft radiation protection
+// - Layer 8 (minecraft:the_nether): Neo Vitae (Blood Magic) Ara Vitae starter gate
 // - Space (stellaris): Shadow Steel rocket body & Refined Radiance nose cone
 
 ServerEvents.recipes(event => {
@@ -218,5 +219,23 @@ ServerEvents.recipes(event => {
             "minecraft:redstone",
             "minecraft:sugar"
         ]).id("kubejs:nc_pre_infernal_radaway")
+    }
+
+    // =========================================================================
+    // 5. Nether Starter Gate — Neo Vitae (Blood Magic) (minecraft:the_nether)
+    // =========================================================================
+    if (Platform.isLoaded("neovitae")) {
+        event.remove({ id: "neovitae:ara_vitae" })
+        event.shaped("neovitae:ara_vitae", [
+            "sbs",
+            "sfs",
+            "gng"
+        ], {
+            s: "#neovitae:vitae_stone",
+            b: "minecraft:blaze_rod",
+            f: "minecraft:furnace",
+            g: "#c:ingots/gold",
+            n: "minecraft:nether_bricks"
+        }).id("kubejs:neovitae_ara_vitae_nether")
     }
 })

@@ -8,6 +8,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.instrument.Instrumentation;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -73,7 +74,7 @@ public class Updater {
      * manifest and {@code updater-version.txt} in the jar. A release copy
      * older than this, or with no readable version, is never installed.
      */
-    static final int UPDATER_VERSION = 5;
+    static final int UPDATER_VERSION = 6;
     /**
      * Whole agent sync, including applying the zip after the download.
      * A dead connect still fails at the 20s connect timeout. The download
@@ -285,8 +286,8 @@ public class Updater {
         }
         if (mode.equals("apply")) {
             try {
-                download(url, dot, size, (a, b) -> { });
-                applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest, (a, b) -> { });
+                download(url, dot, size, (a, b) -> { }, t -> { });
+                applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest, (a, b) -> { }, t -> { });
                 System.out.println("updated to " + latest);
                 note(gameDir, "updated");
                 System.exit(0);
@@ -419,6 +420,10 @@ public class Updater {
             if (window != null) {
                 window.progress(done, total, "download");
             }
+        }, text -> {
+            if (window != null) {
+                window.status(text);
+            }
         });
         if (agentAbort || Thread.currentThread().isInterrupted()) {
             return "timed-out";
@@ -429,6 +434,10 @@ public class Updater {
         applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest, (done, total) -> {
             if (window != null) {
                 window.progress(done, total, "files");
+            }
+        }, text -> {
+            if (window != null) {
+                window.status(text);
             }
         });
         log("agent: updated to " + latest);
@@ -726,39 +735,98 @@ public class Updater {
         }
     }
 
-    static void download(String url, Path dot, long expected, Progress progress) throws Exception {
+    static void download(String url, Path dot, long expected, Progress progress, Status status) throws Exception {
         Path tmp = dot.resolve("tmp");
         Files.createDirectories(tmp);
         Path zip = tmp.resolve("pack.zip");
         Files.deleteIfExists(zip);
-        HttpResponse<Path> response = HTTP.send(HttpRequest.newBuilder(URI.create(url))
+        status.set("Connecting to the download server…");
+        progress.tick(0, 0);
+        HttpResponse<InputStream> response = HTTP.send(HttpRequest.newBuilder(URI.create(url))
                 .timeout(requestTimeout(Duration.ofMinutes(30)))
                 .header("User-Agent", "autis-updater/2.0")
-                .build(), HttpResponse.BodyHandlers.ofFile(zip));
-        if (agentAbort) {
+                .build(), HttpResponse.BodyHandlers.ofInputStream());
+        long got = 0;
+        try (InputStream in = response.body()) {
+            if (response.statusCode() / 100 != 2) {
+                throw new IOException("HTTP " + response.statusCode() + " for " + url);
+            }
+            long total = expected > 0 ? expected : response.headers().firstValueAsLong("Content-Length").orElse(0L);
+            long start = System.nanoTime();
+            long deadline = start + requestTimeout(Duration.ofMinutes(30)).toNanos();
+            long lastTick = 0;
+            byte[] buf = new byte[64 * 1024];
+            try (OutputStream out = Files.newOutputStream(zip)) {
+                int n;
+                while ((n = in.read(buf)) >= 0) {
+                    if (agentAbort || Thread.currentThread().isInterrupted()) {
+                        throw new InterruptedException("timed-out");
+                    }
+                    long now = System.nanoTime();
+                    if (now > deadline) {
+                        throw new IOException("download timed out after " + human(got));
+                    }
+                    out.write(buf, 0, n);
+                    got += n;
+                    if (now - lastTick > 200_000_000L) {
+                        lastTick = now;
+                        double secs = Math.max(0.001, (now - start) / 1e9);
+                        long rate = (long) (got / secs);
+                        status.set("Downloading: " + human(got) + (total > 0 ? " / " + human(total) : "")
+                                + " (" + human(rate) + "/s"
+                                + (total > got && rate > 0 ? ", " + eta((total - got) / rate) + " left" : "") + ")");
+                        progress.tick(got, total);
+                    }
+                }
+            }
+        } catch (Exception e) {
             Files.deleteIfExists(zip);
-            throw new InterruptedException("timed-out");
+            throw e;
         }
-        if (response.statusCode() / 100 != 2) {
-            Files.deleteIfExists(zip);
-            throw new IOException("HTTP " + response.statusCode() + " for " + url);
-        }
-        long got = Files.size(zip);
         if (expected > 0 && got != expected) {
             throw new IOException("short download: " + got + " of " + expected + " bytes");
         }
         progress.tick(got, Math.max(got, 1L));
     }
 
-    static void applyZip(Path zip, Path gameDir, Path dot, String version, Progress progress) throws Exception {
+    static String eta(long seconds) {
+        return seconds >= 60 ? (seconds / 60) + "m " + (seconds % 60) + "s" : seconds + "s";
+    }
+
+    static void showBar(JProgressBar bar, long done, long total) {
+        SwingUtilities.invokeLater(() -> {
+            if (total <= 0) {
+                bar.setIndeterminate(true);
+                bar.setString(human(done));
+                return;
+            }
+            int pct = (int) Math.min(100L, done * 100L / total);
+            bar.setIndeterminate(false);
+            bar.setValue(pct * 10);
+            bar.setString(pct + "%");
+        });
+    }
+
+    static void applyZip(Path zip, Path gameDir, Path dot, String version, Progress progress, Status status) throws Exception {
         Path stage = dot.resolve("tmp").resolve("stage");
         deleteTree(stage);
         Files.createDirectories(stage);
-        int entries = 0;
+        long scanned = 0;
+        long lastUi = 0;
         try (ZipFile archive = new ZipFile(zip.toFile())) {
+            long archiveTotal = Math.max(1, archive.size());
+            status.set("Extracting the pack…");
+            progress.tick(0, archiveTotal);
             var it = archive.entries();
             while (it.hasMoreElements()) {
                 ZipEntry entry = it.nextElement();
+                scanned++;
+                long now = System.nanoTime();
+                if (now - lastUi > 150_000_000L) {
+                    lastUi = now;
+                    status.set("Extracting the pack: " + scanned + " / " + archiveTotal + " entries");
+                    progress.tick(scanned, archiveTotal);
+                }
                 String name = entry.getName().replace('\\', '/');
                 if (entry.isDirectory()) {
                     continue;
@@ -786,7 +854,6 @@ public class Updater {
                 try (InputStream in = archive.getInputStream(entry)) {
                     Files.copy(in, dest, StandardCopyOption.REPLACE_EXISTING);
                 }
-                entries++;
             }
         }
         Path stagedMods = stage.resolve("mods");
@@ -805,7 +872,13 @@ public class Updater {
         int written = 0;
         int kept = 0;
         long tick = 0;
-        long total = Math.max(1, entries);
+        long total;
+        try (var count = Files.walk(stage)) {
+            total = Math.max(1, count.filter(Files::isRegularFile).count());
+        }
+        long lastInstallUi = 0;
+        status.set("Installing mods…");
+        progress.tick(0, total);
         try (DirectoryStream<Path> mods = Files.newDirectoryStream(stagedMods)) {
             for (Path mod : mods) {
                 if (!Files.isRegularFile(mod)) {
@@ -822,7 +895,13 @@ public class Updater {
                     Files.copy(mod, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
                 }
                 next.put("mods/" + fileName, sha1Hex(mod));
-                progress.tick(++tick, total);
+                tick++;
+                long nowMod = System.nanoTime();
+                if (nowMod - lastInstallUi > 150_000_000L) {
+                    lastInstallUi = nowMod;
+                    status.set("Installing mods: " + tick + " / " + total + " files (" + fileName + ")");
+                    progress.tick(tick, total);
+                }
             }
         }
         Path liveMods = gameDir.resolve("mods");
@@ -849,6 +928,13 @@ public class Updater {
             String rel = stage.relativize(file).toString().replace('\\', '/');
             if (rel.startsWith("mods/")) {
                 continue;
+            }
+            tick++;
+            long nowFile = System.nanoTime();
+            if (nowFile - lastInstallUi > 150_000_000L) {
+                lastInstallUi = nowFile;
+                status.set("Comparing and installing files: " + Math.min(tick, total) + " / " + total + " (" + rel + ")");
+                progress.tick(Math.min(tick, total), total);
             }
             Path dest = gameDir.resolve(rel);
             // The updater jar is installed only by stageUpdaterJar, which refuses
@@ -881,8 +967,9 @@ public class Updater {
             Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
             next.put(rel, incoming);
             written++;
-            progress.tick(++tick, total);
         }
+        status.set("Finishing up…");
+        progress.tick(total, total);
         Files.writeString(dot.resolve("version.txt"), version + "\n", StandardCharsets.UTF_8);
         saveApplied(dot, next);
         deleteTree(stage);
@@ -1367,7 +1454,8 @@ public class Updater {
         title.setFont(title.getFont().deriveFont(Font.BOLD, title.getFont().getSize2D() + 3f));
         JProgressBar bar = new JProgressBar(0, 1000);
         bar.setStringPainted(true);
-        bar.setString("0%");
+        bar.setIndeterminate(true);
+        bar.setString("connecting…");
         JLabel detail = new JLabel(size > 0 ? human(size) : "");
         panel.add(title, BorderLayout.NORTH);
         panel.add(bar, BorderLayout.CENTER);
@@ -1379,29 +1467,19 @@ public class Updater {
         frame.repaint();
         new Thread(() -> {
             try {
-                download(url, dot, size, (done, total) -> {
-                    int pct = (int) Math.min(100L, done * 100L / Math.max(1L, total));
-                    SwingUtilities.invokeLater(() -> {
-                        bar.setValue(pct * 10);
-                        bar.setString(pct + "%");
-                        detail.setText(human(done) + " / " + human(total) + "  (download)");
-                    });
-                });
+                download(url, dot, size, (done, total) -> showBar(bar, done, total),
+                        text -> SwingUtilities.invokeLater(() -> detail.setText(text)));
                 SwingUtilities.invokeLater(() -> {
                     title.setText("Applying " + latest + "…");
-                    bar.setValue(0);
-                    bar.setString("0%");
-                    detail.setText("extracting");
+                    bar.setIndeterminate(true);
+                    bar.setString("preparing…");
+                    detail.setText("opening the pack");
                 });
-                applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest, (done, total) -> {
-                    int pct = (int) Math.min(100L, done * 100L / Math.max(1L, total));
-                    SwingUtilities.invokeLater(() -> {
-                        bar.setValue(pct * 10);
-                        bar.setString(pct + "%");
-                        detail.setText(done + " / " + total + " files");
-                    });
-                });
+                applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest,
+                        (done, total) -> showBar(bar, done, total),
+                        text -> SwingUtilities.invokeLater(() -> detail.setText(text)));
                 SwingUtilities.invokeLater(() -> {
+                    bar.setIndeterminate(false);
                     bar.setValue(1000);
                     bar.setString("100%");
                     title.setText("Updated to " + latest + ". Starting Minecraft…");
@@ -1487,7 +1565,12 @@ public class Updater {
     }
 
     static interface Progress {
+        /** {@code total <= 0} means the size is unknown (indeterminate). */
         void tick(long done, long total) throws Exception;
+    }
+
+    static interface Status {
+        void set(String text);
     }
 
     static final class Asset {
@@ -1532,7 +1615,8 @@ public class Updater {
                 label = new JLabel("Checking for a pack update…");
                 bar = new JProgressBar(0, 1000);
                 bar.setStringPainted(true);
-                bar.setString(" ");
+                bar.setIndeterminate(true);
+                bar.setString("working…");
                 panel.add(label, BorderLayout.NORTH);
                 panel.add(bar, BorderLayout.CENTER);
                 frame.setContentPane(panel);
@@ -1557,6 +1641,12 @@ public class Updater {
             int pct = (int) Math.min(100L, done * 100L / Math.max(1L, total));
             SwingUtilities.invokeLater(() -> {
                 if (bar != null) {
+                    if (total <= 0) {
+                        bar.setIndeterminate(true);
+                        bar.setString(human(done) + " " + kind);
+                        return;
+                    }
+                    bar.setIndeterminate(false);
                     bar.setValue(pct * 10);
                     bar.setString(pct + "% " + kind);
                 }
