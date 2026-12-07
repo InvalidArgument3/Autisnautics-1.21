@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.133]
+- **Hotfix (`kubejs/server_scripts/universal_tome.js`):**
+  - Fixed `TypeError: Cannot call property level` in `PlayerTickPre` (`player.level.isClientSide()` instead of `player.level().isClientSide()`) that caused Neruina to kick players for a `Ticking player` exception.
+
 ## [0.1.132]
 - **Aeronautics / Sable physics explosion guard (`autisnauticsrifts` `1.5.13`):**
   - Added `SablePhysicsGuardMixin` targeting `SubLevelPhysicsSystem.updatePose` to reject non-finite (`NaN`/`Infinity`) poses, out-of-bounds coordinates, or extreme single-tick jumps (>256 blocks), zeroing velocity and invoking `recoverSubLevel()` at the ship's last valid pose instead of launching ships and riders into the void.
