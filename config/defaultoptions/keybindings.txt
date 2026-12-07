@@ -552,3 +552,4 @@ key_key.neovitae.lex_beam:key.keyboard.unknown:NONE
 key_key.neovitae.blood_shield:key.keyboard.unknown:NONE
 key_key.neovitae.lex_mode:key.keyboard.unknown:NONE
 key_key.neovitae.open_guide:key.keyboard.unknown:NONE
+key_key.cobblemon-battle-extras.battle_logs:key.keyboard.unknown:NONE
