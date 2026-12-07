@@ -1,4 +1,24 @@
 # Changelog
+## [0.1.129]
+- **AutisOrigins fixes (`#33`–`#40`, `#45`–`#47`, `#49`):**
+  - **Blobbian (`#49`):** Restricted XP gain to crunchy XP snacks and XP drinks (`create:experience_nugget`, `super_experience_nugget`, `experience_cake`/`slice`, `minecraft:experience_bottle`, `ars_nouveau:experience_gem`/`greater_experience_gem`); blocked loose XP orbs, direct XP, and level grants while preserving XP spending.
+  - **Rat (`#47`):** Shrunk `bite-sized` to `0.25x` (`-0.75` `generic.scale`, Inchling size) with a one-time legacy Pehkui scale reset.
+  - **Alchemist (`#38`):** Added `createbigcannons:gas_mask` to starting gear.
+  - **Khajiit (`#39`):** Moved super jump pounce to Skill 2 (`F7`), keeping Night Vision on Skill 1.
+  - **Cactoid (`#40`, `#46`):** Blocked Hunger from eating Rotten Flesh and added thorn immunities for `ars_nouveau:sourceberry_bush`, `undergarden:blisterberry_bush`, and `yungscavebiomes:prickly_vines`.
+  - **General Origins (`#36`, `#45`):** Auto-strip orphaned pre-`0.1.127` `*_key0` attribute modifiers and guarded all 12 `starting_*` powers with scoreboard tags to prevent login item dupes.
+- **Overworld & Infernal Cross Ore Gen + Retrogen:**
+  - Re-enabled Overworld **Lead** (`lead_galena_1..5` + B2 Lead calderas) and **Tin** (`tin_cassiterite_1..5`), boosted sky-island **Lead**, **Gold**, and **Silver** (paired with Lead on B3/B4), and added per-chunk NBT-tracked Overworld retrogen (`kubejs/server_scripts/ore_retrogen.js`) invoking the native `PlacedFeature`s.
+  - Fixed a `minecraft:no_op` override that prevented all 7 NuclearCraft ores from spawning in **Infernal Cross**, and added `regions_unexplored:scorching_caves` & `alexscaves:forlorn_hollows` to `#autisnautics:infernalcross_biomes`.
+- **Recipes, Harness & Visuals (`#35`, `#43`, `#50`, `#51`):**
+  - **Charcoal (`#35`):** Removed `chisel:charcoal/raw` 9x charcoal craft so 9x charcoal crafts `quark:charcoal_block`, and added `quark:charcoal_block` to `#chisel:carving/charcoal`.
+  - **Pre-Nether Brass:** Added unheated Create Mechanical Mixer molten brass recipe for Modern Foundry and Melter+Mixer tips in Brass quests.
+  - **Harness (`#43`):** Cancelled PassableFoliage leaf fall damage while Harness Climbing Mode is active, and added Harness upgrades.
+  - **Wheat Flour (`#51`):** Unified `create:wheat_flour` and Engineer's Delight `tmted:wheat_flour` via `#c:flours` / `#c:flours/wheat` across crafting, bottling, and fermenter recipes.
+  - **Amethyst Block (`#50`):** Disabled GEO emissive ore glow on `minecraft:amethyst_block` (`config/geo_mod/geo_mod.json`).
+- **Mods, Configs & Testing:**
+  - Added `Thaumic Aeronautics 1.0.3`, removed `CobGyms`, patched `universal_tome` & `elytraslot` Soul Elytra cooldown, shipped default PTT Voice Chat config & `Ctrl+F` Regex Search, and added automated live testing harness (`testing/test-origins.py`).
+
 ## [0.1.128]
 - **Steam Chat <-> Minecraft bridge (server-side, CT109):**
   - Added server-side NeoForge 1.21.1 companion mod (`companion-mods/steam-chat-bridge`, dormant unless `STEAMBRIDGE_TOKEN` is set; clients install nothing) forwarding chat, join/leave, death, and status events over loopback HTTP, plus `/steambridge status`.
