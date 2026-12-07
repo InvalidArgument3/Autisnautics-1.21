@@ -30,6 +30,8 @@ servers.dat
 icon.png
 !icon.png
 options.txt
+# Pack default brightness (Moody); Default Options copies it only when a player has no options.txt
+!config/defaultoptions/options.txt
 rhino.local.properties
 usercache.json
 usernamecache.json
