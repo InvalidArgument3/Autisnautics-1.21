@@ -1,8 +1,19 @@
 {
   "item.adventurers_harness_portals.copper_harness": "Copper Adventurer's Harness",
   "item.adventurers_harness_portals.diamond_warrior_harness": "Diamond Warrior Harness",
+  "item.adventurers_harness_portals.greatwood_harness": "Greatwood Thaumaturge's Harness",
+  "item.adventurers_harness_portals.thaumaturge_harness": "Thaumaturge's Harness",
+  "item.adventurers_harness_portals.thaumaturge_warrior_harness": "Void-Robe Thaumaturge's Battle Harness",
   "tooltip.adventurers_harness_portals.copper_arms": "%s copper limbs · Climbing & grapple only",
   "tooltip.adventurers_harness_portals.copper_limits": "No inventory, combat, mining, building, or utility",
+  "tooltip.adventurers_harness_portals.greatwood_arms": "%s Greatwood limbs · Mining, building, climbing & grapple (%sx%s, %s reach)",
+  "tooltip.adventurers_harness_portals.greatwood_fuel": "Early arcane wood frame · Powered by Alumentum or furnace fuel",
+  "tooltip.adventurers_harness_portals.thaumaturge_motif": "Thaumium & Alchemical Brass · Vis-channeling arcane limbs",
+  "tooltip.adventurers_harness_portals.thaumaturge_crystal_fuel": "Crystal Fuel: Ignis, Lux, Praecantatio, Potentia, Auram Vis Crystals",
+  "tooltip.adventurers_harness_portals.thaumaturge_fuel": "Also accepts Alumentum, furnace fuel, or an attached tank",
+  "tooltip.adventurers_harness_portals.thaumaturge_warrior_vis": "Vis Discount: %s%% · Void Self-Repairing · High Enchantability",
+  "tooltip.adventurers_harness_portals.thaumaturge_warrior_ward": "Thaumium Arcane Ward: -%s%% incoming magic & fire damage",
+  "tooltip.adventurers_harness_portals.thaumaturge_warrior_repair": "Void Thaumaturge Robe base · Runic Shielding compatible",
   "message.adventurers_harness_portals.copper_no_mining_building": "Copper Harness only supports climbing and grapple",
   "message.adventurers_harness_portals.copper_no_inventory": "Copper Harness has no inventory (right-click with fuel or a Backtank to load)"
 }

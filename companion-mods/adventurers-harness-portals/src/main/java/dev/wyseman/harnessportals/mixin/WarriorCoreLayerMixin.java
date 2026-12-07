@@ -3,11 +3,13 @@ package dev.wyseman.harnessportals.mixin;
 import com.kompot.adventurersharness.client.WarriorCoreLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wyseman.harnessportals.DiamondWarriorHarnessItem;
+import dev.wyseman.harnessportals.ThaumaturgeWarriorHarnessItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,9 +24,21 @@ public abstract class WarriorCoreLayerMixin<T extends LivingEntity> {
     @Final
     private static ResourceLocation SOCKET;
 
+    @Shadow
+    @Final
+    private static ResourceLocation GLOW;
+
     @Unique
     private static final ResourceLocation DIAMOND_SOCKET =
             ResourceLocation.fromNamespaceAndPath("adventurers_harness_portals", "textures/models/armor/diamond_warrior_core.png");
+
+    @Unique
+    private static final ResourceLocation THAUMATURGE_SOCKET =
+            ResourceLocation.fromNamespaceAndPath("adventurers_harness_portals", "textures/models/armor/thaumaturge_warrior_core.png");
+
+    @Unique
+    private static final ResourceLocation THAUMATURGE_GLOW =
+            ResourceLocation.fromNamespaceAndPath("adventurers_harness_portals", "textures/models/armor/thaumaturge_warrior_core_glow.png");
 
     @Redirect(
             method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",
@@ -33,7 +47,7 @@ public abstract class WarriorCoreLayerMixin<T extends LivingEntity> {
                     target = "Lnet/minecraft/client/renderer/RenderType;armorCutoutNoCull(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;"
             )
     )
-    private RenderType harnessPortals$diamondSocketTexture(
+    private RenderType harnessPortals$customWarriorCoreTexture(
             ResourceLocation texture,
             PoseStack poseStack,
             MultiBufferSource buffer,
@@ -46,8 +60,17 @@ public abstract class WarriorCoreLayerMixin<T extends LivingEntity> {
             float netHeadYaw,
             float headPitch
     ) {
-        if (texture.equals(SOCKET) && entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof DiamondWarriorHarnessItem) {
+        Item chest = entity.getItemBySlot(EquipmentSlot.CHEST).getItem();
+        if (chest instanceof DiamondWarriorHarnessItem && texture.equals(SOCKET)) {
             return RenderType.armorCutoutNoCull(DIAMOND_SOCKET);
+        }
+        if (chest instanceof ThaumaturgeWarriorHarnessItem) {
+            if (texture.equals(SOCKET)) {
+                return RenderType.armorCutoutNoCull(THAUMATURGE_SOCKET);
+            }
+            if (texture.equals(GLOW)) {
+                return RenderType.armorCutoutNoCull(THAUMATURGE_GLOW);
+            }
         }
         return RenderType.armorCutoutNoCull(texture);
     }

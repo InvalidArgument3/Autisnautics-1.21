@@ -4,6 +4,7 @@
   "package": "dev.wyseman.harnessportals.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "HarnessFuelMixin",
     "HarnessKindsMixin",
     "HarnessMenuFilteredMixin",
     "HarnessMenuMixin",

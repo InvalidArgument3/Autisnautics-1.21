@@ -5,6 +5,7 @@ import com.kompot.adventurersharness.client.ArmRenderer;
 import com.kompot.adventurersharness.client.ClientArms;
 import com.kompot.adventurersharness.harness.WornHarness;
 import dev.wyseman.harnessportals.CopperHarnessItem;
+import dev.wyseman.harnessportals.GreatwoodHarnessItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.objectweb.asm.Opcodes;
@@ -17,8 +18,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import java.lang.reflect.Field;
 
 /**
- * Remaps the Copper Harness's 2 arms (indices 0, 1) to use the UPPER two harness
- * mounts (indices 2, 3) instead of the lower two mounts (indices 0, 1).
+ * Remaps:
+ * - CopperHarnessItem's 2 arms (0, 1) to upper mounts (2, 3)
+ * - GreatwoodHarnessItem's 3 arms (0, 1, 2) to the symmetrical upper triad (2, 3, 4: upper-left, upper-right, top-center)
  */
 @Mixin(value = ArmRenderer.class, remap = false)
 public abstract class ArmRendererMixin {
@@ -32,6 +34,20 @@ public abstract class ArmRendererMixin {
     private static final double[][] COPPER_READY = new double[][] {
             ArmLayout.READY[2],
             ArmLayout.READY[3]
+    };
+
+    @Unique
+    private static final double[][] GREATWOOD_MOUNTS = new double[][] {
+            ArmLayout.MOUNTS[2],
+            ArmLayout.MOUNTS[3],
+            ArmLayout.MOUNTS[4]
+    };
+
+    @Unique
+    private static final double[][] GREATWOOD_READY = new double[][] {
+            ArmLayout.READY[2],
+            ArmLayout.READY[3],
+            ArmLayout.READY[4]
     };
 
     @Unique
@@ -53,6 +69,11 @@ public abstract class ArmRendererMixin {
         return player != null && WornHarness.find(player).getItem() instanceof CopperHarnessItem;
     }
 
+    @Unique
+    private static boolean harnessPortals$isGreatwood(Player player) {
+        return player != null && WornHarness.find(player).getItem() instanceof GreatwoodHarnessItem;
+    }
+
     @Redirect(
             method = "draw",
             at = @At(
@@ -61,7 +82,7 @@ public abstract class ArmRendererMixin {
                     opcode = Opcodes.GETSTATIC
             )
     )
-    private static double[][] harnessPortals$upperMountsForCopper(
+    private static double[][] harnessPortals$upperMountsForStarter(
             @Coerce Object mesh,
             Level level,
             Player player,
@@ -72,7 +93,13 @@ public abstract class ArmRendererMixin {
             float partialTick,
             float dt
     ) {
-        return harnessPortals$isCopper(player) ? COPPER_MOUNTS : ArmLayout.MOUNTS;
+        if (harnessPortals$isCopper(player)) {
+            return COPPER_MOUNTS;
+        }
+        if (harnessPortals$isGreatwood(player)) {
+            return GREATWOOD_MOUNTS;
+        }
+        return ArmLayout.MOUNTS;
     }
 
     @Redirect(
@@ -83,7 +110,7 @@ public abstract class ArmRendererMixin {
                     opcode = Opcodes.GETSTATIC
             )
     )
-    private static double[][] harnessPortals$upperReadyForCopper(
+    private static double[][] harnessPortals$upperReadyForStarter(
             @Coerce Object mesh,
             Level level,
             Player player,
@@ -94,7 +121,13 @@ public abstract class ArmRendererMixin {
             float partialTick,
             float dt
     ) {
-        return harnessPortals$isCopper(player) ? COPPER_READY : ArmLayout.READY;
+        if (harnessPortals$isCopper(player)) {
+            return COPPER_READY;
+        }
+        if (harnessPortals$isGreatwood(player)) {
+            return GREATWOOD_READY;
+        }
+        return ArmLayout.READY;
     }
 
     @Redirect(
@@ -105,7 +138,7 @@ public abstract class ArmRendererMixin {
                     opcode = Opcodes.PUTSTATIC
             )
     )
-    private static void harnessPortals$upperExitUpForCopper(
+    private static void harnessPortals$upperExitUpForStarter(
             boolean value,
             @Coerce Object mesh,
             Level level,
@@ -117,7 +150,7 @@ public abstract class ArmRendererMixin {
             float partialTick,
             float dt
     ) {
-        boolean mapped = harnessPortals$isCopper(player) || value;
+        boolean mapped = harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player) || value;
         if (EXIT_UP_FIELD != null) {
             try {
                 EXIT_UP_FIELD.setBoolean(null, mapped);
@@ -133,7 +166,7 @@ public abstract class ArmRendererMixin {
                     target = "Lcom/kompot/adventurersharness/arms/ArmLayout;mountDirection(IZ)[D"
             )
     )
-    private static double[] harnessPortals$upperMountDirectionForCopper(
+    private static double[] harnessPortals$upperMountDirectionForStarter(
             int armIndex,
             boolean wings,
             @Coerce Object mesh,
@@ -146,7 +179,7 @@ public abstract class ArmRendererMixin {
             float partialTick,
             float dt
     ) {
-        int mapped = harnessPortals$isCopper(player) ? armIndex + 2 : armIndex;
+        int mapped = (harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player)) ? armIndex + 2 : armIndex;
         return ArmLayout.mountDirection(mapped, wings);
     }
 }
