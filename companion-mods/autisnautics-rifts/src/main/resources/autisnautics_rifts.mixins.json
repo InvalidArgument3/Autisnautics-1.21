@@ -8,7 +8,8 @@
     "DeepSeaShipwreckMixin",
     "DimStackBedrockMixin",
     "InfernalMobsScalingMixin",
-    "SoulElytraCooldownMixin"
+    "SoulElytraCooldownMixin",
+    "VoxyMissingBlockStateMixin"
   ],
   "injectors": {
     "defaultRequire": 0

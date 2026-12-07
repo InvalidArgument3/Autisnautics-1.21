@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.130]
+- **Voxy cache crash fix (`autisnauticsrifts` `1.5.11`):**
+  - Added `VoxyMissingBlockStateMixin` to guard `Mapper$StateEntry.deserialize` against `IllegalArgumentException` from `DataFixers` when deserializing cached block states from removed mods (such as `cobgyms`), allowing Voxy to fall back cleanly to `minecraft:air` instead of crashing on world join.
+
 ## [0.1.129]
 - **AutisOrigins fixes (`#33`–`#40`, `#45`–`#47`, `#49`):**
   - **Blobbian (`#49`):** Restricted XP gain to crunchy XP snacks and XP drinks (`create:experience_nugget`, `super_experience_nugget`, `experience_cake`/`slice`, `minecraft:experience_bottle`, `ars_nouveau:experience_gem`/`greater_experience_gem`); blocked loose XP orbs, direct XP, and level grants while preserving XP spending.
