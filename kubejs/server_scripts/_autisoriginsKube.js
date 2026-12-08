@@ -258,6 +258,7 @@ let $BlobbianOrigin = Java.loadClass('net.minecraft.resources.ResourceLocation')
 let $PickupXpEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerXpEvent$PickupXp')
 let $XpChangeEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerXpEvent$XpChange')
 let $LevelChangeEvent = Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerXpEvent$LevelChange')
+let $XpOrbTargetingEvent = Java.loadClass('net.neoforged.neoforge.entity.XpOrbTargetingEvent')
 let $BlobbianXpItems = {
     'create:experience_nugget': true,
     'create_enchantment_industry:super_experience_nugget': true,
@@ -304,6 +305,33 @@ BlockEvents.rightClicked(event => {
         }
     } catch (err) {
         console.log('[blobbian xp] blockClick err: ' + err)
+    }
+})
+
+// #54: Prevent loose XP orbs from magnetizing to and following Blobbian players forever.
+// If a non-Blobbian friend is within scan range, redirect the orb to them; otherwise clear target.
+NativeEvents.onEvent($XpOrbTargetingEvent, event => {
+    try {
+        let p = event.getFollowingPlayer()
+        if (p == null || !isBlobbianPlayer(p) || hasBlobbianXpWindow(p)) return
+        let orb = event.getXpOrb()
+        let maxDistSqr = event.getScanDistance() * event.getScanDistance()
+        let best = null
+        let bestDistSqr = maxDistSqr
+        let players = orb.level().players()
+        for (let i = 0; i < players.size(); i++) {
+            let cand = players.get(i)
+            if (cand == null || cand.isSpectator() || !cand.isAlive()) continue
+            if (isBlobbianPlayer(cand) && !hasBlobbianXpWindow(cand)) continue
+            let d2 = cand.distanceToSqr(orb)
+            if (d2 < bestDistSqr) {
+                bestDistSqr = d2
+                best = cand
+            }
+        }
+        event.setFollowingPlayer(best)
+    } catch (err) {
+        console.log('[blobbian xp] targeting err: ' + err)
     }
 })
 

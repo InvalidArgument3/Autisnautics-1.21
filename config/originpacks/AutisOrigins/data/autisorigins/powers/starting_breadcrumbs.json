@@ -17,10 +17,6 @@
                     "command": "/tag @s add autis_starting_breadcrumbs"
                 }
             ]
-        },
-        "entity_action_lost": {
-            "type": "origins:execute_command",
-            "command": "/tag @s remove autis_starting_breadcrumbs"
         }
     },
     "quests": {

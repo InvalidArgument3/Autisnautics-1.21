@@ -1,25 +1,25 @@
 {
     "name": "Bite-Sized",
-    "description": "You are shrunk to quarter size, with half the health and a shorter reach.",
+    "description": "You are shrunk to quarter size with lower health, but you are quick on your paws and take half fall damage.",
     "type": "origins:attribute",
     "modifiers": [
         {
             "attribute": "minecraft:generic.max_health",
             "operation": "addition",
-            "value": -10,
+            "value": -6,
             "name": "Max Health Reduced"
         },
         {
-            "attribute": "minecraft:player.entity_interaction_range",
+            "attribute": "minecraft:generic.movement_speed",
             "operation": "addition",
-            "value": -1,
-            "name": "Attack Range Reduced"
+            "value": 0.02,
+            "name": "Nimble Paws"
         },
         {
-            "attribute": "minecraft:player.block_interaction_range",
+            "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "addition",
-            "value": -1,
-            "name": "Block Reach Reduced"
+            "value": -0.5,
+            "name": "Tiny Frame Fall Reduction"
         },
         {
             "attribute": "minecraft:generic.scale",

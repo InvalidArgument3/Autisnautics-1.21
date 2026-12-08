@@ -1,0 +1,35 @@
+{
+  "target": "cobblemon:ponyta",
+  "forms": [
+    {
+      "name": "Galar",
+      "riding": {
+        "behaviour": {
+          "key": "cobblemon:land/horse"
+        },
+        "seats": [
+          {
+            "locator": "middle"
+          }
+        ],
+        "stats": {
+          "ACCELERATION": {
+            "ranges": "25-55"
+          },
+          "JUMP": {
+            "ranges": "20-45"
+          },
+          "SKILL": {
+            "ranges": "25-55"
+          },
+          "SPEED": {
+            "ranges": "35-60"
+          },
+          "STAMINA": {
+            "ranges": "35-70"
+          }
+        }
+      }
+    }
+  ]
+}
