@@ -166,6 +166,11 @@ public final class RiftBossPlugs {
     }
 
     @Nullable
+    public static PlugSpec specForBoss(ResourceLocation bossId) {
+        return BY_BOSS.get(bossId);
+    }
+
+    @Nullable
     public static BlockPos resolveRiftCenter(ServerLevel level, RiftBoundary.Face face, int x, int z) {
         RiftTarget target = RiftLocator.findNearestRift(level, new BlockPos(x, face.anchorY(), z), false);
         if (!target.found()) {
@@ -670,14 +675,20 @@ public final class RiftBossPlugs {
         RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
         if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) return;
 
-        // Deduplicate: never allow a second instance of the same rift boss within 160 blocks
+        // Deduplicate: cap simultaneous instances of the same rift boss within 160 blocks
+        // to the current prestige room limit (1 for kills 0-4, +1 every 5 dragon kills, max 5).
+        int maxAllowed = RiftPrestigeSavedData.getMaxBossesPerRoom(level.getServer());
+        int existing = 0;
         AABB box = new AABB(boss.blockPosition()).inflate(160.0);
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, box)) {
             if (other == boss || !other.isAlive()) continue;
             if (entityId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
-                boss.discard();
-                event.setCanceled(true);
-                return;
+                existing++;
+                if (existing >= maxAllowed) {
+                    boss.discard();
+                    event.setCanceled(true);
+                    return;
+                }
             }
         }
     }
@@ -737,6 +748,22 @@ public final class RiftBossPlugs {
             if (pdx * pdx + pdz * pdz <= protectSq) {
                 player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 1200, 255, false, true, true));
             }
+        }
+
+        // For multi-boss prestige rooms (2-5 bosses), wait until the last boss in the room falls.
+        int remaining = 0;
+        AABB roomBox = new AABB(deathPos).inflate(160.0);
+        for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, roomBox)) {
+            if (other != entity && other.isAlive()
+                && spec.bossEntityId().equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
+                remaining++;
+            }
+        }
+        if (remaining > 0) {
+            broadcastToDimension(level, Component.literal(
+                spec.bossName() + " has fallen! " + remaining + " more still guard this rift!"
+            ).withStyle(ChatFormatting.GOLD));
+            return;
         }
 
         unsealAndClear(level, floor, spec, center);

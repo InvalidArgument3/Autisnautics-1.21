@@ -17,6 +17,7 @@ public final class RiftConfig {
     public static final ModConfigSpec.BooleanValue MADE_IN_ABYSS_END_CEILING_ONLY;
     public static final ModConfigSpec.BooleanValue CATACLYSM_BOSS_PLUGS;
     public static final ModConfigSpec.IntValue BOSS_UNSEAL_SEARCH_RADIUS;
+    public static final ModConfigSpec.IntValue BOSS_RESPAWN_DELAY_MINUTES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -70,6 +71,9 @@ public final class RiftConfig {
         BOSS_UNSEAL_SEARCH_RADIUS = b
             .comment("Maximum horizontal distance (in blocks) from a defeated Cataclysm boss to its sealed rift center to unseal the rift. Default 256.")
             .defineInRange("bossUnsealSearchRadius", 256, 64, 512);
+        BOSS_RESPAWN_DELAY_MINUTES = b
+            .comment("Real-time delay in minutes after defeating the Ender Dragon before all Rift Bosses and the Ender Dragon respawn at the next Infernal prestige tier. Default 360 (6 hours).")
+            .defineInRange("bossRespawnDelayMinutes", 360, 1, 10080);
         b.pop();
 
         SPEC = b.build();
