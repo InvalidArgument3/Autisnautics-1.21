@@ -408,6 +408,10 @@
         },
         "cobblemon-battle-extras": {
             "side": "BOTH"
+        },
+        "chat-reworked": {
+            "side": "BOTH",
+            "redistributable": true
         }
     },
     "export_server_side_projects_to_client": true
