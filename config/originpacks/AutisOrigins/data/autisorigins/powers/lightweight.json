@@ -1,0 +1,11 @@
+{
+    "name": "Lightweight",
+    "description": "You are so small and light that gravity barely notices you. Falls do not hurt you.",
+    "type": "neoorigins:invulnerability",
+    "damage_tags": [
+        "minecraft:is_fall"
+    ],
+    "damage_types": [
+        "minecraft:fall"
+    ]
+}
