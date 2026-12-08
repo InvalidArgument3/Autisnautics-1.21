@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CataclysmCoralSpearDespawnMixin",
+    "CreateCartAssemblerCopperRailMixin",
     "DataCommandsEntityPosFastPathMixin",
     "DeepSeaOceanMonumentMixin",
     "DeepSeaShipwreckMixin",
@@ -30,6 +31,7 @@
     "GliderUpdraftCacheMixin",
     "GogglesCacheMixin",
     "LevititeItemEntityMixin",
+    "OverworldHorizonHeightMixin",
     "ParticleRainBiomeCacheMixin"
   ],
   "injectors": {
