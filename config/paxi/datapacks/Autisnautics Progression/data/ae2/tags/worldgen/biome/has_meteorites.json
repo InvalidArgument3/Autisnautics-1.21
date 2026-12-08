@@ -1,6 +1,9 @@
 {
-  "replace": true,
+  "replace": false,
   "values": [
-    "#autisnautics:cave_dim_biomes"
+    {
+      "id": "#autisnautics:cave_dim_biomes",
+      "required": false
+    }
   ]
 }
