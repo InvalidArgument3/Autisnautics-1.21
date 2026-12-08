@@ -2,6 +2,8 @@
 
 ## Git & PR Workflow
 - Never commit directly to `main`. Create a feature branch off `main`, commit changes there, push, open a PR with `gh pr create`, and merge via `gh pr merge --merge --delete-branch`.
+- Branch from the latest `main` and, before merging, keep CI green and test the change on THEWORKSTATIONTM (see `~/.agents/skills/autisnautics-remote-test`) where it affects gameplay or the client.
+- This applies to every change, including docs and agent/automation work, not just code.
 - Do not edit `CHANGELOG.md` or cut a release unless explicitly asked.
 
 ## Spark Profiler Inspection
