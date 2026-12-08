@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        modernfoundryvestfix { sourceSet sourceSets.main }
+    }
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'modernfoundryvestfix'
+        }
+    }
+}
+
+def hiltJar = providers.gradleProperty('hiltJar')
+if (hiltJar.isPresent()) {
+    dependencies {
+        runtimeOnly files(hiltJar.get(), providers.gradleProperty('foundryJar').getOrElse(
+            '../../.pakku/overrides/mods/TinkersConstruct-Unofficial-Port-1.21.1-1.6.1-NeoForge.jar'))
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

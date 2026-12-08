@@ -1,0 +1,19 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "modernfoundryvestfix"
+version = "1.0.0"
+displayName = "Modern Foundry Vest Fix"
+description = "Restores empty-hand block interactions while wearing the Modern Foundry Traveler's Vest."
+
+[[mixins]]
+config = "modernfoundryvestfix.mixins.json"
+
+[[dependencies.modernfoundryvestfix]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
