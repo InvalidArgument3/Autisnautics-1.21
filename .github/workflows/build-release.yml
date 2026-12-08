@@ -487,6 +487,20 @@ jobs:
       - name: Build autis updater setup from source
         run: bash companion-mods/autis-updater-setup/build.sh
 
+      - name: Build and test Chat Tabs
+        working-directory: companion-mods/chat-tabs
+        run: |
+          bash ./gradlew build
+          mkdir -p ../../.pakku/client-overrides/mods
+          cp build/libs/autischattabs-*.jar ../../.pakku/client-overrides/mods/
+
+      - name: Upload Chat Tabs test jar
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: autisnautics-chat-tabs
+          path: companion-mods/chat-tabs/build/libs/autischattabs-*.jar
+          if-no-files-found: error
+
       - name: Export modpack
         run: |
           curl https://github.com/juraj-hrivnak/pakku/releases/latest/download/pakku.jar -o pakku.jar -L -J
@@ -650,6 +664,28 @@ jobs:
               *) mv "$f" "${f%.zip}-serverpack.zip" ;;
             esac
           done
+
+      - name: Verify Chat Tabs client packaging
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          (jar,) = Path("companion-mods/chat-tabs/build/libs").glob("autischattabs-*.jar")
+          for pattern, prefix in [
+              ("build/*-client.zip", "mods/"),
+              ("build/*-prism.zip", ".minecraft/mods/"),
+              ("build/curseforge/*-curseforge.zip", "overrides/mods/"),
+              ("build/serverpack/*-serverpack.zip", None),
+          ]:
+              (archive,) = Path().glob(pattern)
+              with ZipFile(archive) as pack:
+                  matches = [name for name in pack.namelist() if name.endswith("/" + jar.name)]
+                  expected = [prefix + jar.name] if prefix else []
+                  if matches != expected or (prefix and pack.read(expected[0]) != jar.read_bytes()):
+                      raise SystemExit(f"{archive}: expected {expected}, found {matches}")
+              print(f"{archive}: Chat Tabs packaging verified")
+          PY
 
       - name: Upload server artifact
         uses: actions/upload-artifact@v4.6.2
