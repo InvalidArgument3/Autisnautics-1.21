@@ -11,7 +11,7 @@
 	#Default model slug used when a trigger name has no specific override.
 	#Examples: x-ai/grok-4, openai/gpt-4o, anthropic/claude-sonnet-4.5,
 	#or the model name your local llama-server was started with.
-	defaultModel = "deepseek-flash"
+	defaultModel = "deepseek-chat"
 	#Optional path to a key file, used only when LLMCHAT_API_KEY and
 	#LLMCHAT_KEY_FILE are both unset. Defaults to /etc/llmchat/api-key.
 	#This field holds a PATH, never the key itself. Keep it outside the
@@ -47,7 +47,7 @@
 	#Maximum tokens in a reply. If answers cut off mid-sentence, raise this.
 	# Default: 400
 	# Range: 1 ~ 16000
-	maxTokens = 400
+	maxTokens = 600
 	#Sampling temperature (0.0 deterministic, ~1.0 creative).
 	# Default: 0.7
 	# Range: 0.0 ~ 2.0
