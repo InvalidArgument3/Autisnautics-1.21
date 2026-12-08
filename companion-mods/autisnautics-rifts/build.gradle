@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.5.23'
+version = '1.5.24'
 group = 'dev.wyseman.autisnauticsrifts'
 base { archivesName = 'autisnauticsrifts' }
 
