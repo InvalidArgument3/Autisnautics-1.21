@@ -51,6 +51,20 @@ public final class RiftRepairCommand {
                 .requires(src -> src.hasPermission(2))
                 .executes(RiftRepairCommand::unsealNearest)
             )
+            .then(Commands.literal("prestige")
+                .executes(RiftRepairCommand::prestigeStatus)
+                .then(Commands.literal("status").executes(RiftRepairCommand::prestigeStatus))
+                .then(Commands.literal("trigger_now")
+                    .requires(src -> src.hasPermission(2))
+                    .executes(RiftRepairCommand::prestigeTriggerNow)
+                )
+                .then(Commands.literal("set")
+                    .requires(src -> src.hasPermission(2))
+                    .then(Commands.argument("level", IntegerArgumentType.integer(0, 100))
+                        .executes(RiftRepairCommand::prestigeSet)
+                    )
+                )
+            )
             .then(Commands.literal("preview")
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.argument("dimension", StringArgumentType.string())
@@ -82,6 +96,52 @@ public final class RiftRepairCommand {
                 )
             )
         );
+    }
+
+    private static int prestigeStatus(CommandContext<CommandSourceStack> ctx) {
+        RiftPrestigeSavedData data = RiftPrestigeSavedData.get(ctx.getSource().getServer());
+        if (data == null) {
+            ctx.getSource().sendFailure(Component.literal("Prestige data unavailable."));
+            return 0;
+        }
+        int active = data.getActivePrestigeLevel();
+        int kills = data.getDragonKills();
+        int bosses = RiftPrestigeSavedData.bossCountForLevel(active);
+        String msg = "Rift Prestige — Dragon Defeats: " + kills
+            + " | Active Infernal Tier: " + active
+            + " | Bosses per Room: " + bosses;
+        if (data.isRespawnPending()) {
+            long remSec = Math.max(0L, (data.getRespawnAtEpochMs() - System.currentTimeMillis()) / 1000L);
+            long h = remSec / 3600L;
+            long m = (remSec % 3600L) / 60L;
+            long s = remSec % 60L;
+            msg += String.format(" | Next Respawn in: %dh %02dm %02ds", h, m, s);
+        }
+        String finalMsg = msg;
+        ctx.getSource().sendSuccess(() -> Component.literal(finalMsg), false);
+        return 1;
+    }
+
+    private static int prestigeTriggerNow(CommandContext<CommandSourceStack> ctx) {
+        RiftPrestigeSavedData data = RiftPrestigeSavedData.get(ctx.getSource().getServer());
+        if (data == null) return 0;
+        if (data.getDragonKills() <= 0) {
+            data.incrementDragonKillsAndScheduleRespawn(1000L);
+        }
+        RiftBossPrestigeManager.triggerPrestigeRespawnNow(ctx.getSource().getServer(), data);
+        return 1;
+    }
+
+    private static int prestigeSet(CommandContext<CommandSourceStack> ctx) {
+        int lvl = IntegerArgumentType.getInteger(ctx, "level");
+        RiftPrestigeSavedData data = RiftPrestigeSavedData.get(ctx.getSource().getServer());
+        if (data == null) return 0;
+        data.setPrestigeLevelImmediate(lvl);
+        int bosses = RiftPrestigeSavedData.bossCountForLevel(lvl);
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Set Rift Prestige to Tier " + lvl + " (" + bosses + " bosses per room). Loaded boss rooms & The End will respawn."
+        ), true);
+        return 1;
     }
 
     private static int plugNearest(CommandContext<CommandSourceStack> ctx) {
