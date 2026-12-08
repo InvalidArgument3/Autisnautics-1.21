@@ -1,4 +1,19 @@
 # Changelog
+## [0.1.135]
+- **Server performance (`autisnauticsrifts` `1.5.25`):**
+  - RiftPostgenCarver exit-band retirement now clears its saved marker and stops the Deep Sea "exit band still blocked" WARN spam; spawn-animation `/data` entity-Pos fast-path; entity-tick and spawn optimizations; ServerCore / Alex's Caves config tuning.
+- **Origins fixes:**
+  - Origin starting items are now granted exactly once across relog, server restart and pack update (dropped the `entity_action_lost` tag reset in the `starting_*` powers; #53).
+  - XP orbs no longer follow Blobbian players forever; loose orbs retarget to a nearby non-Blobbian or clear their target (#54).
+  - Rat origin is immune to fall damage via new `autisorigins:lightweight`; Rat size/balance and Bite-Sized / Cheesed tweaks (#55).
+- **Harness, rails and mounts:**
+  - Sneak-related actions work while harness-climbing (`ClimbMotionPreserveSneakMixin`; #56).
+  - Create cart assembler can be placed on Everything-Is-Copper copper rails (`CreateCartAssemblerCopperRailMixin`; #59).
+  - Galarian Ponyta is rideable (#57); harness portals `1.3.3`.
+- **Prism client:** ships the Prism-recommended G1GC JVM arguments by default (G1, 20% young-gen floor, 20% reserve, 50 ms pause target, 32M regions), plus a CI check that the Prism zip carries them.
+- **Chat Reworked `1.3.6`:** added, reworked in-game chat.
+- **Tools/docs:** pure-Python Spark bytebin inspector (`tools/spark_inspect.py`); PR workflow documented in `GEMINI.md`.
+
 ## [0.1.134]
 - **3-tier Thaumaturge harness line (`adventurersharnessportals` `1.3.2`):**
   - Added `Greatwood Thaumaturge's Harness` (Tier 1 starter: 3 arms, 5x5 selection, 4 reach; Arcane Workbench recipe), `Thaumaturge's Harness` (Tier 2 standard: Diamond tier, Thaumostatic astrolabe 3D model; Infusion Altar recipe), and `Thaumaturge's Warrior Harness` (Tier 3 combat: Void Robe base, 9 armor, 3.0 toughness, 0.1 knockback resistance, 25 enchantability, 5% Vis discount, Void self-repair, -15% magic/fire ward; Infusion Altar recipe).
