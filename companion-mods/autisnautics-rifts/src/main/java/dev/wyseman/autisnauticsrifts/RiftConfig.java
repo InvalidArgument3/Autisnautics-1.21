@@ -18,6 +18,7 @@ public final class RiftConfig {
     public static final ModConfigSpec.BooleanValue CATACLYSM_BOSS_PLUGS;
     public static final ModConfigSpec.IntValue BOSS_UNSEAL_SEARCH_RADIUS;
     public static final ModConfigSpec.IntValue BOSS_RESPAWN_DELAY_MINUTES;
+    public static final ModConfigSpec.IntValue COBBLEMON_LEVELS_PER_DEPTH;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -74,6 +75,12 @@ public final class RiftConfig {
         BOSS_RESPAWN_DELAY_MINUTES = b
             .comment("Real-time delay in minutes after defeating the Ender Dragon before all Rift Bosses and the Ender Dragon respawn at the next Infernal prestige tier. Default 360 (6 hours).")
             .defineInRange("bossRespawnDelayMinutes", 360, 1, 10080);
+        b.pop();
+
+        b.push("cobblemon");
+        COBBLEMON_LEVELS_PER_DEPTH = b
+            .comment("Average Cobblemon level increase added per dimension stack depth layer (0 = Overworld, 1 = Deep Sea, ..., 9 = The End). Set to 0 to disable. Default 10.")
+            .defineInRange("cobblemonLevelsPerDepth", 10, 0, 50);
         b.pop();
 
         SPEC = b.build();
