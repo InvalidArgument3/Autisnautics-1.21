@@ -5,21 +5,26 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CataclysmCoralSpearDespawnMixin",
+    "DataCommandsEntityPosFastPathMixin",
     "DeepSeaOceanMonumentMixin",
     "DeepSeaShipwreckMixin",
     "DimStackBedrockMixin",
     "EnigmaticLegacyPlayerOnlyCurioMixin",
+    "EntityDataAccessorAccessor",
     "InfernalMobsScalingMixin",
     "IpMcHelperEntityGetterGuardMixin",
     "KubeJsModifyResultNullMixin",
     "MiapiTeleportBlockGuardMixin",
     "ModernFoundryLazyResultNullMixin",
     "NuclearCraftRadiationThrottleMixin",
+    "ReliquaryMobCharmThrottleMixin",
+    "ReliquaryTwilightCloakFastPathMixin",
     "ResultContainerNullStackMixin",
     "SableEmptyDimensionEntityGetterMixin",
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",
-    "SoulElytraCooldownMixin"
+    "SoulElytraCooldownMixin",
+    "UndergardenInfectionDimensionGuardMixin"
   ],
   "client": [
     "GliderUpdraftCacheMixin",

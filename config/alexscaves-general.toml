@@ -22,7 +22,7 @@
 	#Cave Creatures (All dinosaurs, raycats, etc) spawn at this frequency. Their cap is calculated by multiplying this number with the default mob cap for surface animals.
 	# Default: 1.75
 	# Range: 0.0 ~ 10.0
-	cave_creature_spawn_count_modifier = 1.75
+	cave_creature_spawn_count_modifier = 0.75
 	#The percent chance that drowned have to spawn wearing diving gear in the Abyssal Chasm. 0 = no diving gear wearing drowned will spawn
 	# Default: 0.2
 	# Range: 0.0 ~ 1.0
