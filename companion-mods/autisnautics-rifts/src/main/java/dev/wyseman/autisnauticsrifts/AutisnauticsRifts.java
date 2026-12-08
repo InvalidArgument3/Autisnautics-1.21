@@ -56,6 +56,7 @@ public class AutisnauticsRifts {
         NeoForge.EVENT_BUS.addListener(RiftBossPrestigeManager::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(RiftBossPrestigeManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(RiftBossPrestigeManager::onEntityJoinLevel);
+        NeoForge.EVENT_BUS.addListener(CobblemonDepthScaling::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(RiftRepairCommand::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(RiftStackConfig::onServerStarted);
     }
