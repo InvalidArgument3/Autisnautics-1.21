@@ -628,7 +628,7 @@ public final class RiftPostgenCarver {
                     }
                     if (!task.missLogged) {
                         task.missLogged = true;
-                        LOGGER.warn("[RiftPerf] parked {} after getChunkNow misses; marker kept", task.key);
+                        LOGGER.debug("[RiftPerf] parked {} after getChunkNow misses; marker kept", task.key);
                     }
                     continue;
                 }
@@ -643,17 +643,15 @@ public final class RiftPostgenCarver {
                 task.verifyFails++;
                 if (task.verifyFails >= 4) {
                     PENDING.remove(task.key);
-                    if (!task.verifyLogged) {
-                        task.verifyLogged = true;
-                        LOGGER.warn("[RiftPerf] exit band still blocked {} after {} tries; retiring", task.key, task.verifyFails);
-                    }
+                    RiftMarkerSavedData.get(task.level).removeMarker(task.cx, task.cz, task.legacy);
+                    LOGGER.info("[RiftPerf] exit band still blocked {} after {} tries; marker cleared and retired", task.key, task.verifyFails);
                     continue;
                 }
                 task.resetPass();
                 task.due = clock + 40L * task.verifyFails;
                 if (!task.verifyLogged) {
                     task.verifyLogged = true;
-                    LOGGER.warn("[RiftPerf] exit band still blocked {}; marker kept", task.key);
+                    LOGGER.debug("[RiftPerf] exit band still blocked {}; retrying", task.key);
                 }
                 QUEUE.addLast(task);
                 continue;
