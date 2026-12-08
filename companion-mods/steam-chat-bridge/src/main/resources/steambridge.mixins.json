@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.invalidargument3.steambridge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "plugin": "com.invalidargument3.steambridge.mixin.SteamBridgeMixinPlugin",
+  "mixins": [
+    "ChatReworkedMessageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

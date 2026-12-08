@@ -12,6 +12,9 @@ Server-side NeoForge 1.21.1 bridge forwarding Minecraft chat and events over loo
 to a local Steam chat daemon. Dormant when STEAMBRIDGE_TOKEN is unset; clients install nothing.
 '''
 
+[[mixins]]
+config = "steambridge.mixins.json"
+
 [[dependencies.steamchatbridge]]
 modId = "neoforge"
 type = "required"
@@ -25,3 +28,10 @@ type = "required"
 versionRange = "[1.21.1,1.22)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.steamchatbridge]]
+modId = "chatreworked"
+type = "optional"
+versionRange = "[1.3,)"
+ordering = "AFTER"
+side = "SERVER"

@@ -57,6 +57,8 @@ public final class SteamChatBridgeMod {
 
     private static final Gson GSON = new Gson();
 
+    private static volatile SteamChatBridgeMod instance;
+
     private volatile MinecraftServer server;
     private volatile HttpServer httpServer;
     private volatile ExecutorService outbound;
@@ -66,7 +68,15 @@ public final class SteamChatBridgeMod {
     private volatile int listenPort = 25580;
 
     public SteamChatBridgeMod(IEventBus modEventBus, ModContainer container) {
+        instance = this;
         NeoForge.EVENT_BUS.register(this);
+    }
+
+    /** Called by the optional ChatReworked mixin, which cannot reach the mod instance. */
+    public static void onChatReworkedMessage(ServerPlayer player, String content) {
+        SteamChatBridgeMod mod = instance;
+        if (mod == null || !mod.isActive()) return;
+        mod.sendEvent("chat", player.getScoreboardName(), content);
     }
 
     @SubscribeEvent
