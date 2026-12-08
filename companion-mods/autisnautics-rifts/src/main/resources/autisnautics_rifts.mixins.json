@@ -31,7 +31,6 @@
   "client": [
     "GliderUpdraftCacheMixin",
     "GogglesCacheMixin",
-    "IrisCompatPortalDepthCopyMixin",
     "LevititeItemEntityMixin",
     "OverworldHorizonHeightMixin",
     "ParticleRainBiomeCacheMixin"
