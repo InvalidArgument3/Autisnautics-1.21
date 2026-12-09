@@ -409,10 +409,6 @@
         "cobblemon-battle-extras": {
             "side": "BOTH"
         },
-        "chat-reworked": {
-            "side": "BOTH",
-            "redistributable": true
-        },
         "chtr": {
             "side": "SERVER"
         }
