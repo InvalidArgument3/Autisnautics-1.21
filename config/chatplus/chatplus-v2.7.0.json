@@ -1,0 +1,467 @@
+{
+    "globalizedConfig": true,
+    "enabled": true,
+    "addMessagesIfDisabled": false,
+    "showVanillaWhenUnfocused": false,
+    "vanillaInputBox": false,
+    "saveInputBoxMessage": false,
+    "wrappedMessageLineIndent": 0,
+    "maxMessages": -1,
+    "maxCommandSuggestions": 15,
+    "messageDisplayTimeTicks": 200,
+    "jumpToMessageMode": "CURSOR",
+    "selectChatLinePriority": 100,
+    "selectChatColor": -4533252,
+    "timestampSettings": {
+        "enabled": true,
+        "timestampFormat": "&7Sent at &e{hh:mm:ss a}&7.",
+        "chatTimestampModeType": "HOVER"
+    },
+    "inputOverFlowAutoFillSettings": {
+        "enabled": true,
+        "onlyOnEnter": true,
+        "clearQueueIfCloseOnEmpty": true,
+        "autoFillCommandInteraction": "IGNORE",
+        "queueMode": "OVERWRITE"
+    },
+    "messageImagePreviewSettings": {
+        "enabled": false,
+        "hasPreviewLinePriority": 20,
+        "previewLineColor": -932928701
+    },
+    "debugLogging": false,
+    "hideChatEnabled": false,
+    "hideChatShowWhenFocused": true,
+    "hideChatShowHiddenOnScreen": true,
+    "hideChatToggleKey": {
+        "key": "key.keyboard.unknown",
+        "modifier": 0
+    },
+    "alwaysShowChat": false,
+    "alwaysShowChatToggleKey": {
+        "key": "key.keyboard.unknown",
+        "modifier": 0
+    },
+    "hideChatHideWhenDebugScreen": false,
+    "compactMessagesEnabled": true,
+    "compactMessagesFormat": " &7(%VALUE%)",
+    "compactMessagesSendAsNew": true,
+    "compactMessagesDeleteDuplicate": true,
+    "compactMessagesRefreshAddedTime": false,
+    "compactMessagesSearchAmount": 1,
+    "compactMessagesTimeSeconds": 30,
+    "compactMessagesMode": "LATEST",
+    "compactMessageComparatorMode": "CUSTOM",
+    "compactMessageSettings": {
+        "ignoreTimestamps": true,
+        "contents": true,
+        "style": true,
+        "styleSettings": {
+            "color": true,
+            "bold": true,
+            "italic": true,
+            "underlined": true,
+            "strikethrough": true,
+            "obfuscated": true,
+            "clickEvent": true,
+            "hoverEvent": true,
+            "insertion": true,
+            "font": true
+        }
+    },
+    "compactMessagesExcludePatterns": [],
+    "keyNoScroll": "key.keyboard.left.control",
+    "keyFineScroll": "key.keyboard.left.shift",
+    "keyLargeScroll": "key.keyboard.left.alt",
+    "invertedScrolling": false,
+    "scrollbarEnabled": true,
+    "scrollbarColor": -8354165,
+    "scrollbarWidth": 6,
+    "keyPeekChat": "key.keyboard.p",
+    "peekChatScrollingEnabled": true,
+    "animationEnabled": true,
+    "animationDisableOnFocus": false,
+    "animationNewMessageTransitionTime": 200,
+    "tabEditorScreen": true,
+    "windowEditorScreen": false,
+    "scrollCycleTabEnabled": true,
+    "keyCycleTabLeft": {
+        "key": "key.keyboard.left",
+        "modifier": 0
+    },
+    "keyCycleTabRight": {
+        "key": "key.keyboard.right",
+        "modifier": 0
+    },
+    "keyCycleTabLeftChatClosed": {
+        "key": "key.keyboard.unknown",
+        "modifier": 0
+    },
+    "keyCycleTabRightChatClosed": {
+        "key": "key.keyboard.unknown",
+        "modifier": 0
+    },
+    "moveToTabWhenCycling": true,
+    "inputBoxAutoAdjustChatWindowEnabled": false,
+    "tabNotificationSettings": {
+        "enabled": true,
+        "showCount": true,
+        "countColor": -1,
+        "scale": 0.4
+    },
+    "movableChatEnabled": false,
+    "movableChatShowEnabledOnScreen": false,
+    "movableChatKey": {
+        "key": "key.keyboard.right.control",
+        "modifier": 0
+    },
+    "movableChatColor": -922746881,
+    "movableChatSelectedColor": -939458816,
+    "movableChatToggleTextBarElement": false,
+    "allowWindowsOutsideScreen": false,
+    "inputBoxSettings": {
+        "startX": 2,
+        "startY": -10,
+        "width": -1,
+        "normalizeInputWhileTyping": false,
+        "maxInputBoxInputLength": 1280,
+        "showInputBoxInputLength": true,
+        "showInputBoxInputLengthBackgroundColor": 0
+    },
+    "sendNoteEnabled": true,
+    "sendNoteKey": {
+        "key": "key.keyboard.enter",
+        "modifier": 4
+    },
+    "sendNoteClickMode": "APPEND_INPUT",
+    "sendNoteSelectMode": "LINE",
+    "sendNoteSelectKey": "key.keyboard.left.shift",
+    "sendNoteSelectModeKey": "WHOLE_MESSAGE",
+    "sendNoteTextBarElementEnabled": true,
+    "filterMessagesEnabled": true,
+    "filterMessagesLinePriority": 150,
+    "filterMessagesPatterns": [],
+    "hoverHighlightEnabled": true,
+    "hoverHighlightLinePriority": 0,
+    "hoverHighlightMode": "BRIGHTER",
+    "hoverHighlightColor": 419430400,
+    "bookmarkEnabled": true,
+    "bookmarkLinePriority": 30,
+    "bookmarkColor": -925260989,
+    "bookmarkKey": {
+        "key": "key.keyboard.b",
+        "modifier": 2
+    },
+    "bookmarkTextBarElementEnabled": true,
+    "bookmarkTextBarElementKey": {
+        "key": "key.keyboard.b",
+        "modifier": 2
+    },
+    "autoBookMarkPatterns": [],
+    "findMessageEnabled": true,
+    "findMessageHighlightInputBox": false,
+    "findMessageHighlightMatchedText": true,
+    "findMessageIgnoreCase": true,
+    "findMessageLinePriority": 250,
+    "findMessageKey": {
+        "key": "key.keyboard.f",
+        "modifier": 2
+    },
+    "findMessageDefaultMode": "CONTAINS",
+    "findMessageTextBarElementEnabled": true,
+    "chatLinksEnabled": true,
+    "chatLinksBareDomains": true,
+    "chatLinksOverrideOtherClickEvents": false,
+    "copyMessageKey": {
+        "key": "key.keyboard.c",
+        "modifier": 2
+    },
+    "copyMessageLinePriority": 50,
+    "copyWholeMessage": false,
+    "copyNoFormatting": true,
+    "copyMessageFormattingSymbolOverride": "",
+    "copyMessageSeparator": "\n",
+    "deleteMessageEnabled": true,
+    "deleteMessageKey": {
+        "key": "key.keyboard.d",
+        "modifier": 2
+    },
+    "deleteMessageF3DMode": "SELECTED_TAB",
+    "screenshotChatEnabled": true,
+    "screenshotChatScale": 1.0,
+    "screenshotChatCopyToClipboard": true,
+    "screenshotChatSaveToFile": true,
+    "screenshotChatAutoUpload": false,
+    "screenshotChatAutoUploadSettings": {
+        "anonymousUpload": false,
+        "secret": ""
+    },
+    "screenshotChatLinePriority": 200,
+    "screenshotChatKey": {
+        "key": "key.keyboard.s",
+        "modifier": 2
+    },
+    "screenshotDefaultScreenShotMode": "CURRENT_WINDOW",
+    "screenshotDefaultScreenBackgroundMode": "TRANSPARENT",
+    "screenshotDefaultScreenShotWindowsMode": "SPLIT",
+    "screenshotChatTextBarElementEnabled": true,
+    "playerHeadChatDisplayEnabled": true,
+    "playerHeadChatDisplayShowOnWrapped": false,
+    "playerHeadChatDisplayOffsetNonHeadMessages": false,
+    "playerHeadChatDisplayOffsetNonHeadMessagesShowOnWrapped": true,
+    "translatorEnabled": false,
+    "translatorTextBarElementEnabled": true,
+    "translatorRegexes": [],
+    "translateFrom": "Auto Detect",
+    "translateTo": "Auto Detect",
+    "translateSelf": "Auto Detect",
+    "translateSpeak": "English",
+    "translateKeepOnAfterChatClose": true,
+    "translateKey": {
+        "key": "key.keyboard.t",
+        "modifier": 2
+    },
+    "translateToggleKey": {
+        "key": "key.keyboard.t",
+        "modifier": 2
+    },
+    "translateClickEnabled": true,
+    "translatorBackend": "GOOGLE_UNOFFICIAL",
+    "translatorCredentials": {
+        "googleCloudApiKey": "",
+        "deeplApiKey": "",
+        "azureTranslatorKey": "",
+        "azureTranslatorRegion": "",
+        "libreTranslateBaseUrl": "https://libretranslate.com",
+        "libreTranslateApiKey": "",
+        "lingvaBaseUrl": "https://lingva.ml",
+        "myMemoryEmail": "",
+        "baiduAppId": "",
+        "baiduSecretKey": ""
+    },
+    "speechToTextEnabled": false,
+    "speechToTextToInputBox": true,
+    "speechToTextMicrophoneKey": "key.keyboard.b",
+    "speechToTextQuickSendKey": "key.keyboard.enter",
+    "speechToTextTranslateEnabled": false,
+    "speechToTextTranslateToInputBox": true,
+    "speechToTextTranslateLang": "English",
+    "speechToTextAutoReplacePlayers": true,
+    "speechToTextAutoReplacePlayersMaxSearchDepth": 3,
+    "speechToTextReplace": [],
+    "chatWindows": [
+        {
+            "generalSettings": {
+                "disabled": false,
+                "backgroundColor": -2147483648,
+                "unfocusedBackgroundColorOpacityMultiplier": 0.4,
+                "reduceUnfocusedBackgroundOpacityWhenClosed": false,
+                "scale": 1.0,
+                "textOpacity": 1.0,
+                "textShadow": true,
+                "unfocusedTextOpacityMultiplier": 1.0,
+                "reduceUnfocusedTextOpacityWhenClosed": false,
+                "unfocusedHeight": 0.5,
+                "lineSpacing": 0.0,
+                "anchorPoint": "BOTTOM_LEFT",
+                "messageAlignment": "LEFT",
+                "messageDirection": "BOTTOM_UP",
+                "topDownDirectionWrapInOrder": true,
+                "resetScrollPositionOnClose": true
+            },
+            "outlineSettings": {
+                "enabled": false,
+                "showWhenChatNotOpen": false,
+                "outlineColor": 0,
+                "unfocusedOutlineColorOpacityMultiplier": 0.4,
+                "reduceUnfocusedOutlineOpacityWhenClosed": false,
+                "outlineBoxType": "TEXT_BOX",
+                "outlineTabType": "SELECTED_TAB_OPEN_TOP"
+            },
+            "padding": {
+                "left": 0,
+                "right": 0,
+                "bottom": 0
+            },
+            "renderer": {
+                "x": 0,
+                "y": -29,
+                "width": 300,
+                "height": 170
+            },
+            "tabSettings": {
+                "selectedTabIndex": 0,
+                "startRenderTabIndex": 0,
+                "hideTabs": false,
+                "showTabsWhenChatNotOpen": false,
+                "position": "BOTTOM",
+                "tabTextColorSelected": -1,
+                "tabTextColorUnselected": -6710887,
+                "unfocusedTabOpacityMultiplier": 0.4,
+                "tabs": [
+                    {
+                        "settings": [
+                            {
+                                "pattern": "(?s).*",
+                                "formatted": false,
+                                "serverPattern": {
+                                    "pattern": ""
+                                },
+                                "name": "All",
+                                "autoSend": "",
+                                "autoPrefix": "",
+                                "priority": 0,
+                                "alwaysAdd": true,
+                                "skipOthers": false,
+                                "commandsOverrideAutoPrefix": true,
+                                "sendToTeam": false,
+                                "suggestionsPatterns": [],
+                                "notificationSettings": {
+                                    "disableNotifications": false,
+                                    "notificationMatch": {
+                                        "pattern": "(?s).*",
+                                        "formatted": false
+                                    }
+                                },
+                                "exclusionPattern": {
+                                    "pattern": "(?i)(joined the game|left the game|was slain|was shot by|was killed|was blown up|was fireballed|was stung|was poked|was impaled|was squashed|was struck by lightning|was struck down|drowned|burned to death|went up in flames|tried to swim in lava|hit the ground too hard|experienced kinetic energy|discovered the floor was lava|walked into a cactus|froze to death|starved to death|withered away|died|has made the advancement|has completed the challenge|has reached the goal|has just earned|was doomed to fall|fell from a high place|was pricked to death|was killed by magic|suffocated in a wall)",
+                                    "formatted": false
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "settings": [
+                            {
+                                "pattern": "(?s).*\\[LOCAL\\].*",
+                                "formatted": false,
+                                "serverPattern": {
+                                    "pattern": ""
+                                },
+                                "name": "Local",
+                                "autoSend": "",
+                                "autoPrefix": "",
+                                "priority": 0,
+                                "alwaysAdd": false,
+                                "skipOthers": false,
+                                "commandsOverrideAutoPrefix": true,
+                                "sendToTeam": false,
+                                "suggestionsPatterns": [],
+                                "notificationSettings": {
+                                    "disableNotifications": false,
+                                    "notificationMatch": {
+                                        "pattern": "(?s).*",
+                                        "formatted": false
+                                    }
+                                },
+                                "exclusionPattern": {
+                                    "pattern": "",
+                                    "formatted": false
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "settings": [
+                            {
+                                "pattern": "(?s).*\\[GLOBAL\\].*",
+                                "formatted": false,
+                                "serverPattern": {
+                                    "pattern": ""
+                                },
+                                "name": "Global",
+                                "autoSend": "",
+                                "autoPrefix": "!",
+                                "priority": 0,
+                                "alwaysAdd": false,
+                                "skipOthers": false,
+                                "commandsOverrideAutoPrefix": true,
+                                "sendToTeam": false,
+                                "suggestionsPatterns": [],
+                                "notificationSettings": {
+                                    "disableNotifications": false,
+                                    "notificationMatch": {
+                                        "pattern": "(?s).*",
+                                        "formatted": false
+                                    }
+                                },
+                                "exclusionPattern": {
+                                    "pattern": "",
+                                    "formatted": false
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "settings": [
+                            {
+                                "pattern": "(?i)(joined the game|left the game|was slain|was shot by|was killed|was blown up|was fireballed|was stung|was poked|was impaled|was squashed|was struck by lightning|was struck down|drowned|burned to death|went up in flames|tried to swim in lava|hit the ground too hard|experienced kinetic energy|discovered the floor was lava|walked into a cactus|froze to death|starved to death|withered away|died|has made the advancement|has completed the challenge|has reached the goal|has just earned|was doomed to fall|fell from a high place|was pricked to death|was killed by magic|suffocated in a wall)",
+                                "formatted": false,
+                                "serverPattern": {
+                                    "pattern": ""
+                                },
+                                "name": "System",
+                                "autoSend": "",
+                                "autoPrefix": "",
+                                "priority": 0,
+                                "alwaysAdd": false,
+                                "skipOthers": true,
+                                "commandsOverrideAutoPrefix": true,
+                                "sendToTeam": false,
+                                "suggestionsPatterns": [],
+                                "notificationSettings": {
+                                    "disableNotifications": false,
+                                    "notificationMatch": {
+                                        "pattern": "(?s).*",
+                                        "formatted": false
+                                    }
+                                },
+                                "exclusionPattern": {
+                                    "pattern": "",
+                                    "formatted": false
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "settings": [
+                            {
+                                "pattern": "(?s).*\\[TEAM\\].*",
+                                "formatted": false,
+                                "serverPattern": {
+                                    "pattern": ""
+                                },
+                                "name": "Team",
+                                "autoSend": "",
+                                "autoPrefix": "",
+                                "priority": 0,
+                                "alwaysAdd": false,
+                                "skipOthers": false,
+                                "commandsOverrideAutoPrefix": true,
+                                "sendToTeam": true,
+                                "suggestionsPatterns": [],
+                                "notificationSettings": {
+                                    "disableNotifications": false,
+                                    "notificationMatch": {
+                                        "pattern": "(?s).*",
+                                        "formatted": false
+                                    }
+                                },
+                                "exclusionPattern": {
+                                    "pattern": "",
+                                    "formatted": false
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "autoTabCreator": {
+                "autoTabOptions": []
+            }
+        }
+    ],
+    "speechToTextSampleRate": 48000,
+    "speechToTextMicrophone": "Default",
+    "speechToTextSelectedAudioModel": ""
+}

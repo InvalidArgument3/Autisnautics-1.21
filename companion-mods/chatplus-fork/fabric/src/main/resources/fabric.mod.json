@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "contact": {
+    "homepage": "https://github.com/ebicep/ChatPlus/",
+    "sources": "https://github.com/ebicep/ChatPlus/",
+    "issues": "https://github.com/ebicep/ChatPlus/issues/"
+  },
+  "license": "GPL-3.0",
+  "icon": "icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      {
+        "adapter": "kotlin",
+        "value": "com.ebicep.chatplus.fabric.ChatPlusFabric"
+      }
+    ],
+    "modmenu": [
+      "com.ebicep.chatplus.config.fabric.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "chatplus.mixins.json",
+    "chatplus-common.mixins.json"
+  ],
+  "depends": {
+    "fabric": "*",
+    "minecraft": ">=${minecraft_version}",
+    "architectury": ">=${architectury_version}",
+    "fabric-language-kotlin": ">=${fabric_kotlin_version}"
+  }
+}

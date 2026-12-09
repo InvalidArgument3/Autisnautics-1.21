@@ -3298,7 +3298,7 @@
                 }
             ]
         },
-{
+        {
             "pakku_id": "FjjQaBveWfiXKiDZ",
             "type": "MOD",
             "side": "SERVER",
@@ -3392,138 +3392,6 @@
                     "required_dependencies": [],
                     "size": 68834,
                     "date_published": "2026-07-20T09:29:19.883Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "rElhhxOYYOjmMHLz",
-            "type": "MOD",
-            "side": "CLIENT",
-            "slug": {
-                "curseforge": "chat-heads",
-                "modrinth": "chat-heads"
-            },
-            "name": {
-                "curseforge": "Chat Heads",
-                "modrinth": "Chat Heads"
-            },
-            "id": {
-                "curseforge": "407206",
-                "modrinth": "Wb5oqrBJ"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "chat_heads-0.15.7-neoforge-1.21.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/ZPylso9i/chat_heads-0.15.7-neoforge-1.21.jar",
-                    "id": "ZPylso9i",
-                    "parent_id": "Wb5oqrBJ",
-                    "hashes": {
-                        "sha512": "97ec4a08ffe54917591e7e05ba5ed9359e591719e4f3246745de36923a8080e68332aff28be437997c40a215b7aebc3537df892c99db4de6a5348ac7b4995144",
-                        "sha1": "536b2af675229d2a33eb4cf5afbe7148a62d5f3f"
-                    },
-                    "required_dependencies": [],
-                    "size": 91948,
-                    "date_published": "2026-08-13T19:08:45.447927Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "chat_heads-0.15.7-neoforge-1.21.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/8642/154/chat_heads-0.15.7-neoforge-1.21.jar",
-                    "id": "8642154",
-                    "parent_id": "407206",
-                    "hashes": {
-                        "sha1": "536b2af675229d2a33eb4cf5afbe7148a62d5f3f",
-                        "md5": "290351c72febae5145711f8a0b2904d3"
-                    },
-                    "required_dependencies": [],
-                    "size": 91948,
-                    "date_published": "2026-08-13T19:08:47.590Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "Qb0y96qBVZGx6Vq0",
-            "pakku_links": [
-                "c9KrDWCc82Awfiu8"
-            ],
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "curseforge": "chat-reworked",
-                "modrinth": "chat-reworked"
-            },
-            "name": {
-                "curseforge": "Chat Reworked",
-                "modrinth": "Chat Reworked"
-            },
-            "id": {
-                "curseforge": "1656677",
-                "modrinth": "oSjkVADK"
-            },
-            "redistributable": false,
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "ChatReworked-neoforge-1.21.1-1.3.6.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9955/636/ChatReworked-neoforge-1.21.1-1.3.6.jar",
-                    "id": "9955636",
-                    "parent_id": "1656677",
-                    "hashes": {
-                        "sha1": "ff426bf3fe9ebb670bfbbd122b09738fbc7e566c",
-                        "md5": "98b881fa8aeb3fb32d5e0633cb4e9989"
-                    },
-                    "required_dependencies": [
-                        "531761"
-                    ],
-                    "size": 481572,
-                    "date_published": "2026-12-01T20:42:52.153Z"
-                },
-                {
-                    "type": "modrinth",
-                    "file_name": "ChatReworked-neoforge-1.21.1-1.3.6.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/oSjkVADK/versions/hN9tRc3Z/ChatReworked-neoforge-1.21.1-1.3.6.jar",
-                    "id": "hN9tRc3Z",
-                    "parent_id": "oSjkVADK",
-                    "hashes": {
-                        "sha512": "ee1878b162d36bb6b5e5e5992f852c62c7374453ee49645c8f5785d6d734438e19be8df917051bb51bba993d9b7c97511c4dea516824ade21c4395161fdd25d6",
-                        "sha1": "ff426bf3fe9ebb670bfbbd122b09738fbc7e566c"
-                    },
-                    "required_dependencies": [
-                        "MBAkmtvl"
-                    ],
-                    "size": 481572,
-                    "date_published": "2026-12-01T20:42:50.371404Z"
                 }
             ]
         },
