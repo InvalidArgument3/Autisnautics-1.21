@@ -21,6 +21,7 @@ ServerEvents.commandRegistry(event => {
             let srv = ctx.source.server
             let port = srv.getPort()
 
+            // Build server sends players to live; anything else (live/unknown) sends to build.
             let host, targetPort
             if (port === SWAP_BUILD_INTERNAL_PORT) {
                 host = SWAP_LIVE_HOST
