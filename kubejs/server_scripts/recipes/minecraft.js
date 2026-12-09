@@ -10,11 +10,6 @@ ServerEvents.recipes(event => {
     // #35: 9x charcoal should craft quark:charcoal_block (furnace/harness fuel), not chisel:charcoal/raw
     event.remove({ id: "chisel:charcoal/raw" })
 
-    // #96: Supplementaries' sand -> suspicious_sand custom recipe matches any one
-    // sand plus one other item, so paper+sand hits both it and Create sandpaper.
-    // Keep suspicious gravel/bricks; only the sand variant conflicts.
-    event.remove({ id: "supplementaries:sus_sand" })
-
     // #79: regions_unexplored:raw_redstone_block is tagged as an ore, so the IE
     // crusher's generic c:ores/redstone recipe applies to it. Four redstone craft
     // one raw block, so cap the crush output at four (net neutral) instead of six.
