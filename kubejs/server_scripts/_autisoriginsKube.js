@@ -300,8 +300,20 @@ ItemEvents.rightClicked(event => {
 BlockEvents.rightClicked(event => {
     try {
         if (!isBlobbianPlayer(event.player)) return
-        if (String(event.block.id) === 'create_enchantment_industry:experience_cake') {
+        let blockId = String(event.block.id)
+        if (blockId === 'create_enchantment_industry:experience_cake') {
             grantBlobbianXpWindow(event.player, 40)
+            return
+        }
+        // #97: the Experience Hatch drains liquid XP into the player on sneak + empty-hand
+        // use (ExperienceHatchBlock#useWithoutItem). A brainless Blobbian can't hold the XP,
+        // so cancel the drain before the tank loses fluid and leave them a note.
+        if (blockId === 'create_enchantment_industry:experience_hatch'
+            && event.player.isSecondaryUseActive() && event.item.isEmpty()) {
+            event.cancel()
+            if (String(event.hand) === 'MAIN_HAND') {
+                event.player.tell(Text.of('*schlorp* Your brainless blob body tries to drink the experience, but it slides right back off your smooth, thoughtless hide.'))
+            }
         }
     } catch (err) {
         console.log('[blobbian xp] blockClick err: ' + err)
