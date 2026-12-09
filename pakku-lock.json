@@ -3298,6 +3298,67 @@
                 }
             ]
         },
+{
+            "pakku_id": "FjjQaBveWfiXKiDZ",
+            "type": "MOD",
+            "side": "SERVER",
+            "slug": {
+                "curseforge": "chtr",
+                "modrinth": "chtr"
+            },
+            "name": {
+                "curseforge": "ChTR",
+                "modrinth": "ChTR"
+            },
+            "id": {
+                "curseforge": "1522605",
+                "modrinth": "TYt9WXbA"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "ChTR-1.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/7971/956/ChTR-1.0.jar",
+                    "id": "7971956",
+                    "parent_id": "1522605",
+                    "hashes": {
+                        "sha1": "2b07c2b95ca8c65642a45a07860071c512a23c66",
+                        "md5": "3a5e999ac4b362690d20646512087900"
+                    },
+                    "required_dependencies": [],
+                    "size": 10276,
+                    "date_published": "2026-04-23T12:44:55.683Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "ChTR-1.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/TYt9WXbA/versions/hwKsTayi/ChTR-1.0.jar",
+                    "id": "hwKsTayi",
+                    "parent_id": "TYt9WXbA",
+                    "hashes": {
+                        "sha512": "cd3e1addab6c625f75b31dd2941f57ef954dd42bb6873235b5180ab76b82ce0d7e287af41187621927382f7c638b322af82075d3d117874982c97f583a583624",
+                        "sha1": "2b07c2b95ca8c65642a45a07860071c512a23c66"
+                    },
+                    "required_dependencies": [],
+                    "size": 10276,
+                    "date_published": "2026-04-23T12:46:30.350932Z"
+                }
+            ]
+        },
         {
             "pakku_id": "uAeeukLdhL7IStyn",
             "type": "MOD",
