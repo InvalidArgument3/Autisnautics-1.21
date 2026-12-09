@@ -15,6 +15,17 @@ ServerEvents.recipes(event => {
     // Keep suspicious gravel/bricks; only the sand variant conflicts.
     event.remove({ id: "supplementaries:sus_sand" })
 
+    // #79: regions_unexplored:raw_redstone_block is tagged as an ore, so the IE
+    // crusher's generic c:ores/redstone recipe applies to it. Four redstone craft
+    // one raw block, so cap the crush output at four (net neutral) instead of six.
+    event.remove({ id: "immersiveengineering:crusher/ore_redstone" })
+    event.custom({
+        type: "immersiveengineering:crusher",
+        energy: 6000,
+        input: { tag: "c:ores/redstone" },
+        result: { basePredicate: { item: "minecraft:redstone" }, count: 4 }
+    }).id("immersiveengineering:crusher/ore_redstone")
+
     // #51: make Create & Engineer's Delight wheat flour interchangeable in all recipes
     event.replaceInput({ mod: "tmted" }, "tmted:wheat_flour", "#c:flours/wheat")
     event.remove({ id: "tmted:bottling/bottling_wheat_dough" })
