@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "id": "autisnautics_flat_test",
+    "pack_format": 48,
+    "supported_formats": [48, 61],
+    "description": "Autisnautics superflat test overworld (overrides overworld generator to flat). Enable per-server only."
+  }
+}
