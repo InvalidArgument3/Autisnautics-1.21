@@ -3335,134 +3335,79 @@
             ]
         },
         {
-            "pakku_id": "rElhhxOYYOjmMHLz",
+            "pakku_id": "pP21aaENjpTD1Vmw",
+            "pakku_links": [
+                "ZJl887d1g6bFstcm",
+                "yS9aBudVdBzG4pGV",
+                "pnA6l4VlHf6DtW9N"
+            ],
             "type": "MOD",
             "side": "CLIENT",
             "slug": {
-                "curseforge": "chat-heads",
-                "modrinth": "chat-heads"
+                "curseforge": "chat-plus",
+                "modrinth": "chat-plus"
             },
             "name": {
-                "curseforge": "Chat Heads",
-                "modrinth": "Chat Heads"
+                "curseforge": "ChatPlus",
+                "modrinth": "Chat Plus"
             },
             "id": {
-                "curseforge": "407206",
-                "modrinth": "Wb5oqrBJ"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "chat_heads-0.15.7-neoforge-1.21.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/ZPylso9i/chat_heads-0.15.7-neoforge-1.21.jar",
-                    "id": "ZPylso9i",
-                    "parent_id": "Wb5oqrBJ",
-                    "hashes": {
-                        "sha512": "97ec4a08ffe54917591e7e05ba5ed9359e591719e4f3246745de36923a8080e68332aff28be437997c40a215b7aebc3537df892c99db4de6a5348ac7b4995144",
-                        "sha1": "536b2af675229d2a33eb4cf5afbe7148a62d5f3f"
-                    },
-                    "required_dependencies": [],
-                    "size": 91948,
-                    "date_published": "2026-08-13T19:08:45.447927Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "chat_heads-0.15.7-neoforge-1.21.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/8642/154/chat_heads-0.15.7-neoforge-1.21.jar",
-                    "id": "8642154",
-                    "parent_id": "407206",
-                    "hashes": {
-                        "sha1": "536b2af675229d2a33eb4cf5afbe7148a62d5f3f",
-                        "md5": "290351c72febae5145711f8a0b2904d3"
-                    },
-                    "required_dependencies": [],
-                    "size": 91948,
-                    "date_published": "2026-08-13T19:08:47.590Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "Qb0y96qBVZGx6Vq0",
-            "pakku_links": [
-                "c9KrDWCc82Awfiu8"
-            ],
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "curseforge": "chat-reworked",
-                "modrinth": "chat-reworked"
-            },
-            "name": {
-                "curseforge": "Chat Reworked",
-                "modrinth": "Chat Reworked"
-            },
-            "id": {
-                "curseforge": "1656677",
-                "modrinth": "oSjkVADK"
+                "curseforge": "1023333",
+                "modrinth": "cJlZ132G"
             },
             "redistributable": false,
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "ChatReworked-neoforge-1.21.1-1.3.6.jar",
+                    "file_name": "chatplus-neoforge-2.10.0.jar",
                     "mc_versions": [
+                        "1.21",
                         "1.21.1"
                     ],
                     "loaders": [
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9955/636/ChatReworked-neoforge-1.21.1-1.3.6.jar",
-                    "id": "9955636",
-                    "parent_id": "1656677",
+                    "url": "https://edge.forgecdn.net/files/9643/184/chatplus-neoforge-2.10.0.jar",
+                    "id": "9643184",
+                    "parent_id": "1023333",
                     "hashes": {
-                        "sha1": "ff426bf3fe9ebb670bfbbd122b09738fbc7e566c",
-                        "md5": "98b881fa8aeb3fb32d5e0633cb4e9989"
+                        "sha1": "a83456f9c87bd1cfba3687adc40216778d762d91",
+                        "md5": "90afc75687493073dffbdfa379999bb9"
                     },
                     "required_dependencies": [
-                        "531761"
+                        "351264",
+                        "348521",
+                        "419699"
                     ],
-                    "size": 481572,
-                    "date_published": "2026-12-01T20:42:52.153Z"
+                    "size": 27004770,
+                    "date_published": "2026-11-16T06:17:19.693Z"
                 },
                 {
                     "type": "modrinth",
-                    "file_name": "ChatReworked-neoforge-1.21.1-1.3.6.jar",
+                    "file_name": "chatplus-neoforge-2.10.0.jar",
                     "mc_versions": [
+                        "1.21",
                         "1.21.1"
                     ],
                     "loaders": [
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/oSjkVADK/versions/hN9tRc3Z/ChatReworked-neoforge-1.21.1-1.3.6.jar",
-                    "id": "hN9tRc3Z",
-                    "parent_id": "oSjkVADK",
+                    "url": "https://cdn.modrinth.com/data/cJlZ132G/versions/dUfCG38d/chatplus-neoforge-2.10.0.jar",
+                    "id": "dUfCG38d",
+                    "parent_id": "cJlZ132G",
                     "hashes": {
-                        "sha512": "ee1878b162d36bb6b5e5e5992f852c62c7374453ee49645c8f5785d6d734438e19be8df917051bb51bba993d9b7c97511c4dea516824ade21c4395161fdd25d6",
-                        "sha1": "ff426bf3fe9ebb670bfbbd122b09738fbc7e566c"
+                        "sha512": "278dd1723ab322214a71ba46ab81e99307c083b109001f480d3247548cebbc5dfc06897f395a700dffd7dc408dbc4bc49203e1284e9d2324372109d3c670a9f9",
+                        "sha1": "a83456f9c87bd1cfba3687adc40216778d762d91"
                     },
                     "required_dependencies": [
-                        "MBAkmtvl"
+                        "9s6osm5g",
+                        "lhGA9TYQ",
+                        "ordsPcFz"
                     ],
-                    "size": 481572,
-                    "date_published": "2026-12-01T20:42:50.371404Z"
+                    "size": 27004770,
+                    "date_published": "2026-11-16T06:17:17.698122Z"
                 }
             ]
         },
@@ -3986,7 +3931,7 @@
         {
             "pakku_id": "6QyCxOhTHYEbsso5",
             "type": "MOD",
-            "side": "CLIENT",
+            "side": "BOTH",
             "slug": {
                 "curseforge": "cobblemon-battle-extras",
                 "modrinth": "cobblemon-battle-extras"
@@ -16470,6 +16415,46 @@
             ]
         },
         {
+            "pakku_id": "NowirZ1wOj0bEJdR",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "nearby-crafting"
+            },
+            "name": {
+                "modrinth": "Nearby Crafting"
+            },
+            "id": {
+                "modrinth": "DsjH66Cm"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "nearbycrafting-neoforge-mc1.21-1.3.0.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/DsjH66Cm/versions/ngkDkpKz/nearbycrafting-neoforge-mc1.21-1.3.0.jar",
+                    "id": "ngkDkpKz",
+                    "parent_id": "DsjH66Cm",
+                    "hashes": {
+                        "sha512": "8082bc605e3bdff53808e3e1237bfbf53b27dbda12298b648e49afcd27fe1eedfa79c2c6fc6fb6c34fbdf42ae7915e3988d24ef4eb7a0653fd6f4d44039fefb4",
+                        "sha1": "3eda40d4ca7a44a06a2a2447aa434ea5877217e6"
+                    },
+                    "required_dependencies": [
+                        "aWgs4SgO"
+                    ],
+                    "size": 258345,
+                    "date_published": "2026-09-27T13:25:47.634945Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "QdLy4hwVCGhVcCgD",
             "pakku_links": [
                 "BedXKjMTSgwH4kqe",
@@ -16537,46 +16522,6 @@
                     ],
                     "size": 12706596,
                     "date_published": "2026-12-04T02:10:17.962271Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "NowirZ1wOj0bEJdR",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "nearby-crafting"
-            },
-            "name": {
-                "modrinth": "Nearby Crafting"
-            },
-            "id": {
-                "modrinth": "DsjH66Cm"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "nearbycrafting-neoforge-mc1.21-1.3.0.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/DsjH66Cm/versions/ngkDkpKz/nearbycrafting-neoforge-mc1.21-1.3.0.jar",
-                    "id": "ngkDkpKz",
-                    "parent_id": "DsjH66Cm",
-                    "hashes": {
-                        "sha512": "8082bc605e3bdff53808e3e1237bfbf53b27dbda12298b648e49afcd27fe1eedfa79c2c6fc6fb6c34fbdf42ae7915e3988d24ef4eb7a0653fd6f4d44039fefb4",
-                        "sha1": "3eda40d4ca7a44a06a2a2447aa434ea5877217e6"
-                    },
-                    "required_dependencies": [
-                        "aWgs4SgO"
-                    ],
-                    "size": 258345,
-                    "date_published": "2026-09-27T13:25:47.634945Z"
                 }
             ]
         },
@@ -19383,42 +19328,6 @@
             ]
         },
         {
-            "pakku_id": "fe0KnN6ByyhDuduN",
-            "type": "MOD",
-            "slug": {
-                "curseforge": "roots"
-            },
-            "name": {
-                "curseforge": "Roots 4"
-            },
-            "id": {
-                "curseforge": "246183"
-            },
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "roots-4.0.0.31-alpha.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "alpha",
-                    "url": "https://edge.forgecdn.net/files/8788/962/roots-4.0.0.31-alpha.jar",
-                    "id": "8788962",
-                    "parent_id": "246183",
-                    "hashes": {
-                        "sha1": "51d7065d0c3475ad95beca00d731f7efaec08f4c",
-                        "md5": "440b22ff9c0659a122c818d8916be3e5"
-                    },
-                    "required_dependencies": [],
-                    "size": 4702584,
-                    "date_published": "2026-09-01T23:57:40.827Z"
-                }
-            ]
-        },
-        {
             "pakku_id": "zdQ6Po1pRBEmzaRv",
             "type": "MOD",
             "side": "BOTH",
@@ -19476,6 +19385,42 @@
                     "required_dependencies": [],
                     "size": 76369,
                     "date_published": "2026-02-07T05:45:34.217Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "fe0KnN6ByyhDuduN",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "roots"
+            },
+            "name": {
+                "curseforge": "Roots 4"
+            },
+            "id": {
+                "curseforge": "246183"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "roots-4.0.0.31-alpha.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "alpha",
+                    "url": "https://edge.forgecdn.net/files/8788/962/roots-4.0.0.31-alpha.jar",
+                    "id": "8788962",
+                    "parent_id": "246183",
+                    "hashes": {
+                        "sha1": "51d7065d0c3475ad95beca00d731f7efaec08f4c",
+                        "md5": "440b22ff9c0659a122c818d8916be3e5"
+                    },
+                    "required_dependencies": [],
+                    "size": 4702584,
+                    "date_published": "2026-09-01T23:57:40.827Z"
                 }
             ]
         },
@@ -20234,67 +20179,6 @@
             ]
         },
         {
-            "pakku_id": "1lt1HdjFl9weLBba",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "curseforge": "slashblade-resharped",
-                "modrinth": "slashblade-resharped"
-            },
-            "name": {
-                "curseforge": "SlashBlade: Resharped",
-                "modrinth": "SlashBlade:Resharped"
-            },
-            "id": {
-                "curseforge": "1022428",
-                "modrinth": "8T53F0sy"
-            },
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "SlashBladeResharped-2.2.2-1.21.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9862/512/SlashBladeResharped-2.2.2-1.21.1.jar",
-                    "id": "9862512",
-                    "parent_id": "1022428",
-                    "hashes": {
-                        "sha1": "043fa6887ef5d38965456fab842c520c87a672cb",
-                        "md5": "2c38369504a04cdf3db09582effc6495"
-                    },
-                    "required_dependencies": [],
-                    "size": 3972508,
-                    "date_published": "2026-11-28T04:26:05.677Z"
-                },
-                {
-                    "type": "modrinth",
-                    "file_name": "SlashBladeResharped-2.2.2-1.21.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/8T53F0sy/versions/uXPc64zC/SlashBladeResharped-2.2.2-1.21.1.jar",
-                    "id": "uXPc64zC",
-                    "parent_id": "8T53F0sy",
-                    "hashes": {
-                        "sha512": "9cadc117bde53c4c72790d6eb6401e32cac1ba0ce8eb424613ff9362e2c39111e734191d5105820f166779f3051ebca598bb16313fa86dc79c27612938f8b05b",
-                        "sha1": "57d7ecb63ddc63a643273f56780d9da813b3fa6b"
-                    },
-                    "required_dependencies": [],
-                    "size": 3972507,
-                    "date_published": "2026-11-28T04:23:04.012440Z"
-                }
-            ]
-        },
-        {
             "pakku_id": "tTHGkN7bYRP4b6T9",
             "type": "MOD",
             "side": "BOTH",
@@ -20361,6 +20245,67 @@
                     "required_dependencies": [],
                     "size": 286154,
                     "date_published": "2026-11-04T16:40:43.683572Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "1lt1HdjFl9weLBba",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "slashblade-resharped",
+                "modrinth": "slashblade-resharped"
+            },
+            "name": {
+                "curseforge": "SlashBlade: Resharped",
+                "modrinth": "SlashBlade:Resharped"
+            },
+            "id": {
+                "curseforge": "1022428",
+                "modrinth": "8T53F0sy"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9862/512/SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "id": "9862512",
+                    "parent_id": "1022428",
+                    "hashes": {
+                        "sha1": "043fa6887ef5d38965456fab842c520c87a672cb",
+                        "md5": "2c38369504a04cdf3db09582effc6495"
+                    },
+                    "required_dependencies": [],
+                    "size": 3972508,
+                    "date_published": "2026-11-28T04:26:05.677Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/8T53F0sy/versions/uXPc64zC/SlashBladeResharped-2.2.2-1.21.1.jar",
+                    "id": "uXPc64zC",
+                    "parent_id": "8T53F0sy",
+                    "hashes": {
+                        "sha512": "9cadc117bde53c4c72790d6eb6401e32cac1ba0ce8eb424613ff9362e2c39111e734191d5105820f166779f3051ebca598bb16313fa86dc79c27612938f8b05b",
+                        "sha1": "57d7ecb63ddc63a643273f56780d9da813b3fa6b"
+                    },
+                    "required_dependencies": [],
+                    "size": 3972507,
+                    "date_published": "2026-11-28T04:23:04.012440Z"
                 }
             ]
         },
