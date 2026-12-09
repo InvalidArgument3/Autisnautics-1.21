@@ -1,0 +1,77 @@
+{
+  "enabled": true,
+  "neededInstalledMods": [],
+  "neededUninstalledMods": [],
+  "spawns": [
+    {
+      "id": "squirtle-ocean-1",
+      "pokemon": "squirtle",
+      "type": "pokemon",
+      "bucket": "ultra-rare",
+      "presets": [
+        "water"
+      ],
+      "spawnablePositionType": "submerged",
+      "level": "5-31",
+      "weight": 60.0,
+      "condition": {
+        "biomes": [
+          "#cobblemon:is_ocean"
+        ],
+        "canSeeSky": true
+      }
+    },
+    {
+      "id": "squirtle-ocean-2",
+      "pokemon": "squirtle",
+      "type": "pokemon",
+      "bucket": "ultra-rare",
+      "presets": [
+        "water"
+      ],
+      "spawnablePositionType": "submerged",
+      "level": "5-31",
+      "weight": 60.0,
+      "condition": {
+        "biomes": [
+          "#cobblemon:is_ocean"
+        ],
+        "canSeeSky": false,
+        "maxSkyLight": 15,
+        "minSkyLight": 8
+      }
+    },
+    {
+      "id": "squirtle-ocean-3",
+      "pokemon": "squirtle",
+      "type": "pokemon",
+      "bucket": "ultra-rare",
+      "spawnablePositionType": "fishing",
+      "level": "5-31",
+      "weight": 60.0,
+      "condition": {
+        "biomes": [
+          "#cobblemon:is_ocean"
+        ],
+        "canSeeSky": true
+      }
+    },
+    {
+      "id": "squirtle-ocean-4",
+      "pokemon": "squirtle",
+      "type": "pokemon",
+      "bucket": "ultra-rare",
+      "spawnablePositionType": "fishing",
+      "level": "5-31",
+      "weight": 60.0,
+      "condition": {
+        "biomes": [
+          "#cobblemon:is_ocean"
+        ],
+        "canSeeSky": false,
+        "maxSkyLight": 15,
+        "minSkyLight": 8
+      }
+    }
+  ]
+}

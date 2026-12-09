@@ -17,9 +17,17 @@ Ponder.tags((event) => {
 });
 
 Ponder.registry((event) => {
+    // Ponder 1.0.82 moved kinetic helpers onto Create's CreateSceneBuilder. Without
+    // this wrapper scene.world has no setKineticSpeed / moveDeployer, and the whole
+    // storyboard fails to compile. See #44.
+    const CreateSceneBuilder = Java.loadClass("com.simibubi.create.foundation.ponder.CreateSceneBuilder")
+    const Pointing = Java.loadClass("net.createmod.catnip.math.Pointing")
+    const EntityType = Java.loadClass("net.minecraft.world.entity.EntityType")
+    const DeployerBlockEntity = Java.loadClass("com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity")
+
     event.create("kubejs:alchemical_laser")
         .scene("alchemy_setup", "The Alchemical Laser", "cabin:laser_alchemy", (scene, util) => {
-            // scene = new CreateSceneBuilder(scene)
+            scene = new CreateSceneBuilder(scene)
 
             scene.configureBasePlate(0, 0, 5);
             scene.showBasePlate();
@@ -37,7 +45,7 @@ Ponder.registry((event) => {
             scene.idle(15)
 
             scene.overlay.showText(50)
-                .text("Start with an Invar Machine")
+                .text("Start with a Steel Machine")
                 .pointAt(util.vector.topOf(2, 1, 3))
                 .colored(PonderPalette.WHITE)
                 .placeNearTarget()
@@ -45,28 +53,11 @@ Ponder.registry((event) => {
 
             scene.world.showSection(light, Facing.east)
             scene.overlay.showText(40)
-                .text("Attach an Industrial Lamp of any colour")
+                .text("Attach a Redstone Lamp")
                 .pointAt(util.vector.centerOf(2, 1, 2))
                 .colored(PonderPalette.WHITE)
                 .placeNearTarget()
             scene.idle(60)
-
-
-            // scene.overlay.showText(40)
-            //     .text("Toggle it on with a wrench")
-            //     .colored(PonderPalette.GREEN)
-            //     .pointAt(util.vector.centerOf(2, 1, 2))
-            //     .placeNearTarget()
-            // scene.idle(20)
-
-            // scene.showControls(50, [2.5, 1, 2], "right")
-            //     .rightClick().withItem("create:wrench")
-            // scene.idle(10)
-
-            // scene.world.setBlock(util.grid.at(2, 1, 2), util.getDefaultState("kubejs:ponder_laser_lamp_on"), false)
-            // scene.idle(15)
-            //
-            // scene.idle(50)
 
             scene.world.setKineticSpeed(deployer, 0)
             scene.world.showSection(deployerSingle, Facing.down)
@@ -78,10 +69,10 @@ Ponder.registry((event) => {
                 .colored(PonderPalette.WHITE)
                 .placeNearTarget()
             scene.idle(70)
-            scene.showControls(50, [4, 1, 3], "right")
-                .rightClick().withItem("create:wrench")
+            scene.overlay.showControls(util.vector.centerOf(4, 1, 3), Pointing.RIGHT, 50)
+                .rightClick().withItem(Item.of("create:wrench"))
             scene.idle(8)
-            scene.world.modifyBlockEntityNBT(deployerSingle, (nbt) => {nbt.Mode = { Mode: "PUNCH"}});
+            scene.world.modifyBlockEntityNBT(deployerSingle, DeployerBlockEntity, (nbt) => { nbt.Mode = { Mode: "PUNCH" } });
 
             scene.overlay.showText(50)
                 .text("Set it to Punch mode using a Wrench")
@@ -119,7 +110,6 @@ Ponder.registry((event) => {
             scene.world.moveDeployer(util.grid.at(4, 1, 3), -1, 25);
             scene.idle(10)
             scene.world.toggleRedstonePower(lamp)
-            // scene.effects.indicateRedstone(util.grid.at(4, 2, 4))
 
             scene.overlay.showText(50)
                 .text("...the Laser Lamp will emit a High-Energy Beam")
@@ -130,10 +120,11 @@ Ponder.registry((event) => {
 
             scene.world.showSection(util.select.fromTo(1, 1, 0, 3, 1, 0), Facing.west)
             scene.idle(5)
-            // let HopperMinecart = java("net.minecraft.entity.item.minecart.HopperMinecartEntity")
-            // let cartHandle =
-            // scene.special.createCart(util.vector.topOf(2, 0, 0), 0, (w, x, y, z) => new HopperMinecart(w, x, y, z))
-            scene.world.createEntity("minecraft:hopper_minecart", [2.5,1,0]);
+            scene.world.createEntity((level) => {
+                let cart = EntityType.HOPPER_MINECART.create(level)
+                cart.setPos(2.5, 1.0, 0.0)
+                return cart
+            })
             scene.idle(20)
             scene.overlay.showText(80)
                 .attachKeyFrame()
@@ -143,11 +134,11 @@ Ponder.registry((event) => {
                 .placeNearTarget()
             scene.idle(70)
 
-            scene.showControls(40, [2.5, 2, 0.5], "down")
-                .withItem("thermal:flux_magnet")
+            scene.overlay.showControls(util.vector.centerOf(2, 1, 0), Pointing.DOWN, 40)
+                .withItem(Item.of("minecraft:hopper_minecart"))
             scene.idle(5)
-            scene.showControls(35, [2.5, 1.75, 0.5], "up")
-                .withItem("minecraft:basalt")
+            scene.overlay.showControls(util.vector.centerOf(2, 1, 0), Pointing.UP, 35)
+                .withItem(Item.of("minecraft:basalt"))
             scene.idle(30)
 
             scene.world.toggleRedstonePower(lamp)
@@ -165,13 +156,12 @@ Ponder.registry((event) => {
             scene.world.moveDeployer(util.grid.at(4, 1, 3), -1, 25);
             scene.idle(10)
 
-            scene.showControls(40, [2.5, 2, 0.5], "down")
-                .withItem("thermal:flux_magnet")
+            scene.overlay.showControls(util.vector.centerOf(2, 1, 0), Pointing.DOWN, 40)
+                .withItem(Item.of("minecraft:hopper_minecart"))
             scene.idle(5)
-            scene.showControls(35, [2.5, 1.75, 0.5], "up")
-                .withItem("thermal:basalz_rod")
+            scene.overlay.showControls(util.vector.centerOf(2, 1, 0), Pointing.UP, 35)
+                .withItem(Item.of("minecraft:redstone"))
 
-            // scene.effects.indicateRedstone(util.grid.at(4, 2, 4))
             scene.world.toggleRedstonePower(lamp)
         })
 })

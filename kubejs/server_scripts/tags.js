@@ -241,6 +241,11 @@ ServerEvents.tags("item", event => {
     event.remove("minecraft:coals", "immersiveengineering:coal_coke")
     event.remove("c:coal", "immersiveengineering:coal_coke")
 
+    // #79: Regions Unexplored tags raw_redstone_block as an ore. Crush it in the
+    // Immersive Engineering crusher (c:ores/redstone -> 6 redstone) and 4 redstone
+    // becomes 6. It is a storage block, not an ore, so drop it from the ore tag.
+    event.remove("minecraft:redstone_ores", "regions_unexplored:raw_redstone_block")
+
     // scguns didn't bother with item tags
     event.add("c:ingots", "scguns:anthralite_ingot")
     event.add("c:ingots/anthralite", "scguns:anthralite_ingot")

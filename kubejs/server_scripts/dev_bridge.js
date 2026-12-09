@@ -152,7 +152,7 @@
                 let lvl = it.next()
                 let dimId = (typeof lvl.dimension === 'function') ? String(lvl.dimension().location()) : String(lvl.dimension)
                 let loadedChunks = -1
-                try { loadedChunks = Number(lvl.getChunkSource().getLoadedChunksCount()) } catch (e) {}
+                try { loadedChunks = Number(lvl.getChunkSource().getLoadedChunksCount()) } catch (e) { /* ignore */ }
                 worlds.push({ dim: dimId, loadedChunks: loadedChunks })
             }
             return { ok: true, worlds: worlds }
@@ -208,12 +208,12 @@
                 for (let api = 0; api < apList.size(); api++) {
                     activePowers.push(String(apList.get(api).id()))
                 }
-            } catch (eAp) {}
+            } catch (eAp) { /* ignore */ }
             let pehkuiHeight = null
             try {
                 let ScaleTypes = Java.loadClass('virtuoel.pehkui.api.ScaleTypes')
                 pehkuiHeight = Number(ScaleTypes.HEIGHT.getScaleData(p).getScale())
-            } catch (ePk) {}
+            } catch (ePk) { /* ignore */ }
             return {
                 ok: true,
                 name: String(p.getGameProfile().getName()),
@@ -528,11 +528,17 @@
             if (!opt.isPresent()) return { ok: false, error: 'recipe not found', recipe: str(req.recipe) }
             let recipe = opt.get().value()
             let ings = recipe.getIngredients()
+            let w = 3
+            let h = 3
+            try { w = recipe.getWidth(); h = recipe.getHeight() } catch (eShape) { /* ignore */ }
             let grid = new ArrayList()
-            for (let i = 0; i < ings.size(); i++) {
-                grid.add(ings.get(i).getFirst().copy())
+            for (let g = 0; g < w * h; g++) {
+                grid.add(ItemStackCls.EMPTY)
             }
-            let input = CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid)
+            for (let i = 0; i < ings.size() && i < w * h; i++) {
+                grid.set(i, ings.get(i).getFirst().copy())
+            }
+            let input = CraftingInput.of(w, h, grid)
             let matched = recipe.matches(input, lvl)
             let out = recipe.assemble(input, lvl.registryAccess())
             return {
@@ -543,6 +549,83 @@
                 resultIsNull: out == null,
                 result: out == null ? 'NULL' : String(out)
             }
+        }
+        if (cmd === 'recipeByIds') {
+            // Dev-only: presence, type and result of a supplied list of recipe ids.
+            let RLs = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let rms = server.getRecipeManager()
+            let idList = req.ids || []
+            let found = []
+            for (let ri = 0; ri < idList.length; ri++) {
+                let rreq = String(idList[ri])
+                let ropt = rms.byKey(RLs.parse(rreq))
+                if (!ropt.isPresent()) {
+                    found.push({ id: rreq, present: false })
+                    continue
+                }
+                let rr = ropt.get().value()
+                let rout = '?'
+                try { rout = String(rr.getResultItem(server.registryAccess())) } catch (er) { /* ignore */ }
+                found.push({ id: rreq, present: true, type: String(rr.getType()), result: rout })
+            }
+            return { ok: true, recipes: found }
+        }
+        if (cmd === 'biomeScan') {
+            let BlockPosB = Java.loadClass('net.minecraft.core.BlockPos')
+            let lvlB = server.overworld()
+            let radiusB = num(req.radius, 4000)
+            let stepB = num(req.step, 256)
+            let yB = num(req.y, 100)
+            let seen = {}
+            for (let xb = -radiusB; xb <= radiusB; xb += stepB) {
+                for (let zb = -radiusB; zb <= radiusB; zb += stepB) {
+                    try {
+                        let holder = lvlB.getBiome(new BlockPosB(xb, yB, zb))
+                        let keyOpt = holder.unwrapKey()
+                        let key = '?'
+                        if (keyOpt && keyOpt.isPresent()) key = String(keyOpt.get().location())
+                        seen[key] = true
+                    } catch (eb) { /* ignore */ }
+                }
+            }
+            return { ok: true, y: yB, radius: radiusB, step: stepB, biomes: Object.keys(seen).sort() }
+        }
+        if (cmd === 'spawnCheck') {
+            let PXK = Java.loadClass('com.cobblemon.mod.common.util.PlayerExtensionsKt')
+            let targetS = getTargetPlayer(server, req.player)
+            if (!targetS) return { ok: false, error: 'no player' }
+            let spawnerS = PXK.getSpawner(targetS)
+            let poolS = spawnerS.getSpawnPool()
+            let details = poolS.getDetails()
+            let needle = str(req.pokemon, 'squirtle')
+            let hits = []
+            for (let di = 0; di < details.size(); di++) {
+                let d = details.get(di)
+                let did = String(d.getId())
+                if (did.indexOf(needle) < 0) continue
+                hits.push({ id: did, bucket: String(d.getBucket()), positionType: String(d.getSpawnablePositionType()) })
+            }
+            return { ok: true, pokemon: needle, total: details.size(), matchCount: hits.length, matches: hits }
+        }
+        if (cmd === 'tagCheck') {
+            let RLt = Java.loadClass('net.minecraft.resources.ResourceLocation')
+            let TKs = Java.loadClass('net.minecraft.tags.TagKey')
+            let RGs = Java.loadClass('net.minecraft.core.registries.Registries')
+            let BIRt = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+            let ISt = Java.loadClass('net.minecraft.world.item.ItemStack')
+            let stackT = new ISt(BIRt.ITEM.get(RLt.parse(str(req.item))))
+            let tagList = req.tags || []
+            let out = {}
+            for (let ti = 0; ti < tagList.length; ti++) {
+                let tname = String(tagList[ti])
+                try {
+                    let tk = TKs.create(RGs.ITEM, RLt.parse(tname))
+                    out[tname] = !!stackT['is(net.minecraft.tags.TagKey)'](tk)
+                } catch (te) {
+                    out[tname] = 'error: ' + String(te)
+                }
+            }
+            return { ok: true, item: str(req.item), tags: out }
         }
         return { ok: false, error: 'unknown cmd: ' + cmd }
     }

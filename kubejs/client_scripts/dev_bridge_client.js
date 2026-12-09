@@ -103,7 +103,7 @@
             let access2 = PonderIndex2.getSceneAccess()
             let items = req.items || ['create:basin', 'create:crushing_wheel', 'create:millstone', 'create:mechanical_press', 'create:mechanical_mixer', 'create:cogwheel']
             let results = []
-            for (var k = 0; k < items.length; k++) {
+            for (let k = 0; k < items.length; k++) {
                 let itemId = String(items[k])
                 try {
                     let rl2 = ResourceLocation2.parse(itemId)
@@ -121,6 +121,11 @@
                 }
             }
             return { ok: true, results: results }
+        }
+        if (cmd === 'ponderReload') {
+            let PonderIndexR = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
+            PonderIndexR.reload()
+            return { ok: true }
         }
         if (cmd === 'ponderAuditAll') {
             let PonderIndex3 = Java.loadClass('net.createmod.ponder.foundation.PonderIndex')
@@ -179,9 +184,9 @@
         if (cmd === 'activateOriginKey') {
             let PacketDistributor2 = Java.loadClass('net.neoforged.neoforge.network.PacketDistributor')
             let ActivatePowerByKeyPayload = Java.loadClass('com.cyberday1.neoorigins.network.payload.ActivatePowerByKeyPayload')
-            var k = str(req.key)
-            PacketDistributor2.sendToServer(new ActivatePowerByKeyPayload(k, !!req.held))
-            return { ok: true, key: k }
+            let keyName = str(req.key)
+            PacketDistributor2.sendToServer(new ActivatePowerByKeyPayload(keyName, !!req.held))
+            return { ok: true, key: keyName }
         }
         if (cmd === 'checkGeoAmethyst') {
             let GeoNativeRenderer = Java.loadClass('io.github.deftesthawk.geo_mod.client.render.GeoNativeRenderer_neoforge')
@@ -207,11 +212,17 @@
             if (!opt.isPresent()) return { ok: false, error: 'recipe not found', recipe: str(req.recipe) }
             let recipe = opt.get().value()
             let ings = recipe.getIngredients()
+            let w = 3
+            let h = 3
+            try { w = recipe.getWidth(); h = recipe.getHeight() } catch (eShape) { /* ignore */ }
             let grid = new ArrayList()
-            for (let i = 0; i < ings.size(); i++) {
-                grid.add(ings.get(i).getFirst().copy())
+            for (let g = 0; g < w * h; g++) {
+                grid.add(ItemStackCls.EMPTY)
             }
-            let input = CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid)
+            for (let i = 0; i < ings.size() && i < w * h; i++) {
+                grid.set(i, ings.get(i).getFirst().copy())
+            }
+            let input = CraftingInput.of(w, h, grid)
             let matched = recipe.matches(input, lvl)
             let out = recipe.assemble(input, lvl.registryAccess())
             return {
