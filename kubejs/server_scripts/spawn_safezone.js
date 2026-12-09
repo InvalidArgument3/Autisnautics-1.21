@@ -51,6 +51,7 @@ let ALLOWED_SPAWN_TYPES = {
 }
 
 let $SpawnSafeMob = Java.loadClass('net.minecraft.world.entity.Mob')
+let $SpawnSafeAgeable = Java.loadClass('net.minecraft.world.entity.AgeableMob')
 let $SpawnSafeJoin = Java.loadClass('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent')
 
 function spawnDimensionId(level) {
@@ -107,6 +108,12 @@ function freshMobBlocked(entity) {
         typeName = ''
     }
     if (ALLOWED_SPAWN_TYPES[typeName]) return false
+    // #110: breeding adds the baby with addFreshEntity and no finalizeSpawn, so its
+    // spawn type is null (or BREEDING) rather than one of the allowed types. Allow
+    // AgeableMob babies unless they are an explicitly blocked natural/structure spawn.
+    if (entity instanceof $SpawnSafeAgeable && entity.isBaby() && !BLOCKED_SPAWN_TYPES[typeName]) {
+        return false
+    }
     return true
 }
 

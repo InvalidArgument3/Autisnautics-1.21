@@ -1,4 +1,14 @@
 ServerEvents.recipes(event => {
+    // #111: Utilitarian adds "3 <wood> logs -> wood slabs" shaped recipes. Quark's
+    // Slabs To Blocks recipe crawl keys slab -> the ingredient of any 3-in-a-row
+    // slab recipe, so those recipes turned "2 spruce slabs -> 1 spruce log" (hidden
+    // special recipe, not in JEI). Removing them lets the vanilla planks -> slabs
+    // recipe drive the mapping again, so slabs only turn back into planks.
+    let dupeWoods = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "crimson", "warped", "bamboo"]
+    dupeWoods.forEach(wood => {
+        event.remove({ id: "utilitarian:utility/" + wood + "_logs_to_slabs" })
+    })
+
     event.shaped("minecraft:bundle", [
         "S",
         "L"
