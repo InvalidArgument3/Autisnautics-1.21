@@ -1,0 +1,32 @@
+#Prefix for global chat messages.
+# Default: !
+globalPrefix = "!"
+
+#Local chat radius in blocks.
+# Default: 100.0
+# Range: 0.0 ~ 1.0E7
+localChatRadius = 100.0
+
+#Global message format. Placeholders: {player}, {message}, {radius}, {prefix}, {listeners}.
+#Color codes with &: &0..&f, &l, &o, &n, &m, &k, &r.
+# Default: &6[G] <{player}> {message}
+globalMessageFormat = "&6[GLOBAL] &f<{player}> &e{message}"
+
+#Local message format. Placeholders: {player}, {message}, {radius}, {prefix}, {listeners}.
+#Color codes with &: &0..&f, &l, &o, &n, &m, &k, &r.
+# Default: &7[L] <{player}> {message}
+localMessageFormat = "&7[LOCAL] &f<{player}> &7{message}"
+
+#Message shown when global prefix was used without text.
+#Placeholders: {player}, {message}, {radius}, {prefix}, {listeners}.
+emptyGlobalMessage = "&cType a message after {prefix} to send it globally."
+
+#Message shown to sender when nobody heard local chat.
+#Placeholders: {player}, {message}, {radius}, {prefix}, {listeners}.
+noListenersMessage = "&7No one heard you within {radius} blocks."
+
+#Show local message to the sender as well.
+echoLocalToSender = true
+
+#Show warning to sender when no one heard local chat.
+warnIfNoListeners = true
