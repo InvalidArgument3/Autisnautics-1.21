@@ -1,5 +1,7 @@
 # The main configuration file for ServerCore.
 # Most of these settings can be reloaded without restarting using /servercore reload.
+# Tuned for an entity-heavy world: activation range, breeding caps, dynamic
+# view/sim distance + mobcaps, and villager lobotomization are all enabled.
 
 # Most miscellaneous feature toggles.
 features:
@@ -16,7 +18,8 @@ features:
   item-merge-radius: 0.5
   lobotomize-villagers:
     # Makes villagers tick less often if they are stuck in a 1x1 space.
-    enabled: false
+    # Enabled for entity-heavy worlds: a trapped villager costs one tick per second.
+    enabled: true
     # Decides the interval in between villager ticks when lobotomized.
     tick-interval: 20
 
