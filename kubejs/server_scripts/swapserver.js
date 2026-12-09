@@ -13,15 +13,15 @@ ServerEvents.commandRegistry(event => {
     const { commands: Commands } = event
     event.register(Commands.literal('swapserver').executes(ctx => {
         try {
-            var sp = ctx.source.player
+            let sp = ctx.source.player
             if (!sp) {
                 return 0
             }
 
-            var srv = ctx.source.server
-            var port = srv.getPort()
+            let srv = ctx.source.server
+            let port = srv.getPort()
 
-            var host, targetPort
+            let host, targetPort
             if (port === SWAP_BUILD_INTERNAL_PORT) {
                 host = SWAP_LIVE_HOST
                 targetPort = SWAP_LIVE_PORT
