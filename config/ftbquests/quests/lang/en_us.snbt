@@ -3940,6 +3940,24 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6520000000000004.title: "Arcane Workbench"
 	quest.6520000000000005.title: "Crucible \\& Research Table"
 	quest.6520000000000006.title: "Goggles of Revealing \\& Infusion"
+	quest.6520000000000007.title: "Greatwood Thaumaturge's Harness"
+	quest.6520000000000007.quest_subtitle: "Starter arcane mobility harness"
+	quest.6520000000000007.quest_desc: [
+		"Craft at the Arcane Workbench from Greatwood planks, Copper, Amber, a Furnace, and Salis Mundus, charged with Ignis, Terra, and Ordo Vis."
+		"A three-armed climbing and grappling harness whose core burns Alumentum, ordinary furnace fuel, or energy Vis Crystals."
+	]
+	quest.6520000000000008.title: "Thaumaturge's Harness"
+	quest.6520000000000008.quest_subtitle: "Infuse the Greatwood harness"
+	quest.6520000000000008.quest_desc: [
+		"Infuse a Greatwood harness on an Infusion Altar with Thaumium and Alchemical Brass plates, Enchanted Fabric, an Amulet of Vis, and a Complex Arcane Mechanism."
+		"A diamond-tier six-armed mage harness. Its Vis crystal core burns Ignis, Lux, Praecantatio, Potentia, or Auram crystals for fuel, alongside Alumentum or a backtank."
+	]
+	quest.6520000000000009.title: "Void-Robe Thaumaturge's Battle Harness"
+	quest.6520000000000009.quest_subtitle: "Infuse the combat upgrade"
+	quest.6520000000000009.quest_desc: [
+		"Infuse the Thaumaturge's Harness with a Void Thaumaturge Robe, a Nether Star, and Void Metal and Thaumium plates."
+		"Adds an arcane ward, Vis discount, and void self-repair while keeping the Vis crystal fuel."
+	]
 
 	chapter.6521000000000000.title: "Cataclysm Bosses (Optional)"
 	quest.6521000000000001.title: "No Bosses on the Overworld"
