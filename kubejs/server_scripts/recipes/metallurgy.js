@@ -441,23 +441,14 @@ ServerEvents.recipes(event => {
             if (oreIng) processing("create:crushing", [out(crushedOre, 3), out(crushedOre, 1, 0.5), out("create:experience_nugget", 1, 0.75), out("minecraft:cobblestone", 1, 0.5)], [oreIng], "kubejs:ore_processing/crushing/ore/" + materialName)
             if (hasThermal) thermalRecipes.pulverizer([Item.of(crushedOre).withChance(4.5), Item.of("minecraft:gravel").withChance(0.2)], oreTag, 0.2).id("kubejs:ore_processing/pulverizing/ore/" + materialName)
 
-            if (nugget && nugget !== "minecraft:barrier" && Item.exists(nugget)) {
-                event.smelting(Item.of(nugget, 3), crushedOre).id("kubejs:ore_processing/smelting/crushed/" + materialName)
-            }
-
+            // #87: no crushed ore -> nugget conversion.
             if (dust && dust !== "minecraft:barrier" && Item.exists(dust)) {
                 processing("create:milling", [out(dust, 3)], [{ item: crushedOre }], "kubejs:ore_processing/milling/crushed/" + materialName, { processing_time: 100 })
                 processing("create:crushing", [out(dust, 3), out(dust, 3, 0.5)], [{ item: crushedOre }], "kubejs:ore_processing/crushing/crushed/" + materialName)
                 if (hasThermal) thermalRecipes.pulverizer([Item.of(dust, 6)], crushedOre, 0.2, 6400).id("kubejs:ore_processing/pulverizing/crushed/" + materialName)
             }
         }
-        if (nugget && nugget !== "minecraft:barrier" && Item.exists(nugget)) {
-            let splash = [out(nugget, 2)]
-            if (nuggetByproduct && nuggetByproduct !== "minecraft:barrier" && Item.exists(nuggetByproduct)) {
-                splash.push(out(nuggetByproduct, 1, 0.85))
-            }
-            processing("create:splashing", splash, [tagIng(dustTag)], "kubejs:ore_processing/splashing/dust/" + materialName)
-        }
+        // #87: no dust (grit) -> nugget conversion via splashing.
         // A2: nuclearcraft clean slurry to dust, tweak to even out the ore amounts
         let cleanSlurryTag = "c:" + materialName + "_clean_slurry"
         // restored original: event.remove({ type: "nuclearcraft:crystallizer", output: dust })
@@ -480,11 +471,7 @@ ServerEvents.recipes(event => {
             "timeModifier": 1.0
         })
 
-        // ore dust to nuggets. A missing dust tag becomes an empty ingredient and the
-        // missing nugget becomes a barrier stack; neither recipe should be registered.
-        if (nugget && nugget !== "minecraft:barrier" && Item.exists(nugget) && !Ingredient.of(dustTag).isEmpty()) {
-            event.smelting(Item.of(nugget, 1), dustTag).cookingTime(40).id("kubejs:ore_processing/smelting/dust/" + materialName)
-        }
+        // #87: no dust (grit) -> nugget conversion via smelting.
 
         // ore dust to fluid
         if (hasThermal && hasTcon) thermalRecipes.crucible(Fluid.of(fluid, 30), dustTag, 0, 3000).id("kubejs:ore_processing/crucible/dust/" + materialName)
@@ -558,20 +545,7 @@ ServerEvents.recipes(event => {
         // ingots to fluid
         // event.recipes.thermal.crucible(Fluid.of(fluid, 90), ingot, 2000).id('kubejs:ore_processing/crucible/ingot/'+materialName) //now automatically ported
 
-        // melting crushed ores to nuggets
-        if (hasThermal) {
-            custom({
-                "type": "thermal:smelter",
-                "ingredient": { "item": crushedOre },
-                "result": [
-                    { "item": nugget, "chance": 9.0 },
-                    { "item": byproduct, "chance": (byproduct.endsWith("nugget") ? 1.8 : 0.2) },
-                    { "item": "thermal:rich_slag", "chance": 0.2 }
-                ],
-                "experience": 0.2,
-                "energy": 3200
-            }).id("kubejs:ore_processing/induction_smelting/crushed/" + materialName)
-        }
+        // #87: no induction-smelter crushed ore -> nugget conversion.
 
         // melting ore dusts to fluid
         custom({
@@ -976,7 +950,7 @@ ServerEvents.recipes(event => {
     // jaopca/embers melter output unification
     let offendingMetals = ["zinc", "platinum", "uranium", "brass", "constantan", "invar"]
     offendingMetals.forEach(metal => {
-        let idRegex = new RegExp("jaopca:embers.*to_molten\." + metal + "$")
+        let idRegex = new RegExp("jaopca:embers.*to_molten\\." + metal + "$")
         // restored original: event.remove({ id: idRegex })
     })
 
