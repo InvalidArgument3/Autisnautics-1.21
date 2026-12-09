@@ -197,7 +197,7 @@ threadPoolPriorityPreset = "default"
 		# ================================================================
 		# (Default: true) Enable the use of bundled native libraries to accelerate world generation
 		# 
-		enabled = "default"
+		enabled = false
 
 [chunkSystem]
 	# ================================================================
