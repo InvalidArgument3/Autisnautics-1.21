@@ -16,6 +16,7 @@
     "InfernalMobsScalingMixin",
     "IpMcHelperEntityGetterGuardMixin",
     "KubeJsModifyResultNullMixin",
+    "KubeJsWebServerDisabledMixin",
     "MiapiTeleportBlockGuardMixin",
     "ModernFoundryLazyResultNullMixin",
     "NuclearCraftRadiationThrottleMixin",

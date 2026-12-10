@@ -59,6 +59,7 @@ build/
 /kubejs/probe/
 /kubejs/config/probejs.json
 /kubejs/config/probe-settings.json
+/kubejs/config/web_server.json
 /kubejs/*/jsconfig.json
 
 # Agent / dev jar extracts (not part of the pack)
