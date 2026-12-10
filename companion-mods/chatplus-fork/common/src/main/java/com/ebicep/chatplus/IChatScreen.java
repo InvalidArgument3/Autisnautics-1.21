@@ -6,4 +6,8 @@ public interface IChatScreen {
 
     void setChatPlusWidth(int chatPlusWidth);
 
+    int getChatPlusLeftInset();
+
+    void setChatPlusLeftInset(int chatPlusLeftInset);
+
 }

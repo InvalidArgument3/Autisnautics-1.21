@@ -39,6 +39,11 @@ object TextBarElements {
             if (textBarElements.isNotEmpty() && Config.values.vanillaInputBox) {
                 (chatPlusScreen as IChatScreen).chatPlusWidth -= 2
             }
+            // Reserve the left-aligned selector's width in front of the input box so the text
+            // box (and the tab strip above it) shift right instead of overlapping the button.
+            val leftInset = if (Config.values.vanillaInputBox) 0 else
+                textBarElements.filter { it.isLeftAligned() }.sumOf { it.getPaddedWidth() + SPACER }
+            (chatPlusScreen as IChatScreen).setChatPlusLeftInset(leftInset)
             cacheTextBarElementXs()
         }
         EventBus.register<ChatScreenCloseEvent> {
@@ -95,10 +100,19 @@ object TextBarElements {
     }
 
     private fun cacheTextBarElementXs() {
-        var currentX = (chatPlusScreen as IChatScreen).chatPlusWidth + SPACER + if (Config.values.vanillaInputBox) 0 else Config.values.inputBoxSettings.startX
+        val inputBoxSettings = Config.values.inputBoxSettings
+        val inset = (chatPlusScreen as IChatScreen).getChatPlusLeftInset()
+        val startX = if (Config.values.vanillaInputBox) 0 else inputBoxSettings.startX
+        var leftX = startX
+        var rightX = startX + inset + (chatPlusScreen as IChatScreen).chatPlusWidth + SPACER
         textBarElements.forEach {
-            textBarElementsStartX[it] = currentX
-            currentX += it.getPaddedWidth() + SPACER
+            if (it.isLeftAligned()) {
+                textBarElementsStartX[it] = leftX
+                leftX += it.getPaddedWidth() + SPACER
+            } else {
+                textBarElementsStartX[it] = rightX
+                rightX += it.getPaddedWidth() + SPACER
+            }
         }
     }
 
@@ -108,4 +122,3 @@ data class AddTextBarElementEvent(
     val screen: ChatScreen,
     val elements: MutableList<TextBarElement>,
 ) : Event
-

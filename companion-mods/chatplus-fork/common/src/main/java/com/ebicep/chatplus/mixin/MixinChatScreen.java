@@ -35,6 +35,9 @@ public abstract class MixinChatScreen extends Screen implements IMixinChatScreen
     @Unique
     private int chatPlus$w;
 
+    @Unique
+    private int chatPlus$leftInset;
+
     protected MixinChatScreen(Component component) {
         super(component);
     }
@@ -45,6 +48,14 @@ public abstract class MixinChatScreen extends Screen implements IMixinChatScreen
 
     public void chatPlus$setChatPlusWidth(int chatPlus$w) {
         this.chatPlus$w = chatPlus$w;
+    }
+
+    public int chatPlus$getChatPlusLeftInset() {
+        return chatPlus$leftInset;
+    }
+
+    public void chatPlus$setChatPlusLeftInset(int chatPlus$leftInset) {
+        this.chatPlus$leftInset = chatPlus$leftInset;
     }
 
     @Inject(method = "init", at = @At("HEAD"))
@@ -84,7 +95,7 @@ public abstract class MixinChatScreen extends Screen implements IMixinChatScreen
         if (Config.INSTANCE.getValues().getVanillaInputBox()) {
             return x;
         }
-        return Config.INSTANCE.getValues().getInputBoxSettings().getStartX();
+        return Config.INSTANCE.getValues().getInputBoxSettings().getStartX() + chatPlus$leftInset;
     }
 
     @ModifyArg(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/ChatScreen$1;<init>(Lnet/minecraft/client/gui/screens/ChatScreen;Lnet/minecraft/client/gui/Font;IIIILnet/minecraft/network/chat/Component;)V"), index = 3)
@@ -292,12 +303,12 @@ public abstract class MixinChatScreen extends Screen implements IMixinChatScreen
             if (Config.INSTANCE.getValues().getVanillaInputBox()) {
                 return TranslateMessage.INSTANCE.getTRANSLATE_PREFIX_INPUT_WIDTH() + inputBoxSettings.getStartX();
             }
-            return TranslateMessage.INSTANCE.getTRANSLATE_PREFIX_INPUT_WIDTH();
+            return TranslateMessage.INSTANCE.getTRANSLATE_PREFIX_INPUT_WIDTH() + chatPlus$leftInset;
         } else {
             if (Config.INSTANCE.getValues().getVanillaInputBox()) {
                 return x;
             }
-            return inputBoxSettings.getStartX() - 2;
+            return inputBoxSettings.getStartX() + chatPlus$leftInset - 2;
         }
     }
 
@@ -320,7 +331,7 @@ public abstract class MixinChatScreen extends Screen implements IMixinChatScreen
         if (Config.INSTANCE.getValues().getVanillaInputBox()) {
             return chatPlus$w;
         }
-        return Config.INSTANCE.getValues().getInputBoxSettings().getStartX() + chatPlus$w;
+        return Config.INSTANCE.getValues().getInputBoxSettings().getStartX() + chatPlus$leftInset + chatPlus$w;
     }
 
     @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"), index = 3)

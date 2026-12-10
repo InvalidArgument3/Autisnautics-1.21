@@ -56,11 +56,12 @@ object TranslateMessage {
             if (languageSpeakEnabled) {
                 val inputBoxSettings = values.inputBoxSettings
                 screen as IMixinChatScreen
-                screen.input?.x = TRANSLATE_PREFIX_INPUT_WIDTH + (if (values.vanillaInputBox) 5 else inputBoxSettings.startX)
+                val leftInset = (screen as com.ebicep.chatplus.IChatScreen).chatPlusLeftInset
+                screen.input?.x = TRANSLATE_PREFIX_INPUT_WIDTH + (if (values.vanillaInputBox) 5 else inputBoxSettings.startX + leftInset)
                 screen.input.width -= TRANSLATE_PREFIX_INPUT_WIDTH
                 inputTranslatePrefix = EditBox(
                     screen.minecraft!!.fontFilterFishy,
-                    if (values.vanillaInputBox) 4 else inputBoxSettings.startX,
+                    if (values.vanillaInputBox) 4 else inputBoxSettings.startX + leftInset,
                     if (values.vanillaInputBox) screen.height - EDIT_BOX_HEIGHT + 2 else inputBoxSettings.getCalculatedStartY(),
                     TRANSLATE_PREFIX_INPUT_WIDTH,
                     EDIT_BOX_DISPLAY_HEIGHT,
@@ -112,7 +113,7 @@ object TranslateMessage {
             val height = screen.height
             val minecraft = screen.minecraft!!
             val inputBoxSettings = values.inputBoxSettings
-            val startX = if (values.vanillaInputBox) 2 else inputBoxSettings.startX - 2
+            val startX = if (values.vanillaInputBox) 2 else inputBoxSettings.startX + (screen as com.ebicep.chatplus.IChatScreen).chatPlusLeftInset - 2
             val startY = if (values.vanillaInputBox) height - EDIT_BOX_HEIGHT else inputBoxSettings.getCalculatedStartY() - MovableChat.InputBoxSettings.INPUT_BOX_PADDING
             guiGraphics.fill(
                 startX,

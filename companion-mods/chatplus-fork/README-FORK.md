@@ -9,7 +9,7 @@ This directory contains the **source** for the ChatPlus fork shipped in this pac
   `LICENSE` is kept in this directory. Anyone redistributing the jar must also be able to get
   this source; that is why it lives here.
 - Shipped jar SHA-256:
-  `06CB6393398BC9960782A500979967F6129E8484EC6E30E6A1967C4BD582DFC0`
+  `788F33389C92D74E5644384FDDE68F8D477E4F025618216E27E85D5BFEEE3010`
 
 ## What changed vs upstream 2.10.0
 
@@ -33,12 +33,14 @@ This directory contains the **source** for the ChatPlus fork shipped in this pac
    `FMLEnvironment.dist == Dist.CLIENT`, and the client command subscriber is
    `@EventBusSubscriber(..., value = [Dist.CLIENT])`. On a dedicated server the mod loads as a
    harmless no-op and loads no client classes (no `InputConstants` crash).
-6. **MMO-style sending channel** (`features/chatchannel/SendChannel.kt`): a configurable keybind
-   (grave/`` ` `` by default) cycles the outgoing channel **Local -> Global -> Team -> Auto**. The
-   send channel is independent of the viewed tab and wins at send time: Local sends plain text
-   (ChTR local), Global prefixes `!`, Team goes through FTB Teams; Auto falls back to the old
-   per-tab `autoPrefix` / `sendToTeam`. A `Send: <channel>` HUD indicator is drawn while chat is
-   open. Config keys: `sendChannel`, `keyCycleSendChannel`.
+6. **MMO-style sending channel** (`features/chatchannel/SendChannel.kt`): the outgoing channel is
+   chosen with a clickable selector drawn to the **left of the chat input box** (`⇄ Local/Global/
+   Team`, coloured per channel) or with the **Left Alt** keybind while chat is open. Left-click
+   cycles Local -> Global -> Team, right-click cycles back. The send channel is independent of the
+   viewed tab and wins at send time: Local sends plain text (ChTR local), Global prefixes `!`, Team
+   goes through FTB Teams. `Auto` falls back to the old per-tab `autoPrefix` / `sendToTeam`, and on
+   the All tab defaults to Global so viewing All sends Global. Default: `GLOBAL`. Config keys:
+   `sendChannel`, `keyCycleSendChannel` (default `key.keyboard.left.alt`).
 7. **Steam tab + default tabs in code** (`features/chattabs/ChatTabsManager.kt`): the shipped
    default tab set is All / Local / Global / System / Team / Steam, including the Steam tab
    (`(?s).*\[Steam\].*`). All shows `[Server]`, `[Steam]` and normal chat; System handles
