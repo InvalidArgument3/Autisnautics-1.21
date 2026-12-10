@@ -1,8 +1,7 @@
 # llmchat — in-game chat to LLM
 
 Server-side mod (NeoForge 1.21.1) that lets players talk to a language model from chat:
-type `@bot <question>`, the reply is broadcast to everyone. Clients install nothing —
-the jar only does anything on the server.
+type `@bot <question>`, the reply is broadcast to everyone. Clients can play without the mod. Installing it enables per-report diagnostic sharing.
 
 Source: https://github.com/InvalidArgument3/llmchat (private, MIT; ported from
 [Yaetrna/Minecraft-LLM-Chat-Integration](https://github.com/Yaetrna/Minecraft-LLM-Chat-Integration), Forge 1.20.1).
@@ -95,9 +94,24 @@ the reply parser and the broadcast, and works from the server console or RCON.
 | `issues.cooldownSeconds` | 60 | per-player report cooldown (ops exempt) |
 | `issues.labels` | `["in-game-report"]` | labels applied to new issues |
 
+## Private report diagnostics
+
+Both `/report` and the chat tool `report_issue` save the recent server log and newest available crash report. Players with the client mod see the report title and can approve sharing their own latest log and crash report. Dismissing the prompt, missing the three-second deadline, or using a client without the mod leaves the report server-only. The GitHub issue receives only a staff-only capture note when diagnostics were saved.
+
+| Config key | Default | Purpose |
+|---|---|---|
+| `issues.saveLogsLocally` | `true` | Enable private diagnostic capture |
+| `issues.logsDir` | `/opt/minecraft/llmchat-reports` | Server-owned storage, one unique folder per report |
+| `issues.includeClientLog` | `true` | Ask the reporter for client diagnostics |
+| `issues.clientLogMaxBytes` | `262144` | Combined client budget, divided between log and crash report |
+| `issues.serverLogTailLines` | `200` | Recent lines to include alongside diagnostic and reporter matches |
+| `issues.maxLogBytes` | `32768` | Byte limit per server file |
+
+On POSIX filesystems, the server restricts the storage and report directories to mode 0700 and files to 0600. On other filesystems, configure the storage directory ACL for the server account and staff.
+
 ## Where it lives
 
-- jar: `.pakku/overrides/mods/llmchat-1.0.0.jar` (hand-shipped, not a registry project)
+- jar: `.pakku/overrides/mods/llmchat-1.3.0.jar` (hand-shipped, not a registry project)
 - config: `config/llmchat-common.toml`
-- on CT109: `mods/llmchat-1.0.0.jar`, `config/llmchat-common.toml`, plus
+- deployment paths: `mods/llmchat-1.3.0.jar`, `config/llmchat-common.toml`, plus
   `/etc/systemd/system/minecraft.service.d/llmchat.conf` and `/etc/llmchat/env`
