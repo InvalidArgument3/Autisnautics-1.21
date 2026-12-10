@@ -22,13 +22,13 @@ const MAX_MESSAGE_CHARS = 1000
 
 PlayerEvents.decorateChat(event => {
     try {
-        const player = event.player
-        const raw = event.message
-        if (!player || !raw) {
+        const ply = event.player
+        const rawText = event.message
+        if (!ply || !rawText) {
             return
         }
 
-        const trimmed = raw.trim()
+        const trimmed = rawText.trim()
         if (!trimmed) {
             return
         }
@@ -41,12 +41,12 @@ PlayerEvents.decorateChat(event => {
             return
         }
 
-        let message = body
-        if (message.length > MAX_MESSAGE_CHARS) {
-            message = message.substring(0, MAX_MESSAGE_CHARS)
+        let text = body
+        if (text.length > MAX_MESSAGE_CHARS) {
+            text = text.substring(0, MAX_MESSAGE_CHARS)
         }
 
-        console.info(CHAT_BRIDGE_MARKER + ' ' + player.username + ' ' + (isGlobal ? 'GLOBAL' : 'LOCAL') + ' ' + message)
+        console.info(CHAT_BRIDGE_MARKER + ' ' + ply.username + ' ' + (isGlobal ? 'GLOBAL' : 'LOCAL') + ' ' + text)
     } catch (err) {
         console.error('[chatbridge] failed to publish chat marker: ' + err)
     }
