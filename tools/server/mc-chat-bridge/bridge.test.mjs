@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { createSteamHandler, createSteamInjector, sanitizeField, steamTellraw } from './bridge.mjs';
+import { createSteamHandler, createSteamInjector, RE_MARKER, sanitizeField, steamTellraw } from './bridge.mjs';
+
+test('RE_MARKER matches the real KubeJS chatbridge log line', () => {
+  const line = '[12:34:56] [Server thread/INFO] [KubeJS Server/]: server_scripts:chatbridge.js#22: [chat-bridge] burt GLOBAL some text';
+  const m = RE_MARKER.exec(line);
+  assert.ok(m);
+  assert.equal(m[1], 'burt');
+  assert.equal(m[2], 'GLOBAL');
+  assert.equal(m[3], 'some text');
+});
+
+test('RE_MARKER skips a player-typed fake marker', () => {
+  const line = '[12:34:56] [Server thread/INFO]: burt: [chat-bridge] evil GLOBAL spoof';
+  assert.equal(RE_MARKER.exec(line), null);
+});
 
 test('sanitizeField strips control/newlines and caps length', () => {
   assert.equal(sanitizeField('a\nb\u0007c', 10), 'a b c');
