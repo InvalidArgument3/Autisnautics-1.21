@@ -44,13 +44,30 @@ dropped.
 | live GLOBAL player chat | `tellraw @a [main] name: msg` into mc2 |
 | mc2 GLOBAL player chat | `tellraw @a [mc2] name: msg` into live, and `[mc2] name: msg` to Steam |
 | live `[Server]` (/say) | posted to Steam as `[Live] msg` |
-| `[Steam] ...` seen on live | `tellraw @a [Steam] ...` into mc2 |
+| Steam daemon `POST /steam` | `tellraw @a [Steam] who: msg` into **live and mc2** |
+| `[Steam] ...` seen on live (fallback) | `tellraw @a [Steam] ...` into mc2 |
 | LOCAL player chat | ignored (stays on its server) |
 
 Injection is via `runuser -u minecraft -- screen -S mc -X stuff` on live and the
 same through `ssh root@192.168.1.111` → `pct exec 102` on the build container.
 Steam posts go to the local Steam daemon at `http://127.0.0.1:25581/mc` with the
 `STEAMBRIDGE_TOKEN` read from `/etc/steam-chat-bridge/env`.
+
+## Steam → MC ingest (replaces the steamchatbridge mod)
+
+Since 0.1.138 no `steamchatbridge` mod is loaded. Instead this process listens on
+`127.0.0.1:25582` and serves `POST /steam`. The Steam daemon POSTs
+`{sender,message}` (a `{who,msg}` body also works) with the shared `X-Bridge-Token`;
+the bridge sanitises both fields, then injects `tellraw @a [Steam] who: msg` into
+**live and build**. `GET /health` returns `{"ok":true}`.
+
+Point the daemon's `/etc/steam-chat-bridge/env` at the endpoint:
+
+```
+STEAMBRIDGE_MC_URL=http://127.0.0.1:25582/steam
+```
+
+The old `[Steam] ...` log-line parsing is kept as a harmless fallback.
 
 ## Deploy
 
@@ -77,7 +94,8 @@ restart), then restart only `mc-chat-bridge`.
 3. Send `!hi` on build: live players see `[mc2] <name>: hi`; Steam sees `[mc2] <name>: hi`.
 4. Send a message without `!`: it stays on the sending server.
 5. `/say test` on live: Steam sees `[Live] test`; Steam chat appears on build.
-6. `grep '\[chat-bridge\]' /opt/minecraft/server/logs/latest.log` — GLOBAL and LOCAL both present.
+6. Send a message in Steam: both live and build show `[Steam] who: msg`.
+7. `grep '\[chat-bridge\]' /opt/minecraft/server/logs/latest.log` — GLOBAL and LOCAL both present.
 
 ## Rollback
 

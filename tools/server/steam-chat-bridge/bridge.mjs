@@ -186,7 +186,11 @@ function startDaemon() {
   }
 
   const listenPort = Number(process.env.STEAMBRIDGE_LISTEN_PORT || 25581);
-  const mcBaseUrl = (process.env.STEAMBRIDGE_MC_URL || 'http://127.0.0.1:25580').replace(/\/+$/, '');
+  // Steam -> MC now goes to mc-chat-bridge (no steamchatbridge mod). Accept the
+  // full endpoint (…/steam) or a bare base URL; derive /health from the origin.
+  const mcUrl = (process.env.STEAMBRIDGE_MC_URL || 'http://127.0.0.1:25582/steam').replace(/\/+$/, '');
+  const mcEndpoint = /\/steam$/.test(mcUrl) ? mcUrl : mcUrl + '/steam';
+  const mcHealthUrl = new URL('/health', mcEndpoint).href;
   const gameName = (process.env.STEAM_GAME_NAME ?? 'Autisnautics 1.21').trim();
   const autoAcceptFriends = process.env.STEAM_AUTO_ACCEPT_FRIENDS === 'true';
 
@@ -217,7 +221,7 @@ function startDaemon() {
 
   async function postToMc(sender, message) {
     try {
-      const res = await fetch(`${mcBaseUrl}/steam`, {
+      const res = await fetch(mcEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Bridge-Token': token },
         body: JSON.stringify({ sender, message }),
@@ -231,12 +235,15 @@ function startDaemon() {
 
   async function fetchOnlineSummary() {
     try {
-      const res = await fetch(`${mcBaseUrl}/health`, {
+      const res = await fetch(mcHealthUrl, {
         headers: { 'X-Bridge-Token': token },
         signal: AbortSignal.timeout(2000)
       });
       if (!res.ok) return '[MC] Server unreachable';
       const data = await res.json();
+      if (typeof data.online !== 'number' || typeof data.max !== 'number') {
+        return '[MC] Server online';
+      }
       const list = Array.isArray(data.players) && data.players.length > 0
         ? data.players.join(', ')
         : 'nobody';
@@ -348,7 +355,7 @@ function startDaemon() {
   }));
 
   server.listen(listenPort, '127.0.0.1', () => {
-    console.log(`[http] listening on 127.0.0.1:${listenPort} -> MC ${mcBaseUrl}`);
+    console.log(`[http] listening on 127.0.0.1:${listenPort} -> MC ${mcEndpoint}`);
   });
 
   client.logOn({ refreshToken: initialRefreshToken });

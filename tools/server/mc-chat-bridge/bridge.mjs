@@ -1,6 +1,9 @@
 'use strict';
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
+import { pathToFileURL } from 'node:url';
 
 // Tails the live and build (mc2) server logs and relays GLOBAL player chat between
 // them. Player chat is published to latest.log by kubejs/server_scripts/chatbridge.js
@@ -10,7 +13,8 @@ import fs from 'node:fs';
 //
 // Preserved from the pre-ChTR bridge:
 //   - live /say -> Steam as "[Live] <msg>"
-//   - Steam chat seen on live -> injected into mc2
+//   - Steam chat POSTed to /steam here -> injected into live AND mc2 (replaces the
+//     steamchatbridge mod's 25580 listener)
 //   - build player chat -> live (tagged [mc2]) and -> Steam as "[mc2] <name>: <msg>"
 //   - live player chat -> build (tagged [main])
 
@@ -22,6 +26,12 @@ const REMOTE_LOG = '/opt/minecraft/server/logs/latest.log';
 // Steam daemon (single Steam account) on localhost; post MC chat/system here to relay to Steam.
 const STEAM_ENV = '/etc/steam-chat-bridge/env';
 const STEAM_URL = 'http://127.0.0.1:25581/mc';
+
+// Steam -> MC ingest endpoint (replaces the mod's 25580 listener). The Steam daemon
+// POSTs {who,msg} here; this process injects "[Steam] who: msg" into both servers.
+const STEAM_INJECT_HOST = '127.0.0.1';
+const STEAM_INJECT_PORT = Number(process.env.MCCHAT_STEAM_PORT || 25582);
+const MAX_STEAM_BODY = 8192;
 
 // Published by kubejs/server_scripts/chatbridge.js, logged by KubeJS as
 // "... [KubeJS Server/]: [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>".
@@ -64,6 +74,13 @@ try {
 
 function log(s) { try { console.log(new Date().toISOString() + ' ' + s); } catch (e) {} }
 
+export function validToken(expected, supplied) {
+  if (!expected || typeof supplied !== 'string') return false;
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(supplied, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 function postSteam(message) {
   if (!STEAM_TOKEN || !message) return;
   fetch(STEAM_URL, {
@@ -79,6 +96,84 @@ function comp(tag, color, name, msg) {
     { text: name + ': ', color: 'white' },
     { text: msg, color: 'gray' }
   ]);
+}
+
+// Strip control chars / section signs and collapse whitespace so a Steam message
+// cannot break out of the tellraw JSON or the `screen ... stuff` command line.
+export function sanitizeField(value, max) {
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u001f\u007f\u00a7]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+export function steamTellraw(who, msg) {
+  return 'tellraw @a ' + comp('[Steam]', 'blue', who, msg);
+}
+
+// Steam -> MC injection targets both servers. Injected for tests; bound to the
+// real local/remote injectors in startSteamServer().
+export function createSteamInjector({ injectLive, injectBuild }) {
+  return function injectSteam({ who, msg }) {
+    const tellraw = steamTellraw(who, msg);
+    injectLive(tellraw);
+    injectBuild(tellraw);
+    log('steam->live+build [' + who + ']');
+  };
+}
+
+export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BODY } = {}) {
+  return (req, res) => {
+    const url = (req.url || '').split('?')[0];
+    if (url === '/health' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true}');
+      return;
+    }
+    if (url !== '/steam' || req.method !== 'POST') {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end('{"error":"not_found"}');
+      return;
+    }
+    if (token && !validToken(token, req.headers['x-bridge-token'])) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end('{"error":"unauthorized"}');
+      return;
+    }
+
+    let size = 0;
+    const chunks = [];
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > maxBodyBytes) {
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end('{"error":"payload_too_large"}');
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (res.writableEnded) return;
+      let evt;
+      try {
+        evt = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end('{"error":"invalid_json"}');
+        return;
+      }
+      // The daemon sends {sender,message}; accept {who,msg} too.
+      const who = sanitizeField(evt.who ?? evt.sender, 64);
+      const msg = sanitizeField(evt.msg ?? evt.message, 500);
+      if (who && msg) {
+        try { onSteam({ who, msg }); } catch (e) { log('steam handler error ' + e.message); }
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  };
 }
 
 function injectLocal(tellraw) {
@@ -130,7 +225,8 @@ function handler(origin) {
       return;
     }
 
-    // Forward Steam chat (seen on live) into mc2 so build players see it too.
+    // Fallback: a "[Steam] ..." line in live's log (kept harmless now that /steam
+    // injects into both servers directly) -> mirror it into mc2.
     const s = RE_STEAM.exec(line);
     if (s) {
       if (origin === 'live') {
@@ -176,7 +272,27 @@ function startRemote() {
   log('remote tail started (build)');
 }
 
-process.on('uncaughtException', e => log('uncaught ' + e.stack));
-startLocal();
-startRemote();
-log('mc chat bridge up (GLOBAL live<->build via [chat-bridge], LOCAL skipped; say->steam, steam->build)');
+function startSteamServer() {
+  const injectSteam = createSteamInjector({ injectLive: injectLocal, injectBuild: injectRemote });
+  const server = http.createServer(createSteamHandler({
+    token: STEAM_TOKEN,
+    onSteam: evt => injectSteam(evt)
+  }));
+  server.on('error', e => log('steam endpoint error ' + e.message));
+  server.listen(STEAM_INJECT_PORT, STEAM_INJECT_HOST, () => {
+    log('steam endpoint listening on http://' + STEAM_INJECT_HOST + ':' + STEAM_INJECT_PORT + '/steam');
+  });
+  return server;
+}
+
+function main() {
+  process.on('uncaughtException', e => log('uncaught ' + e.stack));
+  startLocal();
+  startRemote();
+  startSteamServer();
+  log('mc chat bridge up (GLOBAL live<->build via [chat-bridge], LOCAL skipped; say->steam, steam->live+build)');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}
