@@ -1,0 +1,28 @@
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "renderflushguard"
+version = "1.0.0"
+displayName = "Render Flush Guard"
+authors = "Autisnautics"
+description = '''Client-only guards for the #145 render costs: coalesce redundant Iris SegmentedBufferBuilder clears when nothing was drawn since the last flush, fast-path Sable's particle move wrap when the particle is in no sub-level, and skip KubeJS HighlightRenderer's per-frame depth blit when nothing is highlighted. Client only.'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "renderflushguard.mixins.json"
+
+[[dependencies.renderflushguard]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.renderflushguard]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,21.2)"
+ordering = "NONE"
+side = "CLIENT"
