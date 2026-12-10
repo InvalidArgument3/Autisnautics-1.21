@@ -246,7 +246,7 @@ data class ConfigVariables(
     var keyCycleTabLeftChatClosed: KeyWithModifier = KeyWithModifier(InputConstants.getKey("key.keyboard.unknown"), 0),
     var keyCycleTabRightChatClosed: KeyWithModifier = KeyWithModifier(InputConstants.getKey("key.keyboard.unknown"), 0),
     // sending channel (independent of the viewed tab)
-    var sendChannel: com.ebicep.chatplus.features.chatchannel.SendChannel = com.ebicep.chatplus.features.chatchannel.SendChannel.GLOBAL,
+    var sendChannel: com.ebicep.chatplus.features.chatchannel.SendChannel = com.ebicep.chatplus.features.chatchannel.SendChannel.AUTO,
     var keyCycleSendChannel: KeyWithModifier = KeyWithModifier(InputConstants.getKey("key.keyboard.left.alt"), 0),
     var moveToTabWhenCycling: Boolean = true,
     var inputBoxAutoAdjustChatWindowEnabled: Boolean = true,

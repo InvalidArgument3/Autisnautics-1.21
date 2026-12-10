@@ -101,7 +101,7 @@
         "key": "key.keyboard.unknown",
         "modifier": 0
     },
-    "sendChannel": "GLOBAL",
+    "sendChannel": "AUTO",
     "keyCycleSendChannel": {
         "key": "key.keyboard.left.alt",
         "modifier": 0

@@ -23,13 +23,18 @@ object ChatTabAutoPrefix {
      * [SendChannel.AUTO] falls back to that per-tab behaviour. Slash commands are never prefixed.
      */
     fun applyForSendChannel(message: String, channel: SendChannel = SendChannelManager.current): String {
-        if (message.isEmpty() || channel == SendChannel.AUTO) {
+        if (message.isEmpty()) {
+            return message
+        }
+        val resolved = SendChannelManager.resolve(channel)
+        if (resolved == SendChannel.AUTO) {
+            // Defensive: AUTO always resolves to a concrete channel, but fall back to per-tab.
             return apply(message)
         }
         if (message.startsWith("/")) {
             return message
         }
-        return when (channel) {
+        return when (resolved) {
             SendChannel.LOCAL -> message
             SendChannel.GLOBAL -> if (message.startsWith(GLOBAL_PREFIX)) message else GLOBAL_PREFIX + message
             SendChannel.TEAM -> message
