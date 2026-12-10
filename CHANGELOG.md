@@ -1,4 +1,7 @@
 # Changelog
+## [0.1.137]
+- **Fix: ChatPlus is client-only.** Moved the ChatPlus fork jar out of the common overrides and into the client-only overrides, and moved its client config alongside it, so dedicated servers no longer crash on the ChatPlus client class (`NoClassDefFoundError: com/mojang/blaze3d/platform/InputConstants`). The serverpack no longer ships ChatPlus; clients still get it.
+
 ## [0.1.136]
 - **Chat overhaul (ChatPlus fork + ChTR):**
   - Replaced Chat Reworked / Chat Heads with a GPL fork of **ChatPlus 2.10.0**: All / Local / Global / System / Team tabs, persistent per-tab auto-prefix (`!` sends Global, `/commands` never prefixed), and a native **FTB Teams** channel that renders `[TEAM] Player: message` exactly once (#107).
