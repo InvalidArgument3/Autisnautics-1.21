@@ -1,4 +1,33 @@
 # Changelog
+## [0.1.136]
+- **Chat overhaul (ChatPlus fork + ChTR):**
+  - Replaced Chat Reworked / Chat Heads with a GPL fork of **ChatPlus 2.10.0**: All / Local / Global / System / Team tabs, persistent per-tab auto-prefix (`!` sends Global, `/commands` never prefixed), and a native **FTB Teams** channel that renders `[TEAM] Player: message` exactly once (#107).
+  - Added **ChTR 1.0.0** for server-side local (100-block radius) + global `!` routing, tagged so ChatPlus can filter it (#106).
+  - **steam-chat-bridge 1.1.0**: MC→Steam chat works again under the new custom chat payload (#80).
+  - Quark Shift Lock disabled so inventory clicks pick items up instead of quick-moving stacks (#93).
+- **Cross-server switching:**
+  - New `/swapserver` transfers the player between the live and build servers, and broadcasts a system message naming the destination to the server they left (#104, #118).
+- **Dimensions, bosses and Cobblemon:**
+  - AE2 meteorites now generate in the Dimension of Caves, so the Meteorite Compass and Certus Quartz / Processor Presses are reachable there (#81).
+  - Wild Cobblemon levels scale +10 (avg, ±2) per dimension stack layer, capped at 100, with level-appropriate movesets and full HP (#84).
+  - **NG+ prestige cycle** for Ender Dragon and Cataclysm Rift Bosses: a 6-hour respawn after the Dragon falls, escalating Infernal Mobs affixes / +25% HP / +15% damage per kill, multi-boss rooms every 5 kills (up to 5), and `/autisnautics_rift prestige` (#83).
+- **Crashes and performance:**
+  - Disabled c2me's bundled native acceleration to stop the live worldgen direct-buffer OOM (`OutOfMemoryError: Cannot reserve ... direct buffer memory`) while keeping the density-function compiler on (#114).
+  - Reduced ParticleRain particle load (density 100→40, max 1500→600) to cut spawn/wet-biome client lag while keeping rain visible (#119).
+  - Iris shader portal-depth fix for horizontal dimstack portals (#82), reverted after live testing showed it was not the cause (#85).
+  - ServerCore entity tuning: villager lobotomization enabled (#105).
+- **Recipes, progression and quests:**
+  - Removed the custom CABIN `dust_process` ore line (~80 over-yield recipes) so the mods' own processing applies; reconciled ore-processing primers, and added the 3-tier Thaumaturge harness line to the Thaumaturge primer (#115, #116).
+  - Restored the `supplementaries:sus_sand` recipe; Polymorph now presents the sandpaper/suspicious-sand chooser (#113).
+  - Sky Stone from obsidian + Certus Quartz (#94); Neodymium ingots now yield 4 per craft (#86).
+  - Fixed a wood dupe (Utilitarian log→slab recipes made Quark map slabs back to logs) and removed the ore/crushed/grit→nugget conversions; fixed the redstone crusher exploit and the "Gold Hand" brass-hand name (#109, #117).
+- **Fixes:**
+  - `/report` bug batch: redstone exploit, sandpaper collision, nugget recipes, Create Ponder CABIN scene, and Squirtle ocean spawns (#109).
+  - Near-spawn breeding no longer cancels bred babies; Blobbians can no longer withdraw XP from the Experience Hatch (#117).
+  - Modern Foundry Traveler's Vest no longer blocks empty-hand block use (Create Depot/Toolbox) (#91).
+  - **llmchat 1.3.0**: per-report consent before sharing diagnostic files, with private bounded storage; reports still work for players without the mod or who decline (#122).
+- **Tooling/docs:** inert superflat test-world Paxi datapack under `tools/superflat/` for dedicated test servers; never loaded on live (#100).
+
 ## [0.1.135]
 - **Server performance (`autisnauticsrifts` `1.5.25`):**
   - RiftPostgenCarver exit-band retirement now clears its saved marker and stops the Deep Sea "exit band still blocked" WARN spam; spawn-animation `/data` entity-Pos fast-path; entity-tick and spawn optimizations; ServerCore / Alex's Caves config tuning.
