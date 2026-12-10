@@ -75,6 +75,20 @@ object ClientCommandRegistration {
                     }
             )
             .then(
+                ClientCommandManager.literal("config")
+                    .then(
+                        ClientCommandManager.literal("reset")
+                            .executes {
+                                Config.resetToDefaults()
+                                ChatPlus.sendMessage(
+                                    Component.literal("ChatPlus config reset to shipped defaults.")
+                                        .withStyle(ChatFormatting.GREEN)
+                                )
+                                Command.SINGLE_SUCCESS
+                            }
+                    )
+            )
+            .then(
                 ClientCommandManager.literal("test")
                     .executes {
 //                        ChatPlus.doTest()

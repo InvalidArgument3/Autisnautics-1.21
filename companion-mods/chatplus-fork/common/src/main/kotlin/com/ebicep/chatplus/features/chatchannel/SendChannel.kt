@@ -76,6 +76,11 @@ object SendChannelManager {
         }
     }
 
+    /** Drop the cached channel so the next read picks up the freshly loaded config. */
+    fun reloadFromConfig() {
+        resolved = null
+    }
+
     fun cycle() {
         val next = cycleOrder[(cycleOrder.indexOf(current) + 1) % cycleOrder.size]
         set(next)

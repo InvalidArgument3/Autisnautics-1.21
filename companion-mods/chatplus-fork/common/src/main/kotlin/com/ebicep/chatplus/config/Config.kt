@@ -15,12 +15,15 @@ import com.ebicep.chatplus.features.DeleteMessages.F3DMode
 import com.ebicep.chatplus.features.MovableChat.InputBoxSettings
 import com.ebicep.chatplus.features.ScreenshotChat.ScreenshotUploadSettings
 import com.ebicep.chatplus.features.chattabs.TabNotificationSettings
+import com.ebicep.chatplus.features.chattabs.ChatTabs
+import com.ebicep.chatplus.features.chatchannel.SendChannelManager
 import com.ebicep.chatplus.features.chatwindows.ChatWindow
 import com.ebicep.chatplus.features.chatwindows.ChatWindowsManager.createDefaultWindow
 import com.ebicep.chatplus.features.internal.MessageFilter
 import com.ebicep.chatplus.features.internal.MessageFilterFormatted
 import com.ebicep.chatplus.features.speechtotext.MicrophoneThread.SpeechToTextReplace
 import com.ebicep.chatplus.features.speechtotext.SpeechToText
+import com.ebicep.chatplus.hud.ChatManager
 import com.ebicep.chatplus.translator.LanguageManager
 import com.ebicep.chatplus.translator.TranslationBackend
 import com.ebicep.chatplus.translator.TranslatorCredentials
@@ -98,6 +101,33 @@ object Config {
         loadValues()
         loaded = true
         ChatPlus.LOGGER.info("Config Loaded")
+    }
+
+    /**
+     * Resets this client's ChatPlus config to the shipped defaults (tabs, send channel, Steam tab,
+     * keybinds, ...). Self-serve only: it replaces the local config and re-saves it, it does not
+     * touch any server or other player.
+     */
+    fun resetToDefaults() {
+        ChatPlus.LOGGER.info("Resetting ChatPlus config to shipped defaults")
+        // Keep the live ChatWindow objects: their ChatRenderer holds the current viewport dimensions,
+        // and swapping in a fresh window mid-game divides by zero on the next render. Reset the
+        // per-player config fields, then rebuild each window's tabs from the shipped defaults.
+        val windows = values.chatWindows.toMutableList()
+        val defaults = ConfigVariables()
+        defaults.chatWindows = windows
+        values = defaults
+        windows.forEach { window ->
+            window.tabSettings.hideTabs = false
+            window.tabSettings.tabs = ChatTabs.createDefaultTabs(window)
+            window.tabSettings.selectedTabIndex = 0
+            window.tabSettings.updateTabSettings()
+        }
+        correctValues()
+        loadValues()
+        ChatManager.resetGlobalSortedTabs()
+        SendChannelManager.reloadFromConfig()
+        ChatPlus.LOGGER.info("ChatPlus config reset complete")
     }
 
     private fun decodeConfigFile(configFile: File): ConfigVariables? {

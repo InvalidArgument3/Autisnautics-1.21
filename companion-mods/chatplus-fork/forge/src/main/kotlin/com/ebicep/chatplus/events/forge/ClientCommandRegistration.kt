@@ -73,6 +73,20 @@ object ClientCommandRegistration {
                         Command.SINGLE_SUCCESS
                     }
             )
+            .then(
+                Commands.literal("config")
+                    .then(
+                        Commands.literal("reset")
+                            .executes {
+                                Config.resetToDefaults()
+                                ChatPlus.sendMessage(
+                                    Component.literal("ChatPlus config reset to shipped defaults.")
+                                        .withStyle(ChatFormatting.GREEN)
+                                )
+                                Command.SINGLE_SUCCESS
+                            }
+                    )
+            )
             .executes {
                 ConfigScreen.open = true
                 Command.SINGLE_SUCCESS
