@@ -9,7 +9,7 @@ This directory contains the **source** for the ChatPlus fork shipped in this pac
   `LICENSE` is kept in this directory. Anyone redistributing the jar must also be able to get
   this source; that is why it lives here.
 - Shipped jar SHA-256:
-  `8DB7C9071627B70DF20F2C752ACF13070A2A7F9CD821377FEBC4BCC2CDCEABBF`
+  `06CB6393398BC9960782A500979967F6129E8484EC6E30E6A1967C4BD582DFC0`
 
 ## What changed vs upstream 2.10.0
 
@@ -33,6 +33,30 @@ This directory contains the **source** for the ChatPlus fork shipped in this pac
    `FMLEnvironment.dist == Dist.CLIENT`, and the client command subscriber is
    `@EventBusSubscriber(..., value = [Dist.CLIENT])`. On a dedicated server the mod loads as a
    harmless no-op and loads no client classes (no `InputConstants` crash).
+6. **MMO-style sending channel** (`features/chatchannel/SendChannel.kt`): a configurable keybind
+   (grave/`` ` `` by default) cycles the outgoing channel **Local -> Global -> Team -> Auto**. The
+   send channel is independent of the viewed tab and wins at send time: Local sends plain text
+   (ChTR local), Global prefixes `!`, Team goes through FTB Teams; Auto falls back to the old
+   per-tab `autoPrefix` / `sendToTeam`. A `Send: <channel>` HUD indicator is drawn while chat is
+   open. Config keys: `sendChannel`, `keyCycleSendChannel`.
+7. **Steam tab + default tabs in code** (`features/chattabs/ChatTabsManager.kt`): the shipped
+   default tab set is All / Local / Global / System / Team / Steam, including the Steam tab
+   (`(?s).*\[Steam\].*`). All shows `[Server]`, `[Steam]` and normal chat; System handles
+   join/leave/death/advancement lines. These defaults are now also built by `createDefaultWindow`,
+   so a fresh config matches the shipped `chatplus-v2.7.0.json`.
+8. **`/chatplus config reset`** (client command, also `/cp config reset`): rebuilds this player's
+   local config from the shipped defaults (tabs, `sendChannel`, Steam tab, keybinds) and re-saves
+   it. Client-only and self-serve: it never touches a server or another player. Players can run it
+   after a pack update to reclaim the default tabs / Steam tab / send channel.
+
+### Commands
+
+- `/chatplus` (or `/cp`): open the ChatPlus config screen.
+- `/chatplus clear`: clear the currently selected tab's messages.
+- `/chatplus hide`: toggle the hide-chat feature.
+- `/chatplus tab clone` / `/chatplus tab delete`: clone/delete the selected tab.
+- `/chatplus debug`: toggle debug logging.
+- `/chatplus config reset`: reset **your** ChatPlus config to the shipped defaults.
 
 The Team channel requires the pack's FTB Teams + FTB Library mods at runtime. They are only
 `compileOnly` build dependencies (bundled under `libs/` for convenience) and are **not** shaded

@@ -7,6 +7,7 @@ import com.ebicep.chatplus.events.EventBus
 import com.ebicep.chatplus.events.Events
 import com.ebicep.chatplus.features.MovableChatRemoveTabFromWindowEvent
 import com.ebicep.chatplus.features.chatwindows.ChatTabSwitchEvent
+import com.ebicep.chatplus.features.internal.MessageFilterFormatted
 import com.ebicep.chatplus.features.chatwindows.ChatWindow
 import com.ebicep.chatplus.features.chatwindows.WindowSwitchEvent
 import com.ebicep.chatplus.hud.*
@@ -31,6 +32,40 @@ object ChatTabs {
             settings.name = "All"
             settings.alwaysAdd = true
         })
+    }
+
+    /** Matches join/leave/death/advancement lines so the All tab can exclude them. */
+    const val SYSTEM_PATTERN = "(?i)(joined the game|left the game|was slain|was shot by|was killed|was blown up|was fireballed|was stung|was poked|was impaled|was squashed|was struck by lightning|was struck down|drowned|burned to death|went up in flames|tried to swim in lava|hit the ground too hard|experienced kinetic energy|discovered the floor was lava|walked into a cactus|froze to death|starved to death|withered away|died|has made the advancement|has completed the challenge|has reached the goal|has just earned|was doomed to fall|fell from a high place|was pricked to death|was killed by magic|suffocated in a wall)"
+
+    /**
+     * The shipped default tab set: All / Local / Global / System / Team / Steam.
+     *
+     * Kept in code so a brand-new config and `/chatplus config reset` both reproduce the pack's
+     * default tabs (and the Steam tab), even if the user's config file was lost or edited.
+     */
+    fun createDefaultTabs(chatWindow: ChatWindow): MutableList<ChatTab> {
+        val all = ServerChatTabSettings("(?s).*").also {
+            it.name = "All"
+            it.alwaysAdd = true
+            it.exclusionPattern = MessageFilterFormatted(SYSTEM_PATTERN, false)
+        }
+        val local = ServerChatTabSettings("(?s).*\\[LOCAL\\].*").also { it.name = "Local" }
+        val global = ServerChatTabSettings("(?s).*\\[GLOBAL\\].*").also {
+            it.name = "Global"
+            it.autoPrefix = "!"
+        }
+        val system = ServerChatTabSettings(SYSTEM_PATTERN).also {
+            it.name = "System"
+            it.skipOthers = true
+        }
+        val team = ServerChatTabSettings("(?s).*\\[TEAM\\].*").also {
+            it.name = "Team"
+            it.sendToTeam = true
+        }
+        val steam = ServerChatTabSettings("(?s).*\\[Steam\\].*").also { it.name = "Steam" }
+        return mutableListOf(all, local, global, system, team, steam)
+            .map { ChatTab(chatWindow, it) }
+            .toMutableList()
     }
 
     private var teamTabsInitialized = false

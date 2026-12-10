@@ -1,6 +1,7 @@
 package com.ebicep.chatplus.features.internal
 
 import com.ebicep.chatplus.features.*
+import com.ebicep.chatplus.features.chatchannel.SendChannelManager
 import com.ebicep.chatplus.features.chattabs.ChatTabs
 import com.ebicep.chatplus.features.chatwindows.ChatWindowsManager
 import com.ebicep.chatplus.features.speechtotext.SpeechToText
@@ -18,6 +19,7 @@ object FeatureManager {
         CompactMessages
         FilterMessages
         ChatTabs
+        SendChannelManager
         TranslateMessage
         AlignMessage
         ScreenshotChat

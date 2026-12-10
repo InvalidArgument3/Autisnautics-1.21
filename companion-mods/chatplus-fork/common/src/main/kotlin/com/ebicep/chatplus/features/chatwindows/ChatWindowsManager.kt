@@ -4,6 +4,7 @@ import com.ebicep.chatplus.config.Config
 import com.ebicep.chatplus.events.EventBus
 import com.ebicep.chatplus.features.chattabs.CHAT_TAB_HEIGHT
 import com.ebicep.chatplus.features.chattabs.CHAT_TAB_Y_OFFSET
+import com.ebicep.chatplus.features.chattabs.ChatTabs
 import com.ebicep.chatplus.hud.*
 import com.ebicep.chatplus.util.GraphicsUtil
 import com.ebicep.chatplus.util.GraphicsUtil.createPose
@@ -14,7 +15,8 @@ object ChatWindowsManager {
 
     fun createDefaultWindow(): ChatWindow {
         return ChatWindow().also {
-            it.tabSettings.hideTabs = true
+            it.tabSettings.hideTabs = false
+            it.tabSettings.tabs = ChatTabs.createDefaultTabs(it)
         }
     }
 
