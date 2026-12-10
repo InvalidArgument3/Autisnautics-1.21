@@ -15,8 +15,8 @@ import { pathToFileURL } from 'node:url';
 //   - live /say -> Steam as "[Live] <msg>"
 //   - Steam chat POSTed to /steam here -> injected into live AND mc2 (replaces the
 //     steamchatbridge mod's 25580 listener)
+//   - live player chat -> build (tagged [main]) and -> Steam as "[main] <name>: <msg>"
 //   - build player chat -> live (tagged [mc2]) and -> Steam as "[mc2] <name>: <msg>"
-//   - live player chat -> build (tagged [main])
 
 const LIVE_LOG = '/opt/minecraft/server/logs/latest.log';
 const REMOTE_HOST = 'root@192.168.1.111';
@@ -192,7 +192,7 @@ function injectRemote(tellraw) {
   p.on('error', e => log('injectRemote error ' + e.message));
 }
 
-// Relay one player-chat line from its origin server to the other one (and Steam for mc2).
+// Relay one player-chat line from its origin server to the other one and Steam.
 function relayPlayerChat(origin, name, msg) {
   if (!msg) return;
   if (/^\[(main|mc2)\]/.test(msg)) return;   // loop guard
@@ -202,6 +202,7 @@ function relayPlayerChat(origin, name, msg) {
   if (origin === 'live') {
     log('relay live->build [' + name + ']');
     injectRemote('tellraw @a ' + comp('[main]', 'gold', name, msg));
+    postSteam('[main] ' + name + ': ' + msg);   // live chat -> Steam, tagged [main]
   } else {
     log('relay build->live [' + name + ']');
     injectLocal('tellraw @a ' + comp('[mc2]', 'aqua', name, msg));
@@ -214,8 +215,13 @@ function handler(origin) {
     // New marker: kubejs/server_scripts/chatbridge.js publishes player chat with its channel.
     const mk = RE_MARKER.exec(line);
     if (mk) {
-      // LOCAL stays local; only GLOBAL crosses servers.
-      if (mk[2] === 'GLOBAL') relayPlayerChat(origin, mk[1], mk[3]);
+      // GLOBAL crosses servers (and reaches Steam from relayPlayerChat); LOCAL stays
+      // off the other server but live LOCAL still goes to Steam.
+      if (mk[2] === 'GLOBAL') {
+        relayPlayerChat(origin, mk[1], mk[3]);
+      } else if (origin === 'live') {
+        postSteam('[main] ' + mk[1] + ': ' + mk[3]);
+      }
       return;
     }
 
