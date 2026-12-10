@@ -10,7 +10,7 @@ if (Platform.isLoaded("let_it_walk") && Platform.isLoaded("create")) {
             "#c:ingots/copper",
             "minecraft:clay",
             "minecraft:clay",
-            Fluid.sizedIngredientOf("minecraft:lava", 100)
+            Fluid.of("minecraft:lava", 100)
         ]).id("kubejs:klaxium_ingot_from_clay")
     })
 }
