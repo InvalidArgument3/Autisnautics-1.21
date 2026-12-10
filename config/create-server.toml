@@ -177,7 +177,7 @@
 		#Max length of rope available off a Rope Pulley.
 		# Default: 384
 		# Range: > 1
-		maxRopeLength = 384
+		maxRopeLength = 999
 		#.
 		#Maximum allowed distance of two coupled minecarts.
 		# Default: 32
