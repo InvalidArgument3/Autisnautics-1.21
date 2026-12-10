@@ -469,7 +469,7 @@
                                 },
                                 "name": "Steam",
                                 "autoSend": "",
-                                "autoPrefix": "",
+                                "autoPrefix": "!",
                                 "priority": 0,
                                 "alwaysAdd": false,
                                 "skipOthers": false,
