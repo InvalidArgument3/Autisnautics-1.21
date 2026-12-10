@@ -5,6 +5,7 @@ import com.ebicep.chatplus.config.serializers.KeyWithModifier
 import com.ebicep.chatplus.events.Event
 import com.ebicep.chatplus.events.EventBus
 import com.ebicep.chatplus.features.InputOverFlowAutoFill
+import com.ebicep.chatplus.features.chatchannel.SendChannelManager
 import com.ebicep.chatplus.features.chattabs.ChatTabAutoPrefix
 import com.ebicep.chatplus.features.teamchat.TeamChat
 import com.ebicep.chatplus.util.ClientExecutor
@@ -53,13 +54,13 @@ object ChatPlusScreen {
             return
         }
         val screen = chatScreen ?: ChatScreen("")
-        val messageToSend = ChatTabAutoPrefix.apply(screen.normalizeChatMessage(messages[0]))
+        val messageToSend = ChatTabAutoPrefix.applyForSendChannel(screen.normalizeChatMessage(messages[0]))
         if (addToSent) {
             ChatManager.addSentMessage(messageToSend)
         }
         if (messageToSend.startsWith("/")) {
             Minecraft.getInstance().player?.connection?.sendCommand(messageToSend.substring(1))
-        } else if (ChatManager.globalSelectedTab.sendToTeam) {
+        } else if (SendChannelManager.shouldSendToTeam(ChatManager.globalSelectedTab.sendToTeam)) {
             TeamChat.sendToTeam(messageToSend)
         } else {
             Minecraft.getInstance().player?.connection?.sendChat(messageToSend)

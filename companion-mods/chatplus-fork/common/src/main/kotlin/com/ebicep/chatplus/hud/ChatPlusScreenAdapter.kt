@@ -5,6 +5,7 @@ import com.ebicep.chatplus.config.Config
 import com.ebicep.chatplus.config.Config.values
 import com.ebicep.chatplus.events.EventBus
 import com.ebicep.chatplus.features.InputOverFlowAutoFill
+import com.ebicep.chatplus.features.chatchannel.SendChannelManager
 import com.ebicep.chatplus.features.chattabs.ChatTabAutoPrefix
 import com.ebicep.chatplus.features.teamchat.TeamChat
 import com.ebicep.chatplus.hud.ChatManager.sentMessages
@@ -140,7 +141,7 @@ object ChatPlusScreenAdapter {
         if (sendMessageEvent.returnFunction) {
             return minecraft.screen === chatScreen
         }
-        val newMessage = ChatTabAutoPrefix.apply(sendMessageEvent.message)
+        val newMessage = ChatTabAutoPrefix.applyForSendChannel(sendMessageEvent.message)
         val normalizeChatMessage = ChatPlusScreen.normalizeChatMessage(newMessage)
         if (normalizeChatMessage.isEmpty()) {
             return true
@@ -172,7 +173,7 @@ object ChatPlusScreenAdapter {
         ChatManager.addSentMessage(sentMessage)
         if (normalizeChatMessage.startsWith("/")) {
             minecraft.player!!.connection.sendCommand(messageToSend.substring(1))
-        } else if (ChatManager.globalSelectedTab.sendToTeam) {
+        } else if (SendChannelManager.shouldSendToTeam(ChatManager.globalSelectedTab.sendToTeam)) {
             TeamChat.sendToTeam(messageToSend)
         } else {
             minecraft.player!!.connection.sendChat(messageToSend)

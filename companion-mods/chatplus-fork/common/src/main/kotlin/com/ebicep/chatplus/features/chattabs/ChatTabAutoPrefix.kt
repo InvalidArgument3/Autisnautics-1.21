@@ -1,5 +1,7 @@
 package com.ebicep.chatplus.features.chattabs
 
+import com.ebicep.chatplus.features.chatchannel.SendChannel
+import com.ebicep.chatplus.features.chatchannel.SendChannelManager
 import com.ebicep.chatplus.hud.ChatManager
 
 /**
@@ -12,6 +14,28 @@ import com.ebicep.chatplus.hud.ChatManager
  * are left untouched when the tab has `commandsOverrideAutoPrefix` enabled.
  */
 object ChatTabAutoPrefix {
+
+    const val GLOBAL_PREFIX = "!"
+
+    /**
+     * Resolve the text to send for an explicitly selected [SendChannel]. The send channel wins
+     * over the viewed tab's own [ChatTab.autoPrefix] / [ChatTab.sendToTeam]; only
+     * [SendChannel.AUTO] falls back to that per-tab behaviour. Slash commands are never prefixed.
+     */
+    fun applyForSendChannel(message: String, channel: SendChannel = SendChannelManager.current): String {
+        if (message.isEmpty() || channel == SendChannel.AUTO) {
+            return apply(message)
+        }
+        if (message.startsWith("/")) {
+            return message
+        }
+        return when (channel) {
+            SendChannel.LOCAL -> message
+            SendChannel.GLOBAL -> if (message.startsWith(GLOBAL_PREFIX)) message else GLOBAL_PREFIX + message
+            SendChannel.TEAM -> message
+            SendChannel.AUTO -> message
+        }
+    }
 
     fun apply(message: String): String {
         if (message.isEmpty()) {

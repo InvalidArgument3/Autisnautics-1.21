@@ -101,6 +101,11 @@
         "key": "key.keyboard.unknown",
         "modifier": 0
     },
+    "sendChannel": "LOCAL",
+    "keyCycleSendChannel": {
+        "key": "key.keyboard.grave.accent",
+        "modifier": 0
+    },
     "moveToTabWhenCycling": true,
     "inputBoxAutoAdjustChatWindowEnabled": false,
     "tabNotificationSettings": {
@@ -439,6 +444,37 @@
                                 "skipOthers": false,
                                 "commandsOverrideAutoPrefix": true,
                                 "sendToTeam": true,
+                                "suggestionsPatterns": [],
+                                "notificationSettings": {
+                                    "disableNotifications": false,
+                                    "notificationMatch": {
+                                        "pattern": "(?s).*",
+                                        "formatted": false
+                                    }
+                                },
+                                "exclusionPattern": {
+                                    "pattern": "",
+                                    "formatted": false
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "settings": [
+                            {
+                                "pattern": "(?s).*\\[Steam\\].*",
+                                "formatted": false,
+                                "serverPattern": {
+                                    "pattern": ""
+                                },
+                                "name": "Steam",
+                                "autoSend": "",
+                                "autoPrefix": "",
+                                "priority": 0,
+                                "alwaysAdd": false,
+                                "skipOthers": false,
+                                "commandsOverrideAutoPrefix": true,
+                                "sendToTeam": false,
                                 "suggestionsPatterns": [],
                                 "notificationSettings": {
                                     "disableNotifications": false,
