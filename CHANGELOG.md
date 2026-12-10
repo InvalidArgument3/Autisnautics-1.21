@@ -1,4 +1,7 @@
 # Changelog
+## [0.1.138]
+- **Fix: cross-server chat relay under ChTR.** ChTR (`chatter`) handles player chat server-side, cancels `ServerChatEvent`, and never writes player chat to `logs/latest.log`, so the CT109 `mc-chat-bridge` stopped relaying it. Added `kubejs/server_scripts/chatbridge.js`, which publishes `[chat-bridge] <NAME> <GLOBAL|LOCAL> <message>` from `PlayerEvents.decorateChat` (HIGHEST, runs before ChTR cancels; `PlayerEvents.chat` is LOW with `receiveCanceled=false` and is skipped under ChTR). Updated `tools/server/mc-chat-bridge/bridge.mjs` to relay only GLOBAL live<->build and skip LOCAL while preserving say->Steam and Steam->build. The bridge is hand-infra on CT109: copy `bridge.mjs` and restart only `mc-chat-bridge`, not the Minecraft server.
+
 ## [0.1.137]
 - **Fix: ChatPlus is client-only.** Moved the ChatPlus fork jar out of the common overrides and into the client-only overrides, and moved its client config alongside it, so dedicated servers no longer crash on the ChatPlus client class (`NoClassDefFoundError: com/mojang/blaze3d/platform/InputConstants`). The serverpack no longer ships ChatPlus; clients still get it.
 
