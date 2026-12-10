@@ -1,11 +1,11 @@
 {
   "configVersion": 5,
   "perf": {
-    "maxParticleAmount": 1500,
-    "particleDensity": 100,
-    "particleStormDensity": 200,
-    "particleDistance": 16,
-    "surfaceRange": 48
+    "maxParticleAmount": 600,
+    "particleDensity": 40,
+    "particleStormDensity": 80,
+    "particleDistance": 12,
+    "surfaceRange": 32
   },
   "sound": {
     "rainVolume": 0.2,
