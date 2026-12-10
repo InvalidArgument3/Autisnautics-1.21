@@ -39,30 +39,56 @@ vertices into a builder, so an empty repeat skips only the
 by one flush. Any flush that follows real drawing (IE wires after a draw,
 GadgetsNGizmos deferred geometry after a draw) still runs its clear.
 
-### 2. Sable particle wrap — mixin fast-path
+### 2. Sable particle wrap — DROPPED (upstream-only)
 
-Verified by `javap` on the shipped Sable jar:
-`dev.ryanhcode.sable.mixin.particle.ParticleMixin#sable$moveWithSubLevels(DDD,
-Operation)` allocates a `BoundingBox3d`, an `ObjectOpenHashSet` (the 119
-MB/25s in #145 Run 1), five `Vector3d`s and more on every particle move,
-then calls the original move once when no sub-level intersects.
+The first build of this companion shipped a `SableParticleMoveMixin` with
+`@Mixin(targets="dev.ryanhcode.sable.mixin.particle.ParticleMixin")`. The
+production test (2026-12-10) failed during mod construction:
+`NoClassDefFoundError: dev.ryanhcode.sable.mixin.particle.ParticleMixin is
+invalid` — production Mixin rejects mixing into a mixin class, regardless
+of the dev-environment signature checks the old audit performed. That
+mixin is removed; this jar contains no Sable hook.
 
-`SableParticleMoveMixin` injects at HEAD of that handler. When the particle
-has no tracking sub-level (`ParticleExtension#sable$getTrackingSubLevel`),
-zero inherited velocity, and neither its current nor destination position
-is inside a client sub-level (`Sable.HELPER.getContainingClient`), it calls
-the original `Operation` directly and cancels the rest of the handler.
-Particles inside/entering a sub-level, tracking one, or carrying inherited
-velocity fall through to Sable untouched. Residual risk, stated plainly:
-`getContainingClient` is plot-based while Sable's own query is
-world-bounding-box intersection, so a particle in a rotated hull's
-empty AABB corner (outside the plot, inside the world box) takes the fast
-path — the destination check still catches entry into the hull itself.
+Redesign analysis (`javap -c -p -v` on the shipped jars):
 
-ParticleRain amounts are Worker A's slice (#101); this PR deliberately does
-not edit `config/particlerain.json` / `particlerain.json5`, to avoid a
-conflicting double-edit. The fast-path helps whatever particles remain,
-including campfire smoke and Ars glow particles at spawn.
+- Sable's cost is `ParticleMixin#sable$moveWithSubLevels(DDD, Operation)`,
+  annotated `@WrapMethod(method=["move"])` on a mixin whose config
+  (`sable.mixins.json`) sets no priority, i.e. the default 1000. It wraps
+  the whole of `net.minecraft.client.particle.Particle.move(DDD)V`: every
+  call allocates a `BoundingBox3d`, an `ObjectOpenHashSet` (the 119 MB/25s
+  in #145 Run 1), five `Vector3d`s and more, then calls the wrapped
+  operation once when no sub-level intersects.
+- A competing `@WrapMethod` on `Particle.move` cannot bypass it: whichever
+  wrapper is outermost, calling `original.call(...)` enters the next
+  handler in the chain — Sable's, with its allocations already done — and
+  the real method body is not otherwise reachable from a handler. The only
+  way to skip Sable's handler is to not call `original` and reimplement
+  vanilla `Particle.move` (collision/clipping against the level), which is
+  exactly the behaviour particles rely on everywhere; that is not a safe
+  guard patch.
+- An `@Inject(HEAD, cancellable)` on `Particle.move` has the same problem
+  from the other side: cancelling skips the wrapped body too, and invoking
+  the move again from the handler re-enters the wrap chain.
+- `@Redirect`/`@WrapOperation` on the `ObjectOpenHashSet.<init>` inside
+  Sable's handler targets an instruction that exists only in a mixin-added
+  method, i.e. the same mixin-into-mixin targeting production rejects.
+
+So there is no production-safe mixin design that provably skips Sable's
+per-particle allocations while preserving its semantics. The allocation is
+**upstream-only** (a Sable fix: early-out before allocating the set when
+`getAllIntersecting` is empty and nothing is tracked). In-pack mitigation
+is PR #147's ParticleRain caps, which reduce the particle count that pays
+this cost; this PR does not edit `config/particlerain.json` /
+`particlerain.json5` (Worker A's file).
+
+`MixinAudit` now asserts no `@Mixin` target of ours is itself a `@Mixin`
+class in any shipped jar it is given (KubeJS, Iris, and the Sable jar when
+present), and was negative-tested against a dummy mixin targeting
+`ParticleMixin`: it fails with `mixin-into-mixin target ... is itself a
+@Mixin class`. The mixin config is also `required: false` with
+`defaultRequire: 0`: these are perf-only guard hooks, and a single failed
+target must degrade to upstream behaviour, never to a fatal broken-state
+exit.
 
 ### 3. KubeJS highlight depth — mixin guard
 
@@ -80,8 +106,11 @@ config found in this repo; untouched.
 
 ## Local test evidence
 
-- `./build.sh` succeeds (WSL, Java 21): `MixinAudit OK`, jar written with 6
-  entries, no dependency classes leaked.
+- `./build.sh` succeeds (WSL, Java 21): `MixinAudit OK` (including the
+  no-mixin-into-mixin assertion, negative-tested against a dummy mixin
+  targeting Sable's `ParticleMixin`), jar written with 5 entries, no
+  dependency classes leaked, and the build asserts
+  `required:false`/`defaultRequire:0` in the mixin config.
 - No local singleplayer FPS/Spark before-after or screenshots in this
   session: this machine has no Prism instance or pack world (the #145
   profile machine is THEWORKSTATIONTM). Before/after FPS and Spark CPU at
