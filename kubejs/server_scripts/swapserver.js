@@ -22,14 +22,19 @@ ServerEvents.commandRegistry(event => {
             let port = srv.getPort()
 
             // Build server sends players to live; anything else (live/unknown) sends to build.
-            let host, targetPort
+            let host, targetPort, destinationName
             if (port === SWAP_BUILD_INTERNAL_PORT) {
                 host = SWAP_LIVE_HOST
                 targetPort = SWAP_LIVE_PORT
+                destinationName = 'main server'
             } else {
                 host = SWAP_BUILD_HOST
                 targetPort = SWAP_BUILD_PORT
+                destinationName = 'building server'
             }
+
+            let switchMessage = sp.getScoreboardName() + ' switched to the ' + destinationName + '!'
+            srv.getPlayerList().broadcastSystemMessage($Component.literal(switchMessage), false)
 
             sp.sendSystemMessage($Component.literal('Switching servers...'))
             sp.connection.send(new $ClientboundTransferPacket(host, targetPort))
