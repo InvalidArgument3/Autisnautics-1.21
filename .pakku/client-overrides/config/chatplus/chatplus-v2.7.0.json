@@ -90,7 +90,7 @@
         "modifier": 0
     },
     "keyCycleTabRight": {
-        "key": "key.keyboard.right",
+        "key": "key.keyboard.right.alt",
         "modifier": 0
     },
     "keyCycleTabLeftChatClosed": {
