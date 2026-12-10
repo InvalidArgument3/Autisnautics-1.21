@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.139]
+- **Fix: chat bridge marker on 0.1.138.** The shipped `kubejs/server_scripts/chatbridge.js` used `const` locals, which this KubeJS engine rejects inside the `decorateChat` handler (`redeclaration of var ...`), so no `[chat-bridge]` marker was published and player chat did not relay to the build server or Steam. Rewritten to use `var` (the live-proven form); live was hot-fixed the same way.
+- **Config: Steam tab sends Global.** The shipped ChatPlus config now sets the Steam tab `autoPrefix` to `!`, so typing on the Steam tab sends Global (broadcast) and reaches Steam (and the build server) via the bridge.
+
 ## [0.1.138]
 - **Config:** Create `maxRopeLength` raised to 999 and `maxBlocksMoved` (maximum contraption size) raised to 20480, so taller rope pulleys/elevators and much larger moving contraptions are allowed.
 - **ChatPlus fork: send-channel selector button + Left Alt.** The send channel now has a clickable `⇄ Auto/Local/Global/Team` selector to the **left of the chat input box** (coloured per channel, left-click cycles forward, right-click back) that scales with GUI scale and window size, and the cycle keybind defaults to **Left Alt** (works while chat is open, never types a character, still rebindable). `Auto` (the default) follows the viewed tab — Local tab sends Local, Global tab sends Global, Team tab sends Team, and the **All** tab sends **Global** (shown as `⇄ Auto (Global)`); explicit Local/Global/Team choices override the tab. Rebuilt `chatplus-neoforge-2.10.0.jar` and refreshed the shipped `chatplus-v2.7.0.json` defaults (`sendChannel: AUTO`, `keyCycleSendChannel: left.alt`). Verified on THEWORKSTATIONTM at GUI scale 2 and 4 (screenshots in `docs/chatplus-send-channel/`).
