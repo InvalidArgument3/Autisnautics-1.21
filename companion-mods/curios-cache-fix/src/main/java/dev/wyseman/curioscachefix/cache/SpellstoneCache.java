@@ -1,4 +1,4 @@
-package dev.wyseman.curioscachefix.mixin;
+package dev.wyseman.curioscachefix.cache;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /** Per-entity TTL cache for {@code ISpellstone.get}; see SpellstoneGetMixin. */
-final class SpellstoneCache {
+public final class SpellstoneCache {
 
     static final long TTL_TICKS = 10L;
 
@@ -18,7 +18,7 @@ final class SpellstoneCache {
     private SpellstoneCache() {
     }
 
-    static ItemStack hit(LivingEntity entity) {
+    public static ItemStack hit(LivingEntity entity) {
         if (entity == null) {
             return null;
         }
@@ -29,7 +29,7 @@ final class SpellstoneCache {
         return null;
     }
 
-    static void store(LivingEntity entity, ItemStack stack) {
+    public static void store(LivingEntity entity, ItemStack stack) {
         if (entity != null) {
             CACHE.put(entity, new Object[]{stack, entity.level().getGameTime()});
         }
