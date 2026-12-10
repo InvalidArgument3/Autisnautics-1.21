@@ -34,7 +34,8 @@
     "LevititeItemEntityMixin",
     "OverworldHorizonHeightMixin",
     "ParticleRainBiomeCacheMixin",
-    "ImmPtlClientChunkMapFastPathMixin"
+    "ImmPtlClientChunkMapFastPathMixin",
+    "ClientChunkCacheEmptyChunkAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

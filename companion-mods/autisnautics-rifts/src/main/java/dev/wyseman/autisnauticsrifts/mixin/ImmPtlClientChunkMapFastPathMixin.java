@@ -34,7 +34,10 @@ public abstract class ImmPtlClientChunkMapFastPathMixin {
     @Shadow protected Long2ObjectOpenHashMap<LevelChunk> chunkMapForMainThread;
     @Shadow protected Long2ObjectOpenHashMap<LevelChunk> chunkMapForOtherThreads;
     @Shadow public Thread mainThread;
-    @Shadow protected LevelChunk emptyChunk;
+    // No @Shadow emptyChunk: it is declared private final on the MC superclass
+    // ClientChunkCache, not on ImmPtlClientChunkMap. A remap=false shadow on
+    // the subclass fails in SRG production ("field emptyChunk was not located").
+    // Read it via ClientChunkCacheEmptyChunkAccessor (remapped accessor).
 
     @Inject(method = "getChunk", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void autisnautics$getChunkNoLambda(int x, int z, ChunkStatus chunkStatus, boolean create, CallbackInfoReturnable<LevelChunk> cir) {
@@ -47,7 +50,10 @@ public abstract class ImmPtlClientChunkMapFastPathMixin {
                 chunk = this.chunkMapForOtherThreads.get(pos);
             }
         }
-        cir.setReturnValue(chunk != null ? chunk : (create ? this.emptyChunk : null));
+        LevelChunk fallback = create
+            ? ((ClientChunkCacheEmptyChunkAccessor) (Object) this).autisnautics$getEmptyChunk()
+            : null;
+        cir.setReturnValue(chunk != null ? chunk : fallback);
     }
 
     @Inject(method = "isChunkLoaded", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
