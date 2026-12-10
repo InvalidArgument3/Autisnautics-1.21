@@ -2,6 +2,7 @@
 ## [0.1.139]
 - **Fix: chat bridge marker on 0.1.138.** The shipped `kubejs/server_scripts/chatbridge.js` used `const` locals, which this KubeJS engine rejects inside the `decorateChat` handler (`redeclaration of var ...`), so no `[chat-bridge]` marker was published and player chat did not relay to the build server or Steam. Rewritten to use `var` (the live-proven form); live was hot-fixed the same way.
 - **Config: Steam tab sends Global.** The shipped ChatPlus config now sets the Steam tab `autoPrefix` to `!`, so typing on the Steam tab sends Global (broadcast) and reaches Steam (and the build server) via the bridge.
+- **Config:** Right Alt now cycles chat tabs (`keyCycleTabRight`), alongside Left Alt for the send channel.
 
 ## [0.1.138]
 - **Config:** Create `maxRopeLength` raised to 999 and `maxBlocksMoved` (maximum contraption size) raised to 20480, so taller rope pulleys/elevators and much larger moving contraptions are allowed.
