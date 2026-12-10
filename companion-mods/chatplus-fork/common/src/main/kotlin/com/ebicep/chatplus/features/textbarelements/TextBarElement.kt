@@ -16,6 +16,9 @@ interface TextBarElement {
 
     fun getWidth(): Int
 
+    /** Left-aligned elements are drawn before the input box, shifting it right to make room. */
+    fun isLeftAligned(): Boolean = false
+
     fun getPaddedWidth(): Int {
         return getWidth() + TextBarElements.PADDING * 2
     }

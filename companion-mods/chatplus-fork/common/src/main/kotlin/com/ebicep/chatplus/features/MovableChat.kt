@@ -1,6 +1,7 @@
 package com.ebicep.chatplus.features
 
 import com.ebicep.chatplus.ChatPlus
+import com.ebicep.chatplus.IChatScreen
 import com.ebicep.chatplus.config.Config
 import com.ebicep.chatplus.config.MessageDirection
 import com.ebicep.chatplus.config.queueUpdateConfig
@@ -180,19 +181,21 @@ object MovableChat {
             } else if (!Config.values.vanillaInputBox) {
                 // check moving input box
                 val inputBoxSettings = Config.values.inputBoxSettings
-                val startX = inputBoxSettings.startX
+                val inset = (it.screen as IChatScreen).chatPlusLeftInset
+                val startX = inputBoxSettings.startX + inset
                 val startY = inputBoxSettings.getCalculatedStartY()
+                val width = inputBoxSettings.getCalculatedWidth() - inset
                 if (insideArea(
                         mouseX,
                         mouseY,
                         startX - 2,
                         startY - INPUT_BOX_PADDING,
-                        startX + inputBoxSettings.getCalculatedWidth(),
+                        startX + width,
                         startY + PADDED_INPUT_BOX_HEIGHT
                     )
                 ) {
-                    if (mouseX > startX + inputBoxSettings.getCalculatedWidth() - RENDER_MOVING_SIZE) {
-                        xDisplacement = startX + inputBoxSettings.getCalculatedWidth() - mouseX
+                    if (mouseX > startX + width - RENDER_MOVING_SIZE) {
+                        xDisplacement = startX + width - mouseX
                         movingInputBoxWidth = true
                     } else {
                         xDisplacement = mouseX - startX
@@ -438,17 +441,18 @@ object MovableChat {
 
             // input box
             val inputBoxSettings = Config.values.inputBoxSettings
+            val inset = (it.screen as IChatScreen).chatPlusLeftInset
             if (movingInputBoxWidth) {
                 inputBoxSettings.width = Mth.clamp(
-                    (mouseX + xDisplacement) - inputBoxSettings.startX,
+                    (mouseX + xDisplacement) - (inputBoxSettings.startX + inset),
                     MIN_WIDTH_INPUT_BOX,
-                    Minecraft.getInstance().window.guiScaledWidth - inputBoxSettings.startX.toDouble()
+                    (Minecraft.getInstance().window.guiScaledWidth - inputBoxSettings.startX - inset).toDouble()
                 ).roundToInt()
                 it.screen as IMixinScreen
                 it.screen.callRebuildWidgets()
             }
             if (movingInputBoxPosition) {
-                val maxX = Minecraft.getInstance().window.guiScaledWidth - inputBoxSettings.getCalculatedWidth()
+                val maxX = Minecraft.getInstance().window.guiScaledWidth - inputBoxSettings.getCalculatedWidth() - inset
                 inputBoxSettings.startX = Mth.clamp(
                     (mouseX - xDisplacement).roundToInt(),
                     2,
@@ -466,16 +470,17 @@ object MovableChat {
                 it.screen as IMixinScreen
                 it.screen.callRebuildWidgets()
             }
-            val inputBoxStartX = inputBoxSettings.startX.toFloat()
+            val inputBoxStartX = (inputBoxSettings.startX + inset).toFloat()
             val inputBoxStartY = inputBoxSettings.getCalculatedStartY().toFloat()
+            val inputBoxEndX = inputBoxStartX + inputBoxSettings.getCalculatedWidth() - inset
             if (Config.values.movableChatEnabled && !Config.values.vanillaInputBox) {
                 val poseStack = guiGraphics.pose()
                 poseStack.createPose {
                     poseStack.guiForward(GraphicsUtil.GuiForwardType.MovableChatMoving)
                     guiGraphics.fill0(
-                        inputBoxStartX + inputBoxSettings.getCalculatedWidth() - RENDER_MOVING_SIZE,
+                        inputBoxEndX - RENDER_MOVING_SIZE,
                         inputBoxStartY - INPUT_BOX_PADDING,
-                        inputBoxStartX + inputBoxSettings.getCalculatedWidth(),
+                        inputBoxEndX,
                         inputBoxStartY + PADDED_INPUT_BOX_HEIGHT,
                         if (movingInputBoxWidth) Config.values.movableChatSelectedColor else Config.values.movableChatColor
                     )
@@ -485,7 +490,7 @@ object MovableChat {
                 guiGraphics.fill0(
                     inputBoxStartX - 2,
                     inputBoxStartY - INPUT_BOX_PADDING,
-                    inputBoxStartX + inputBoxSettings.getCalculatedWidth(),
+                    inputBoxEndX,
                     inputBoxStartY + PADDED_INPUT_BOX_HEIGHT,
                     0x7FFF0000
                 )

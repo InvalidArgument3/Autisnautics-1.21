@@ -3,14 +3,13 @@ package com.ebicep.chatplus.features.chatchannel
 import com.ebicep.chatplus.config.Config
 import com.ebicep.chatplus.config.queueUpdateConfig
 import com.ebicep.chatplus.events.EventBus
-import com.ebicep.chatplus.features.chatchannel.SendChannelManager.current
+import com.ebicep.chatplus.features.chattabs.ChatTab
+import com.ebicep.chatplus.features.textbarelements.AddTextBarElementEvent
 import com.ebicep.chatplus.hud.ChatManager
 import com.ebicep.chatplus.hud.ChatScreenInputEvent
 import com.ebicep.chatplus.hud.ChatScreenKeyPressedEvent
 import com.ebicep.chatplus.hud.ChatScreenRenderEvent
 import com.ebicep.chatplus.util.KeyUtil.isDown
-import dev.architectury.event.EventResult
-import dev.architectury.event.events.client.ClientRawInputEvent
 import kotlinx.serialization.Serializable
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
@@ -19,9 +18,9 @@ import net.minecraft.network.chat.Component
 /**
  * The channel a player's outgoing message is routed to, independent of the tab they are viewing.
  *
- * This is the MMO-style "sending channel": the player can keep the All tab open (to see every
- * channel) while still choosing whether their next message goes to local chat, global chat or
- * their FTB team. [AUTO] falls back to the old per-tab behaviour (tab autoPrefix / sendToTeam).
+ * [AUTO] follows the currently viewed tab (Local -> Local, Global -> Global, Team -> Team, and the
+ * All tab -> Global). An explicit Local/Global/Team selection overrides the tab, so the player can
+ * keep the All tab open (to see every channel) while choosing where their next message goes.
  */
 @Serializable
 enum class SendChannel(
@@ -36,22 +35,63 @@ enum class SendChannel(
 
 object SendChannelManager {
 
-    private val cycleOrder = listOf(
+    /** Channels reachable by cycling / clicking the selector button, in order. */
+    val cycleOrder = listOf(
+        SendChannel.AUTO,
         SendChannel.LOCAL,
         SendChannel.GLOBAL,
         SendChannel.TEAM,
-        SendChannel.AUTO,
     )
 
     private var resolved: SendChannel? = null
 
-    val current: SendChannel
+    /** The explicitly selected channel (persisted in config). */
+    val selected: SendChannel
         get() {
             resolved?.let { return it }
             val loaded = Config.values.sendChannel
             resolved = loaded
             return loaded
         }
+
+    /**
+     * The channel a message would actually use right now. [SendChannel.AUTO] follows the viewed
+     * tab; an explicit Local/Global/Team selection overrides the tab.
+     */
+    val current: SendChannel
+        get() = resolve(selected)
+
+    fun resolve(channel: SendChannel): SendChannel {
+        return if (channel == SendChannel.AUTO) resolvedFromTab() else channel
+    }
+
+    /** Resolve [SendChannel.AUTO] from the currently selected tab. */
+    fun resolvedFromTab(): SendChannel {
+        val tab: ChatTab = try {
+            ChatManager.globalSelectedTab
+        } catch (_: Exception) {
+            return SendChannel.GLOBAL
+        }
+        if (tab.sendToTeam) {
+            return SendChannel.TEAM
+        }
+        if (tab.autoPrefix.startsWith("!")) {
+            return SendChannel.GLOBAL
+        }
+        val name = tab.name.lowercase()
+        return when {
+            name.contains("global") -> SendChannel.GLOBAL
+            name.contains("team") -> SendChannel.TEAM
+            name.contains("local") -> SendChannel.LOCAL
+            isAllTab(tab) -> SendChannel.GLOBAL
+            else -> SendChannel.LOCAL
+        }
+    }
+
+    private fun isAllTab(tab: ChatTab): Boolean {
+        return tab.name.equals("All", ignoreCase = true) ||
+                (tab.alwaysAdd && tab.autoPrefix.isEmpty() && !tab.sendToTeam)
+    }
 
     init {
         EventBus.register<ChatScreenKeyPressedEvent> {
@@ -60,19 +100,13 @@ object SendChannelManager {
                 it.returnFunction = true
             }
         }
-        ClientRawInputEvent.KEY_PRESSED.register { _, keyCode, _, action, modifiers ->
-            if (action != 1 || ChatManager.isChatFocused()) {
-                return@register EventResult.pass()
-            }
-            if (Config.values.keyCycleSendChannel.isDown(keyCode, modifiers)) {
-                cycle()
-                EventResult.interruptTrue()
-            } else {
-                EventResult.pass()
-            }
-        }
         EventBus.register<ChatScreenRenderEvent> {
             renderIndicator(it)
+        }
+        EventBus.register<AddTextBarElementEvent> {
+            if (!Config.values.vanillaInputBox) {
+                it.elements.add(SendChannelTextBarElement)
+            }
         }
     }
 
@@ -81,18 +115,21 @@ object SendChannelManager {
         resolved = null
     }
 
-    fun cycle() {
-        val next = cycleOrder[(cycleOrder.indexOf(current) + 1) % cycleOrder.size]
-        set(next)
+    fun cycle(reverse: Boolean = false) {
+        val size = cycleOrder.size
+        var index = cycleOrder.indexOf(selected)
+        if (index < 0) {
+            index = 0
+        }
+        val nextIndex = Math.floorMod(if (reverse) index - 1 else index + 1, size)
+        set(cycleOrder[nextIndex])
     }
 
     fun set(channel: SendChannel) {
         resolved = channel
         Config.values.sendChannel = channel
         queueUpdateConfig = true
-        val label = Component.literal("Send: ").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(channel.label).withStyle(channel.formatting))
-        Minecraft.getInstance().player?.sendSystemMessage(label)
+        Minecraft.getInstance().player?.sendSystemMessage(indicatorComponent())
     }
 
     /**
@@ -108,8 +145,16 @@ object SendChannelManager {
     }
 
     fun indicatorComponent(): Component {
-        return Component.literal("Send: ").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(current.label).withStyle(current.formatting))
+        val selected = selected
+        val component = Component.literal("Send: ").withStyle(ChatFormatting.GRAY)
+            .append(Component.literal(selected.label).withStyle(selected.formatting))
+        if (selected == SendChannel.AUTO) {
+            val effective = current
+            component.append(Component.literal(" (").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(effective.label).withStyle(effective.formatting))
+                .append(Component.literal(")").withStyle(ChatFormatting.GRAY))
+        }
+        return component
     }
 
     private fun renderIndicator(event: ChatScreenRenderEvent) {

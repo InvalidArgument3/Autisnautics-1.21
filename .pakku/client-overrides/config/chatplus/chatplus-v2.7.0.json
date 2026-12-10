@@ -101,9 +101,9 @@
         "key": "key.keyboard.unknown",
         "modifier": 0
     },
-    "sendChannel": "LOCAL",
+    "sendChannel": "AUTO",
     "keyCycleSendChannel": {
-        "key": "key.keyboard.grave.accent",
+        "key": "key.keyboard.left.alt",
         "modifier": 0
     },
     "moveToTabWhenCycling": true,
