@@ -11,12 +11,12 @@
 // Marker format:  [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>
 PlayerEvents.decorateChat(event => {
     try {
-        var raw = event.message
+        let raw = event.message
         if (!raw) return
-        var trimmed = ('' + raw).trim()
+        let trimmed = ('' + raw).trim()
         if (!trimmed) return
-        var isGlobal = trimmed.charAt(0) === '!'
-        var body = (isGlobal ? trimmed.substring(1) : trimmed).replace(/[\r\n\t]+/g, ' ').trim()
+        let isGlobal = trimmed.charAt(0) === '!'
+        let body = (isGlobal ? trimmed.substring(1) : trimmed).replace(/[\r\n\t]+/g, ' ').trim()
         if (!body) return
         if (body.length > 1000) body = body.substring(0, 1000)
         console.info('[chat-bridge] ' + event.player.username + ' ' + (isGlobal ? 'GLOBAL' : 'LOCAL') + ' ' + body)
