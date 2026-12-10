@@ -1,6 +1,7 @@
 # Changelog
 ## [0.1.137]
-- **Fix: ChatPlus is client-only.** Moved the ChatPlus fork jar out of the common overrides and into the client-only overrides, and moved its client config alongside it, so dedicated servers no longer crash on the ChatPlus client class (`NoClassDefFoundError: com/mojang/blaze3d/platform/InputConstants`). The serverpack no longer ships ChatPlus; clients still get it.
+- **Fix: ChatPlus is client-only.** Moved the ChatPlus fork jar out of the common overrides and into the client-only overrides, and moved its client config alongside it, so the serverpack no longer ships ChatPlus (clients still get it).
+- **Fix: ChatPlus fork self-disables on dedicated servers.** The fork now guards its `@Mod` construction and its client command subscriber with `Dist.CLIENT`, so a dedicated server that still has the jar in its `mods/` is a harmless no-op instead of crashing at construction (`NoClassDefFoundError: com/mojang/blaze3d/platform/InputConstants`). Verified a NeoForge 21.1.265 dedicated server boots with the jar present, while the unguarded jar reproduces the crash.
 
 ## [0.1.136]
 - **Chat overhaul (ChatPlus fork + ChTR):**
