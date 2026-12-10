@@ -157,3 +157,14 @@
 	#Let regular players ask @bot to file a GitHub issue via the report_issue tool.
 	#Players never get file/mod/web op tools -- only report_issue.
 	allowViaChat = true
+	# Store report diagnostics in staff-only folders under this server directory.
+	saveLogsLocally = true
+	logsDir = "/opt/minecraft/llmchat-reports"
+	# Ask the reporting player for consent to share client files for this report.
+	includeClientLog = true
+	# Combined client upload cap, in bytes.
+	clientLogMaxBytes = 262144
+	# Include this many recent server log lines plus diagnostic matches.
+	serverLogTailLines = 200
+	# Byte cap per server log or crash file.
+	maxLogBytes = 32768
