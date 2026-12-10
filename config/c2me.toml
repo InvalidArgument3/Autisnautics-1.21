@@ -16,7 +16,7 @@ version = 3
 #  This is used when the parallelism isn't overridden.
 #  Available variables: is_windows, is_j9vm, is_client, cpus, mem_gb, cores, is_smt_probably_enabled
 # 
-defaultGlobalExecutorParallelismExpression = "if(is_client, 4, 16)"
+defaultGlobalExecutorParallelismExpression = "if(is_client, 4, max(2, cores / 2))"
 # ================================================================
 # (Default: 4) Configures the parallelism of global executor
 globalExecutorParallelism = "default"
