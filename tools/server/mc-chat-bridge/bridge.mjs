@@ -33,11 +33,12 @@ const STEAM_INJECT_HOST = '127.0.0.1';
 const STEAM_INJECT_PORT = Number(process.env.MCCHAT_STEAM_PORT || 25582);
 const MAX_STEAM_BODY = 8192;
 
-// Published by kubejs/server_scripts/chatbridge.js, logged by KubeJS as
-// "... [KubeJS Server/]: [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>".
-// Requiring "]: " before the marker (the log4j logger delimiter) stops a player
-// from spoofing a relay by typing "[chat-bridge] ..." inside a normal message.
-const RE_MARKER = /(?:\]: |^)\[chat-bridge\] (\S+) (GLOBAL|LOCAL) (.*)$/;
+// Published by kubejs/server_scripts/chatbridge.js. KubeJS prepends the script
+// path and line to the console line, so the real log line looks like:
+// "... [KubeJS Server/]: server_scripts:chatbridge.js#22: [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>".
+// Requiring "]: " before the script path (the log4j logger delimiter) stops a
+// player spoofing a relay by typing "[chat-bridge] ..." inside a normal message.
+export const RE_MARKER = /(?:\]: |^)(?:[^\s:]+:)*chatbridge\.js#\d+: \[chat-bridge\] (\S+) (GLOBAL|LOCAL) (.*)$/;
 // Legacy fallbacks: ChatReworked (removed in 0.1.137) and vanilla. Under ChTR these
 // do not fire for player chat (ChTR cancels ServerChatEvent), but they keep the bridge
 // working if ChTR/KubeJS is ever removed. The marker and a vanilla line for the same

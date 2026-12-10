@@ -30,7 +30,7 @@ KubeJS chat event is skipped. The pack publishes the marker from
 It appears in `latest.log` as, for example:
 
 ```
-[12:34:56] [Server thread/INFO] [KubeJS Server/]: [chat-bridge] Steve GLOBAL hello
+[12:34:56] [Server thread/INFO] [KubeJS Server/]: server_scripts:chatbridge.js#22: [chat-bridge] Steve GLOBAL hello
 ```
 
 GLOBAL is detected by the ChTR/global prefix (`!`, from
