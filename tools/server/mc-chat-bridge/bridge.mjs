@@ -1,0 +1,182 @@
+'use strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+
+// Tails the live and build (mc2) server logs and relays GLOBAL player chat between
+// them. Player chat is published to latest.log by kubejs/server_scripts/chatbridge.js
+// as:  [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>
+// Only GLOBAL is relayed; LOCAL is skipped. ChTR ("chatter") handles chat server-side
+// and never logs it, which is why the marker exists.
+//
+// Preserved from the pre-ChTR bridge:
+//   - live /say -> Steam as "[Live] <msg>"
+//   - Steam chat seen on live -> injected into mc2
+//   - build player chat -> live (tagged [mc2]) and -> Steam as "[mc2] <name>: <msg>"
+//   - live player chat -> build (tagged [main])
+
+const LIVE_LOG = '/opt/minecraft/server/logs/latest.log';
+const REMOTE_HOST = 'root@192.168.1.111';
+const SSH_KEY = '/root/.ssh/id_ed25519_bridge';
+const REMOTE_LOG = '/opt/minecraft/server/logs/latest.log';
+
+// Steam daemon (single Steam account) on localhost; post MC chat/system here to relay to Steam.
+const STEAM_ENV = '/etc/steam-chat-bridge/env';
+const STEAM_URL = 'http://127.0.0.1:25581/mc';
+
+// Published by kubejs/server_scripts/chatbridge.js, logged by KubeJS as
+// "... [KubeJS Server/]: [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>".
+// Requiring "]: " before the marker (the log4j logger delimiter) stops a player
+// from spoofing a relay by typing "[chat-bridge] ..." inside a normal message.
+const RE_MARKER = /(?:\]: |^)\[chat-bridge\] (\S+) (GLOBAL|LOCAL) (.*)$/;
+// Legacy fallbacks: ChatReworked (removed in 0.1.137) and vanilla. Under ChTR these
+// do not fire for player chat (ChTR cancels ServerChatEvent), but they keep the bridge
+// working if ChTR/KubeJS is ever removed. The marker and a vanilla line for the same
+// event arrive within the same tick, so a short dedupe window stops a double relay.
+const RE_CR = /\[ChatReworked\/\]: ([A-Za-z0-9_]{3,16}): (.*)$/;
+const RE_VAN = /\[Server thread\/INFO\]: ([A-Za-z0-9_]{3,16}): (.*)$/;
+// Steam messages as injected into live MC by the steam mod: "[Steam] <who>: <msg>"
+const RE_STEAM = /\[Server thread\/INFO\]: \[Steam\] (.*)$/;
+// Server /say broadcasts: "[Server] <msg>"
+const RE_SAY = /\[net\.minecraft\.server\.MinecraftServer\/\]: \[Server\] (.*)$/;
+
+const DEDUPE_MS = 1000;
+const recent = new Map(); // "name\u0000msg" -> expiry
+
+function markRelayed(name, msg) {
+  const now = Date.now();
+  if (recent.size > 256) {
+    for (const [k, exp] of recent) if (exp <= now) recent.delete(k);
+  }
+  recent.set(name + '\u0000' + msg, now + DEDUPE_MS);
+}
+
+function wasRelayed(name, msg) {
+  const exp = recent.get(name + '\u0000' + msg);
+  return exp !== undefined && exp > Date.now();
+}
+
+let STEAM_TOKEN = '';
+try {
+  const e = fs.readFileSync(STEAM_ENV, 'utf8');
+  const m = e.match(/^\s*STEAMBRIDGE_TOKEN\s*=\s*(.*)$/m);
+  STEAM_TOKEN = m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
+} catch (e) {}
+
+function log(s) { try { console.log(new Date().toISOString() + ' ' + s); } catch (e) {} }
+
+function postSteam(message) {
+  if (!STEAM_TOKEN || !message) return;
+  fetch(STEAM_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Bridge-Token': STEAM_TOKEN },
+    body: JSON.stringify({ type: 'system', message: message })
+  }).then(r => { if (!r.ok) log('steam post HTTP ' + r.status); }).catch(e => log('steam post error ' + e.message));
+}
+
+function comp(tag, color, name, msg) {
+  return JSON.stringify([
+    { text: tag + ' ', color },
+    { text: name + ': ', color: 'white' },
+    { text: msg, color: 'gray' }
+  ]);
+}
+
+function injectLocal(tellraw) {
+  const p = spawn('runuser', ['-u', 'minecraft', '--', 'screen', '-S', 'mc', '-X', 'stuff', tellraw + '\n'], { stdio: 'ignore' });
+  p.on('error', e => log('injectLocal error ' + e.message));
+}
+
+function injectRemote(tellraw) {
+  const b64 = Buffer.from(tellraw, 'utf8').toString('base64');
+  const remoteCmd = 'pct exec 102 -- runuser -u minecraft -- screen -S mc -X stuff "$(echo ' + b64 + ' | base64 -d)"$' + "'\\n'";
+  const p = spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=no', '-i', SSH_KEY, REMOTE_HOST, remoteCmd], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let se = '';
+  p.stderr.on('data', d => { se += d.toString(); });
+  p.on('exit', code => { if (code !== 0) log('injectRemote exit ' + code + ' stderr=' + se.trim()); });
+  p.on('error', e => log('injectRemote error ' + e.message));
+}
+
+// Relay one player-chat line from its origin server to the other one (and Steam for mc2).
+function relayPlayerChat(origin, name, msg) {
+  if (!msg) return;
+  if (/^\[(main|mc2)\]/.test(msg)) return;   // loop guard
+  if (wasRelayed(name, msg)) return;
+  markRelayed(name, msg);
+
+  if (origin === 'live') {
+    log('relay live->build [' + name + ']');
+    injectRemote('tellraw @a ' + comp('[main]', 'gold', name, msg));
+  } else {
+    log('relay build->live [' + name + ']');
+    injectLocal('tellraw @a ' + comp('[mc2]', 'aqua', name, msg));
+    postSteam('[mc2] ' + name + ': ' + msg);   // mc2 chat -> Steam, tagged [mc2]
+  }
+}
+
+function handler(origin) {
+  return function (line) {
+    // New marker: kubejs/server_scripts/chatbridge.js publishes player chat with its channel.
+    const mk = RE_MARKER.exec(line);
+    if (mk) {
+      // LOCAL stays local; only GLOBAL crosses servers.
+      if (mk[2] === 'GLOBAL') relayPlayerChat(origin, mk[1], mk[3]);
+      return;
+    }
+
+    // Server /say broadcasts (live) -> relay to Steam as [Live] system message
+    const say = RE_SAY.exec(line);
+    if (say) {
+      if (origin === 'live') { log('say->steam: ' + say[1].slice(0, 80)); postSteam('[Live] ' + say[1]); }
+      return;
+    }
+
+    // Forward Steam chat (seen on live) into mc2 so build players see it too.
+    const s = RE_STEAM.exec(line);
+    if (s) {
+      if (origin === 'live') {
+        const payload = JSON.stringify([{ text: '[Steam] ', color: 'blue' }, { text: s[1], color: 'white' }]);
+        injectRemote('tellraw @a ' + payload);
+      }
+      return;
+    }
+
+    // Legacy player-chat fallbacks (see note above).
+    const m = RE_CR.exec(line) || RE_VAN.exec(line);
+    if (!m) return;
+    relayPlayerChat(origin, m[1], m[2]);
+  };
+}
+
+const buf = { live: '', build: '' };
+function feed(which, chunk, h) {
+  buf[which] += chunk;
+  let i;
+  while ((i = buf[which].indexOf('\n')) >= 0) {
+    const line = buf[which].slice(0, i);
+    buf[which] = buf[which].slice(i + 1);
+    try { h(line); } catch (e) { log('handler error ' + e.message); }
+  }
+}
+
+function startLocal() {
+  const h = handler('live');
+  const t = spawn('tail', ['-n', '0', '-F', LIVE_LOG]);
+  t.stdout.on('data', d => feed('live', d.toString(), h));
+  t.stderr.on('data', () => {});
+  t.on('exit', () => { log('local tail exited, restart'); setTimeout(startLocal, 3000); });
+  log('local tail started (live)');
+}
+
+function startRemote() {
+  const h = handler('build');
+  const t = spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=no', '-o', 'ServerAliveInterval=30', '-i', SSH_KEY, REMOTE_HOST, 'pct exec 102 -- tail -n 0 -F ' + REMOTE_LOG]);
+  t.stdout.on('data', d => feed('build', d.toString(), h));
+  t.stderr.on('data', d => { const s = d.toString().trim(); if (s) log('remote stderr: ' + s); });
+  t.on('exit', () => { log('remote tail exited, restart'); setTimeout(startRemote, 5000); });
+  log('remote tail started (build)');
+}
+
+process.on('uncaughtException', e => log('uncaught ' + e.stack));
+startLocal();
+startRemote();
+log('mc chat bridge up (GLOBAL live<->build via [chat-bridge], LOCAL skipped; say->steam, steam->build)');

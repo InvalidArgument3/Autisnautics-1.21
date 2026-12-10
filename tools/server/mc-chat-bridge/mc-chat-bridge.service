@@ -1,0 +1,14 @@
+[Unit]
+Description=MC cross-server chat bridge (live <-> build)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/node /opt/mcchatbridge/bridge.mjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
