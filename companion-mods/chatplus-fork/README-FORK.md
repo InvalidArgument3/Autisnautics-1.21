@@ -1,7 +1,7 @@
 # ChatPlus fork (Autisnautics)
 
 This directory contains the **source** for the ChatPlus fork shipped in this pack as
-`.pakku/overrides/mods/chatplus-neoforge-2.10.0.jar`.
+`.pakku/client-overrides/mods/chatplus-neoforge-2.10.0.jar` (client-only).
 
 - Upstream: <https://github.com/ebicep/ChatPlus> (GPL-3.0-or-later), branch `version/1.21`,
   `mod_version = 2.10.0`, mod id `chatplus`.
@@ -9,7 +9,7 @@ This directory contains the **source** for the ChatPlus fork shipped in this pac
   `LICENSE` is kept in this directory. Anyone redistributing the jar must also be able to get
   this source; that is why it lives here.
 - Shipped jar SHA-256:
-  `830F7E6D903036B95CB8ED9A6913CE90AD9AF03FA64830B075957F368B52325E`
+  `8DB7C9071627B70DF20F2C752ACF13070A2A7F9CD821377FEBC4BCC2CDCEABBF`
 
 ## What changed vs upstream 2.10.0
 
@@ -29,6 +29,10 @@ This directory contains the **source** for the ChatPlus fork shipped in this pac
    signature (the 1.21.0 target crashes on 1.21.1).
 4. Dev-only KubeJS bridge helpers used while testing were kept out of this source tree; they are
    documented in the pack repo's fork/phase reports, not shipped.
+5. **Dedicated-server guard**: `@Mod` construction calls the client init only when
+   `FMLEnvironment.dist == Dist.CLIENT`, and the client command subscriber is
+   `@EventBusSubscriber(..., value = [Dist.CLIENT])`. On a dedicated server the mod loads as a
+   harmless no-op and loads no client classes (no `InputConstants` crash).
 
 The Team channel requires the pack's FTB Teams + FTB Library mods at runtime. They are only
 `compileOnly` build dependencies (bundled under `libs/` for convenience) and are **not** shaded

@@ -14,10 +14,11 @@ import net.minecraft.network.chat.Component
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.fml.common.Mod
+import net.neoforged.api.distmarker.Dist
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent
 
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.GAME, value = [Dist.CLIENT])
 object ClientCommandRegistration {
 
     @SubscribeEvent
