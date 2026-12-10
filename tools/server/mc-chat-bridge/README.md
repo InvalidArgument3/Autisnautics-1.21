@@ -41,12 +41,12 @@ dropped.
 
 | Source | Action |
 | --- | --- |
-| live GLOBAL player chat | `tellraw @a [main] name: msg` into mc2 |
+| live GLOBAL player chat | `tellraw @a [main] name: msg` into mc2, and `[main] name: msg` to Steam |
 | mc2 GLOBAL player chat | `tellraw @a [mc2] name: msg` into live, and `[mc2] name: msg` to Steam |
 | live `[Server]` (/say) | posted to Steam as `[Live] msg` |
 | Steam daemon `POST /steam` | `tellraw @a [Steam] who: msg` into **live and mc2** |
 | `[Steam] ...` seen on live (fallback) | `tellraw @a [Steam] ...` into mc2 |
-| LOCAL player chat | ignored (stays on its server) |
+| LOCAL player chat | stays on its server; live LOCAL is still posted to Steam as `[main] name: msg` |
 
 Injection is via `runuser -u minecraft -- screen -S mc -X stuff` on live and the
 same through `ssh root@192.168.1.111` → `pct exec 102` on the build container.
