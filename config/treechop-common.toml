@@ -99,10 +99,6 @@
 		baseNumChops = 0.0
 
 [compatibility]
-	#https://www.curseforge.com/minecraft/mc-mods/carry-on
-	#https://modrinth.com/mod/carry-on
-	#Small fixes.
-	carryOn = true
 	#https://www.curseforge.com/minecraft/mc-mods/project-mmo
 	#https://modrinth.com/mod/project-mmo
 	#Award woodcutting XP for chopping.

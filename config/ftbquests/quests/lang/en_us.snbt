@@ -61,7 +61,7 @@
 	quest.58E38BA6D927409F.quest_desc: [
 		"&bTeams \\& Claims&r: Use &bFTB Teams&r for shared quest progress and &bOpen Parties \\& Claims&r to protect your builds."
 		""
-		"[\"\",{\"text\":\"Voice & QoL\",\"color\":\"aqua\"},{\"text\":\": Simple Voice Chat (\"},{\"keybind\":\"key.push_to_talk\",\"color\":\"yellow\"},{\"text\":\" PTT, \"},{\"keybind\":\"key.voice_chat\",\"color\":\"yellow\"},{\"text\":\" menu), Waystones for fast travel, Corpse on death, EMI for recipes, Jade for block/entity info, and Carry On (\"},{\"keybind\":\"key.carry.desc\",\"color\":\"yellow\"},{\"text\":\" + right-click) to pick up chests or mobs.\"}]"
+		"[\"\",{\"text\":\"Voice & QoL\",\"color\":\"aqua\"},{\"text\":\": Simple Voice Chat (\"},{\"keybind\":\"key.push_to_talk\",\"color\":\"yellow\"},{\"text\":\" PTT, \"},{\"keybind\":\"key.voice_chat\",\"color\":\"yellow\"},{\"text\":\" menu), Waystones for fast travel, Corpse on death, EMI for recipes, Jade for block/entity info.\"}]"
 		""
 		"&bNeed help or hit a bug?&r Mention &e@bot&r in chat to ask questions, or run &e/report <message>&r to file an issue directly to the Autisnautics 1.21 GitHub tracker."
 	]

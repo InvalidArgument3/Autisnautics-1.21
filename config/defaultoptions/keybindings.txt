@@ -50,7 +50,6 @@ key_key.ars_nouveau.qc7:key.keyboard.unknown:NONE
 key_key.ars_nouveau.qc8:key.keyboard.unknown:NONE
 key_key.ars_nouveau.qc9:key.keyboard.unknown:NONE
 key_key.ars_nouveau.selection_hud:key.keyboard.v:NONE
-key_key.carry.desc:key.keyboard.left.alt:NONE
 key_key.cobblemon.downshiftparty:key.keyboard.down:NONE
 key_key.cobblemon.hideparty:key.keyboard.left:NONE
 key_key.cobblemon.ridingfreelook:key.keyboard.left.alt:NONE

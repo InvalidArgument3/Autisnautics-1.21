@@ -3168,67 +3168,6 @@
             ]
         },
         {
-            "pakku_id": "cmbHJbsnaWuAFn5x",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "curseforge": "carry-on",
-                "modrinth": "carry-on"
-            },
-            "name": {
-                "curseforge": "Carry On",
-                "modrinth": "Carry On"
-            },
-            "id": {
-                "curseforge": "274259",
-                "modrinth": "joEfVgkn"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "carryon-neoforge-1.21.1-2.2.6.13.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/joEfVgkn/versions/PV8oLZ1q/carryon-neoforge-1.21.1-2.2.6.13.jar",
-                    "id": "PV8oLZ1q",
-                    "parent_id": "joEfVgkn",
-                    "hashes": {
-                        "sha512": "e097b11d6f14e0957bab6c0276b81542e786cb86b9c31d9f25975f8c9fb04a734188b8790683298bbc5c695dc3de7d6e947616a20ad26d4a728a3beb0bb78667",
-                        "sha1": "2ceb0d9284525b6cb2a214c88cf6511cab91f601"
-                    },
-                    "required_dependencies": [],
-                    "size": 361486,
-                    "date_published": "2026-07-26T12:40:34.156649Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "carryon-neoforge-1.21.1-2.2.6.13.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/8512/888/carryon-neoforge-1.21.1-2.2.6.13.jar",
-                    "id": "8512888",
-                    "parent_id": "274259",
-                    "hashes": {
-                        "sha1": "2ceb0d9284525b6cb2a214c88cf6511cab91f601",
-                        "md5": "2cf051fdf9bd99b6311138d55b595e75"
-                    },
-                    "required_dependencies": [],
-                    "size": 361486,
-                    "date_published": "2026-07-26T12:40:08.217Z"
-                }
-            ]
-        },
-        {
             "pakku_id": "7awb59YlkPKhVq3Y",
             "pakku_links": [
                 "Bw3du7OPq0PcQKDa",
@@ -3915,7 +3854,7 @@
         {
             "pakku_id": "6QyCxOhTHYEbsso5",
             "type": "MOD",
-            "side": "CLIENT",
+            "side": "BOTH",
             "slug": {
                 "curseforge": "cobblemon-battle-extras",
                 "modrinth": "cobblemon-battle-extras"
