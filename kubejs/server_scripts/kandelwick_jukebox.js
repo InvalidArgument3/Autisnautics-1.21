@@ -54,7 +54,12 @@ function kandelwickHearsDisc(level, player) {
                 if (!(be instanceof $KandelwickJukeboxBE)) continue
                 let songPlayer = be.getSongPlayer()
                 if (songPlayer == null || !songPlayer.isPlaying()) continue
-                let record = songPlayer.getTheItem()
+                // JukeboxSongPlayer's record accessor differs across builds
+                // (getTheItem / getItem / getRecordStack); try each.
+                let record = null
+                try { record = songPlayer.getTheItem() } catch (e1) { /* next */ }
+                if (record == null) { try { record = songPlayer.getItem() } catch (e2) { /* next */ } }
+                if (record == null) { try { record = songPlayer.getRecordStack() } catch (e3) { /* next */ } }
                 if (record != null && record['is(net.minecraft.world.item.Item)'](disc)) return true
             }
         }
