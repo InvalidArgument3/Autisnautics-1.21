@@ -5,12 +5,13 @@
 - **Fix: chain mold is hand-craftable.** Create Diesel Generators' chain mold was mechanical-saw only (component variant hidden from JEI lookup); added an equivalent crafting-table recipe (iron plate → mold with `mold_type=chain`).
 - **Fix: @bot works in Global chat.** llmchat 1.3.1 listens at HIGHEST with `receiveCanceled=true` (survives ChTR cancellation) and its trigger now matches `!@bot` as well as `@bot`.
 - **Config: Steam 'n' Rails accepts diesel/oil.** Added Create Diesel Generators and Immersive Petroleum diesel/crude oil fluids to the `c:fuel` fluid tag, which Steam 'n' Rails locomotives burn (`conventional_fuels.json`).
+- **Fix: Klaxium recipe correction.** The `Fluid.of` attempt still failed (builder tag amounts counted as fluid inputs, 4 > 2). Rewritten as raw custom JSON (plain tags + `neoforge:single` lava), verified on THEWORKSTATIONTM and live. Ships next release.
 
 ## [0.1.139]
 - **Fix: chat bridge marker on 0.1.138.** The shipped `kubejs/server_scripts/chatbridge.js` used `const` locals, which this KubeJS engine rejects inside the `decorateChat` handler (`redeclaration of var ...`), so no `[chat-bridge]` marker was published and player chat did not relay to the build server or Steam. Rewritten to use `var` (the live-proven form); live was hot-fixed the same way.
 - **Config: Steam tab sends Global.** The shipped ChatPlus config now sets the Steam tab `autoPrefix` to `!`, so typing on the Steam tab sends Global (broadcast) and reaches Steam (and the build server) via the bridge.
 - **Config:** Right Alt now cycles chat tabs (`keyCycleTabRight`), alongside Left Alt for the send channel.
-- **Fix: Klaxium alloy mixing recipe.** `kubejs:klaxium_ingot_from_clay` used `Fluid.sizedIngredientOf`, which this KubeJS/Create version miscounts as 4 fluid inputs and rejects, so the recipe never registered. Switched to `Fluid.of` (live hot-fixed; the recipe now validates).
+- **Fix: Klaxium alloy mixing recipe.** `kubejs:klaxium_ingot_from_clay` used `Fluid.sizedIngredientOf`, which this KubeJS/Create version miscounts as 4 fluid inputs and rejects, so the recipe never registered. Rewritten as raw custom JSON (plain tags + neoforge:single lava); verified on THEWORKSTATIONTM and live (hot-applied).
 
 - **Config: Steam 'n' Rails accepts diesel/oil.** Added Create Diesel Generators and Immersive Petroleum diesel/crude oil fluids to the `c:fuel` fluid tag, which Steam 'n' Rails locomotives burn (`conventional_fuels.json`).
 - **Perf: NaturalSpawner throttling.** ServerCore spawn intervals raised from 1 tick (MONSTER 4, all other categories 20 incl. AMBIENT/AXOLOTLS/WATER/SPORE/FRIENDSANDFOES) so the spawner no longer retries every category every tick across hundreds of loaded chunks in the tall Skylands overworld; FRIENDSANDFOES_GLARES mobcap 15 → 5. NuclearCraft radiation player tick rate 5 → 20. Applies on next restart.
