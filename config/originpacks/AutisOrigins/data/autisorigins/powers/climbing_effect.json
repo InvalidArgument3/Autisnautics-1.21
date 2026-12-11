@@ -1,0 +1,13 @@
+{
+    "name": "Climbing Effect",
+    "description": "The wall grip behind Climbing. Only applies while the Climbing toggle is on.",
+    "hidden": true,
+    "type": "origins:multiple",
+    "wall": {
+        "type": "neoorigins:wall_climbing",
+        "condition": {
+            "type": "origins:power_active",
+            "power": "autisorigins:climbing"
+        }
+    }
+}

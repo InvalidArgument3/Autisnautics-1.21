@@ -123,6 +123,24 @@ def main():
         abs((st_pk.get("pehkuiHeight") or 0) - 1.0) < 0.02 and "autis_pehkui_reset_v1" in st_pk.get("tags", []),
         f"pehkuiHeight={st_pk.get('pehkuiHeight')} tags={st_pk.get('tags')}",
     )
+    # #102: rat spider climb present and toggleable via its assigned key slot
+    ap_rat = st_pk.get("activePowers", [])
+    check(
+        "rat climbing toggle assigned (#102)",
+        "autisorigins:climbing" in ap_rat,
+        f"activePowers={ap_rat}",
+    )
+    if "autisorigins:climbing" in ap_rat:
+        # activePowers is the keybound list (present whether on/off), so
+        # registration is proven by membership; firing the slot must not error.
+        slot = ap_rat.index("autisorigins:climbing")
+        res_slot = call("client", {"cmd": "activateOriginSlot", "slot": slot})
+        time.sleep(0.6)
+        check(
+            "rat climbing key slot fires (#102)",
+            bool(res_slot.get("ok")),
+            f"slot={slot} res={res_slot}",
+        )
 
     # 4. Alchemist (#38): spawns with gas mask + soda, debuffs when mask unequipped
     srv_cmd(f"clear {player}")
