@@ -34,7 +34,9 @@
     "GogglesCacheMixin",
     "LevititeItemEntityMixin",
     "OverworldHorizonHeightMixin",
-    "ParticleRainBiomeCacheMixin"
+    "ParticleRainBiomeCacheMixin",
+    "ImmPtlClientChunkMapFastPathMixin",
+    "ClientChunkCacheEmptyChunkAccessor"
   ],
   "injectors": {
     "defaultRequire": 0
