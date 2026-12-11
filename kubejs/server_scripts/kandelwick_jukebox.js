@@ -47,13 +47,15 @@ function kandelwickHearsDisc(level, player) {
                 if (dx * dx + dy * dy + dz * dz > KANDELWICK_RADIUS * KANDELWICK_RADIUS) continue
                 let pos = new $KandelwickBlockPos(x, y, z)
                 let state = level.getBlockState(pos)
-                if (state == null || !state.is(jukebox)) continue
+                // Explicit-signature call: plain state.is(Block) is ambiguous
+                // with is(TagKey) under Rhino.
+                if (state == null || !state['is(net.minecraft.world.level.block.Block)'](jukebox)) continue
                 let be = level.getBlockEntity(pos)
                 if (!(be instanceof $KandelwickJukeboxBE)) continue
                 let songPlayer = be.getSongPlayer()
                 if (songPlayer == null || !songPlayer.isPlaying()) continue
                 let record = songPlayer.getTheItem()
-                if (record != null && record.is(disc)) return true
+                if (record != null && record['is(net.minecraft.world.item.Item)'](disc)) return true
             }
         }
     }
