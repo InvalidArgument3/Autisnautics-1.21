@@ -237,7 +237,7 @@
 	radiation_level_chunks_per_tick = 1
 	# Default: 5
 	# Range: 1 ~ 400
-	radiation_player_tick_rate = 5
+	radiation_player_tick_rate = 20
 	radiation_dims = ["nuclearcraftneohaul:nuclear_wasteland_2.25", "infernalcross:dimension_0.05"]
 	radiation_biomes = ["nuclearcraftneohaul:nuclear_wasteland_0.25"]
 	radiation_structures = []

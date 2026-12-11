@@ -5,7 +5,8 @@
 - **Config:** Right Alt now cycles chat tabs (`keyCycleTabRight`), alongside Left Alt for the send channel.
 - **Fix: Klaxium alloy mixing recipe.** `kubejs:klaxium_ingot_from_clay` used `Fluid.sizedIngredientOf`, which this KubeJS/Create version miscounts as 4 fluid inputs and rejects, so the recipe never registered. Switched to `Fluid.of` (live hot-fixed; the recipe now validates).
 
-- **Config: Steam 'n' Rails accepts diesel/oil.** Added Create Diesel Generators and Immersive Petroleum diesel/crude oil fluids to the `c:fuel` fluid tag, which Steam 'n' Rails locomotives burn (`conventional_fuels.json`).
+<- **Config: Steam 'n' Rails accepts diesel/oil.** Added Create Diesel Generators and Immersive Petroleum diesel/crude oil fluids to the `c:fuel` fluid tag, which Steam 'n' Rails locomotives burn (`conventional_fuels.json`).
+- **Perf: NaturalSpawner throttling.** ServerCore spawn intervals raised from 1 tick (MONSTER 4, all other categories 20 incl. AMBIENT/AXOLOTLS/WATER/SPORE/FRIENDSANDFOES) so the spawner no longer retries every category every tick across hundreds of loaded chunks in the tall Skylands overworld; FRIENDSANDFOES_GLARES mobcap 15 → 5. NuclearCraft radiation player tick rate 5 → 20. Applies on next restart.
 
 ## [0.1.138]
 - **Config:** Create `maxRopeLength` raised to 999 and `maxBlocksMoved` (maximum contraption size) raised to 20480, so taller rope pulleys/elevators and much larger moving contraptions are allowed.
