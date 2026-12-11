@@ -93,15 +93,28 @@ public final class ThaumaturgeHarnessClient {
 
     private static double[] clearanceBox(LivingEntity entity, ItemStack harness) {
         Item item = harness.getItem();
+        double[] base = null;
         if (item instanceof GreatwoodHarnessItem) {
-            return GREATWOOD_CLEARANCE_BOX;
+            base = GREATWOOD_CLEARANCE_BOX;
+        } else if (item instanceof ThaumaturgeHarnessItem) {
+            base = THAUMATURGE_CLEARANCE_BOX;
+        } else if (item instanceof ThaumaturgeWarriorHarnessItem) {
+            base = WARRIOR_CLEARANCE_BOX;
         }
-        if (item instanceof ThaumaturgeHarnessItem) {
-            return THAUMATURGE_CLEARANCE_BOX;
+        if (base == null) {
+            return null;
         }
-        if (item instanceof ThaumaturgeWarriorHarnessItem) {
-            return WARRIOR_CLEARANCE_BOX;
+        // ArmRenderer works in world metres from a fixed 1.5 m neck anchor, so
+        // the clearance box must follow the wearer's render scale (NeoOrigins
+        // small/large origins) instead of assuming a 1.8 m player (#158).
+        float scale = entity.getScale();
+        if (scale == 1.0F) {
+            return base;
         }
-        return null;
+        double[] scaled = new double[base.length];
+        for (int i = 0; i < base.length; i++) {
+            scaled[i] = base[i] * scale;
+        }
+        return scaled;
     }
 }
