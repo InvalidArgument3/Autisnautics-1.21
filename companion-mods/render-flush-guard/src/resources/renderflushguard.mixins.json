@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.renderflushguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.wyseman.renderflushguard.GuardMixinPlugin",
+  "client": [
+    "SegmentedBufferBuilderMixin",
+    "HighlightRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
