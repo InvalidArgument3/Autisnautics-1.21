@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "createdieselgenerators:diesel",
+    "createdieselgenerators:crude_oil",
+    "createdieselgenerators:biodiesel",
+    "createdieselgenerators:gasoline",
+    "createdieselgenerators:plant_oil",
+    "immersivepetroleum:crudeoil",
+    "immersivepetroleum:diesel"
+  ]
+}
