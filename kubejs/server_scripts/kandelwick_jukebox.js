@@ -66,17 +66,17 @@ ServerEvents.tick(event => {
     try {
         let server = event.server
         if (server == null) return
-        server.getAllLevels().forEach(level => {
-            level.players().forEach(player => {
-                try {
-                    if (player.isSpectator()) return
-                    if (kandelwickHearsDisc(level, player)) {
-                        player.addEffect(new $KandelwickEffectInstance($KandelwickMobEffects.WATER_BREATHING, 100, 0, true, true))
-                    }
-                } catch (err) {
-                    console.log('[kandelwick-jukebox] player check failed: ' + err)
+        // server.getPlayerList().getPlayers() is the pattern dev_bridge.js
+        // uses; level.players() does not survive the KubeJS level wrapper.
+        server.getPlayerList().getPlayers().forEach(player => {
+            try {
+                if (player.isSpectator()) return
+                if (kandelwickHearsDisc(player.level, player)) {
+                    player.addEffect(new $KandelwickEffectInstance($KandelwickMobEffects.WATER_BREATHING, 100, 0, true, true))
                 }
-            })
+            } catch (err) {
+                console.log('[kandelwick-jukebox] player check failed: ' + err)
+            }
         })
     } catch (err) {
         console.log('[kandelwick-jukebox] tick failed: ' + err)
