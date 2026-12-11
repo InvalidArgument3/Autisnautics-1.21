@@ -447,6 +447,18 @@ ServerEvents.tags("block_entity_type", event => {
         .add(/^ae2:sky_stone_chest$/)
 })
 
+ServerEvents.tags("worldgen/biome", event => {
+    // #155: Cobblemon fishing (and other) spawns gate on cobblemon:is_overworld,
+    // which DeeperDarker's Otherside biomes are not in, so the Poké Rod always
+    // reeled in "not even a nibble" there. Otherside has no skylight/ceiling sky,
+    // so its surface/sky-gated spawns stay gated off; the dark/cave variants pass.
+    event.add("cobblemon:is_overworld",
+        "deeperdarker:blooming_caverns",
+        "deeperdarker:deeplands",
+        "deeperdarker:echoing_forest",
+        "deeperdarker:overcast_columns")
+})
+
 ServerEvents.tags("fluid", event => {
     // Create 6 and Create Confectionery mix chocolate against c:milk, but nothing
     // in the pack puts a fluid in that tag. Vanilla milk is the pack's milk fluid.
