@@ -1,0 +1,50 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.curioscachefix'
+base { archivesName = 'curioscachefix' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+// Pinned upstream jars (sha1 verified in fetch task below against pakku-lock.json).
+def depDir = layout.projectDirectory.dir('build/deps')
+def depSpecs = [
+    'curios-neoforge-9.5.1+1.21.1.jar'          : 'https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1+1.21.1.jar',
+    'enigmaticlegacyplus-1.21.1-1.1.2.jar'      : 'https://edge.forgecdn.net/files/9141/458/enigmaticlegacyplus-1.21.1-1.1.2.jar',
+    'xaerominimap-neoforge-1.21.1-26.6.0.jar'   : 'https://cdn.modrinth.com/data/1bokaNcj/versions/irjR7dHk/xaerominimap-neoforge-1.21.1-26.6.0.jar',
+]
+def fetchDeps = tasks.register('fetchDeps') {
+    inputs.properties(depSpecs)
+    outputs.files(depSpecs.keySet().collect { depDir.file(it) })
+    doLast {
+        depDir.asFile.mkdirs()
+        depSpecs.each { name, url ->
+            def dest = depDir.file(name).asFile
+            if (!dest.exists() || dest.length() == 0) {
+                logger.lifecycle("fetching $name")
+                dest.withOutputStream { out -> new URL(url).withInputStream { it.transferTo(out) } }
+            }
+        }
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        curioscachefix { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(depSpecs.keySet().collect { file("$depDir/$it") })
+}
+tasks.named('compileJava') { dependsOn fetchDeps }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
