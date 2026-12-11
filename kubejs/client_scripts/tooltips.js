@@ -4,6 +4,7 @@ ItemEvents.modifyTooltips(tooltip => {
     let bonus_assembly = (id, stage) => tooltip.add(id, Text.join(Text.gray("Bonus Assembly: "), Text.gold("Chapter " + stage)));
     let not_consumed = (id) => tooltip.add(id, Text.translatable("item.kubejs.not_consumed_in_assembly"));
 
+    tooltip.add("minecraft:resin_clump", Text.gray("Right-click a natural tree's log with a knife to tap resin (5% chance per tap). A Deployer holding a knife can do this automatically. Splash resin clumps to get Raw Rubber."));
     tooltip.add("minecraft:redstone_ore", Text.translatable("item.minecraft.redstone_ore.tooltip"));
     tooltip.add("minecraft:deepslate_redstone_ore", Text.translatable("item.minecraft.deepslate_redstone_ore.tooltip"));
     tooltip.add("supplementaries:ash", Text.translatable("item.supplementaries.ash.tooltip"));
