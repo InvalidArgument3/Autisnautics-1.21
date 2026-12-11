@@ -3,17 +3,18 @@
     "description": "Hunger drains twice as fast. Each finished food restores 50% more hunger. This is always on, and it has no hotkey.",
     "type": "origins:multiple",
     "key0": {
-        "type": "origins:modify_exhaustion",
+        "type": "neoorigins:action_on_event",
+        "event": "mod_exhaustion",
         "modifier": {
-            "operation": "multiply_base",
-            "value": 1
+            "operation": "multiplication",
+            "value": 2.0
         }
     },
     "key1": {
         "type": "neoorigins:action_on_event",
         "event": "mod_food_nutrition",
         "modifier": {
-            "operation": "multiply_total_multiplicative",
+            "operation": "multiplication",
             "value": 1.5
         }
     }
