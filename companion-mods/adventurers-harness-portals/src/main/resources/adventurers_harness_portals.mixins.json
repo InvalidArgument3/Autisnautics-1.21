@@ -15,6 +15,7 @@
   ],
   "client": [
     "ArmRendererMixin",
+    "ArmFrameScaleMixin",
     "ClimbMotionPreserveSneakMixin",
     "MiningInputMixin",
     "RadialMenuScreenMixin",

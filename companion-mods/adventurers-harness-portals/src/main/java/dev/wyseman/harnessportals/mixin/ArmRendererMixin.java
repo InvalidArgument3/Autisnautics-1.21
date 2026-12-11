@@ -74,6 +74,30 @@ public abstract class ArmRendererMixin {
         return player != null && WornHarness.find(player).getItem() instanceof GreatwoodHarnessItem;
     }
 
+    /**
+     * Upstream MOUNTS/READY are metre offsets from the neck anchor for a
+     * 1.8 m player. Scale them by the wearer's render scale so arms mount
+     * on the torso of small (or large) players instead of floating (#158).
+     */
+    @Unique
+    private static double[][] harnessPortals$scaled(double[][] base, Player player, float partialTick) {
+        if (player == null) {
+            return base;
+        }
+        float scale = player.getScale();
+        if (scale == 1.0F) {
+            return base;
+        }
+        double[][] scaled = new double[base.length][];
+        for (int i = 0; i < base.length; i++) {
+            scaled[i] = new double[base[i].length];
+            for (int j = 0; j < base[i].length; j++) {
+                scaled[i][j] = base[i][j] * scale;
+            }
+        }
+        return scaled;
+    }
+
     @Redirect(
             method = "draw",
             at = @At(
@@ -94,12 +118,12 @@ public abstract class ArmRendererMixin {
             float dt
     ) {
         if (harnessPortals$isCopper(player)) {
-            return COPPER_MOUNTS;
+            return harnessPortals$scaled(COPPER_MOUNTS, player, partialTick);
         }
         if (harnessPortals$isGreatwood(player)) {
-            return GREATWOOD_MOUNTS;
+            return harnessPortals$scaled(GREATWOOD_MOUNTS, player, partialTick);
         }
-        return ArmLayout.MOUNTS;
+        return harnessPortals$scaled(ArmLayout.MOUNTS, player, partialTick);
     }
 
     @Redirect(
@@ -122,12 +146,12 @@ public abstract class ArmRendererMixin {
             float dt
     ) {
         if (harnessPortals$isCopper(player)) {
-            return COPPER_READY;
+            return harnessPortals$scaled(COPPER_READY, player, partialTick);
         }
         if (harnessPortals$isGreatwood(player)) {
-            return GREATWOOD_READY;
+            return harnessPortals$scaled(GREATWOOD_READY, player, partialTick);
         }
-        return ArmLayout.READY;
+        return harnessPortals$scaled(ArmLayout.READY, player, partialTick);
     }
 
     @Redirect(
