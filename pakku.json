@@ -9,6 +9,7 @@
         "defaultconfigs",
         "kubejs",
         "!kubejs/probe/**",
+        "!kubejs/config/web_server.json",
         "!kubejs/server_scripts/dev_bridge.js",
         "!kubejs/client_scripts/dev_bridge_client.js"
     ],
