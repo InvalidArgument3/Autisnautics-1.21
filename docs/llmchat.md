@@ -10,7 +10,10 @@ Source: https://github.com/InvalidArgument3/llmchat (private, MIT; ported from
 
 1. `ServerChatEvent` fires for every player message. If it contains a trigger name
    (`@bot`, `@ai` — configurable, case-insensitive) the mod takes the rest of the line
-   as the prompt. The player's own message is never cancelled.
+   as the prompt. The player's own message is never cancelled. The handler runs at
+   `HIGHEST` priority with `receiveCanceled = true` because ChTR ("chatter") cancels
+   `ServerChatEvent` at NORMAL to route local/global itself; a trigger right after the
+   ChTR/ChatPlus global prefix (`!@bot ...`) also matches.
 2. The request runs on a background thread (`llmchat-api-1`), so a slow API never blocks
    a game tick. It posts to any OpenAI-compatible `/chat/completions` endpoint.
 3. The reply is parsed, section signs (`§`) are stripped so the model cannot inject
@@ -111,7 +114,7 @@ On POSIX filesystems, the server restricts the storage and report directories to
 
 ## Where it lives
 
-- jar: `.pakku/overrides/mods/llmchat-1.3.0.jar` (hand-shipped, not a registry project)
+- jar: `.pakku/overrides/mods/llmchat-1.3.1.jar` (hand-shipped, not a registry project)
 - config: `config/llmchat-common.toml`
-- deployment paths: `mods/llmchat-1.3.0.jar`, `config/llmchat-common.toml`, plus
+- deployment paths: `mods/llmchat-1.3.1.jar`, `config/llmchat-common.toml`, plus
   `/etc/systemd/system/minecraft.service.d/llmchat.conf` and `/etc/llmchat/env`
