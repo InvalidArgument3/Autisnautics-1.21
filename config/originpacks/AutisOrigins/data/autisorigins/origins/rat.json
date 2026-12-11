@@ -1,11 +1,12 @@
 {
     "name": "Rat",
-    "description": "Literally a rat. Rats are tiny enough to fit in small spaces, and can use their claws to climb. A rat's teeth can even gnaw through stone.",
+    "description": "Literally a rat. Rats are tiny enough to fit in small spaces, and can use their claws to climb walls spider-style (toggleable with NeoOrigins Skill 1, pack default F6). A rat's teeth can even gnaw through stone.",
     "powers": [
         "autisorigins:bite-sized",
         "autisorigins:nimble",
         "autisorigins:lightweight",
         "autisorigins:climbing",
+        "autisorigins:climbing_effect",
         "autisorigins:jockey",
         "autisorigins:rat_teeth",
         "autisorigins:cheesed_to_meet_you",

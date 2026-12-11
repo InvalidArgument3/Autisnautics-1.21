@@ -123,6 +123,31 @@ def main():
         abs((st_pk.get("pehkuiHeight") or 0) - 1.0) < 0.02 and "autis_pehkui_reset_v1" in st_pk.get("tags", []),
         f"pehkuiHeight={st_pk.get('pehkuiHeight')} tags={st_pk.get('tags')}",
     )
+    # #102: rat spider climb present and toggleable via its assigned key slot
+    ap_rat = st_pk.get("activePowers", [])
+    check(
+        "rat climbing toggle assigned (#102)",
+        "autisorigins:climbing" in ap_rat,
+        f"activePowers={ap_rat}",
+    )
+    if "autisorigins:climbing" in ap_rat:
+        slot = ap_rat.index("autisorigins:climbing")
+        call("client", {"cmd": "activateOriginSlot", "slot": slot})
+        time.sleep(0.6)
+        st_toggled = call("server", {"cmd": "inspectPlayer"})
+        check(
+            "rat climbing toggles off via key slot (#102)",
+            "autisorigins:climbing" not in st_toggled.get("activePowers", []),
+            f"activePowers={st_toggled.get('activePowers')}",
+        )
+        call("client", {"cmd": "activateOriginSlot", "slot": slot})
+        time.sleep(0.6)
+        st_back = call("server", {"cmd": "inspectPlayer"})
+        check(
+            "rat climbing toggles back on via key slot (#102)",
+            "autisorigins:climbing" in st_back.get("activePowers", []),
+            f"activePowers={st_back.get('activePowers')}",
+        )
 
     # 4. Alchemist (#38): spawns with gas mask + soda, debuffs when mask unequipped
     srv_cmd(f"clear {player}")
