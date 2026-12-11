@@ -127,7 +127,7 @@ mob-spawning:
   categories:
     - category: 'MONSTER'
       mobcap: 70
-      spawn-interval: 1
+      spawn-interval: 4
       despawn-distance: 128
 
     - category: 'CREATURE'
@@ -137,52 +137,52 @@ mob-spawning:
 
     - category: 'AMBIENT'
       mobcap: 15
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'AXOLOTLS'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'UNDERGROUND_WATER_CREATURE'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'WATER_CREATURE'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'WATER_AMBIENT'
       mobcap: 20
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 64
 
     - category: 'SPORE_EXPERIMENTS'
       mobcap: 15
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 32
 
     - category: 'SPORE_INFECTED'
       mobcap: 40
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'SPORE_ORGANOIDS'
       mobcap: 20
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 64
 
     - category: 'FRIENDSANDFOES_GLARES'
-      mobcap: 15
-      spawn-interval: 1
+      mobcap: 5
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'FRIENDSANDFOES_RASCALS'
       mobcap: 1
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
 
