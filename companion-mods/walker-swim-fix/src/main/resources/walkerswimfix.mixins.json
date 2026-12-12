@@ -9,6 +9,7 @@
     "WalkerControlPayloadMixin",
     "IPShipJointsMixin",
     "LegControlsBlockEntityMixin",
+    "ShipOctoLegsMixin",
     "IPShipPortalTraversalImplMixin",
     "IPStraddleControllerMixin"
   ],
