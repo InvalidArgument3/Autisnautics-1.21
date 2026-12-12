@@ -109,6 +109,27 @@ export function sanitizeField(value, max) {
     .slice(0, max);
 }
 
+// Discord webhook relay (one-way MC -> Discord, env-gated, failure-isolated).
+const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL || '';
+const DISCORD_RELAY_MC2 = process.env.DISCORD_RELAY_MC2 === '1';
+export function buildDiscordPayload(tag, name, msg) {
+  let content = '[' + tag + '] ' + sanitizeField(name, 64) + ': ' + sanitizeField(msg, 10000);
+  if (content.length > 1900) content = content.slice(0, 1900);
+  return { username: 'Autisnautics', content, allowed_mentions: { parse: [] } };
+}
+export async function postDiscord(tag, name, msg, webhookUrl = DISCORD_WEBHOOK_URL, fetchFn = fetch) {
+  if (!webhookUrl) return null;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const r = await fetchFn(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildDiscordPayload(tag, name, msg)), signal: ctrl.signal });
+      log('discord post HTTP ' + r.status);
+      return r.status;
+    } finally { clearTimeout(t); }
+  } catch (e) { log('discord post error ' + e.message); return null; }
+}
+
 export function steamTellraw(who, msg) {
   return 'tellraw @a ' + comp('[Steam]', 'blue', who, msg);
 }
@@ -203,10 +224,12 @@ function relayPlayerChat(origin, name, msg) {
     log('relay live->build [' + name + ']');
     injectRemote('tellraw @a ' + comp('[main]', 'gold', name, msg));
     postSteam('[main] ' + name + ': ' + msg);   // live chat -> Steam, tagged [main]
+    postDiscord('main', name, msg);
   } else {
     log('relay build->live [' + name + ']');
     injectLocal('tellraw @a ' + comp('[mc2]', 'aqua', name, msg));
     postSteam('[mc2] ' + name + ': ' + msg);   // mc2 chat -> Steam, tagged [mc2]
+    if (DISCORD_RELAY_MC2) postDiscord('mc2', name, msg); // disabled pending owner decision
   }
 }
 
@@ -301,5 +324,10 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.includes('--selftest-discord')) {
+    const st = await postDiscord('main', 'BridgeTest', 'discord bridge test (item 173 phase 1)');
+    console.log('discord selftest status=' + (st === null ? 'none' : st));
+    process.exit(st === null ? 1 : 0);
+  }
   main();
 }
