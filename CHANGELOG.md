@@ -1,4 +1,9 @@
 # Changelog
+## [0.1.142]
+- **Fix: OctoLegs underwater movement.** Buoyancy resistance, seabed grip, and drive strength fixed (walker swim fix); the fix now lives directly in the octolegs mod.
+- **Sable block weight compats.** Block weight compat packs added, plus Sable: Mass View; Create industrial and weathered iron blocks tagged `sable:super_heavy`.
+- Includes everything from 0.1.141 (Klaxium custom-JSON recipe, Cobblemon Otherside spawns, harness scaling, offhand thaumometer, spawn exclusion removal, bottomless pit, KANDEL WICK water breathing, train fuel, rat climb toggle, rubber recipes).
+
 ## [0.1.141]
 - **Fix: Klaxium mixing recipe as custom JSON.** The `Fluid.of` attempt still failed (builder tag amounts counted as fluid inputs, 4 > 2). Rewritten as raw custom JSON (plain tags + `neoforge:single` lava), verified on THEWORKSTATIONTM and live.
 - **Fix: Cobblemon spawns/fishing in the Otherside (#155).** Otherside biomes now count as overworld for Cobblemon spawns, so spawn/fishing timers work again in the skulk zone.
