@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="curioscachefix"
-version="1.0.0"
+version="1.1.0"
 displayName="Curios Cache Fix"
 authors="Autisnautics"
 description='''
@@ -41,3 +41,10 @@ type="required"
 versionRange="[26.6.0,26.7)"
 ordering="AFTER"
 side="CLIENT"
+
+[[dependencies.curioscachefix]]
+modId="gliders"
+type="required"
+versionRange="[1.1.8,1.1.9)"
+ordering="AFTER"
+side="BOTH"

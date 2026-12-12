@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.0'
+version = '1.1.0'
 group = 'dev.wyseman.curioscachefix'
 base { archivesName = 'curioscachefix' }
 
@@ -17,6 +17,7 @@ def depSpecs = [
     'curios-neoforge-9.5.1+1.21.1.jar'          : 'https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1+1.21.1.jar',
     'enigmaticlegacyplus-1.21.1-1.1.2.jar'      : 'https://edge.forgecdn.net/files/9141/458/enigmaticlegacyplus-1.21.1-1.1.2.jar',
     'xaerominimap-neoforge-1.21.1-26.6.0.jar'   : 'https://cdn.modrinth.com/data/1bokaNcj/versions/irjR7dHk/xaerominimap-neoforge-1.21.1-26.6.0.jar',
+    'gliders-1.21.1-neoforge-1.1.8.jar'         : 'https://cdn.modrinth.com/data/XiC6HzoU/versions/XMduptKZ/gliders-1.21.1-neoforge-1.1.8.jar',
 ]
 def fetchDeps = tasks.register('fetchDeps') {
     inputs.properties(depSpecs)
