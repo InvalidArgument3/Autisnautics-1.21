@@ -17,31 +17,3 @@
 	# Default: 5120
 	# Range: 1 ~ 1048576
 	maxLegSegmentBlocks = 5120
-
-[octolegs]
-	#Enable enhanced OctoLegs force decoupling, higher omnidirectional drive strength, and underwater seabed suction/buoyancy resistance.
-	enablePhysicsEnhancements = true
-	#Multiplier applied to OctoLegs horizontal (XZ) acceleration cap and response.
-	# Default: 2.0
-	# Range: 0.5 ~ 10.0
-	horizontalStrengthMultiplier = 2.0
-	#Multiplier applied to OctoLegs vertical (Y) acceleration cap and response.
-	# Default: 2.5
-	# Range: 0.5 ~ 10.0
-	verticalStrengthMultiplier = 2.5
-	#Multiplier applied to OctoLegs angular (pitch/roll/yaw) authority.
-	# Default: 1.75
-	# Range: 0.5 ~ 10.0
-	angularStrengthMultiplier = 1.75
-	#Additional horizontal/angular drive multiplier when the OctoLegs craft is submerged to overcome water drag.
-	# Default: 2.0
-	# Range: 1.0 ~ 10.0
-	underwaterDriveMultiplier = 2.0
-	#Maximum downward seabed-suction acceleration (blocks/s^2) when submerged to resist hull buoyancy and hold ride height.
-	# Default: 55.0
-	# Range: 5.0 ~ 200.0
-	underwaterSuctionMaxAccel = 55.0
-	#Minimum effective support factor while at least one foot is planted underwater so lifting legs during a stride does not let buoyancy yank the craft off the seabed.
-	# Default: 0.85
-	# Range: 0.1 ~ 1.0
-	underwaterMinSupportFactor = 0.85

@@ -69,11 +69,11 @@
 	#How hard a planted foot chases the target speed, 1/seconds.
 	# Default: 6.0
 	# Range: 0.1 ~ 40.0
-	response = 6.0
+	response = 10.0
 	#Acceleration cap per rated mass, blocks per second squared, before efficiency.
 	# Default: 9.0
 	# Range: 0.1 ~ 40.0
-	accel = 9.0
+	accel = 18.0
 	#During a trot only about half the legs are down, so each may briefly push this multiple of its rating.
 	# Default: 2.0
 	# Range: 1.0 ~ 4.0
