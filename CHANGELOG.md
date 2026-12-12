@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.143]
+- **Fix: client pack missing ip_aeronautics (Prism startup crash).** Two builds ran at the exact same time and raced the pakku export, dropping `ip_aeronautics` (the `immersive_portals` provider) from the client pack; mod loading then failed and the Drippy early-window crash was downstream of that. Clean serialized rebuild restores it.
+- **Fix: sealed oxygenator radiation protection.** Players are shielded from NuclearCraft radiation inside sealed Create Submarine oxygenated compartments (autisnauticsrifts 1.5.31).
+
 ## [0.1.142]
 - **Fix: OctoLegs underwater movement.** Buoyancy resistance, seabed grip, and drive strength fixed (walker swim fix); the fix now lives directly in the octolegs mod.
 - **Sable block weight compats.** Block weight compat packs added, plus Sable: Mass View; Create industrial and weathered iron blocks tagged `sable:super_heavy`.
