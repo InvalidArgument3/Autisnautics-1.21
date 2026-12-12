@@ -1,0 +1,19 @@
+[Unit]
+Description=Discord Chat -> Minecraft bridge daemon (item 175)
+After=network-online.target mc-chat-bridge.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=minecraft
+Group=minecraft
+WorkingDirectory=/opt/discord-chat-bridge
+EnvironmentFile=/etc/discord-chat-bridge/env
+ExecStart=/usr/bin/node /opt/discord-chat-bridge/daemon.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

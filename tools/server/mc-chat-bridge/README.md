@@ -69,6 +69,15 @@ STEAMBRIDGE_MC_URL=http://127.0.0.1:25582/steam
 
 The old `[Steam] ...` log-line parsing is kept as a harmless fallback.
 
+## Discord -> MC ingest (item 175)
+
+`POST /discord` on the same 25582 server mirrors `/steam`: the separate
+`discord-chat-bridge` daemon (repo `tools/server/discord-chat-bridge/`) POSTs
+`{who,msg}` with `DISCORD_BRIDGE_TOKEN` (from `/etc/discord-chat-bridge/env`,
+loaded via the unit drop-in; endpoint fails closed with 401 if unset/wrong).
+Injects `tellraw @a [Discord] who: msg` into live always, and into mc2 only
+when `DISCORD_MC_INJECT_MC2=1`. Dormant until the daemon runs with a bot token.
+
 ## Deploy
 
 The bridge is hand-infra on CT109 (not shipped in the pack):

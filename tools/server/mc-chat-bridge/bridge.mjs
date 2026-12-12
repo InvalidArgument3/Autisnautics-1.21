@@ -156,6 +156,26 @@ export function steamTellraw(who, msg) {
   return 'tellraw @a ' + comp('[Steam]', 'blue', who, msg);
 }
 
+// Discord -> MC ingest (item 175). Token comes from DISCORD_BRIDGE_TOKEN in
+// /etc/discord-chat-bridge/env, loaded into this process via the unit drop-in
+// EnvironmentFile (same file the webhook config already lives in). mc2 injection
+// is opt-in via DISCORD_MC_INJECT_MC2=1 (default OFF).
+const DISCORD_BRIDGE_TOKEN = process.env.DISCORD_BRIDGE_TOKEN || '';
+const DISCORD_MC_INJECT_MC2 = process.env.DISCORD_MC_INJECT_MC2 === '1';
+
+export function discordTellraw(who, msg) {
+  return 'tellraw @a ' + comp('[Discord]', 'light_purple', who, msg);
+}
+
+export function createDiscordInjector({ injectLive, injectBuild, injectMc2 = DISCORD_MC_INJECT_MC2 }) {
+  return function injectDiscord({ who, msg }) {
+    const tellraw = discordTellraw(who, msg);
+    injectLive(tellraw);
+    if (injectMc2) injectBuild(tellraw);
+    log('discord->live' + (injectMc2 ? '+mc2' : '') + ' [' + who + ']');
+  };
+}
+
 // Steam -> MC injection targets both servers. Injected for tests; bound to the
 // real local/remote injectors in startSteamServer().
 export function createSteamInjector({ injectLive, injectBuild }) {
@@ -167,7 +187,8 @@ export function createSteamInjector({ injectLive, injectBuild }) {
   };
 }
 
-export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BODY, getPlayerStats = playerStats } = {}) {
+export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BODY, getPlayerStats = playerStats, path = '/steam', onEvent = null, requireToken = false } = {}) {
+  const emit = onEvent || onSteam;
   return (req, res) => {
     const url = (req.url || '').split('?')[0];
     if (url === '/health' && req.method === 'GET') {
@@ -177,12 +198,12 @@ export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BO
       res.end(JSON.stringify({ ok: true, online: stats.online, max: stats.max, players: stats.players }));
       return;
     }
-    if (url !== '/steam' || req.method !== 'POST') {
+    if (url !== path || req.method !== 'POST') {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end('{"error":"not_found"}');
       return;
     }
-    if (token && !validToken(token, req.headers['x-bridge-token'])) {
+    if ((requireToken || token) && (!token || !validToken(token, req.headers['x-bridge-token']))) {
       res.writeHead(401, { 'Content-Type': 'application/json' });
       res.end('{"error":"unauthorized"}');
       return;
@@ -214,7 +235,7 @@ export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BO
       const who = sanitizeField(evt.who ?? evt.sender, 64);
       const msg = sanitizeField(evt.msg ?? evt.message, 500);
       if (who && msg) {
-        try { onSteam({ who, msg }); } catch (e) { log('steam handler error ' + e.message); }
+        try { emit({ who, msg }); } catch (e) { log(path + ' handler error ' + e.message); }
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end('{"ok":true}');
@@ -340,12 +361,20 @@ function startRemote() {
   log('remote tail started (build)');
 }
 
+export function createDiscordHandler(opts = {}) {
+  return createSteamHandler({ ...opts, path: '/discord', requireToken: true });
+}
+
 function startSteamServer() {
   const injectSteam = createSteamInjector({ injectLive: injectLocal, injectBuild: injectRemote });
-  const server = http.createServer(createSteamHandler({
-    token: STEAM_TOKEN,
-    onSteam: evt => injectSteam(evt)
-  }));
+  const injectDiscord = createDiscordInjector({ injectLive: injectLocal, injectBuild: injectRemote });
+  const steamHandler = createSteamHandler({ token: STEAM_TOKEN, onSteam: evt => injectSteam(evt) });
+  const discordHandler = createDiscordHandler({ token: DISCORD_BRIDGE_TOKEN, onEvent: evt => injectDiscord(evt) });
+  const server = http.createServer((req, res) => {
+    const url = (req.url || '').split('?')[0];
+    if (url === '/discord') return discordHandler(req, res);
+    return steamHandler(req, res);
+  });
   server.on('error', e => log('steam endpoint error ' + e.message));
   server.listen(STEAM_INJECT_PORT, STEAM_INJECT_HOST, () => {
     log('steam endpoint listening on http://' + STEAM_INJECT_HOST + ':' + STEAM_INJECT_PORT + '/steam');
