@@ -43,7 +43,7 @@ ordering="AFTER"
 side="CLIENT"
 
 [[dependencies.curioscachefix]]
-modId="gliders"
+modId="vc_gliders"
 type="required"
 versionRange="[1.1.8,1.1.9)"
 ordering="AFTER"
