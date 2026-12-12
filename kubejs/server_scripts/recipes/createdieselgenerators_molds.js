@@ -39,9 +39,9 @@ ServerEvents.recipes(event => {
     // are untouched; CDG compression_molding engine recipes keep working
     // because the mold items (with components) are unchanged.
     ;["createdieselgenerators:cutting/bar_mold",
-      "createdieselgenerators:cutting/bowl_mold",
-      "createdieselgenerators:cutting/chain_mold",
-      "createdieselgenerators:cutting/lines_mold"].forEach(id => event.remove({ id }))
+        "createdieselgenerators:cutting/bowl_mold",
+        "createdieselgenerators:cutting/chain_mold",
+        "createdieselgenerators:cutting/lines_mold"].forEach(id => event.remove({ id }))
 
     const moldPatterns = {
         bar:   ["II", "I "],
