@@ -1,4 +1,16 @@
 # Changelog
+## [0.1.141]
+- **Fix: Klaxium mixing recipe as custom JSON.** The `Fluid.of` attempt still failed (builder tag amounts counted as fluid inputs, 4 > 2). Rewritten as raw custom JSON (plain tags + `neoforge:single` lava), verified on THEWORKSTATIONTM and live.
+- **Fix: Cobblemon spawns/fishing in the Otherside (#155).** Otherside biomes now count as overworld for Cobblemon spawns, so spawn/fishing timers work again in the skulk zone.
+- **Fix: Thaumaturge harness scales to the wearer (#158).** Harness arms and clearance now scale to wearer height instead of clipping at smaller sizes.
+- **Fix: thaumometer scanning from the offhand (#132).** Offhand thaumometer scans while the main hand holds an item.
+- **Fix: starter spawn exclusion removed.** The spawn `safezone` exclusion near starter spawn is gone.
+- **Fix: Angel bottomless pit consumption.** Applies exactly 2x exhaustion and 1.5x nutrition (keeps power on Angel).
+- **Fix: KANDEL WICK disc water breathing (#174).** The disc now grants water breathing near its jukebox.
+- **Fix: trains require fuel (#170).** Steam 'n' Rails gates all train fuel consumption behind `realism.realisticTrains`; the pack now requires fuel as intended.
+- **Fix: rat spider climb toggle (#102).** Spider climbing for rat origin is now toggleable.
+- **Fix: raw rubber recipes restored (#171).** Raw rubber and its recipes are back.
+
 ## [0.1.140]
 - **Performance pack (#145 fixes).** Render-flush-guard companion (Iris clear coalesce, Sable particle fast-path, KubeJS highlight depth); KubeJS web server disabled; Voxy and ParticleRain capped; ImmPtl client chunk-map lambda allocation fixed; Curios/Xaero cache fixes. A/B at spawn: ~+27% FPS and roughly half the whole-process CPU vs stock.
 - **Perf: NaturalSpawner throttling.** ServerCore spawn intervals raised from 1 tick (MONSTER 4, all other categories 20 incl. AMBIENT/AXOLOTLS/WATER/SPORE/FRIENDSANDFOES) so the spawner no longer retries every category every tick across hundreds of loaded chunks in the tall Skylands overworld; FRIENDSANDFOES_GLARES mobcap 15 → 5. NuclearCraft radiation player tick rate 5 → 20. Applies on next restart.
