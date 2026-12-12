@@ -458,37 +458,6 @@
                                 }
                             }
                         ]
-                    },
-                    {
-                        "settings": [
-                            {
-                                "pattern": "(?s).*\\[Steam\\].*",
-                                "formatted": false,
-                                "serverPattern": {
-                                    "pattern": ""
-                                },
-                                "name": "Steam",
-                                "autoSend": "",
-                                "autoPrefix": "!",
-                                "priority": 0,
-                                "alwaysAdd": false,
-                                "skipOthers": false,
-                                "commandsOverrideAutoPrefix": true,
-                                "sendToTeam": false,
-                                "suggestionsPatterns": [],
-                                "notificationSettings": {
-                                    "disableNotifications": false,
-                                    "notificationMatch": {
-                                        "pattern": "(?s).*",
-                                        "formatted": false
-                                    }
-                                },
-                                "exclusionPattern": {
-                                    "pattern": "",
-                                    "formatted": false
-                                }
-                            }
-                        ]
                     }
                 ]
             },
