@@ -1,8 +1,8 @@
 name: Build Project
 run-name: "Project Build #${{ github.run_number }} (${{ github.head_ref || github.ref_name }})"
 on:
-  # Every branch, not only main and dev. Tags are excluded so creating a release
-  # tag does not start another build. Release publishing stays main-only.
+  # Keep branch and PR checks available; pack builds are gated at the job level.
+  # Tags are excluded so creating a release tag does not start another build.
   push:
     branches:
       - "**"
@@ -273,7 +273,7 @@ jobs:
           echo "release_type=${{ steps.pakku_info.outputs.release_type }}" >> $GITHUB_OUTPUT
           echo "exists=${{ steps.check_tag.outputs.exists }}" >> $GITHUB_OUTPUT
           echo "make_release=${{ steps.check_tag.outputs.exists == 'false' && env.DEV_ENVIRONMENT == 'false' && github.event_name == 'workflow_dispatch' && github.event.inputs.release == 'true' }}" >> $GITHUB_OUTPUT
-          # Only a push to dev opens the release PR. Other branches just build.
+          # Only a push to dev opens the release PR.
           echo "make_pr=${{ github.event_name == 'push' && github.ref_name == 'dev' && steps.check_tag.outputs.exists == 'false' }}" >> $GITHUB_OUTPUT
 
       - name: Format diff
@@ -432,8 +432,10 @@ jobs:
   build-project:
     name: Build Project
     needs: [info]
+    # Build on main pushes and explicit manual runs, including release dispatches.
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
     # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
-    # Pull requests always use GitHub-hosted runners. Clear the variable to fall back to ubuntu-latest.
+    # Clear the variable to fall back to ubuntu-latest.
     runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
     steps:
       - name: Checkout
