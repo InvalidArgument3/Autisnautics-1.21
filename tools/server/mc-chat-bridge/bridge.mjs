@@ -139,17 +139,65 @@ export function buildDiscordPayload(tag, name, msg) {
   if (content.length > 1900) content = content.slice(0, 1900);
   return { username: 'Autisnautics', content, allowed_mentions: { parse: [] } };
 }
-export async function postDiscord(tag, name, msg, webhookUrl = DISCORD_WEBHOOK_URL, fetchFn = fetch) {
+async function postDiscordPayload(payload, webhookUrl, fetchFn) {
   if (!webhookUrl) return null;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 5000);
     try {
-      const r = await fetchFn(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildDiscordPayload(tag, name, msg)), signal: ctrl.signal });
+      const r = await fetchFn(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
       log('discord post HTTP ' + r.status);
       return r.status;
     } finally { clearTimeout(t); }
   } catch (e) { log('discord post error ' + e.message); return null; }
+}
+export async function postDiscordText(text, webhookUrl = DISCORD_WEBHOOK_URL, fetchFn = fetch) {
+  if (webhookUrl && typeof webhookUrl === 'object') { fetchFn = webhookUrl.fetchFn || fetch; webhookUrl = webhookUrl.webhookUrl || DISCORD_WEBHOOK_URL; }
+  let content = sanitizeField(text, 10000);
+  if (content.length > 1900) content = content.slice(0, 1900);
+  if (!content) return null;
+  return postDiscordPayload({ username: 'Autisnautics', content, allowed_mentions: { parse: [] } }, webhookUrl, fetchFn);
+}
+export async function postDiscord(tag, name, msg, webhookUrl = DISCORD_WEBHOOK_URL, fetchFn = fetch) {
+  return postDiscordPayload(buildDiscordPayload(tag, name, msg), webhookUrl, fetchFn);
+}
+
+// System lines (death / lifecycle) relayed to Steam+Discord. Anchored to the
+// log4j message after the logger delimiter so player chat mentioning death
+// words mid-sentence never classifies. Real samples (2026-12-12 live log):
+//   [MinecraftServer/]: AngelEnvy was slain by Warden
+//   [MinecraftServer/]: Bazul fell from a high place
+//   [LivingEntity/]: Named entity InfectedPlayer[...] died: NAME froze to death
+//   [DedicatedServer/]: Starting minecraft server version 1.21.1 / Done (9.243s)! ...
+const RE_MSG = /\]: (.*)$/;
+const RE_DEATH_SUFFIX = '(?:was slain by .+|was killed by .+|was killed|was shot by .+|was skewered by .+|was impaled by .+|was pummeled by .+|was fireballed by .+|was stung to death|was blown up by .+|blew up|fell from a high place|fell off a ladder|hit the ground too hard|drowned|burned to death|went up in flames|was scorched to death|froze to death|starved to death|suffocated in a wall|was squished to death|experienced kinetic energy|died|was swept away by a wave|walked into danger intentionally|turned to goo by .+|was turned to goo by .+|suffocated)';
+const RE_DEATH = new RegExp('^([A-Za-z0-9_]{3,16} ' + RE_DEATH_SUFFIX + ')$');
+const RE_DEATH_NAMED = new RegExp('^Named entity .* died: ([A-Za-z0-9_]{3,16} ' + RE_DEATH_SUFFIX + ')$');
+const RE_LIFECYCLE = /^(Starting minecraft server\b.*|Done \([^)]*\)!.*|Stopping server)$/;
+export function classifySystemLine(line) {
+  const mm = RE_MSG.exec(String(line));
+  if (!mm) return null;
+  const msg = mm[1].trim();
+  const named = RE_DEATH_NAMED.exec(msg);
+  if (named) return { kind: 'death', text: named[1] };
+  if (RE_DEATH.test(msg)) return { kind: 'death', text: msg };
+  if (RE_LIFECYCLE.test(msg)) return { kind: 'lifecycle', text: msg };
+  return null;
+}
+export function systemLineText(origin, line) {
+  const c = classifySystemLine(line);
+  if (!c) return null;
+  return { ...c, text: (origin === 'live' ? '[Live] ' : '[mc2] ') + sanitizeField(c.text, 1900) };
+}
+export function relaySystemLine(origin, line, { postSteamFn = postSteam, postDiscordTextFn = postDiscordText, relayMc2Discord = DISCORD_RELAY_MC2 } = {}) {
+  const c = systemLineText(origin, line);
+  if (!c) return null;
+  try { postSteamFn(c.text); } catch (e) { log('steam post error ' + e.message); }
+  if (origin === 'live' || relayMc2Discord) {
+    try { const r = postDiscordTextFn(c.text); if (r && r.catch) r.catch(e => log('discord post error ' + e.message)); } catch (e) { log('discord post error ' + e.message); }
+  }
+  log(c.kind + '->steam+discord: ' + c.text.slice(0, 80));
+  return c;
 }
 
 export function steamTellraw(who, msg) {
@@ -288,7 +336,8 @@ function relayPlayerChat(origin, name, msg) {
   }
 }
 
-function handler(origin) {
+export function createLineHandler({ origin, postSteamFn = postSteam, postDiscordFn = postDiscord, postDiscordTextFn = postDiscordText, relayPlayerChatFn = null, relayMc2Discord = DISCORD_RELAY_MC2 } = {}) {
+  const relay = relayPlayerChatFn || ((o,n,m) => relayPlayerChat(o,n,m));
   return function (line) {
     if (origin === 'live') {
       const joined = RE_JOINED.exec(line);
@@ -304,28 +353,26 @@ function handler(origin) {
         return;
       }
     }
-    // New marker: kubejs/server_scripts/chatbridge.js publishes player chat with its channel.
     const mk = RE_MARKER.exec(line);
     if (mk) {
-      // GLOBAL crosses servers (and reaches Steam from relayPlayerChat); LOCAL stays
-      // off the other server but live LOCAL still goes to Steam.
-      if (mk[2] === 'GLOBAL') {
-        relayPlayerChat(origin, mk[1], mk[3]);
-      } else if (origin === 'live') {
-        postSteam('[main] ' + mk[1] + ': ' + mk[3]);
+      if (mk[2] === 'GLOBAL') relay(origin, mk[1], mk[3]);
+      else if (origin === 'live') {
+        try { postSteamFn('[main] ' + mk[1] + ': ' + mk[3]); } catch (e) { log('steam post error ' + e.message); }
+        try { const r = postDiscordFn('main', mk[1], mk[3]); if (r && r.catch) r.catch(e => log('discord post error ' + e.message)); } catch (e) { log('discord post error ' + e.message); }
       }
       return;
     }
-
-    // Server /say broadcasts (live) -> relay to Steam as [Live] system message
     const say = RE_SAY.exec(line);
     if (say) {
-      if (origin === 'live') { log('say->steam: ' + say[1].slice(0, 80)); postSteam('[Live] ' + say[1]); }
+      if (origin === 'live') {
+        log('say->steam: ' + say[1].slice(0, 80)); log('say->discord: ' + say[1].slice(0, 80));
+        try { postSteamFn('[Live] ' + say[1]); } catch (e) { log('steam post error ' + e.message); }
+        try { const r = postDiscordTextFn('[Live] ' + say[1]); if (r && r.catch) r.catch(e => log('discord post error ' + e.message)); } catch (e) { log('discord post error ' + e.message); }
+      }
       return;
     }
-
-    // Fallback: a "[Steam] ..." line in live's log (kept harmless now that /steam
-    // injects into both servers directly) -> mirror it into mc2.
+    // System (death/lifecycle) before legacy fallbacks so death lines never hit player path.
+    if (relaySystemLine(origin, line, { postSteamFn, postDiscordTextFn, relayMc2Discord })) return;
     const s = RE_STEAM.exec(line);
     if (s) {
       if (origin === 'live') {
@@ -334,13 +381,12 @@ function handler(origin) {
       }
       return;
     }
-
-    // Legacy player-chat fallbacks (see note above).
     const m = RE_CR.exec(line) || RE_VAN.exec(line);
     if (!m) return;
-    relayPlayerChat(origin, m[1], m[2]);
+    relay(origin, m[1], m[2]);
   };
 }
+function handler(origin) { return createLineHandler({ origin }); }
 
 const buf = { live: '', build: '' };
 function feed(which, chunk, h) {
