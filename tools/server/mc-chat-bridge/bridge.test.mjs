@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { createSteamHandler, createSteamInjector, RE_MARKER, sanitizeField, steamTellraw } from './bridge.mjs';
+import { createSteamHandler, createSteamInjector, createDiscordHandler, createDiscordInjector, discordTellraw, RE_MARKER, sanitizeField, steamTellraw } from './bridge.mjs';
 
 test('RE_MARKER matches the real KubeJS chatbridge log line', () => {
   const line = '[12:34:56] [Server thread/INFO] [KubeJS Server/]: server_scripts:chatbridge.js#22: [chat-bridge] burt GLOBAL some text';
@@ -95,4 +95,39 @@ test('HTTP /steam enforces token and forwards who/msg', async () => {
   } finally {
     srv.close();
   }
+});
+
+test('discordTellraw + injector mc2 gating', () => {
+  const parts = JSON.parse(discordTellraw('alice', 'hi "x"').slice('tellraw @a '.length));
+  assert.deepEqual(parts[0], { text: '[Discord] ', color: 'light_purple' });
+  const live = [], build = [];
+  const off = createDiscordInjector({ injectLive: t => live.push(t), injectBuild: t => build.push(t), injectMc2: false });
+  off({ who: 'alice', msg: 'hello' });
+  assert.equal(live.length, 1); assert.equal(build.length, 0);
+  const on = createDiscordInjector({ injectLive: t => live.push(t), injectBuild: t => build.push(t), injectMc2: true });
+  on({ who: 'alice', msg: 'again' });
+  assert.equal(build.length, 1); assert.equal(live[1], build[0]);
+});
+
+test('HTTP /discord enforces token (fail-closed when unset) and sanitizes', async () => {
+  const got = [];
+  const srv = http.createServer(createDiscordHandler({ token: 'dtok', onEvent: e => got.push(e) }));
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const { port } = srv.address();
+  const post = (tok, body) => fetch(`http://127.0.0.1:${port}/discord`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(tok ? { 'X-Bridge-Token': tok } : {}) }, body });
+  try {
+    assert.equal((await post(null, '{"who":"a","msg":"b"}')).status, 401);
+    assert.equal((await post('wrong', '{"who":"a","msg":"b"}')).status, 401);
+    assert.equal((await post('dtok', JSON.stringify({ who: 'a\u0007lice', msg: 'hi\nthere ' + 'x'.repeat(600) }))).status, 200);
+    assert.equal(got[0].who, 'a lice');
+    assert.ok(!got[0].msg.includes('\n') && got[0].msg.length <= 500);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/steam`, { method: 'POST', body: '{}' })).status, 404);
+  } finally { srv.close(); }
+  // No token configured => reject even a supplied token (fail closed).
+  const srv2 = http.createServer(createDiscordHandler({ token: '', onEvent: () => { throw new Error('must not fire'); } }));
+  await new Promise(r => srv2.listen(0, '127.0.0.1', r));
+  try {
+    const r = await fetch(`http://127.0.0.1:${srv2.address().port}/discord`, { method: 'POST', headers: { 'X-Bridge-Token': 'anything' }, body: '{"who":"a","msg":"b"}' });
+    assert.equal(r.status, 401);
+  } finally { srv2.close(); }
 });

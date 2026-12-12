@@ -1,0 +1,7 @@
+{
+  "name": "discord-chat-bridge",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": { "ws": "8.23.2" }
+}
