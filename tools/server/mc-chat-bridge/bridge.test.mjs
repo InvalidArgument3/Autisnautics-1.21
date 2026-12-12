@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { createSteamHandler, createSteamInjector, createDiscordHandler, createDiscordInjector, discordTellraw, RE_MARKER, sanitizeField, steamTellraw } from './bridge.mjs';
+import { createSteamHandler, createSteamInjector, createDiscordHandler, createDiscordInjector, discordTellraw, RE_MARKER, sanitizeField, steamTellraw, classifySystemLine, postDiscordText, createLineHandler, relaySystemLine } from './bridge.mjs';
 
 test('RE_MARKER matches the real KubeJS chatbridge log line', () => {
   const line = '[12:34:56] [Server thread/INFO] [KubeJS Server/]: server_scripts:chatbridge.js#22: [chat-bridge] burt GLOBAL some text';
@@ -160,4 +160,58 @@ test('HTTP /discord enforces token (fail-closed when unset) and sanitizes', asyn
     const r = await fetch(`http://127.0.0.1:${srv2.address().port}/discord`, { method: 'POST', headers: { 'X-Bridge-Token': 'anything' }, body: '{"who":"a","msg":"b"}' });
     assert.equal(r.status, 401);
   } finally { srv2.close(); }
+});
+
+test('classifySystemLine death/lifecycle samples and negatives', () => {
+  const death = '[12Dec2026 06:06:42.325] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: AngelEnvy was slain by Warden';
+  assert.deepEqual(classifySystemLine(death), { kind: 'death', text: 'AngelEnvy was slain by Warden' });
+  assert.equal(classifySystemLine('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Bazul fell from a high place').text, 'Bazul fell from a high place');
+  const named = "[x] [Server thread/INFO] [net.minecraft.world.entity.LivingEntity/]: Named entity InfectedPlayer['Deyvid'/66625, l='ServerWorld'] died: Deyvid froze to death";
+  assert.deepEqual(classifySystemLine(named), { kind: 'death', text: 'Deyvid froze to death' });
+  assert.equal(classifySystemLine('[x] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.21.1').kind, 'lifecycle');
+  assert.equal(classifySystemLine('[x] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (9.243s)! For help, type "help"').kind, 'lifecycle');
+  assert.equal(classifySystemLine('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server').kind, 'lifecycle');
+  // negatives
+  assert.equal(classifySystemLine('[12] [Server thread/INFO] [KubeJS Server/]: [chat-bridge] Bazul GLOBAL but as soon as i died and respawned'), null);
+  assert.equal(classifySystemLine('[12] [Server thread/INFO] [KubeJS Server/]: [chat-bridge] Bazul LOCAL i was slain lol'), null);
+  assert.equal(classifySystemLine('[12] [Server thread/INFO]: Bazul: i fell from a tree today'), null);
+  assert.equal(classifySystemLine('[12] [Server thread/INFO]: Bazul joined the game'), null);
+  assert.equal(classifySystemLine('[12] [Server thread/INFO]: Bazul left the game'), null);
+  assert.equal(classifySystemLine('[12] [Server thread/INFO] [Something/]: ordinary info line'), null);
+  assert.equal(classifySystemLine('[12] [Server thread/INFO]: Bazul: AngelEnvy was slain by Warden'), null);
+});
+
+test('postDiscordText payload, object form, allowed_mentions', async () => {
+  let body; const fake = async (u, o) => { body = JSON.parse(o.body); return { status: 204 }; };
+  const st = await postDiscordText('[Live] @everyone hi', { webhookUrl: 'http://x', fetchFn: fake });
+  assert.equal(st, 204); assert.equal(body.content, '[Live] @everyone hi'); assert.deepEqual(body.allowed_mentions, { parse: [] }); assert.equal(body.username, 'Autisnautics');
+});
+
+function stubs() { const steam = [], discord = [], discordText = [], relay = []; return { steam, discord, discordText, relay, deps: { postSteamFn: t => steam.push(t), postDiscordFn: (tag,n,m) => discord.push([tag,n,m]), postDiscordTextFn: t => { discordText.push(t); return Promise.resolve(204); }, relayPlayerChatFn: (o,n,m) => relay.push([o,n,m]) } }; }
+
+test('handler parity: say live, LOCAL live, death live, GLOBAL once', () => {
+  let s = stubs(); let h = createLineHandler({ origin: 'live', ...s.deps });
+  h('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Server] hello all');
+  assert.deepEqual(s.steam, ['[Live] hello all']); assert.deepEqual(s.discordText, ['[Live] hello all']);
+  s = stubs(); h = createLineHandler({ origin: 'live', ...s.deps });
+  h('[x] [Server thread/INFO] [KubeJS Server/]: [chat-bridge] burt LOCAL hi there');
+  assert.deepEqual(s.steam, ['[main] burt: hi there']); assert.deepEqual(s.discord, [['main','burt','hi there']]);
+  s = stubs(); h = createLineHandler({ origin: 'live', ...s.deps });
+  h('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: AngelEnvy was slain by Warden');
+  assert.deepEqual(s.steam, ['[Live] AngelEnvy was slain by Warden']); assert.deepEqual(s.discordText, s.steam); assert.equal(s.relay.length, 0);
+  s = stubs(); h = createLineHandler({ origin: 'live', ...s.deps });
+  h('[x] [Server thread/INFO] [KubeJS Server/]: [chat-bridge] burt GLOBAL once only');
+  assert.deepEqual(s.relay, [['live','burt','once only']]); assert.equal(s.steam.length, 0);
+  // build say not relayed, join no relay
+  s = stubs(); h = createLineHandler({ origin: '_build', ...s.deps });
+  h('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Server] hi'); assert.equal(s.steam.length, 0);
+});
+
+test('build death/lifecycle discord gated by relay flag', () => {
+  for (const flag of [false, true]) {
+    const steam = [], dt = [];
+    relaySystemLine('build', '[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Bazul fell from a high place', { postSteamFn: t=>steam.push(t), postDiscordTextFn: t=>dt.push(t), relayMc2Discord: flag });
+    assert.deepEqual(steam, ['[mc2] Bazul fell from a high place']);
+    assert.equal(dt.length, flag ? 1 : 0); if (flag) assert.deepEqual(dt, steam);
+  }
 });
