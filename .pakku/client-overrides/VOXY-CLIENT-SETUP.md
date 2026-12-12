@@ -1,15 +1,5 @@
-# Voxy portal rendering
+# Voxy settings
 
-The Prism instance export defaults to `-Dvoxy.portalCrossDim=false`. This
-prevents Voxy from creating secondary renderers for portals to other dimensions;
-ordinary distant terrain remains enabled.
+Open **Video Settings > Voxy > General** to change the geometry VRAM budget or cross-dimensional portal LODs. Cross-dimensional portal LODs default to off; ordinary distant terrain remains enabled. The geometry budget defaults to Auto and applies to the next Voxy session (restart Minecraft, or toggle Voxy off and on in settings). Larger budgets can increase memory pressure; the tooltip reports Voxy geometry usage and capacity, not total physical VRAM use.
 
-For CurseForge and other launchers using the client pack, add
-`-Dvoxy.portalCrossDim=false` to the launcher's Java or JVM arguments before
-starting Minecraft. Keep your other arguments intact. The pack cannot set this
-launcher argument automatically for these exports.
-
-To opt back into cross-dimension portal LODs, change that argument to
-`-Dvoxy.portalCrossDim=true` in your launcher before starting the game. In
-Prism, edit the instance's Java arguments and replace the existing `false`
-argument rather than adding a second copy. This setting is read at startup.
+Existing launcher arguments such as `-Dvoxy.portalCrossDim=false` no longer override the saved in-game setting. If you previously opted in with `-Dvoxy.portalCrossDim=true`, that opt-in is used until you save a setting in the UI. You can remove the old argument from your launcher while keeping all other arguments.

@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="voxy_settings"
+version="0.1.0"
+displayName="Voxy Settings"
+[[dependencies.voxy_settings]]
+modId="voxy"
+type="required"
+versionRange="[0.2.17-alpha-sodium08-portal-lods-ipa11h]"
+ordering="AFTER"
+side="CLIENT"
+[[mixins]]
+config="voxy_settings.mixins.json"

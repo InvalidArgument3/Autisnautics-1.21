@@ -1,0 +1,43 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+version = '0.1.0'
+group = 'dev.autisnautics.voxysettings'
+base { archivesName = 'voxy-settings' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+def voxyJar = file("${rootDir}/../../.pakku/overrides/mods/voxy-0.2.17-alpha-sodium08-portal-lods-ipa11l.jar")
+def expected = '3e8814db3c2e1450a1971e9bffc455dbbe2cefef9594a3354c3a4f88e9a576dc'
+if (!voxyJar.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(voxyJar.bytes).encodeHex().toString() != expected) {
+    throw new GradleException('Expected the pinned ipa11l Voxy jar (Git LFS required)')
+}
+neoForge {
+    version = '21.1.265'
+    mods { voxy_settings { sourceSet sourceSets.main } }
+}
+repositories { maven { url = 'https://api.modrinth.com/maven' } }
+configurations { sodiumBundle }
+dependencies {
+    compileOnly files(voxyJar)
+    sodiumBundle 'maven.modrinth:sodium:uMOpc5uV'
+    compileOnly files(layout.buildDirectory.file('sodium/sodium-inner.jar'))
+}
+tasks.register('extractSodium', Copy) {
+    doFirst {
+        def hash = java.security.MessageDigest.getInstance('SHA-256').digest(configurations.sodiumBundle.singleFile.bytes).encodeHex().toString()
+        if (hash != '575d187b15328d7bddd8a9b1bee64333c22c14735f5780ec49eac0cd5503c08d')
+            throw new GradleException('Unexpected Sodium 0.8.13 artifact hash')
+    }
+    from { zipTree(configurations.sodiumBundle.singleFile) }
+    include 'META-INF/jarjar/*-mod.jar'
+    eachFile { path = 'sodium-inner.jar' }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('sodium')
+}
+tasks.named('compileJava') { dependsOn 'extractSodium' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs.add('-proc:none') }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
