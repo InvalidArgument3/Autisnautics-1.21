@@ -37,13 +37,6 @@ public class WalkerSwimFix {
     public static final ModConfigSpec.DoubleValue MAX_BUOYANT_DENSITY;
     public static final ModConfigSpec.IntValue MAX_HULL_BLOCKS;
     public static final ModConfigSpec.IntValue MAX_LEG_SEGMENT_BLOCKS;
-    public static final ModConfigSpec.BooleanValue OCTOLEGS_PHYSICS_ENHANCEMENTS;
-    public static final ModConfigSpec.DoubleValue OCTOLEGS_HORIZONTAL_STRENGTH;
-    public static final ModConfigSpec.DoubleValue OCTOLEGS_VERTICAL_STRENGTH;
-    public static final ModConfigSpec.DoubleValue OCTOLEGS_ANGULAR_STRENGTH;
-    public static final ModConfigSpec.DoubleValue OCTOLEGS_UNDERWATER_DRIVE_MULT;
-    public static final ModConfigSpec.DoubleValue OCTOLEGS_UNDERWATER_SUCTION_MAX_ACCEL;
-    public static final ModConfigSpec.DoubleValue OCTOLEGS_UNDERWATER_MIN_SUPPORT;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -67,30 +60,6 @@ public class WalkerSwimFix {
         MAX_LEG_SEGMENT_BLOCKS = builder
             .comment("Maximum number of blocks per walker leg segment (Let It Walk default: 512).")
             .defineInRange("maxLegSegmentBlocks", 5120, 1, 1048576);
-        builder.pop();
-
-        builder.push("octolegs");
-        OCTOLEGS_PHYSICS_ENHANCEMENTS = builder
-            .comment("Enable enhanced OctoLegs force decoupling, higher omnidirectional drive strength, and underwater seabed suction/buoyancy resistance.")
-            .define("enablePhysicsEnhancements", true);
-        OCTOLEGS_HORIZONTAL_STRENGTH = builder
-            .comment("Multiplier applied to OctoLegs horizontal (XZ) acceleration cap and response.")
-            .defineInRange("horizontalStrengthMultiplier", 2.0, 0.5, 10.0);
-        OCTOLEGS_VERTICAL_STRENGTH = builder
-            .comment("Multiplier applied to OctoLegs vertical (Y) acceleration cap and response.")
-            .defineInRange("verticalStrengthMultiplier", 2.5, 0.5, 10.0);
-        OCTOLEGS_ANGULAR_STRENGTH = builder
-            .comment("Multiplier applied to OctoLegs angular (pitch/roll/yaw) authority.")
-            .defineInRange("angularStrengthMultiplier", 1.75, 0.5, 10.0);
-        OCTOLEGS_UNDERWATER_DRIVE_MULT = builder
-            .comment("Additional horizontal/angular drive multiplier when the OctoLegs craft is submerged to overcome water drag.")
-            .defineInRange("underwaterDriveMultiplier", 2.0, 1.0, 10.0);
-        OCTOLEGS_UNDERWATER_SUCTION_MAX_ACCEL = builder
-            .comment("Maximum downward seabed-suction acceleration (blocks/s^2) when submerged to resist hull buoyancy and hold ride height.")
-            .defineInRange("underwaterSuctionMaxAccel", 55.0, 5.0, 200.0);
-        OCTOLEGS_UNDERWATER_MIN_SUPPORT = builder
-            .comment("Minimum effective support factor while at least one foot is planted underwater so lifting legs during a stride does not let buoyancy yank the craft off the seabed.")
-            .defineInRange("underwaterMinSupportFactor", 0.85, 0.1, 1.0);
         builder.pop();
         SPEC = builder.build();
     }
