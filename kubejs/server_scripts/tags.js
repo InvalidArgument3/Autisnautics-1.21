@@ -434,6 +434,11 @@ ServerEvents.tags("block", event => {
     event.get("chisel:carving/charcoal")
         .add("quark:charcoal_block")
 
+    // Give Create industrial & weathered iron blocks proper iron mass (4.0) in Sable
+    event.get("sable:super_heavy")
+        .add("create:industrial_iron_block")
+        .add("create:weathered_iron_block")
+
 })
 
 ServerEvents.tags("block_entity_type", event => {
