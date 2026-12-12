@@ -593,7 +593,7 @@ jobs:
           import sys, zipfile
           version, path, arc = sys.argv[1:]
           payload = (version.strip() + "\n").encode("ascii")
-          expected_jvm = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M"
+          expected_jvm = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M -Dvoxy.portalCrossDim=false"
           with zipfile.ZipFile(path) as zf:
               got = zf.read(arc)
               cfg = zf.read("instance.cfg").decode("utf-8").splitlines()

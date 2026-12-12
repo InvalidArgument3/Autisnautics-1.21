@@ -28,6 +28,7 @@
         "autis/updater.jar"
     ],
     "client_overrides": [
+        "VOXY-CLIENT-SETUP.md",
         "resourcepacks",
         ".analoglib/bin/ffmpeg.exe",
         ".analoglib/bin/yt-dlp.exe",
