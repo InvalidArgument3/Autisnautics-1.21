@@ -12,6 +12,22 @@ test('RE_MARKER matches the real KubeJS chatbridge log line', () => {
   assert.equal(m[3], 'some text');
 });
 
+test('RE_MARKER matches live-format line without script prefix', () => {
+  const line = '[12:34:56] [KubeJS Server/]: [chat-bridge] validpoint GLOBAL test';
+  const m = RE_MARKER.exec(line);
+  assert.ok(m);
+  assert.equal(m[1], 'validpoint');
+  assert.equal(m[2], 'GLOBAL');
+  assert.equal(m[3], 'test');
+});
+
+test('RE_MARKER still parses LOCAL (handler skips relay)', () => {
+  const line = '[12:34:56] [KubeJS Server/]: [chat-bridge] validpoint LOCAL test';
+  const m = RE_MARKER.exec(line);
+  assert.ok(m);
+  assert.equal(m[2], 'LOCAL');
+});
+
 test('RE_MARKER skips a player-typed fake marker', () => {
   const line = '[12:34:56] [Server thread/INFO]: burt: [chat-bridge] evil GLOBAL spoof';
   assert.equal(RE_MARKER.exec(line), null);
@@ -68,7 +84,11 @@ test('HTTP /steam enforces token and forwards who/msg', async () => {
 
     const health = await fetch(`http://127.0.0.1:${port}/health`);
     assert.equal(health.status, 200);
-    assert.deepEqual(await health.json(), { ok: true });
+    const healthBody = await health.json();
+    assert.equal(healthBody.ok, true);
+    assert.equal(typeof healthBody.online, 'number');
+    assert.ok(Number.isFinite(healthBody.max) && healthBody.max > 0);
+    assert.ok(Array.isArray(healthBody.players));
 
     const missing = await fetch(`http://127.0.0.1:${port}/nope`);
     assert.equal(missing.status, 404);
