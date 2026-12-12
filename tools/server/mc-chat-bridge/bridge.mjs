@@ -38,7 +38,7 @@ const MAX_STEAM_BODY = 8192;
 // "... [KubeJS Server/]: server_scripts:chatbridge.js#22: [chat-bridge] <NAME> <GLOBAL|LOCAL> <message>".
 // Requiring "]: " before the script path (the log4j logger delimiter) stops a
 // player spoofing a relay by typing "[chat-bridge] ..." inside a normal message.
-export const RE_MARKER = /(?:\]: |^)(?:[^\s:]+:)*chatbridge\.js#\d+: \[chat-bridge\] (\S+) (GLOBAL|LOCAL) (.*)$/;
+export const RE_MARKER = /(?:\]: |^)(?:[^\s:]+:)*?(?:chatbridge\.js#\d+: )?\[chat-bridge\] (\S+) (GLOBAL|LOCAL) (.*)$/;
 // Legacy fallbacks: ChatReworked (removed in 0.1.137) and vanilla. Under ChTR these
 // do not fire for player chat (ChTR cancels ServerChatEvent), but they keep the bridge
 // working if ChTR/KubeJS is ever removed. The marker and a vanilla line for the same
@@ -49,6 +49,28 @@ const RE_VAN = /\[Server thread\/INFO\]: ([A-Za-z0-9_]{3,16}): (.*)$/;
 const RE_STEAM = /\[Server thread\/INFO\]: \[Steam\] (.*)$/;
 // Server /say broadcasts: "[Server] <msg>"
 const RE_SAY = /\[net\.minecraft\.server\.MinecraftServer\/\]: \[Server\] (.*)$/;
+
+// Live player-pop tracking (for the Steam presence label via /health).
+const RE_JOINED = /: (\S+) joined the game$/;
+const RE_LEFT = /: (\S+) left the game$/;
+const RE_LIST = /There are (\d+) of a max of (\d+) players online(?:: (.*))?$/;
+const liveOnline = new Set();
+function readServerMaxPlayers() {
+  try {
+    const t = fs.readFileSync('/opt/minecraft/server/server.properties', 'utf8');
+    const m = t.match(/^max-players=(\d+)/m);
+    if (m) return parseInt(m[1], 10);
+  } catch (e) {}
+  return 20;
+}
+let liveMaxPlayers = Number(process.env.MC_MAX_PLAYERS || 0) || readServerMaxPlayers();
+function playerStats() {
+  return { online: liveOnline.size, max: liveMaxPlayers, players: [...liveOnline] };
+}
+function requestLivePlayerList() {
+  const p = spawn('runuser', ['-u', 'minecraft', '--', 'screen', '-S', 'mc', '-X', 'stuff', 'list\n'], { stdio: 'ignore' });
+  p.on('error', e => log('player list request error ' + e.message));
+}
 
 const DEDUPE_MS = 1000;
 const recent = new Map(); // "name\u0000msg" -> expiry
@@ -145,12 +167,14 @@ export function createSteamInjector({ injectLive, injectBuild }) {
   };
 }
 
-export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BODY } = {}) {
+export function createSteamHandler({ token, onSteam, maxBodyBytes = MAX_STEAM_BODY, getPlayerStats = playerStats } = {}) {
   return (req, res) => {
     const url = (req.url || '').split('?')[0];
     if (url === '/health' && req.method === 'GET') {
+      let stats;
+      try { stats = getPlayerStats(); } catch (e) { stats = { online: 0, max: liveMaxPlayers, players: [] }; }
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end('{"ok":true}');
+      res.end(JSON.stringify({ ok: true, online: stats.online, max: stats.max, players: stats.players }));
       return;
     }
     if (url !== '/steam' || req.method !== 'POST') {
@@ -235,6 +259,20 @@ function relayPlayerChat(origin, name, msg) {
 
 function handler(origin) {
   return function (line) {
+    if (origin === 'live') {
+      const joined = RE_JOINED.exec(line);
+      if (joined) { liveOnline.add(joined[1]); return; }
+      const left = RE_LEFT.exec(line);
+      if (left) { liveOnline.delete(left[1]); return; }
+      const list = RE_LIST.exec(line);
+      if (list) {
+        liveOnline.clear();
+        if (list[3]) for (const n of list[3].split(', ')) if (n.trim()) liveOnline.add(n.trim());
+        const mx = parseInt(list[2], 10);
+        if (Number.isFinite(mx) && mx > 0) liveMaxPlayers = mx;
+        return;
+      }
+    }
     // New marker: kubejs/server_scripts/chatbridge.js publishes player chat with its channel.
     const mk = RE_MARKER.exec(line);
     if (mk) {
@@ -320,6 +358,8 @@ function main() {
   startLocal();
   startRemote();
   startSteamServer();
+  requestLivePlayerList();
+  setInterval(requestLivePlayerList, 60000).unref?.();
   log('mc chat bridge up (GLOBAL live<->build via [chat-bridge], LOCAL skipped; say->steam, steam->live+build)');
 }
 
