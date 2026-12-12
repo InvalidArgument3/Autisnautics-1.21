@@ -97,6 +97,36 @@ test('HTTP /steam enforces token and forwards who/msg', async () => {
   }
 });
 
+test('steam injector crosspost spy + null regression', () => {
+  const live = [], build = [], cp = [];
+  const inject = createSteamInjector({ injectLive: t => live.push(t), injectBuild: t => build.push(t), crosspost: e => cp.push(e) });
+  inject({ who: 'Alex', msg: 'hello' });
+  assert.equal(live.length, 1); assert.equal(build.length, 1);
+  assert.deepEqual(cp, [{ who: 'Alex', msg: 'hello' }]);
+  const live2 = [], build2 = [];
+  createSteamInjector({ injectLive: t => live2.push(t), injectBuild: t => build2.push(t), crosspost: null })({ who: 'B', msg: 'm' });
+  assert.equal(live2.length, 1); assert.equal(build2.length, 1);
+});
+
+test('discord injector crosspost with mc2 on/off + failure isolation', () => {
+  for (const flag of [true, false]) {
+    const live = [], build = [], cp = [];
+    const inject = createDiscordInjector({ injectLive: t => live.push(t), injectBuild: t => build.push(t), injectMc2: flag, crosspost: e => cp.push(e) });
+    inject({ who: 'alice', msg: 'hi' });
+    assert.equal(live.length, 1); assert.equal(build.length, flag ? 1 : 0);
+    assert.deepEqual(cp, [{ who: 'alice', msg: 'hi' }]);
+  }
+  // Crosspost throws: injections still happen, injector does not throw.
+  const live = [], build = [];
+  const bad = createSteamInjector({ injectLive: t => live.push(t), injectBuild: t => build.push(t), crosspost: () => { throw new Error('boom'); } });
+  assert.doesNotThrow(() => bad({ who: 'A', msg: 'm' }));
+  assert.equal(live.length, 1); assert.equal(build.length, 1);
+  const dlive = [], dbuild = [];
+  const badD = createDiscordInjector({ injectLive: t => dlive.push(t), injectBuild: t => dbuild.push(t), injectMc2: false, crosspost: () => { throw new Error('boom'); } });
+  assert.doesNotThrow(() => badD({ who: 'A', msg: 'm' }));
+  assert.equal(dlive.length, 1); assert.equal(dbuild.length, 0);
+});
+
 test('discordTellraw + injector mc2 gating', () => {
   const parts = JSON.parse(discordTellraw('alice', 'hi "x"').slice('tellraw @a '.length));
   assert.deepEqual(parts[0], { text: '[Discord] ', color: 'light_purple' });

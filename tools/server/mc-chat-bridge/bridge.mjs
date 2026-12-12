@@ -162,28 +162,38 @@ export function steamTellraw(who, msg) {
 // is opt-in via DISCORD_MC_INJECT_MC2=1 (default OFF).
 const DISCORD_BRIDGE_TOKEN = process.env.DISCORD_BRIDGE_TOKEN || '';
 const DISCORD_MC_INJECT_MC2 = process.env.DISCORD_MC_INJECT_MC2 === '1';
+// Cross-relay ingest between Discord and Steam (default ON; set to 0 to disable).
+const CROSSPOST_ENABLED = process.env.DISCORD_STEAM_CROSSPOST !== '0';
 
 export function discordTellraw(who, msg) {
   return 'tellraw @a ' + comp('[Discord]', 'light_purple', who, msg);
 }
 
-export function createDiscordInjector({ injectLive, injectBuild, injectMc2 = DISCORD_MC_INJECT_MC2 }) {
+export function createDiscordInjector({ injectLive, injectBuild, injectMc2 = DISCORD_MC_INJECT_MC2, crosspost = null }) {
   return function injectDiscord({ who, msg }) {
     const tellraw = discordTellraw(who, msg);
     injectLive(tellraw);
     if (injectMc2) injectBuild(tellraw);
     log('discord->live' + (injectMc2 ? '+mc2' : '') + ' [' + who + ']');
+    if (crosspost) {
+      try { crosspost({ who, msg }); log('discord->steam [' + who + ']'); }
+      catch (e) { log('discord->steam crosspost error ' + e.message); }
+    }
   };
 }
 
 // Steam -> MC injection targets both servers. Injected for tests; bound to the
 // real local/remote injectors in startSteamServer().
-export function createSteamInjector({ injectLive, injectBuild }) {
+export function createSteamInjector({ injectLive, injectBuild, crosspost = null }) {
   return function injectSteam({ who, msg }) {
     const tellraw = steamTellraw(who, msg);
     injectLive(tellraw);
     injectBuild(tellraw);
     log('steam->live+build [' + who + ']');
+    if (crosspost) {
+      try { crosspost({ who, msg }); log('steam->discord [' + who + ']'); }
+      catch (e) { log('steam->discord crosspost error ' + e.message); }
+    }
   };
 }
 
@@ -366,8 +376,10 @@ export function createDiscordHandler(opts = {}) {
 }
 
 function startSteamServer() {
-  const injectSteam = createSteamInjector({ injectLive: injectLocal, injectBuild: injectRemote });
-  const injectDiscord = createDiscordInjector({ injectLive: injectLocal, injectBuild: injectRemote });
+  // Loop-safe: injected tellraw never emits [chat-bridge] lines; Discord daemon drops
+  // webhook/bot messages and Steam daemon drops its own SteamID messages.
+  const injectSteam = createSteamInjector({ injectLive: injectLocal, injectBuild: injectRemote, crosspost: CROSSPOST_ENABLED ? (evt => postDiscord('Steam', evt.who, evt.msg)) : null });
+  const injectDiscord = createDiscordInjector({ injectLive: injectLocal, injectBuild: injectRemote, crosspost: CROSSPOST_ENABLED ? (evt => postSteam('[Discord] ' + evt.who + ': ' + evt.msg)) : null });
   const steamHandler = createSteamHandler({ token: STEAM_TOKEN, onSteam: evt => injectSteam(evt) });
   const discordHandler = createDiscordHandler({ token: DISCORD_BRIDGE_TOKEN, onEvent: evt => injectDiscord(evt) });
   const server = http.createServer((req, res) => {
