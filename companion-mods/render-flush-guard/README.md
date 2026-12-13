@@ -1,7 +1,7 @@
 # Render Flush Guard
 
 Client-only companion for #145 items 1-3. It does not edit Iris, Sable or
-KubeJS. The pack loads `renderflushguard-1.0.0.jar` from
+KubeJS. The pack loads `renderflushguard-1.0.1.jar` from
 `.pakku/client-overrides/mods/` (Git LFS), the same place as
 `neodymiumguard`. It does not go in `.pakku/overrides/mods`, because that
 folder is copied onto the server and every hook here is client rendering.
@@ -16,6 +16,28 @@ are not copied into the mod jar. `build.sh` runs `MixinAudit`, which asserts
 every target class and method below exists in the shipped jars.
 
 ## What it changes
+
+### Gaussian color sampling
+
+The client accumulates the 216 weighted samples in scalar doubles instead of
+allocating two temporary vectors per sample. It keeps the vanilla kernel,
+iteration order, fetch calls, and arithmetic order. A standalone comparison
+against the shipped Minecraft implementation checked 10,000 randomized
+positions bit-for-bit; `MixinAudit` also checks the target method signature.
+To run the comparison as part of `build.sh`, set `SAMPLER_TEST_CP` to a
+colon-separated classpath containing the Minecraft runtime dependency jars.
+Without it, the build reports that the comparison was skipped.
+
+In a single-session ABBA test of 0.1.144 on THEWORKSTATIONTM, with the existing
+guard enabled and Dynamic FPS disabled for all four windows, JFR captured 43
+and 37 render-thread allocation samples with `CubicSampler` in the stack in
+the baseline windows, versus 0 and 1 with the new hook. The sampled weights
+were approximately 104 and 77 KiB per rendered frame in baseline versus 0 and
+0.7 KiB in the candidate windows; these are sampling estimates, not exact
+allocation counts. Average FPS was 104 and 119 in baseline versus 105 and
+128 with the hook, which is too variable to establish an FPS improvement.
+All four windows used the same fixed view at 854x480 and passed focus, frame
+limit, screen, position, and rotation telemetry checks.
 
 ### 1. Iris flush storm — config-none, mixin coalesce
 
@@ -121,6 +143,6 @@ config found in this repo; untouched.
 
 ## Rollback
 
-Delete `.pakku/client-overrides/mods/renderflushguard-1.0.0.jar` (and the
-copy in `mods/`). Every hook falls back to upstream behaviour; no world or
-config state changes.
+Replace `.pakku/client-overrides/mods/renderflushguard-1.0.1.jar` (and the
+copy in `mods/`) with the previous 1.0.0 jar to roll back the sampler change.
+Removing the companion entirely restores all upstream behavior.
