@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "dev.wyseman.renderflushguard.GuardMixinPlugin",
   "client": [
+    "CubicSamplerMixin",
     "SegmentedBufferBuilderMixin",
     "HighlightRendererMixin"
   ],

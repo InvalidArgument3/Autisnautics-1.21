@@ -1,4 +1,15 @@
 # Changelog
+## [0.1.144]
+- **Fix: Hydro Reanimodel datapack removed (world-load crash).** The pack from 0.1.143 referenced undefined Cobblemon ability `updraft` / move `laceration`, fatally failing datapack load. Datapack zip removed; resourcepack kept. Verified loading clean on THEWORKSTATIONTM.
+- **FTB Teams ally claim access (#193/#210).** Players can opt in to full claim access for FTB Teams allies from the Teams panel footer; default stays party-only.
+- **Gliders cape-slot fix (#183), recipe dedupe (#184), Discord bridge reconnect fix.**
+- **Voxy:** cross-dimension rendering off by default; geometry budget + portal preference settings companion.
+- **Chat bridges:** Discord <-> Steam relay, death/lifecycle/say/LOCAL mirrored to Discord, Steam tab removed from ChatPlus.
+- **Entity Culling updated to 1.12.3** (kept enabled by default).
+- **Angel: Bottomless Pit hunger drain removed.** Normal hunger; sugar bar retained.
+- **OctoLegs:** mousewheel speed control, speed-coupled gait, auto-walk, smooth Alt-tilt; rift-proximity portal probe bounded.
+- **Cobblemon Ride Expansion + CobbleMotion 1.6 sync.**
+
 ## [0.1.143]
 - **Fix: client pack missing ip_aeronautics (Prism startup crash).** Two builds ran at the exact same time and raced the pakku export, dropping `ip_aeronautics` (the `immersive_portals` provider) from the client pack; mod loading then failed and the Drippy early-window crash was downstream of that. Clean serialized rebuild restores it.
 - **Fix: sealed oxygenator radiation protection.** Players are shielded from NuclearCraft radiation inside sealed Create Submarine oxygenated compartments (autisnauticsrifts 1.5.31).
