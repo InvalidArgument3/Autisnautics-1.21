@@ -20,7 +20,7 @@ import org.objectweb.asm.tree.MethodNode;
  * mixin-into-mixin target ({@code dev.ryanhcode.sable.mixin.particle.ParticleMixin}),
  * which production Mixin rejects as an invalid class during mod construction.
  *
- * args: kubejsJar irisJar classesDir [extraJar...] — extra jars (e.g. the
+ * args: kubejsJar irisJar classesDir minecraftJar [extraJar...] — extra jars (e.g. the
  * shipped Sable jar) are also scanned for mixin-class targets.
  */
 public final class MixinAudit {
@@ -37,6 +37,8 @@ public final class MixinAudit {
             "clearBuffers", "(I)V");
         requireMethod(irisJar, "net/irisshaders/batchedentityrendering/impl/SegmentedBufferBuilder",
             "getBuffer", "(Lnet/minecraft/client/renderer/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;");
+        requireMethod(args[3], "net/minecraft/util/CubicSampler", "gaussianSampleVec3",
+            "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;");
 
         // (b) scan our own compiled mixin classes for @Mixin targets, then
         // verify each target class carries no @Mixin annotation in its jar.
