@@ -8,6 +8,7 @@ public final class RiftConfig {
     public static final ModConfigSpec.BooleanValue BEDROCK_ONLY_AT_RIFTS;
     public static final ModConfigSpec.BooleanValue RIFT_ONLY_PORTAL_LOADING;
     public static final ModConfigSpec.IntValue PORTAL_LOAD_MARGIN_BLOCKS;
+    public static final ModConfigSpec.IntValue PORTAL_LOAD_VERTICAL_RANGE;
     public static final ModConfigSpec.BooleanValue SKIP_CLIENT_RENDER_WITHOUT_CHUNKS;
     public static final ModConfigSpec.BooleanValue ADAPTIVE_DIMENSION_STACK;
     public static final ModConfigSpec.IntValue ADAPTIVE_BAND_THICKNESS;
@@ -39,6 +40,9 @@ public final class RiftConfig {
         PORTAL_LOAD_MARGIN_BLOCKS = b
             .comment("Extra horizontal margin (in blocks) beyond a rift's outer radius within which the adjacent dimension's DimStack portal activates and loads chunks. Default 96.")
             .defineInRange("portalLoadMarginBlocks", 96, 16, 512);
+        PORTAL_LOAD_VERTICAL_RANGE = b
+            .comment("Maximum vertical distance (in blocks) from the DimStack portal plane within which the portal activates. Default 280 (covers the Overworld ocean down to bedrock while keeping high Skylands islands from loading Deepsea).")
+            .defineInRange("portalLoadVerticalRange", 280, 64, 1024);
         SKIP_CLIENT_RENDER_WITHOUT_CHUNKS = b
             .comment("If true, skips client-side rendering of a VerticalConnectingPortal when the destination dimension has no loaded chunks near the camera (which happens automatically when gated off by the server).")
             .define("skipClientRenderWithoutChunks", true);
