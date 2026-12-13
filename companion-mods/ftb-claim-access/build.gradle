@@ -1,0 +1,63 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.autisnautics.ftbclaimaccess'
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+neoForge {
+    version = '21.1.265'
+    mods { ftb_claim_access { sourceSet sourceSets.main } }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations {
+    opac
+    compileOnly.extendsFrom opac
+}
+def installedOpac = providers.gradleProperty('opacJar')
+dependencies {
+    opac(installedOpac.isPresent()
+            ? files(installedOpac.get())
+            : 'maven.modrinth:open-parties-and-claims:yWmXD7GW') {
+        if (it instanceof ModuleDependency) {
+            transitive = false
+        }
+    }
+    compileOnly files(
+            '../chatplus-fork/libs/ftb-teams-neoforge-2101.1.12.jar',
+            '../chatplus-fork/libs/ftb-library-neoforge-2101.1.39.jar'
+    )
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('compileJava', JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+    doFirst {
+        def hash = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(configurations.opac.singleFile.bytes).encodeHex().toString()
+        if (hash != '77eadbbb7cbd7298d9a99070ebde552b765dd91bdad5054c9f845a17d2931765') {
+            throw new GradleException('Expected the pack\'s OPAC NeoForge 1.21.1-0.33.0 jar')
+        }
+    }
+}
+
+tasks.named('test', Test) { useJUnitPlatform() }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
