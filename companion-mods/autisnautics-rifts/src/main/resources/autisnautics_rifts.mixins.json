@@ -6,6 +6,7 @@
   "mixins": [
     "CataclysmCoralSpearDespawnMixin",
     "CaveDimensionMeteoriteMixin",
+    "ChunkVisibilityRiftGateMixin",
     "CreateCartAssemblerCopperRailMixin",
     "DataCommandsEntityPosFastPathMixin",
     "DeepSeaOceanMonumentMixin",
@@ -37,6 +38,7 @@
     "OverworldHorizonHeightMixin",
     "ParticleRainBiomeCacheMixin",
     "ImmPtlClientChunkMapFastPathMixin",
+    "PortalRendererRiftGateMixin",
     "ClientChunkCacheEmptyChunkAccessor"
   ],
   "injectors": {

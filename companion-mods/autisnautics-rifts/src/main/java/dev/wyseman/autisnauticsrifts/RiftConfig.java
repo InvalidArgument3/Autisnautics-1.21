@@ -6,6 +6,9 @@ public final class RiftConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.BooleanValue BEDROCK_ONLY_AT_RIFTS;
+    public static final ModConfigSpec.BooleanValue RIFT_ONLY_PORTAL_LOADING;
+    public static final ModConfigSpec.IntValue PORTAL_LOAD_MARGIN_BLOCKS;
+    public static final ModConfigSpec.BooleanValue SKIP_CLIENT_RENDER_WITHOUT_CHUNKS;
     public static final ModConfigSpec.BooleanValue ADAPTIVE_DIMENSION_STACK;
     public static final ModConfigSpec.IntValue ADAPTIVE_BAND_THICKNESS;
     public static final ModConfigSpec.IntValue RIFT_GRID_SPACING;
@@ -27,6 +30,18 @@ public final class RiftConfig {
         BEDROCK_ONLY_AT_RIFTS = b
             .comment("If true, overrides Immersive Portals' blanket bedrock replacement so bedrock is preserved everywhere except inside dimensional rifts (and the Made in Abyss central shaft).")
             .define("bedrockOnlyAtRifts", true);
+        b.pop();
+
+        b.push("portal_gating");
+        RIFT_ONLY_PORTAL_LOADING = b
+            .comment("If true, gates Immersive Portals DimStack (VerticalConnectingPortal) chunk loading so adjacent dimensions are only loaded when a player is horizontally near a rift on that boundary. Prevents loading neighboring dimensions when mining near bedrock or exploring far from rifts.")
+            .define("riftOnlyPortalLoading", true);
+        PORTAL_LOAD_MARGIN_BLOCKS = b
+            .comment("Extra horizontal margin (in blocks) beyond a rift's outer radius within which the adjacent dimension's DimStack portal activates and loads chunks. Default 96.")
+            .defineInRange("portalLoadMarginBlocks", 96, 16, 512);
+        SKIP_CLIENT_RENDER_WITHOUT_CHUNKS = b
+            .comment("If true, skips client-side rendering of a VerticalConnectingPortal when the destination dimension has no loaded chunks near the camera (which happens automatically when gated off by the server).")
+            .define("skipClientRenderWithoutChunks", true);
         b.pop();
 
         b.push("adaptive");
