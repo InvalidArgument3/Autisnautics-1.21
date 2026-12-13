@@ -35,7 +35,8 @@ public final class GuardMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith("SegmentedBufferBuilderMixin")) {
+        if (mixinClassName.endsWith("SegmentedBufferBuilderMixin")
+            || mixinClassName.endsWith("FullyBufferedMultiBufferSourceMixin")) {
             return this.iris;
         }
         if (mixinClassName.endsWith("HighlightRendererMixin")) {
