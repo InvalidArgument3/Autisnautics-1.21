@@ -1,0 +1,25 @@
+{
+  "type": "neoforge:add_features",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "astralsorcery"
+    }
+  ],
+  "biomes": [
+    "regions_unexplored:bioshroom_caves",
+    "regions_unexplored:ancient_delta",
+    "regions_unexplored:prismachasm",
+    "regions_unexplored:redstone_caves",
+    "regions_unexplored:glistering_meadow",
+    "yungscavebiomes:lost_caves",
+    "yungscavebiomes:frosted_caves",
+    "minecraft:lush_caves",
+    "minecraft:dripstone_caves",
+    "minecraft:deep_dark"
+  ],
+  "features": [
+    "autisnautics:ore/infinite_abyss_rock_crystal"
+  ],
+  "step": "underground_ores"
+}

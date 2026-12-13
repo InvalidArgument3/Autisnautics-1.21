@@ -25,10 +25,13 @@
     "ReliquaryMobCharmThrottleMixin",
     "ReliquaryTwilightCloakFastPathMixin",
     "ResultContainerNullStackMixin",
+    "SableBlockChangedGuardMixin",
     "SableEmptyDimensionEntityGetterMixin",
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",
     "SoulElytraCooldownMixin",
+    "TypewriterCuriosFallbackMixin",
+    "TypewriterDummyLevelMixin",
     "UndergardenInfectionDimensionGuardMixin"
   ],
   "client": [
@@ -39,6 +42,7 @@
     "ParticleRainBiomeCacheMixin",
     "ImmPtlClientChunkMapFastPathMixin",
     "PortalRendererRiftGateMixin",
+    "TypewriterHotkeyGuardMixin",
     "ClientChunkCacheEmptyChunkAccessor"
   ],
   "injectors": {
