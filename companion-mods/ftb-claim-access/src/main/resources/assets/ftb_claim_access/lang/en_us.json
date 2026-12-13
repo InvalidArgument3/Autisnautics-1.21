@@ -1,0 +1,18 @@
+{
+  "ftb_claim_access.allow_allies": "Allow allies in my claims",
+  "ftb_claim_access.allow_allies.status": "Allow allies in my claims: %s",
+  "ftb_claim_access.allow_allies.party": "Off (party only)",
+  "ftb_claim_access.allow_allies.allies": "On (party + allies)",
+  "ftb_claim_access.allow_allies.custom": "Custom",
+  "ftb_claim_access.allow_allies.locked": "%s (locked)",
+  "ftb_claim_access.allow_allies.syncing": "Syncing",
+  "ftb_claim_access.allow_allies.unavailable": "Unavailable",
+  "ftb_claim_access.allow_allies.access": "On grants allies full access to your protected claims.",
+  "ftb_claim_access.allow_allies.actions": "That includes placing and breaking blocks, opening containers, and using items.",
+  "ftb_claim_access.allow_allies.scope": "Applies to your main OPAC player config. Subclaim overrides still apply.",
+  "ftb_claim_access.allow_allies.custom.help": "Your Full Access setting uses another group. Edit it in OPAC Player Config.",
+  "ftb_claim_access.allow_allies.locked.help": "The server controls who can change this setting.",
+  "ftb_claim_access.allow_allies.shared.help": "Your config also controls party-owned claims. Edit it in OPAC Player Config.",
+  "ftb_claim_access.allow_allies.syncing.help": "Waiting for your claim settings from the server.",
+  "ftb_claim_access.allow_allies.unavailable.help": "Your OPAC player claim settings are unavailable."
+}
