@@ -125,17 +125,8 @@ public final class PsiHarnessClient {
         } else if (item instanceof PsiWarriorHarnessItem) {
             base = PSI_WARRIOR_CLEARANCE_BOX;
         }
-        if (base == null) {
-            return null;
-        }
-        float scale = entity.getScale();
-        if (scale == 1.0F) {
-            return base;
-        }
-        double[] scaled = new double[base.length];
-        for (int i = 0; i < base.length; i++) {
-            scaled[i] = base[i] * scale;
-        }
-        return scaled;
+        // Body clearance boxes are evaluated in ArmRenderer's canonical 1.0x
+        // body-local space; ArmFrameScaleMixin handles wearer scale mapping.
+        return base;
     }
 }
