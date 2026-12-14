@@ -1,0 +1,45 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.sablelodestonecompass'
+base { archivesName = 'sablelodestonecompass' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+
+def findModJar = { String name ->
+    [
+        file("${rootDir}/../../mods/${name}"),
+        file("${rootDir}/../../.pakku/overrides/mods/${name}"),
+        new File(prismMods, name)
+    ].find { it.isFile() }
+}
+
+def sableJar = findModJar('sable-neoforge-1.21.1-2.0.6.jar')
+def sableCompanionJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/sable-companion.jar")
+
+if (sableJar == null || !sableCompanionJar.isFile()) {
+    throw new GradleException("Missing compile dependencies: sable=${sableJar}, sableCompanion=${sableCompanionJar}")
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        sablelodestonecompass { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, sableCompanionJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

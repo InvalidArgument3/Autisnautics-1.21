@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.wyseman.sablelodestonecompass.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "CompassItemMixin"
+  ],
+  "client": [
+    "CompassItemPropertyFunctionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

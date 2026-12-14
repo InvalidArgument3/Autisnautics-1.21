@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="sablelodestonecompass"
+version="1.0.0"
+displayName="Sable Lodestone Compass"
+description='''
+Makes vanilla Lodestone Compasses track Lodestones placed on Sable ships in live world space, across ship movement, dimension changes, unloaded chunks, and disassembly.
+'''
+
+[[mixins]]
+config="sablelodestonecompass.mixins.json"
+
+[[dependencies.sablelodestonecompass]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.sablelodestonecompass]]
+modId="sable"
+type="required"
+versionRange="[2.0,)"
+ordering="AFTER"
+side="BOTH"
