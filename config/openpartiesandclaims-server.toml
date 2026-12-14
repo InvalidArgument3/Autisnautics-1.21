@@ -94,7 +94,7 @@
 		#This value can be overridden with a player permission.
 		# Default: 500
 		# Range: > 0
-		maxPlayerClaims = 500
+		maxPlayerClaims = 100
 		#The maximum number of claimed chunks that a player can forceload. Additional forceloads can be configured in the player config.
 		#This value can be overridden with a player permission.
 		# Default: 10
