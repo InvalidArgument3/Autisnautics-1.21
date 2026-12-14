@@ -1,7 +1,7 @@
 package dev.wyseman.harnessportals.mixin;
 
 import com.kompot.adventurersharness.harness.HarnessFuel;
-import dev.wyseman.harnessportals.ThaumaturgeCrystalFuel;
+import dev.wyseman.harnessportals.PsiHarnessFuel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Scopes energy/fire Vis crystal burn values cleanly to Thaumaturge-line harnesses
- * across fuel total/capacity calculation (slots), fuel consumption (payFuel),
- * and bundle-style insertion (insert).
+ * Scopes energy/fire Vis crystal burn values to Thaumaturge-line harnesses
+ * and Psi catalyst burn values to Psi-line harnesses across fuel total/capacity
+ * calculation (slots), fuel consumption (payFuel), and bundle-style insertion (insert).
  */
 @Mixin(value = HarnessFuel.class, remap = false)
 public abstract class HarnessFuelMixin {
@@ -23,7 +23,7 @@ public abstract class HarnessFuelMixin {
             )
     )
     private static int harnessPortals$crystalBurnTimeInSlots(ItemStack fuel, ItemStack harness) {
-        return ThaumaturgeCrystalFuel.burnTimeFor(harness, fuel);
+        return PsiHarnessFuel.burnTimeFor(harness, fuel);
     }
 
     @Redirect(
@@ -34,7 +34,7 @@ public abstract class HarnessFuelMixin {
             )
     )
     private static int harnessPortals$crystalBurnTimeInPayFuel(ItemStack fuel, ItemStack harness, int cost, Player player) {
-        return ThaumaturgeCrystalFuel.burnTimeFor(harness, fuel);
+        return PsiHarnessFuel.burnTimeFor(harness, fuel);
     }
 
     @Redirect(
@@ -45,6 +45,6 @@ public abstract class HarnessFuelMixin {
             )
     )
     private static boolean harnessPortals$crystalIsFuelInInsert(ItemStack fuel, ItemStack harness, ItemStack insertArg) {
-        return ThaumaturgeCrystalFuel.isFuelFor(harness, fuel);
+        return PsiHarnessFuel.isFuelFor(harness, fuel);
     }
 }

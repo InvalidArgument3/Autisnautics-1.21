@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "psi"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PCP",
+    "IFI",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "tag": "psi:psidust"
+    },
+    "C": {
+      "item": "psi:cad_core_basic"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "B": {
+      "item": "psi:cad_battery_basic"
+    }
+  },
+  "result": {
+    "id": "adventurers_harness_portals:psidust_harness",
+    "count": 1
+  }
+}

@@ -101,20 +101,8 @@ public final class ThaumaturgeHarnessClient {
         } else if (item instanceof ThaumaturgeWarriorHarnessItem) {
             base = WARRIOR_CLEARANCE_BOX;
         }
-        if (base == null) {
-            return null;
-        }
-        // ArmRenderer works in world metres from a fixed 1.5 m neck anchor, so
-        // the clearance box must follow the wearer's render scale (NeoOrigins
-        // small/large origins) instead of assuming a 1.8 m player (#158).
-        float scale = entity.getScale();
-        if (scale == 1.0F) {
-            return base;
-        }
-        double[] scaled = new double[base.length];
-        for (int i = 0; i < base.length; i++) {
-            scaled[i] = base[i] * scale;
-        }
-        return scaled;
+        // Body clearance boxes are evaluated in ArmRenderer's canonical 1.0x
+        // body-local space; ArmFrameScaleMixin handles wearer scale mapping.
+        return base;
     }
 }
