@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "dev.wyseman.citadelsablecompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "AbstractPathJobMixin",
+    "TileEntityLeafcutterAnthillMixin",
+    "EntityLeafcutterAntMixin",
+    "ReturnToHiveGoalMixin",
+    "LeafcutterAntAIForageLeavesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
