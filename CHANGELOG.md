@@ -1,4 +1,6 @@
 # Changelog
+## [0.1.146]
+- **Ponyta rideable, both forms (#57):** species-level riding addition (land/horse, middle seat) replaces the malformed PR74 form entry that created a duplicate junk Galar form. Verified in-game (species probe + send-out + mount on THEWORKSTATIONTM).
 ## [0.1.145]
 - **Snail origin buff (#213):** +0.4 step height (one-block ledges without jumping) and +0.5 water movement efficiency; 25% speed penalty retained. Verified in-game.
 - **Alchemist fixes:** bombs throw again (NeoOrigins projectile spawn replacing the broken KubeJS command) and the gas mask view overlay is cleared while mask protection is unchanged. Verified in-game.
