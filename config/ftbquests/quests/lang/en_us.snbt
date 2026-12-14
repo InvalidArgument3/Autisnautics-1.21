@@ -2244,6 +2244,24 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6410050000000000.title: "Basic CAD Battery"
 	quest.6410050000000000.quest_subtitle: "Starter CAD energy buffer"
 	quest.6410050000000000.quest_desc: ["Adds overflow Psi storage to your CAD so larger spells do not drain your health."]
+	quest.6510000000000001.title: "Psidust Adventurer's Harness"
+	quest.6510000000000001.quest_subtitle: "Starter psionic mobility harness"
+	quest.6510000000000001.quest_desc: [
+		"Craft from Psidust, Iron Ingots, a Furnace, a Basic CAD Core, and a Basic CAD Battery."
+		"A three-armed mining, building, climbing, and grappling rig that accepts Psidust, Psigem, Ebony/Ivory Substance, or furnace fuel, and trickle-charges its Psi Capacitor from surplus player Psi. Grants extra Max Psi, Psi Regen, Spell Cost reduction, and +1 Heart to Daemons."
+	]
+	quest.6510000000000002.title: "Psimetal Adventurer's Harness"
+	quest.6510000000000002.quest_subtitle: "Upgrade with Psimetal and Psigems"
+	quest.6510000000000002.quest_desc: [
+		"Upgrade your Psidust Harness with Psimetal, Psigems, a Conductive CAD Core, a Large CAD Socket, and an Extended CAD Battery."
+		"A diamond-tier five-armed psionic harness with stronger Psi conduit bonuses. Daemons gain larger Psi pool and regen boosts, -15% total spell cost, faster regen cooldown and overflow recovery, and +2 Hearts."
+	]
+	quest.6510000000000003.title: "Ebony-Ivory Psimetal Battle Harness"
+	quest.6510000000000003.quest_subtitle: "Endgame Exosuit combat upgrade"
+	quest.6510000000000003.quest_desc: [
+		"Combine the Psimetal Harness with a Psimetal Exosuit Chestplate, Ebony and Ivory Psimetal, a Hyperclocked Core, an Ultradense Battery, and a Nether Star."
+		"Functions as a full Netherite combat harness and a 3-socket Psimetal Exosuit Chestplate with Psi self-repair. Daemons unlock Daemon Overclock III: massive Psi pool and regen, -25% total spell cost, -40% regen cooldown, 2x overflow recovery, +2 Hearts, +35% melee compensation, and a 15% magic and explosion ward."
+	]
 	chapter.6511000000000000.title: "Astral Sorcery"
 	chapter.6511000000000000.chapter_subtitle: [
 		"Starlight crafting, constellations, and sky altars"

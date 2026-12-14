@@ -7,6 +7,7 @@ import com.kompot.adventurersharness.client.HarnessRenderHooks;
 import com.kompot.adventurersharness.harness.WornHarness;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.GreatwoodHarnessItem;
+import dev.wyseman.harnessportals.PsidustHarnessItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -96,7 +97,11 @@ public abstract class ArmRendererMixin {
 
     @Unique
     private static boolean harnessPortals$isGreatwood(Player player) {
-        return player != null && WornHarness.find(player).getItem() instanceof GreatwoodHarnessItem;
+        if (player == null) {
+            return false;
+        }
+        var item = WornHarness.find(player).getItem();
+        return item instanceof GreatwoodHarnessItem || item instanceof PsidustHarnessItem;
     }
 
     /**

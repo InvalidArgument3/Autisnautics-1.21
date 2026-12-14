@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "psi"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GMG",
+    "CHS",
+    "MBM"
+  ],
+  "key": {
+    "H": {
+      "item": "adventurers_harness_portals:psidust_harness"
+    },
+    "G": {
+      "tag": "c:gems/psigem"
+    },
+    "M": {
+      "tag": "c:ingots/psimetal"
+    },
+    "C": {
+      "item": "psi:cad_core_conductive"
+    },
+    "S": {
+      "item": "psi:cad_socket_large"
+    },
+    "B": {
+      "item": "psi:cad_battery_extended"
+    }
+  },
+  "result": {
+    "id": "adventurers_harness_portals:psimetal_harness",
+    "count": 1
+  }
+}

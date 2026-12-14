@@ -9,6 +9,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -56,6 +58,28 @@ public class AdventurersHarnessPortals {
                     .rarity(Rarity.EPIC))
     );
 
+    public static final DeferredHolder<Item, PsidustHarnessItem> PSIDUST_HARNESS = ITEMS.register(
+            "psidust_harness",
+            () -> new PsidustHarnessItem(new Item.Properties()
+                    .stacksTo(1))
+    );
+
+    public static final DeferredHolder<Item, PsimetalHarnessItem> PSIMETAL_HARNESS = ITEMS.register(
+            "psimetal_harness",
+            () -> new PsimetalHarnessItem(new Item.Properties()
+                    .stacksTo(1)
+                    .rarity(Rarity.RARE))
+    );
+
+    public static final DeferredHolder<Item, PsiWarriorHarnessItem> PSI_WARRIOR_HARNESS = ITEMS.register(
+            "psi_warrior_harness",
+            () -> new PsiWarriorHarnessItem(new Item.Properties()
+                    .stacksTo(1)
+                    .durability(610)
+                    .fireResistant()
+                    .rarity(Rarity.EPIC))
+    );
+
     private static final ResourceKey<CreativeModeTab> HARNESS_TAB = ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("adventurers_harness", "main")
@@ -65,6 +89,16 @@ public class AdventurersHarnessPortals {
         ITEMS.register(modBus);
         modBus.addListener(this::registerPayloads);
         modBus.addListener(this::addCreative);
+        modBus.addListener(this::onCommonSetup);
+        modBus.addListener(this::registerCapabilities);
+    }
+
+    private void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(PsiRuntimeBridge::registerPsiEvents);
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        PsiCapabilitiesCompat.registerWarriorCapabilities(event, PSI_WARRIOR_HARNESS.get());
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
@@ -83,13 +117,19 @@ public class AdventurersHarnessPortals {
             event.accept(GREATWOOD_HARNESS.get());
             event.accept(THAUMATURGE_HARNESS.get());
             event.accept(THAUMATURGE_WARRIOR_HARNESS.get());
+            event.accept(PSIDUST_HARNESS.get());
+            event.accept(PSIMETAL_HARNESS.get());
+            event.accept(PSI_WARRIOR_HARNESS.get());
         } else if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(COPPER_HARNESS.get());
             event.accept(GREATWOOD_HARNESS.get());
             event.accept(THAUMATURGE_HARNESS.get());
+            event.accept(PSIDUST_HARNESS.get());
+            event.accept(PSIMETAL_HARNESS.get());
         } else if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             event.accept(DIAMOND_WARRIOR_HARNESS.get());
             event.accept(THAUMATURGE_WARRIOR_HARNESS.get());
+            event.accept(PSI_WARRIOR_HARNESS.get());
         }
     }
 }

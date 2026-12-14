@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "psi"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EXI",
+    "CHB",
+    "INE"
+  ],
+  "key": {
+    "H": {
+      "item": "adventurers_harness_portals:psimetal_harness"
+    },
+    "X": {
+      "item": "psi:psimetal_exosuit_chestplate"
+    },
+    "E": {
+      "tag": "c:ingots/ebony_psimetal"
+    },
+    "I": {
+      "tag": "c:ingots/ivory_psimetal"
+    },
+    "C": {
+      "item": "psi:cad_core_hyperclocked"
+    },
+    "B": {
+      "item": "psi:cad_battery_ultradense"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "adventurers_harness_portals:psi_warrior_harness",
+    "count": 1
+  }
+}

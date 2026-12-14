@@ -5,6 +5,7 @@ import com.kompot.adventurersharness.menu.HarnessMenu;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.CopperSlotControl;
 import dev.wyseman.harnessportals.CrystalFuelSlotControl;
+import dev.wyseman.harnessportals.PsiHarnessFuel;
 import dev.wyseman.harnessportals.ThaumaturgeCrystalFuel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +49,8 @@ public abstract class HarnessMenuMixin {
         ItemStack worn = WornHarness.find(this.player);
         boolean isCopper = worn.getItem() instanceof CopperHarnessItem;
         boolean acceptsCrystals = ThaumaturgeCrystalFuel.supportsCrystalFuel(worn);
-        if (!isCopper && !acceptsCrystals) {
+        boolean acceptsPsi = PsiHarnessFuel.supportsPsiFuel(worn);
+        if (!isCopper && !acceptsCrystals && !acceptsPsi) {
             return;
         }
         AbstractContainerMenu self = (AbstractContainerMenu) (Object) this;
@@ -60,6 +62,9 @@ public abstract class HarnessMenuMixin {
                 }
                 if (acceptsCrystals && kind == HarnessMenu.Kind.FUEL) {
                     ((CrystalFuelSlotControl) filtered).harnessportals$allowCrystalFuel();
+                }
+                if (acceptsPsi && kind == HarnessMenu.Kind.FUEL) {
+                    ((CrystalFuelSlotControl) filtered).harnessportals$allowPsiFuel();
                 }
             }
         }
@@ -78,10 +83,14 @@ public abstract class HarnessMenuMixin {
         Player quickMovePlayer,
         int index
     ) {
-        if (kind == HarnessMenu.Kind.FUEL
-                && ThaumaturgeCrystalFuel.supportsCrystalFuel(WornHarness.find(quickMovePlayer))
-                && ThaumaturgeCrystalFuel.isCrystalFuel(stack)) {
-            return true;
+        if (kind == HarnessMenu.Kind.FUEL) {
+            ItemStack worn = WornHarness.find(quickMovePlayer);
+            if (ThaumaturgeCrystalFuel.supportsCrystalFuel(worn) && ThaumaturgeCrystalFuel.isCrystalFuel(stack)) {
+                return true;
+            }
+            if (PsiHarnessFuel.supportsPsiFuel(worn) && PsiHarnessFuel.isPsiFuel(stack)) {
+                return true;
+            }
         }
         return kind.accepts(stack);
     }
