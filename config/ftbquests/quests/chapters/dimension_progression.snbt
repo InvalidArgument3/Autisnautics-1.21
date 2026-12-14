@@ -7,7 +7,16 @@
 		id: "stellaris:rocket"
 	}
 	id: "6900000000000000"
-	images: [ ]
+	images: [{
+		height: 33.367d
+		id: "6900000000000F01"
+		image: "kubejs:textures/quests/dimension_stack_bg.png"
+		order: -10
+		rotation: 0.0d
+		width: 29.306d
+		x: -2.85d
+		y: 1.369d
+	}]
 	order_index: 0
 	quest_links: [ ]
 	quests: [
@@ -40,7 +49,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: -11.5d
+			y: -11.2d
 		}
 		{
 			dependencies: ["6900000000000001"]
@@ -89,7 +98,7 @@
 				}
 			]
 			x: -2.5d
-			y: -11.5d
+			y: -11.2d
 		}
 		{
 			dependencies: ["6900000000000001"]
@@ -120,7 +129,7 @@
 				type: "item"
 			}]
 			x: 0.5d
-			y: -11.5d
+			y: -11.2d
 		}
 		{
 			dependencies: ["6900000000000002"]
@@ -152,7 +161,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: -8.0d
+			y: -8.4d
 		}
 		{
 			dependencies: ["6900000000000004"]
@@ -201,7 +210,7 @@
 				}
 			]
 			x: -2.5d
-			y: -8.0d
+			y: -8.4d
 		}
 		{
 			dependencies: ["6900000000000005"]
@@ -250,7 +259,7 @@
 				}
 			]
 			x: 0.5d
-			y: -8.0d
+			y: -8.4d
 		}
 		{
 			dependencies: ["6900000000000004"]
@@ -282,7 +291,7 @@
 				type: "item"
 			}]
 			x: 3.5d
-			y: -8.0d
+			y: -8.4d
 		}
 		{
 			dependencies: ["6900000000000004"]
@@ -314,7 +323,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: -4.75d
+			y: -5.6d
 		}
 		{
 			dependencies: ["6900000000000008"]
@@ -379,7 +388,7 @@
 				}
 			]
 			x: -2.5d
-			y: -4.75d
+			y: -5.6d
 		}
 		{
 			dependencies: ["6900000000000009"]
@@ -428,7 +437,7 @@
 				}
 			]
 			x: 0.5d
-			y: -4.75d
+			y: -5.6d
 		}
 		{
 			dependencies: ["690000000000000A"]
@@ -459,7 +468,7 @@
 				type: "item"
 			}]
 			x: 3.5d
-			y: -4.75d
+			y: -5.6d
 		}
 		{
 			dependencies: ["6900000000000008"]
@@ -491,7 +500,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: -2.5d
+			y: -2.8d
 		}
 		{
 			dependencies: ["690000000000000C"]
@@ -540,7 +549,7 @@
 				}
 			]
 			x: -2.5d
-			y: -2.5d
+			y: -2.8d
 		}
 		{
 			dependencies: ["690000000000000D"]
@@ -589,7 +598,7 @@
 				}
 			]
 			x: 0.5d
-			y: -2.5d
+			y: -2.8d
 		}
 		{
 			dependencies: ["690000000000000C"]
@@ -684,7 +693,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: 2.5d
+			y: 2.8d
 		}
 		{
 			dependencies: ["6900000000000011"]
@@ -749,7 +758,7 @@
 				}
 			]
 			x: -2.5d
-			y: 2.5d
+			y: 2.8d
 		}
 		{
 			dependencies: ["6900000000000012"]
@@ -798,7 +807,7 @@
 				}
 			]
 			x: 0.5d
-			y: 2.5d
+			y: 2.8d
 		}
 		{
 			dependencies: ["6900000000000012"]
@@ -847,7 +856,7 @@
 				}
 			]
 			x: 3.5d
-			y: 2.5d
+			y: 2.8d
 		}
 		{
 			dependencies: ["6900000000000011"]
@@ -912,7 +921,7 @@
 				}
 			]
 			x: -2.5d
-			y: 4.35d
+			y: 4.2d
 		}
 		{
 			dependencies: [
@@ -947,7 +956,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: 5.2d
+			y: 5.6d
 		}
 		{
 			dependencies: ["6900000000000016"]
@@ -978,7 +987,7 @@
 				type: "item"
 			}]
 			x: 0.5d
-			y: 5.2d
+			y: 5.6d
 		}
 		{
 			dependencies: ["6900000000000016"]
@@ -1010,7 +1019,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: 8.0d
+			y: 8.4d
 		}
 		{
 			dependencies: ["6900000000000018"]
@@ -1059,7 +1068,7 @@
 				}
 			]
 			x: -2.5d
-			y: 8.0d
+			y: 8.4d
 		}
 		{
 			dependencies: ["6900000000000018"]
@@ -1091,7 +1100,7 @@
 				type: "item"
 			}]
 			x: 3.5d
-			y: 8.0d
+			y: 8.4d
 		}
 		{
 			dependencies: ["6900000000000018"]
@@ -1123,7 +1132,7 @@
 				type: "dimension"
 			}]
 			x: -5.5d
-			y: 10.75d
+			y: 11.2d
 		}
 		{
 			dependencies: ["690000000000001B"]
@@ -1154,7 +1163,7 @@
 				type: "item"
 			}]
 			x: -2.5d
-			y: 10.75d
+			y: 11.2d
 		}
 		{
 			dependencies: [
@@ -1207,7 +1216,7 @@
 				}
 			]
 			x: 6.0d
-			y: 10.75d
+			y: 11.2d
 		}
 		{
 			dependencies: ["690000000000001B"]
@@ -1409,7 +1418,7 @@
 				}
 			]
 			x: -8.5d
-			y: -11.5d
+			y: -11.8d
 		}
 		{
 			dependencies: ["6900000000000001"]
@@ -1428,7 +1437,7 @@
 				}
 			]
 			x: -8.5d
-			y: -10.0d
+			y: -10.6d
 		}
 		{
 			dependencies: ["6900000000000018"]
@@ -1447,7 +1456,18 @@
 				}
 			]
 			x: -8.5d
-			y: 8.0d
+			y: 8.4d
+		}
+		{
+			dependencies: ["6900000000000001"]
+			id: "6900000000000035"
+			tasks: [{
+				id: "6900000000000159"
+				item: { count: 1, id: "autisnautics_rifts:rift_compass" }
+				type: "item"
+			}]
+			x: -4.0d
+			y: -12.35d
 		}
 	]
 }
