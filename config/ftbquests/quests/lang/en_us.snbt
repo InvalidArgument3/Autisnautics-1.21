@@ -4119,4 +4119,13 @@ quest.7C31A0611CC62360.quest_desc: [
 	quest.6900000000000034.title: "Neo Vitae (Blood Magic)"
 	quest.6900000000000034.quest_subtitle: "Gated at Layer 8 (The Nether)"
 	quest.6900000000000034.quest_desc: ["The Ara Vitae requires a Blaze Rod and Nether Bricks from The Nether. See the Neo Vitae primer chapter for altar, Hellfire Forge, and ritual progression."]
+	quest.6900000000000035.title: "Rift Compass"
+	quest.6900000000000035.quest_subtitle: "Locate Floor \\& Ceiling Rifts"
+	quest.6900000000000035.quest_desc: [
+		"Dimensions in the vertical stack are separated by bedrock except at scattered dimensional Rifts. Craft a &bRift Compass&r (&e1 Compass&r in the center, &e4 Lapis Lazuli&r on the edges, and &e4 Diamonds&r in the corners) to track the nearest rift in your current layer."
+		""
+		"&dFloor Rift (Descend)&r vs &bCeiling Rift (Ascend)&r: Right-click the compass to toggle between searching for the nearest Floor Rift (to descend deeper) and Ceiling Rift (to ascend back up) in layers that have both, and to ping its X/Z coordinates and distance in blocks on your action bar."
+		""
+		"The needle updates automatically while carried in your inventory and glows when locked onto a rift."
+	]
 }
