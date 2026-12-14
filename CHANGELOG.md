@@ -1,4 +1,10 @@
 # Changelog
+## [0.1.145]
+- **Snail origin buff (#213):** +0.4 step height (one-block ledges without jumping) and +0.5 water movement efficiency; 25% speed penalty retained. Verified in-game.
+- **Alchemist fixes:** bombs throw again (NeoOrigins projectile spawn replacing the broken KubeJS command) and the gas mask view overlay is cleared while mask protection is unchanged. Verified in-game.
+- **Blackwood bookshelves (#230)** can now be crafted from blackwood planks; **Cow in a Jar (#232)** milk-jar tooltip explains the falling-anvil setup (native conversion verified by 2- and 5-block drops).
+- **Iris:** one-second idle timeout to reduce buffer scans (#231).
+- **Claims (#237):** waystones usable and wild Pokémon catchable inside OPAC claims (ball item/projectile + entity exceptions); chests and block break/place protection unchanged.
 ## [0.1.144]
 - **Fix: Hydro Reanimodel datapack removed (world-load crash).** The pack from 0.1.143 referenced undefined Cobblemon ability `updraft` / move `laceration`, fatally failing datapack load. Datapack zip removed; resourcepack kept. Verified loading clean on THEWORKSTATIONTM.
 - **FTB Teams ally claim access (#193/#210).** Players can opt in to full claim access for FTB Teams allies from the Teams panel footer; default stays party-only.
