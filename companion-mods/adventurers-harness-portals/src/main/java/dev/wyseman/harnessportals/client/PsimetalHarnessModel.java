@@ -15,15 +15,17 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 3D cyber-arcane CAD extras for the Tier 2 Psimetal Adventurer's Harness:
- * - Faceted glowing ice-cyan/periwinkle Psigem core in a Psimetal & carbon cage
- * - Slowly rotating geometric CAD Spell-Circle frame (square + inscribed 45-degree diamond)
- * - Twin flanking Extended CAD Capacitor cells (cyan left, violet-blue right)
- * - Twin sleek swept-back Psimetal stabilizer fins with glowing cyan leading rails
- * - Front Psimetal cross-strap and diamond Psigem chest telemetry emitter
+ * Psi Exosuit-faithful 3D extras for the Tier 2 Psimetal Adventurer's Harness:
+ * - Cropped, segmented Psimetal Exosuit upper backplate + lumbar stabilizer
+ * - Flush angular Psimetal shoulder-yoke collar (matches psimetal_exosuit_chestplate)
+ * - Central recessed Conductive CAD Core module with subtle breathing lavender-white circuit glow
+ * - Twin flush-mounted Extended CAD Battery packs with thin segmented LED charge bars
+ * - Sleek cropped front Psimetal chest rig & belt clasp (pairs cleanly with Psimetal Exosuit armor)
  */
 public final class PsimetalHarnessModel {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
@@ -39,126 +41,83 @@ public final class PsimetalHarnessModel {
             AdventurersHarnessPortals.MOD_ID, "textures/models/harness/psimetal_extras_glow.png"
     );
 
-    private static final float QUARTER_TURN_HALF = 0.7853982F;
-
     private final ModelPart root;
-    private final ModelPart spellGridHalo;
 
     public PsimetalHarnessModel(ModelPart root) {
         this.root = root;
-        this.spellGridHalo = root.getChild("spell_grid_halo");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Central Psigem CAD core & Psimetal containment brackets
+        // Cropped Psimetal Exosuit upper back carapace & lumbar plate (sits cleanly at z >= 3.05)
+        // UV: (0,0) w=8.4 h=6.2 d=1.45 -> span (19.7 x 7.65), fits in [0..21, 0..9]
+        // UV: (0,10) w=5.2 h=2.8 d=1.25 -> span (12.9 x 4.05), fits in [0..14, 10..15]
+        // UV: (0,17) w=8.2 h=1.15 d=2.25 -> span (20.9 x 3.4), fits in [0..22, 17..22]
+        // UV: (24,17) w=1.85 h=0.85 d=4.3 -> span (12.3 x 5.15), fits in [24..38, 17..23]
         root.addOrReplaceChild(
-                "psigem_core",
+                "exosuit_backplate",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-1.65F, 3.30F, 4.15F, 3.3F, 0.75F, 1.95F)
-                        .texOffs(0, 4).addBox(-1.65F, 7.45F, 4.15F, 3.3F, 0.75F, 1.95F)
-                        .texOffs(12, 0).addBox(-1.80F, 3.95F, 4.70F, 0.55F, 3.60F, 0.80F)
-                        .texOffs(16, 0).addBox(1.25F, 3.95F, 4.70F, 0.55F, 3.60F, 0.80F)
-                        .texOffs(20, 0).addBox(-1.10F, 4.55F, 4.55F, 2.2F, 2.40F, 1.40F)
-                        .texOffs(29, 0).addBox(-0.65F, 4.00F, 4.75F, 1.3F, 3.50F, 1.05F),
+                        .texOffs(0, 0).addBox(-4.20F, 0.10F, 3.05F, 8.40F, 6.20F, 1.45F)
+                        .texOffs(0, 10).addBox(-2.60F, 6.30F, 3.10F, 5.20F, 2.80F, 1.25F)
+                        .texOffs(0, 17).addBox(-4.10F, -0.75F, 1.55F, 8.20F, 1.15F, 2.25F)
+                        .texOffs(24, 17).addBox(-4.20F, -0.78F, -2.55F, 1.85F, 0.85F, 4.30F)
+                        .texOffs(24, 17).mirror().addBox(2.35F, -0.78F, -2.55F, 1.85F, 0.85F, 4.30F),
                 PartPose.ZERO
         );
 
-        // Slowly rotating Psi Spell-Circle geometric halo (square + 45-degree diamond)
-        PartDefinition halo = root.addOrReplaceChild(
-                "spell_grid_halo",
-                CubeListBuilder.create()
-                        .texOffs(0, 10).addBox(-4.35F, -4.55F, -0.24F, 8.7F, 0.45F, 0.48F)
-                        .texOffs(0, 12).addBox(-4.35F, 4.10F, -0.24F, 8.7F, 0.45F, 0.48F)
-                        .texOffs(20, 10).addBox(-4.55F, -4.10F, -0.24F, 0.45F, 8.2F, 0.48F)
-                        .texOffs(23, 10).addBox(4.10F, -4.10F, -0.24F, 0.45F, 8.2F, 0.48F)
-                        // Cardinal emitter brackets
-                        .texOffs(26, 10).addBox(-0.55F, -4.85F, -0.38F, 1.1F, 1.05F, 0.76F)
-                        .texOffs(26, 10).addBox(-0.55F, 3.80F, -0.38F, 1.1F, 1.05F, 0.76F)
-                        .texOffs(26, 10).addBox(-4.85F, -0.55F, -0.38F, 1.05F, 1.1F, 0.76F)
-                        .texOffs(26, 10).addBox(3.80F, -0.55F, -0.38F, 1.05F, 1.1F, 0.76F)
-                        // Cardinal glowing Psigem nodes
-                        .texOffs(31, 10).addBox(-0.28F, -4.60F, -0.45F, 0.56F, 0.56F, 0.90F)
-                        .texOffs(31, 10).addBox(-0.28F, 4.04F, -0.45F, 0.56F, 0.56F, 0.90F)
-                        .texOffs(35, 10).addBox(-4.60F, -0.28F, -0.45F, 0.56F, 0.56F, 0.90F)
-                        .texOffs(35, 10).addBox(4.04F, -0.28F, -0.45F, 0.56F, 0.56F, 0.90F),
-                PartPose.offset(0.0F, 5.75F, 5.20F)
-        );
-
-        halo.addOrReplaceChild(
-                "halo_diamond",
-                CubeListBuilder.create()
-                        .texOffs(0, 14).addBox(-3.55F, -3.75F, -0.20F, 7.1F, 0.38F, 0.40F)
-                        .texOffs(0, 16).addBox(-3.55F, 3.37F, -0.20F, 7.1F, 0.38F, 0.40F)
-                        .texOffs(40, 10).addBox(-3.75F, -3.37F, -0.20F, 0.38F, 6.74F, 0.40F)
-                        .texOffs(43, 10).addBox(3.37F, -3.37F, -0.20F, 0.38F, 6.74F, 0.40F),
-                PartPose.rotation(0.0F, 0.0F, QUARTER_TURN_HALF)
-        );
-
-        // Twin flanking Extended CAD Capacitor cells
+        // Central recessed Conductive CAD Core module (modeled after psi:cad_core_conductive)
+        // UV: (22,0) w=3.4 h=3.4 d=0.8 -> span (8.4 x 4.2), fits in [22..32, 0..5]
+        // UV: (22,6) w=2.4 h=2.4 d=0.35 -> span (5.5 x 2.75), fits in [22..29, 6..10]
         root.addOrReplaceChild(
-                "capacitor_pods",
+                "conductive_core",
                 CubeListBuilder.create()
-                        .texOffs(0, 20).addBox(-4.85F, 4.40F, 2.50F, 1.3F, 0.45F, 1.3F)
-                        .texOffs(0, 23).addBox(-4.85F, 6.65F, 2.50F, 1.3F, 0.45F, 1.3F)
-                        .texOffs(8, 20).addBox(-4.65F, 4.85F, 2.70F, 0.9F, 1.80F, 0.9F)
-                        .texOffs(0, 20).addBox(3.55F, 4.40F, 2.50F, 1.3F, 0.45F, 1.3F)
-                        .texOffs(0, 23).addBox(3.55F, 6.65F, 2.50F, 1.3F, 0.45F, 1.3F)
-                        .texOffs(14, 20).addBox(3.75F, 4.85F, 2.70F, 0.9F, 1.80F, 0.9F),
+                        .texOffs(22, 0).addBox(-1.70F, 1.50F, 4.35F, 3.40F, 3.40F, 0.80F)
+                        .texOffs(22, 6).addBox(-1.20F, 2.00F, 4.95F, 2.40F, 2.40F, 0.35F),
                 PartPose.ZERO
         );
 
-        // Twin sleek swept-back Psimetal vector stabilizer fins
+        // Twin flush-mounted Extended CAD Battery packs (modeled after psi:cad_battery_extended)
+        // UV: (34,0) w=1.75 h=4.8 d=0.85 -> span (5.2 x 5.65), fits in [34..40, 0..7]
+        // UV: (42,0) w=1.75 h=4.8 d=0.85 -> span (5.2 x 5.65), fits in [42..48, 0..7]
+        // UV: (34,8) w=2.05 h=0.50 d=1.00 -> span (6.1 x 1.50), fits in [34..41, 8..11]
         root.addOrReplaceChild(
-                "vector_fin_left",
+                "extended_batteries",
                 CubeListBuilder.create()
-                        .texOffs(0, 28).addBox(-0.65F, -0.55F, -0.80F, 1.3F, 0.75F, 1.60F)
-                        .texOffs(8, 28).addBox(-0.42F, -3.20F, -0.65F, 0.84F, 2.70F, 1.35F)
-                        .texOffs(14, 28).addBox(-0.55F, -3.70F, -0.55F, 1.10F, 0.55F, 1.15F)
-                        .texOffs(20, 28).addBox(-0.32F, -4.65F, -0.35F, 0.64F, 1.05F, 0.75F),
-                PartPose.offsetAndRotation(-3.65F, 1.10F, 3.35F, -0.22F, 0.0F, -0.42F)
-        );
-
-        root.addOrReplaceChild(
-                "vector_fin_right",
-                CubeListBuilder.create()
-                        .texOffs(0, 28).addBox(-0.65F, -0.55F, -0.80F, 1.3F, 0.75F, 1.60F)
-                        .texOffs(8, 28).addBox(-0.42F, -3.20F, -0.65F, 0.84F, 2.70F, 1.35F)
-                        .texOffs(14, 28).addBox(-0.55F, -3.70F, -0.55F, 1.10F, 0.55F, 1.15F)
-                        .texOffs(25, 28).addBox(-0.32F, -4.65F, -0.35F, 0.64F, 1.05F, 0.75F),
-                PartPose.offsetAndRotation(3.65F, 1.10F, 3.35F, -0.22F, 0.0F, 0.42F)
-        );
-
-        // Front Psimetal cross-strap & rotated diamond Psigem telemetry emitter
-        PartDefinition chest = root.addOrReplaceChild(
-                "chest_emitter",
-                CubeListBuilder.create()
-                        .texOffs(0, 36).addBox(-2.25F, 2.55F, -2.55F, 4.5F, 1.20F, 0.45F)
-                        .texOffs(26, 36).addBox(-0.45F, 9.85F, -3.15F, 0.9F, 0.90F, 0.30F),
+                        .texOffs(34, 0).addBox(-3.95F, 1.30F, 4.20F, 1.75F, 4.80F, 0.85F)
+                        .texOffs(42, 0).addBox(2.20F, 1.30F, 4.20F, 1.75F, 4.80F, 0.85F)
+                        .texOffs(34, 8).addBox(-4.10F, 1.10F, 4.10F, 2.05F, 0.50F, 1.00F)
+                        .texOffs(34, 8).addBox(-4.10F, 5.85F, 4.10F, 2.05F, 0.50F, 1.00F)
+                        .texOffs(34, 8).addBox(2.05F, 1.10F, 4.10F, 2.05F, 0.50F, 1.00F)
+                        .texOffs(34, 8).addBox(2.05F, 5.85F, 4.10F, 2.05F, 0.50F, 1.00F),
                 PartPose.ZERO
         );
 
-        chest.addOrReplaceChild(
-                "chest_diamond",
+        // Cropped front Psimetal Exosuit chest rig (sits cleanly behind Exosuit chestplate when worn in Curios)
+        // UV: (0,24) w=7.2 h=3.6 d=0.52 -> span (15.44 x 4.12), fits in [0..17, 24..30]
+        // UV: (18,24) w=2.6 h=1.6 d=0.30 -> span (5.8 x 1.9), fits in [18..25, 24..27]
+        // UV: (28,24) w=2.2 h=2.1 d=0.35 -> span (5.1 x 2.45), fits in [28..35, 24..28]
+        root.addOrReplaceChild(
+                "front_exosuit_rig",
                 CubeListBuilder.create()
-                        .texOffs(12, 36).addBox(-1.05F, -1.05F, -0.25F, 2.1F, 2.1F, 0.50F)
-                        .texOffs(20, 36).addBox(-0.55F, -0.55F, -0.38F, 1.1F, 1.1F, 0.40F),
-                PartPose.offsetAndRotation(0.0F, 3.15F, -2.72F, 0.0F, 0.0F, QUARTER_TURN_HALF)
+                        .texOffs(0, 24).addBox(-3.60F, 1.10F, -2.72F, 7.20F, 3.60F, 0.52F)
+                        .texOffs(18, 24).addBox(-1.30F, 2.00F, -2.92F, 2.60F, 1.60F, 0.30F)
+                        .texOffs(28, 24).addBox(-1.10F, 9.20F, -3.12F, 2.20F, 2.10F, 0.35F),
+                PartPose.ZERO
         );
 
         return LayerDefinition.create(mesh, 64, 64);
     }
 
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LivingEntity entity, float partialTick) {
-        float time = entity != null ? (entity.tickCount + partialTick) : 0.0F;
-        this.spellGridHalo.zRot = (time * 0.032F) % ((float) (Math.PI * 2.0));
-
         VertexConsumer base = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         this.root.render(poseStack, base, packedLight, OverlayTexture.NO_OVERLAY);
 
+        float time = entity != null ? (entity.tickCount + partialTick) : 0.0F;
+        float pulse = 0.82F + 0.18F * Mth.sin(time * 0.09F);
+        int glowColor = FastColor.ARGB32.colorFromFloat(1.0F, pulse, pulse, pulse);
         VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE));
-        this.root.render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        this.root.render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
     }
 }

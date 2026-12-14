@@ -17,11 +17,12 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * 3D extras for the Tier 1 Starter Psidust Adventurer's Harness:
- * - Brushed iron & charcoal back Psidust capacitor cell with glowing violet core
- * - Top-center CAD vector socket mount for the 3rd overhead arm
- * - Right-flank Basic CAD Battery pod
- * - Front chest CAD telemetry clasp with glowing Psi status bar
+ * Psi CAD-faithful 3D extras for the Tier 1 Starter Psidust Adventurer's Harness:
+ * - Flush brushed-steel & matte-charcoal CAD utility backplate (matches Iron CAD assembly)
+ * - Recessed Basic CAD Core bay with subtle diagonal Psidust lavender split line
+ * - Flush-mounted Basic CAD Battery cartridge with vertical LED charge pips
+ * - Low-profile top overhead-arm mount rail
+ * - Slim steel front sternum strap clasp with tiny Psidust status indicator
  */
 public final class PsidustHarnessModel {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
@@ -47,46 +48,49 @@ public final class PsidustHarnessModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Back Psidust capacitor housing & glowing violet-indigo core
+        // Flush machined steel & charcoal CAD utility backplate
+        // UV: (0,0) w=6.4 h=6.8 d=1.4 -> span (15.6 x 8.2), fits in [0..18, 0..10]
+        // UV: (0,11) w=4.8 h=1.4 d=1.7 -> span (13.0 x 3.1), fits in [0..15, 11..16]
         root.addOrReplaceChild(
-                "psidust_cell",
+                "back_housing",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-1.50F, 3.60F, 4.20F, 3.0F, 0.65F, 1.60F)
-                        .texOffs(0, 4).addBox(-1.50F, 7.20F, 4.20F, 3.0F, 0.65F, 1.60F)
-                        .texOffs(10, 0).addBox(-1.60F, 4.20F, 4.55F, 0.55F, 3.05F, 0.90F)
-                        .texOffs(14, 0).addBox(1.05F, 4.20F, 4.55F, 0.55F, 3.05F, 0.90F)
-                        .texOffs(18, 0).addBox(-0.90F, 4.45F, 4.55F, 1.8F, 2.55F, 1.15F)
-                        .texOffs(26, 0).addBox(-0.40F, 4.25F, 4.95F, 0.8F, 2.95F, 0.90F),
+                        .texOffs(0, 0).addBox(-3.20F, 1.50F, 3.15F, 6.40F, 6.80F, 1.40F)
+                        .texOffs(0, 11).addBox(-2.40F, 0.20F, 2.55F, 4.80F, 1.40F, 1.70F),
                 PartPose.ZERO
         );
 
-        // Top-center CAD vector mount for the 3rd overhead arm
+        // Recessed Basic CAD Core bay (left-center back, modeled after psi:cad_core_basic)
+        // UV: (20,0) w=3.0 h=3.0 d=0.7 -> span (7.4 x 3.7), fits in [20..29, 0..5]
+        // UV: (20,6) w=2.2 h=2.2 d=0.35 -> span (5.1 x 2.55), fits in [20..27, 6..10]
         root.addOrReplaceChild(
-                "top_vector_node",
+                "cad_core_bay",
                 CubeListBuilder.create()
-                        .texOffs(0, 10).addBox(-1.70F, -1.20F, 2.15F, 3.4F, 2.05F, 2.10F)
-                        .texOffs(12, 10).addBox(-1.35F, -1.55F, 2.40F, 2.7F, 0.55F, 1.90F)
-                        .texOffs(22, 10).addBox(-0.65F, -0.55F, 4.05F, 1.3F, 0.70F, 0.45F),
+                        .texOffs(20, 0).addBox(-2.60F, 2.50F, 4.40F, 3.00F, 3.00F, 0.70F)
+                        .texOffs(20, 6).addBox(-2.20F, 2.90F, 4.90F, 2.20F, 2.20F, 0.35F),
                 PartPose.ZERO
         );
 
-        // Right-flank Basic CAD Battery pod
+        // Flush-mounted Basic CAD Battery cartridge (right back, modeled after psi:cad_battery_basic)
+        // UV: (32,0) w=1.9 h=5.0 d=0.9 -> span (5.6 x 5.9), fits in [32..39, 0..7]
+        // UV: (40,0) w=2.2 h=0.55 d=1.05 -> span (6.5 x 1.6), fits in [40..48, 0..3]
+        // UV: (40,4) w=2.2 h=0.55 d=1.05 -> span (6.5 x 1.6), fits in [40..48, 4..7]
         root.addOrReplaceChild(
-                "cad_battery_pod",
+                "cad_battery_unit",
                 CubeListBuilder.create()
-                        .texOffs(0, 18).addBox(3.40F, 4.45F, 2.55F, 1.3F, 0.45F, 1.25F)
-                        .texOffs(0, 21).addBox(3.40F, 6.60F, 2.55F, 1.3F, 0.45F, 1.25F)
-                        .texOffs(8, 18).addBox(3.60F, 4.90F, 2.75F, 0.9F, 1.70F, 0.85F),
+                        .texOffs(32, 0).addBox(0.85F, 2.30F, 4.30F, 1.90F, 5.00F, 0.90F)
+                        .texOffs(40, 0).addBox(0.70F, 2.10F, 4.20F, 2.20F, 0.55F, 1.05F)
+                        .texOffs(40, 4).addBox(0.70F, 7.00F, 4.20F, 2.20F, 0.55F, 1.05F),
                 PartPose.ZERO
         );
 
-        // Front chest CAD telemetry clasp
+        // Slim machined steel front sternum clasp
+        // UV: (0,18) w=4.4 h=1.1 d=0.45 -> span (9.7 x 1.55), fits in [0..11, 18..21]
+        // UV: (12,18) w=1.8 h=1.6 d=0.35 -> span (4.3 x 1.95), fits in [12..18, 18..21]
         root.addOrReplaceChild(
-                "front_telemetry",
+                "front_chest_clasp",
                 CubeListBuilder.create()
-                        .texOffs(0, 26).addBox(-2.15F, 2.75F, -2.52F, 4.3F, 1.00F, 0.42F)
-                        .texOffs(10, 26).addBox(-1.10F, 2.55F, -2.72F, 2.2F, 1.40F, 0.42F)
-                        .texOffs(18, 26).addBox(-0.80F, 2.95F, -2.84F, 1.6F, 0.60F, 0.30F),
+                        .texOffs(0, 18).addBox(-2.20F, 2.80F, -2.62F, 4.40F, 1.10F, 0.45F)
+                        .texOffs(12, 18).addBox(-0.90F, 2.55F, -2.78F, 1.80F, 1.60F, 0.35F),
                 PartPose.ZERO
         );
 

@@ -6,7 +6,9 @@ import dev.wyseman.harnessportals.AdventurersHarnessPortals;
 import dev.wyseman.harnessportals.PsiWarriorHarnessItem;
 import dev.wyseman.harnessportals.PsidustHarnessItem;
 import dev.wyseman.harnessportals.PsimetalHarnessItem;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,36 +17,39 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 /**
- * Registers the 3D cyber-arcane body extras and height-scaled clearance boxes
- * for all three Psi Adventurer's Harness tiers with HarnessRenderHooks.
+ * Registers the Psi Exosuit-faithful 3D models, custom Exosuit armor extension for Tier 3,
+ * and height-scaled clearance boxes for all three Psi Adventurer's Harness tiers.
  */
 @EventBusSubscriber(modid = AdventurersHarnessPortals.MOD_ID, value = Dist.CLIENT)
 public final class PsiHarnessClient {
     private static final double MODEL_PIXEL = 0.9375 / 16.0;
 
     private static final double[] PSIDUST_CLEARANCE_BOX = new double[] {
-            -4.20 * MODEL_PIXEL,  4.80 * MODEL_PIXEL,
-             1.00 * MODEL_PIXEL,  9.00 * MODEL_PIXEL,
-             2.50 * MODEL_PIXEL,  5.90 * MODEL_PIXEL
+            -3.60 * MODEL_PIXEL,  3.60 * MODEL_PIXEL,
+             0.20 * MODEL_PIXEL,  8.50 * MODEL_PIXEL,
+             2.50 * MODEL_PIXEL,  5.45 * MODEL_PIXEL
     };
 
     private static final double[] PSIMETAL_CLEARANCE_BOX = new double[] {
-            -4.95 * MODEL_PIXEL,  4.95 * MODEL_PIXEL,
-             1.00 * MODEL_PIXEL, 10.20 * MODEL_PIXEL,
-             2.50 * MODEL_PIXEL,  6.20 * MODEL_PIXEL
+            -4.45 * MODEL_PIXEL,  4.45 * MODEL_PIXEL,
+            -0.75 * MODEL_PIXEL,  9.30 * MODEL_PIXEL,
+             2.40 * MODEL_PIXEL,  5.55 * MODEL_PIXEL
     };
 
     private static final double[] PSI_WARRIOR_CLEARANCE_BOX = new double[] {
-            -6.20 * MODEL_PIXEL,  6.20 * MODEL_PIXEL,
-            -0.50 * MODEL_PIXEL, 11.80 * MODEL_PIXEL,
-             2.40 * MODEL_PIXEL,  6.60 * MODEL_PIXEL
+            -4.95 * MODEL_PIXEL,  4.95 * MODEL_PIXEL,
+            -1.10 * MODEL_PIXEL,  9.70 * MODEL_PIXEL,
+             2.40 * MODEL_PIXEL,  5.85 * MODEL_PIXEL
     };
 
     private static PsidustHarnessModel psidustModel;
     private static PsimetalHarnessModel psimetalModel;
     private static PsiWarriorHarnessModel warriorModel;
+    private static PsiWarriorExosuitArmorModel warriorArmorModel;
 
     private PsiHarnessClient() {
     }
@@ -54,6 +59,7 @@ public final class PsiHarnessClient {
         event.registerLayerDefinition(PsidustHarnessModel.LAYER, PsidustHarnessModel::createBodyLayer);
         event.registerLayerDefinition(PsimetalHarnessModel.LAYER, PsimetalHarnessModel::createBodyLayer);
         event.registerLayerDefinition(PsiWarriorHarnessModel.LAYER, PsiWarriorHarnessModel::createBodyLayer);
+        event.registerLayerDefinition(PsiWarriorExosuitArmorModel.LAYER, PsiWarriorExosuitArmorModel::createArmorLayer);
     }
 
     @SubscribeEvent
@@ -62,6 +68,25 @@ public final class PsiHarnessClient {
         psidustModel = new PsidustHarnessModel(set.bakeLayer(PsidustHarnessModel.LAYER));
         psimetalModel = new PsimetalHarnessModel(set.bakeLayer(PsimetalHarnessModel.LAYER));
         warriorModel = new PsiWarriorHarnessModel(set.bakeLayer(PsiWarriorHarnessModel.LAYER));
+        warriorArmorModel = new PsiWarriorExosuitArmorModel(set.bakeLayer(PsiWarriorExosuitArmorModel.LAYER));
+    }
+
+    @SubscribeEvent
+    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public HumanoidModel<?> getHumanoidArmorModel(
+                    LivingEntity livingEntity,
+                    ItemStack itemStack,
+                    EquipmentSlot equipmentSlot,
+                    HumanoidModel<?> original
+            ) {
+                if (equipmentSlot == EquipmentSlot.CHEST && warriorArmorModel != null) {
+                    return warriorArmorModel;
+                }
+                return original;
+            }
+        }, AdventurersHarnessPortals.PSI_WARRIOR_HARNESS.get());
     }
 
     @SubscribeEvent

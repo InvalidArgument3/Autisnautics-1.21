@@ -15,15 +15,17 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 3D armored Ebony-Ivory Exosuit battle extras for PsiWarriorHarnessItem:
- * - Heavy Ebony & Ivory CAD reactor housing cradling a dual-tone azure/pearl Psigem core
- * - Counter-rotating outer Ebony-Ivory geometric Spell Matrix & inner Ivory vector ring
- * - Twin armored Ultradense CAD battery canisters
- * - Twin tall swept-back Ebony & Ivory dorsal vector stabilizer wings
- * - High-tech Ebony-Ivory Exosuit mantle collar
+ * Psi Exosuit-faithful 3D combat backpack extras for the Tier 3 Psi Warrior Harness:
+ * - Stepped Ebony & Ivory Psimetal armored Exosuit power-pack flush with the chestplate back
+ * - Recessed Hyperclocked CAD Core reactor bay with subtle pulsing lavender-white aperture lines
+ * - Twin flush-integrated Ultradense CAD Battery modules with dual-column LED charge bars
+ * - Low-profile angled scapula heat-vent stabilizers (clean robotic Exosuit silhouette, no fantasy wings/halos)
+ * - Clean low-profile Ebony-Ivory Exosuit rear neck guard matching Psimetal Exosuit Helmet
  */
 public final class PsiWarriorHarnessModel {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
@@ -39,129 +41,80 @@ public final class PsiWarriorHarnessModel {
             AdventurersHarnessPortals.MOD_ID, "textures/models/harness/psi_warrior_extras_glow.png"
     );
 
-    private static final float QUARTER_TURN_HALF = 0.7853982F;
-    private static final float EIGHTH_TURN = 0.3926991F;
-
     private final ModelPart root;
-    private final ModelPart outerMatrix;
-    private final ModelPart innerMatrix;
 
     public PsiWarriorHarnessModel(ModelPart root) {
         this.root = root;
-        this.outerMatrix = root.getChild("outer_matrix");
-        this.innerMatrix = root.getChild("inner_matrix");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Heavy Ebony & Ivory hyperclocked CAD reactor cage
+        // Stepped Ebony & Ivory Psimetal Exosuit power-pack
+        // UV: (0,0) w=8.7 h=5.4 d=1.75 -> span (20.9 x 7.15), fits in [0..22, 0..8]
+        // UV: (0,9) w=6.8 h=1.15 d=1.75 -> span (17.1 x 2.90), fits in [0..19, 9..13]
+        // UV: (0,14) w=6.7 h=4.4 d=1.55 -> span (16.5 x 5.95), fits in [0..18, 14..21]
         root.addOrReplaceChild(
-                "hyper_reactor",
+                "ebony_ivory_pack",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-1.90F, 3.10F, 4.10F, 3.8F, 0.85F, 2.25F)
-                        .texOffs(0, 4).addBox(-1.90F, 7.55F, 4.10F, 3.8F, 0.85F, 2.25F)
-                        .texOffs(13, 0).addBox(-2.10F, 3.85F, 4.85F, 0.60F, 3.85F, 0.90F)
-                        .texOffs(17, 0).addBox(1.50F, 3.85F, 4.85F, 0.60F, 3.85F, 0.90F)
-                        .texOffs(21, 0).addBox(-1.25F, 4.35F, 4.55F, 2.5F, 2.85F, 1.55F)
-                        .texOffs(30, 0).addBox(-0.65F, 3.85F, 4.95F, 1.3F, 3.85F, 1.25F),
+                        .texOffs(0, 0).addBox(-4.35F, -0.25F, 3.05F, 8.70F, 5.40F, 1.75F)
+                        .texOffs(0, 9).addBox(-3.40F, -0.80F, 2.80F, 6.80F, 1.15F, 1.75F)
+                        .texOffs(0, 14).addBox(-3.35F, 5.10F, 3.05F, 6.70F, 4.40F, 1.55F),
                 PartPose.ZERO
         );
 
-        // Outer Ebony & Ivory geometric CAD Spell-Matrix frame
-        PartDefinition outer = root.addOrReplaceChild(
-                "outer_matrix",
-                CubeListBuilder.create()
-                        .texOffs(0, 10).addBox(-5.15F, -5.45F, -0.30F, 10.3F, 0.60F, 0.60F)
-                        .texOffs(0, 12).addBox(-5.15F, 4.85F, -0.30F, 10.3F, 0.60F, 0.60F)
-                        .texOffs(23, 10).addBox(-5.45F, -4.85F, -0.30F, 0.60F, 9.7F, 0.60F)
-                        .texOffs(26, 10).addBox(4.85F, -4.85F, -0.30F, 0.60F, 9.7F, 0.60F)
-                        // Cardinal Ivory emitter housings
-                        .texOffs(30, 10).addBox(-0.70F, -6.15F, -0.45F, 1.40F, 1.65F, 0.90F)
-                        .texOffs(30, 10).addBox(-0.70F, 4.50F, -0.45F, 1.40F, 1.65F, 0.90F)
-                        .texOffs(30, 10).addBox(-6.15F, -0.70F, -0.45F, 1.65F, 1.40F, 0.90F)
-                        .texOffs(30, 10).addBox(4.50F, -0.70F, -0.45F, 1.65F, 1.40F, 0.90F)
-                        // Cardinal glowing azure/violet vector pips
-                        .texOffs(36, 10).addBox(-0.34F, -5.68F, -0.52F, 0.68F, 0.68F, 1.04F)
-                        .texOffs(36, 10).addBox(-0.34F, 5.00F, -0.52F, 0.68F, 0.68F, 1.04F)
-                        .texOffs(40, 10).addBox(-5.68F, -0.34F, -0.52F, 0.68F, 0.68F, 1.04F)
-                        .texOffs(40, 10).addBox(5.00F, -0.34F, -0.52F, 0.68F, 0.68F, 1.04F),
-                PartPose.offset(0.0F, 5.75F, 5.25F)
-        );
-
-        outer.addOrReplaceChild(
-                "outer_diamond",
-                CubeListBuilder.create()
-                        .texOffs(0, 14).addBox(-4.35F, -4.60F, -0.26F, 8.7F, 0.50F, 0.52F)
-                        .texOffs(0, 16).addBox(-4.35F, 4.10F, -0.26F, 8.7F, 0.50F, 0.52F)
-                        .texOffs(45, 10).addBox(-4.60F, -4.10F, -0.26F, 0.50F, 8.2F, 0.52F)
-                        .texOffs(48, 10).addBox(4.10F, -4.10F, -0.26F, 0.50F, 8.2F, 0.52F),
-                PartPose.rotation(0.0F, 0.0F, QUARTER_TURN_HALF)
-        );
-
-        // Counter-rotating inner Ivory & Cyan holographic vector matrix
-        PartDefinition inner = root.addOrReplaceChild(
-                "inner_matrix",
-                CubeListBuilder.create()
-                        .texOffs(0, 22).addBox(-3.35F, -3.55F, -0.20F, 6.7F, 0.38F, 0.40F)
-                        .texOffs(0, 24).addBox(-3.35F, 3.17F, -0.20F, 6.7F, 0.38F, 0.40F)
-                        .texOffs(16, 22).addBox(-3.55F, -3.17F, -0.20F, 0.38F, 6.34F, 0.40F)
-                        .texOffs(18, 22).addBox(3.17F, -3.17F, -0.20F, 0.38F, 6.34F, 0.40F),
-                PartPose.offsetAndRotation(0.0F, 5.75F, 5.60F, 0.0F, 0.0F, EIGHTH_TURN)
-        );
-
-        inner.addOrReplaceChild(
-                "inner_diamond",
-                CubeListBuilder.create()
-                        .texOffs(0, 26).addBox(-2.75F, -2.95F, -0.18F, 5.5F, 0.34F, 0.36F)
-                        .texOffs(0, 28).addBox(-2.75F, 2.61F, -0.18F, 5.5F, 0.34F, 0.36F)
-                        .texOffs(21, 22).addBox(-2.95F, -2.61F, -0.18F, 0.34F, 5.22F, 0.36F)
-                        .texOffs(23, 22).addBox(2.61F, -2.61F, -0.18F, 0.34F, 5.22F, 0.36F),
-                PartPose.rotation(0.0F, 0.0F, QUARTER_TURN_HALF)
-        );
-
-        // Twin armored Ultradense CAD battery canisters
+        // Central recessed Hyperclocked CAD Core reactor bay (modeled after psi:cad_core_hyperclocked)
+        // UV: (24,0) w=3.8 h=3.8 d=0.85 -> span (9.3 x 4.65), fits in [24..34, 0..5]
+        // UV: (24,6) w=2.7 h=2.7 d=0.32 -> span (6.04 x 3.02), fits in [24..32, 6..10]
         root.addOrReplaceChild(
-                "ultradense_pods",
+                "hyperclocked_core",
                 CubeListBuilder.create()
-                        .texOffs(26, 22).addBox(-5.15F, 4.20F, 2.40F, 1.5F, 0.55F, 1.5F)
-                        .texOffs(26, 25).addBox(-5.15F, 6.80F, 2.40F, 1.5F, 0.55F, 1.5F)
-                        .texOffs(34, 22).addBox(-4.90F, 4.75F, 2.65F, 1.0F, 2.05F, 1.0F)
-                        .texOffs(26, 22).addBox(3.65F, 4.20F, 2.40F, 1.5F, 0.55F, 1.5F)
-                        .texOffs(26, 25).addBox(3.65F, 6.80F, 2.40F, 1.5F, 0.55F, 1.5F)
-                        .texOffs(40, 22).addBox(3.90F, 4.75F, 2.65F, 1.0F, 2.05F, 1.0F),
+                        .texOffs(24, 0).addBox(-1.90F, 1.00F, 4.60F, 3.80F, 3.80F, 0.85F)
+                        .texOffs(24, 6).addBox(-1.35F, 1.55F, 5.25F, 2.70F, 2.70F, 0.32F),
                 PartPose.ZERO
         );
 
-        // Twin tall swept-back Ebony-Ivory dorsal vector wing pylons
+        // Twin flush-integrated Ultradense CAD Battery modules (modeled after psi:cad_battery_ultradense)
+        // UV: (36,0) w=1.95 h=5.10 d=0.95 -> span (5.8 x 6.05), fits in [36..43, 0..7]
+        // UV: (44,0) w=1.95 h=5.10 d=0.95 -> span (5.8 x 6.05), fits in [44..51, 0..7]
+        // UV: (36,9) w=2.25 h=0.55 d=1.10 -> span (6.7 x 1.65), fits in [36..44, 9..12]
         root.addOrReplaceChild(
-                "wing_pylon_left",
+                "ultradense_batteries",
                 CubeListBuilder.create()
-                        .texOffs(0, 31).addBox(-0.80F, -0.65F, -0.95F, 1.6F, 0.90F, 1.90F)
-                        .texOffs(9, 31).addBox(-0.50F, -3.95F, -0.80F, 1.0F, 3.35F, 1.65F)
-                        .texOffs(16, 31).addBox(-0.68F, -4.55F, -0.70F, 1.36F, 0.65F, 1.45F)
-                        .texOffs(24, 31).addBox(-0.40F, -5.85F, -0.45F, 0.80F, 1.40F, 0.95F),
-                PartPose.offsetAndRotation(-4.05F, 0.95F, 3.45F, -0.24F, 0.0F, -0.46F)
+                        .texOffs(36, 0).addBox(-4.20F, 0.70F, 4.45F, 1.95F, 5.10F, 0.95F)
+                        .texOffs(44, 0).addBox(2.25F, 0.70F, 4.45F, 1.95F, 5.10F, 0.95F)
+                        .texOffs(36, 9).addBox(-4.35F, 0.50F, 4.35F, 2.25F, 0.55F, 1.10F)
+                        .texOffs(36, 9).addBox(-4.35F, 5.55F, 4.35F, 2.25F, 0.55F, 1.10F)
+                        .texOffs(36, 9).addBox(2.10F, 0.50F, 4.35F, 2.25F, 0.55F, 1.10F)
+                        .texOffs(36, 9).addBox(2.10F, 5.55F, 4.35F, 2.25F, 0.55F, 1.10F),
+                PartPose.ZERO
         );
 
+        // Low-profile angled scapula heat-vent stabilizers (sleek Exosuit back shoulder vents)
+        // UV: (20,14) w=1.6 h=3.4 d=1.35 -> span (5.9 x 4.75), fits in [20..27, 14..20]
         root.addOrReplaceChild(
-                "wing_pylon_right",
+                "scapula_vent_left",
                 CubeListBuilder.create()
-                        .texOffs(0, 31).addBox(-0.80F, -0.65F, -0.95F, 1.6F, 0.90F, 1.90F)
-                        .texOffs(9, 31).addBox(-0.50F, -3.95F, -0.80F, 1.0F, 3.35F, 1.65F)
-                        .texOffs(16, 31).addBox(-0.68F, -4.55F, -0.70F, 1.36F, 0.65F, 1.45F)
-                        .texOffs(30, 31).addBox(-0.40F, -5.85F, -0.45F, 0.80F, 1.40F, 0.95F),
-                PartPose.offsetAndRotation(4.05F, 0.95F, 3.45F, -0.24F, 0.0F, 0.46F)
+                        .texOffs(20, 14).addBox(-0.80F, -1.10F, -0.68F, 1.60F, 3.40F, 1.35F),
+                PartPose.offsetAndRotation(-3.95F, 0.50F, 3.55F, 0.14F, 0.12F, -0.16F)
+        );
+        root.addOrReplaceChild(
+                "scapula_vent_right",
+                CubeListBuilder.create()
+                        .texOffs(20, 14).mirror().addBox(-0.80F, -1.10F, -0.68F, 1.60F, 3.40F, 1.35F),
+                PartPose.offsetAndRotation(3.95F, 0.50F, 3.55F, 0.14F, -0.12F, 0.16F)
         );
 
-        // High-tech Ebony-Ivory Exosuit shoulder mantle collar
+        // Low-profile Ebony-Ivory Exosuit rear neck collar
+        // UV: (0,22) w=8.6 h=1.30 d=1.35 -> span (19.9 x 2.65), fits in [0..21, 22..26]
+        // UV: (22,22) w=0.70 h=1.10 d=3.20 -> span (7.8 x 4.30), fits in [22..31, 22..27]
         root.addOrReplaceChild(
-                "exosuit_collar",
+                "exosuit_neck_guard",
                 CubeListBuilder.create()
-                        .texOffs(0, 40).addBox(-4.45F, -1.65F, 1.85F, 8.9F, 2.20F, 0.75F)
-                        .texOffs(22, 40).addBox(-4.65F, -1.35F, -0.60F, 0.75F, 1.90F, 2.85F)
-                        .texOffs(22, 40).addBox(3.90F, -1.35F, -0.60F, 0.75F, 1.90F, 2.85F),
+                        .texOffs(0, 22).addBox(-4.30F, -1.10F, 1.75F, 8.60F, 1.30F, 1.35F)
+                        .texOffs(22, 22).addBox(-4.45F, -0.95F, -1.35F, 0.70F, 1.10F, 3.20F)
+                        .texOffs(22, 22).mirror().addBox(3.75F, -0.95F, -1.35F, 0.70F, 1.10F, 3.20F),
                 PartPose.ZERO
         );
 
@@ -169,15 +122,13 @@ public final class PsiWarriorHarnessModel {
     }
 
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LivingEntity entity, float partialTick) {
-        float time = entity != null ? (entity.tickCount + partialTick) : 0.0F;
-        float tau = (float) (Math.PI * 2.0);
-        this.outerMatrix.zRot = (time * 0.028F) % tau;
-        this.innerMatrix.zRot = (EIGHTH_TURN - time * 0.056F) % tau;
-
         VertexConsumer base = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         this.root.render(poseStack, base, packedLight, OverlayTexture.NO_OVERLAY);
 
+        float time = entity != null ? (entity.tickCount + partialTick) : 0.0F;
+        float pulse = 0.80F + 0.20F * Mth.sin(time * 0.11F);
+        int glowColor = FastColor.ARGB32.colorFromFloat(1.0F, pulse, pulse, pulse);
         VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE));
-        this.root.render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        this.root.render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
     }
 }
