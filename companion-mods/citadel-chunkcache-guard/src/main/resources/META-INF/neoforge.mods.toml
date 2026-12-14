@@ -8,7 +8,7 @@ version="1.0.0"
 displayName="Citadel ChunkCache Guard"
 authors="Autisnautics"
 description='''
-Issue #244 fix: prevents Citadel ChunkCache from allocating multi-terabyte LevelChunk[][] arrays when pathfinding spans huge coordinate gaps (such as Sable airship sublevel plot coordinates vs Overworld coordinates), short-circuits oversized AbstractPathJob searches cleanly to null, and clears unreachable or cross-space Leafcutter Ant hivePos references.
+Issue #244 fix & Sable ship-bound anthill compat: prevents Citadel ChunkCache from allocating multi-terabyte LevelChunk[][] arrays when pathfinding spans huge coordinate gaps (such as Sable airship sublevel plot coordinates vs Overworld coordinates), short-circuits oversized AbstractPathJob searches cleanly to null, clears invalid or unreachable Leafcutter Ant hivePos references, and enables Alex's Mobs Leafcutter Anthills and Ants to spawn, forage, return, and stay tethered natively on Sable ships.
 '''
 
 [[mixins]]

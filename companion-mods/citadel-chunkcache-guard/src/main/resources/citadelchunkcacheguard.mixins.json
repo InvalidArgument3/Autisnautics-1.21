@@ -6,8 +6,10 @@
   "mixins": [
     "ChunkCacheMixin",
     "AbstractPathJobMixin",
+    "TileEntityLeafcutterAnthillMixin",
     "EntityLeafcutterAntMixin",
-    "ReturnToHiveGoalMixin"
+    "ReturnToHiveGoalMixin",
+    "LeafcutterAntAIForageLeavesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
