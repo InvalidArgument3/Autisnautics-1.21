@@ -1,71 +1,58 @@
 package dev.wyseman.sablelodestonecompass.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.wyseman.sablelodestonecompass.SableLodestoneBinding;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(CompassItem.class)
+@Mixin(value = CompassItem.class, priority = 1200)
 public abstract class CompassItemMixin extends Item {
     protected CompassItemMixin(Properties properties) {
         super(properties);
     }
 
-    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
-    private void sablelodestonecompass$bindToShipLodestone(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
-        BlockPos clickedPos = context.getClickedPos();
-        Level level = context.getLevel();
-        if (!level.getBlockState(clickedPos).is(Blocks.LODESTONE)) {
-            return;
-        }
-
-        SubLevel sub = Sable.HELPER.getContaining(level, clickedPos);
-        if (sub == null) {
-            // Re-binding to a normal world lodestone — clear any previous ship binding.
-            SableLodestoneBinding.clear(context.getItemInHand());
-            return;
-        }
-
-        Vec3 soundVec = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(clickedPos));
-        level.playSound(null, BlockPos.containing(soundVec), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
-
-        Player player = context.getPlayer();
-        ItemStack held = context.getItemInHand();
-        boolean singleSurvival = player != null && !player.hasInfiniteMaterials() && held.getCount() == 1;
-
-        if (singleSurvival) {
-            SableLodestoneBinding.bind(held, level, sub, clickedPos);
-        } else {
-            ItemStack bound = held.transmuteCopy(Items.COMPASS, 1);
-            if (player != null) {
-                held.consume(1, player);
-            }
-            SableLodestoneBinding.bind(bound, level, sub, clickedPos);
-            if (player != null && !player.getInventory().add(bound)) {
-                player.drop(bound, false);
+    @WrapOperation(
+        method = "useOn",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;set(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"
+        )
+    )
+    private <T> T sablelodestonecompass$bindAfterVanillaAndSimulated(
+        ItemStack stack,
+        DataComponentType<? super T> component,
+        T value,
+        Operation<T> original,
+        @Local(argsOnly = true) UseOnContext context
+    ) {
+        T result = original.call(stack, component, value);
+        if (component == DataComponents.LODESTONE_TRACKER && context != null) {
+            Level level = context.getLevel();
+            BlockPos clickedPos = context.getClickedPos();
+            SubLevel sub = Sable.HELPER.getContaining(level, clickedPos);
+            if (sub != null) {
+                SableLodestoneBinding.bind(stack, level, sub, clickedPos);
+            } else {
+                SableLodestoneBinding.clear(stack);
             }
         }
-
-        cir.setReturnValue(InteractionResult.sidedSuccess(level.isClientSide));
+        return result;
     }
 
     @Inject(method = "inventoryTick", at = @At("HEAD"))
