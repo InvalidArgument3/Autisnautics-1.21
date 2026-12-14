@@ -37,6 +37,10 @@ public final class MixinAudit {
             "clearBuffers", "(I)V");
         requireMethod(irisJar, "net/irisshaders/batchedentityrendering/impl/SegmentedBufferBuilder",
             "getBuffer", "(Lnet/minecraft/client/renderer/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;");
+        requireMethod(irisJar, "net/irisshaders/batchedentityrendering/impl/ByteBufferBuilderHolder",
+            "deleteOrClear", "(I)Z");
+        requireMethod(irisJar, "net/irisshaders/batchedentityrendering/impl/FullyBufferedMultiBufferSource",
+            "getTargetClearTime", "()I");
         requireMethod(args[3], "net/minecraft/util/CubicSampler", "gaussianSampleVec3",
             "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;");
 

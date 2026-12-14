@@ -9,7 +9,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
-VERSION=1.0.1
+VERSION=1.0.2
 OUT="$REPO/.pakku/client-overrides/mods/renderflushguard-${VERSION}.jar"
 
 LIB="${LIB_DIR:-$ROOT/build/deps}"
@@ -82,6 +82,10 @@ SABLE_AUDIT_JAR="${SABLE_JAR:-$REPO/mods/sable-neoforge-1.21.1-2.0.6.jar}"
 "$JAVA" -cp "$WORK/test:$LIB/asm-9.7.1.jar:$LIB/asm-tree-9.7.1.jar" \
     dev.wyseman.renderflushguard.MixinAudit "$KUBEJS_JAR" "$IRIS_JAR" "$WORK/classes" "$NAMED" "${EXTRA_JARS[@]}"
 
+"$JAVAC" --release 21 -proc:none -cp "$WORK/classes:$CP" -d "$WORK/test" \
+  "$ROOT/src/test/dev/wyseman/renderflushguard/BufferGuardCheck.java"
+"$JAVA" -cp "$WORK/test:$WORK/classes:$CP" dev.wyseman.renderflushguard.BufferGuardCheck
+
 if [[ -n "${SAMPLER_TEST_CP:-}" ]]; then
   TEST_CP="$WORK/classes:$NAMED:$LIB/mixin-0.8.5.jar:$SAMPLER_TEST_CP"
   "$JAVAC" --release 21 -proc:none -cp "$TEST_CP" -d "$WORK/test" \
@@ -118,6 +122,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         "renderflushguard.mixins.json",
         "dev/wyseman/renderflushguard/GuardMixinPlugin.class",
         "dev/wyseman/renderflushguard/mixin/SegmentedBufferBuilderMixin.class",
+        "dev/wyseman/renderflushguard/mixin/FullyBufferedMultiBufferSourceMixin.class",
         "dev/wyseman/renderflushguard/mixin/CubicSamplerMixin.class",
         "dev/wyseman/renderflushguard/mixin/HighlightRendererMixin.class",
     ):
@@ -129,7 +134,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         if any(name.startswith(banned) for name in names):
             raise SystemExit(f"dependency leaked: {banned}")
     toml = jar.read("META-INF/neoforge.mods.toml").decode()
-    if 'version = "1.0.1"' not in toml or 'side = "CLIENT"' not in toml:
+    if 'version = "1.0.2"' not in toml or 'side = "CLIENT"' not in toml:
         raise SystemExit("toml version or client side is wrong")
     mixin = json.loads(jar.read("renderflushguard.mixins.json"))
     if "mixins" in mixin or "server" in mixin:

@@ -1,7 +1,7 @@
 # Render Flush Guard
 
 Client-only companion for #145 items 1-3. It does not edit Iris, Sable or
-KubeJS. The pack loads `renderflushguard-1.0.1.jar` from
+KubeJS. The pack loads `renderflushguard-1.0.2.jar` from
 `.pakku/client-overrides/mods/` (Git LFS), the same place as
 `neodymiumguard`. It does not go in `.pakku/overrides/mods`, because that
 folder is copied onto the server and every hook here is client rendering.
@@ -60,6 +60,20 @@ vertices into a builder, so an empty repeat skips only the
 `removeIf`/`currentTimeMillis` expiry pass; idle-holder deletion is delayed
 by one flush. Any flush that follows real drawing (IE wires after a draw,
 GadgetsNGizmos deferred geometry after a draw) still runs its clear.
+
+In 1.0.2, `FullyBufferedMultiBufferSourceMixin` selects the shortest normal
+Iris idle timeout (1,000 ms) directly. In the pinned Iris build,
+`getTargetClearTime()` sums every holder's capacity solely to choose among
+1,000, 5,000 and 10,000 ms. The new hook avoids that scan. A shorter cache
+lifetime also matters because Cobblemon's `PosableModel.makeLayer` creates
+fresh render types. Thousands of one-use holders can otherwise accumulate
+and get scanned on every nonempty flush.
+
+Iris still draws the segments before clearing and tracks each holder's last
+use. It still clears recently used buffers, frees expired ones and handles
+allocation failures. Layers reused after more than a second may allocate a
+new buffer sooner. Check that tradeoff on other scenes and re-audit the
+timeout choices and call site before updating Iris.
 
 ### 2. Sable particle wrap — DROPPED (upstream-only)
 
@@ -126,23 +140,57 @@ something is highlighted the blit runs exactly as before.
 Veil/Ars multi-pass sky rendering is upstream behaviour with no pack-owned
 config found in this repo; untouched.
 
-## Local test evidence
+## Verification
 
-- `./build.sh` succeeds (WSL, Java 21): `MixinAudit OK` (including the
-  no-mixin-into-mixin assertion, negative-tested against a dummy mixin
-  targeting Sable's `ParticleMixin`), jar written with 5 entries, no
-  dependency classes leaked, and the build asserts
-  `required:false`/`defaultRequire:0` in the mixin config.
-- No local singleplayer FPS/Spark before-after or screenshots in this
-  session: this machine has no Prism instance or pack world (the #145
-  profile machine is THEWORKSTATIONTM). Before/after FPS and Spark CPU at
-  spawn (854x480), plus visual checks (rain/campfire particles, IE wires,
-  GadgetsNGizmos particles, a KubeJS highlight), still need a run on a
-  machine with the instance. That is the blocker for calling this verified
-  in-game; the build/audit evidence above is what was verifiable here.
+`build.sh` runs `MixinAudit` against the target jars and `BufferGuardCheck`
+against the handlers. The latter checks the timeout and a sequence of
+empty, single-draw and multi-draw flushes. With `SAMPLER_TEST_CP` set, the
+10,000 exact sampler comparisons also passed on Java 21.
+
+### Singleplayer measurements
+
+[Per-window results](iris-trials.csv) cover two randomized crossover runs
+on build `7820bf81` at 854x480, with a 260 FPS limit, an RTX 3060 Laptop GPU,
+private Gamescope and no active shader pack. Each run used a 180 s warmup,
+20 s after each switch, then 5 s before each scene. Samples span six
+four-second intervals plus bridge latency. The fixed view was (12.6, 220,
+12.5), yaw 0, pitch 20. Movement repeated half-block teleports across 1.5
+blocks along X, so these figures do not predict chunk exploration.
+
+* `prod` used 1.0.1. A temporary Java agent switched between upstream timeout
+  selection (P) and capping the clear argument at 1,000 ms (C).
+* `release` used the packaged 1.0.2. An agent switched the new handler off
+  (P) and on (R), verifying 10,000 and 1,000 ms at runtime. Each trial
+  had two pairs in each order. The agents and frame probe are test-only.
+
+The CPU-bound comparison was specified before these two runs, after an
+exploratory dirty-set test. It required render CPU at least 90% of one core
+and mean GPU load below 65%. Reject windows with invalid view, focus,
+resolution or cap telemetry, lost render thread, three consecutive samples
+at 95% GPU or higher, or three above 50% background SM use. Reject pairs
+with over 15 points difference in mean background SM use. All pairs
+qualified. GPU clocks varied with throughput. The separate original 10%
+clock match kept just one fixed pair per run (+8.5% and -1.5%) and no
+movement pairs, too few for a clock-matched conclusion.
+
+| Trial | Scene | Median FPS P → enabled | Median p99 ms P → enabled | Median paired FPS change |
+| --- | --- | --- | --- | --- |
+| prod | Fixed | 114.8 → 174.3 | 15.28 → 11.40 | +42.9% |
+| prod | Movement | 116.6 → 168.0 | 15.93 → 11.66 | +41.8% |
+| release | Fixed | 106.6 → 162.7 | 17.02 → 12.39 | +53.1% |
+| release | Movement | 121.3 → 166.3 | 15.61 → 11.63 | +40.4% |
+
+In the packaged run, render-thread JFR samples with `clearBuffers` in
+the stack fell from 31.3% to 8.5%. `SegmentedBufferBuilder.getAllocatedSize`
+fell from 2.3% to zero samples. A separate in-game builder test verified
+hot reuse, empty clear coalescing, expiry and replacement. Screenshots
+showed the world and HUD before, during and after a minimal shader test.
+Both versions showed a Colorwheel compatibility warning and an Iris Bonk
+framebuffer error with that shader. Full shader compatibility remains
+unverified.
 
 ## Rollback
 
-Replace `.pakku/client-overrides/mods/renderflushguard-1.0.1.jar` (and the
-copy in `mods/`) with the previous 1.0.0 jar to roll back the sampler change.
-Removing the companion entirely restores all upstream behavior.
+Replace `.pakku/client-overrides/mods/renderflushguard-1.0.2.jar` and any
+installed copy with version 1.0.1 to restore Iris's adaptive timeout while
+retaining the previous optimizations. Keep only one version installed.

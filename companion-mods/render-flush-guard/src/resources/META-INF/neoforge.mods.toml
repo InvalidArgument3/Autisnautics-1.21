@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "renderflushguard"
-version = "1.0.1"
+version = "1.0.2"
 displayName = "Render Flush Guard"
 authors = "Autisnautics"
 description = '''Client-only render optimizations for Iris buffer clearing, KubeJS highlight depth, and temporary vector allocation during color sampling.'''
