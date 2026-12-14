@@ -7,11 +7,11 @@
 	#  https://openrouter.ai/api/v1/chat/completions
 	#  https://api.openai.com/v1/chat/completions
 	#  http://192.168.1.x:8080/v1/chat/completions   (local llama-server)
-	baseUrl = "https://api.deepseek.com/v1/chat/completions"
+	baseUrl = "https://openrouter.ai/api/v1/chat/completions"
 	#Default model slug used when a trigger name has no specific override.
 	#Examples: x-ai/grok-4, openai/gpt-4o, anthropic/claude-sonnet-4.5,
 	#or the model name your local llama-server was started with.
-	defaultModel = "deepseek-chat"
+	defaultModel = "meta/muse-ember-1.1:free"
 	#Optional path to a key file, used only when LLMCHAT_API_KEY and
 	#LLMCHAT_KEY_FILE are both unset. Defaults to /etc/llmchat/api-key.
 	#This field holds a PATH, never the key itself. Keep it outside the
@@ -22,16 +22,16 @@
 [triggers]
 	#Case-insensitive names that trigger the AI when mentioned with an @,
 	#e.g. typing:  @bot what kills a warden?
-	triggerNames = ["bot", "ai"]
+	triggerNames = ["bot", "ai", "warden"]
 	#Optional: map a trigger name to a specific model.
 	#Format: "Name=model/slug". Unlisted names use defaultModel.
 	#Example: ["bot=openai/gpt-4o-mini", "grok=x-ai/grok-4"]
-	nameModelMap = []
+	nameModelMap = ["bot=meta/muse-ember-1.1:free", "ai=meta/muse-ember-1.1:free", "warden=meta/muse-ember-1.1:free"]
 
 #How the AI behaves and how replies are shown.
 [behaviour]
 	#Name shown in chat in front of the AI's replies.
-	aiDisplayName = "Bot"
+	aiDisplayName = "Warden"
 	#System prompt sent on every request. Defines personality and rules.
 	#The knowledgeFile below is injected as a second system message.
 	systemPrompt = "You are a friendly helper living inside a Minecraft server running the Autisnautics modpack (Minecraft 1.21.1, NeoForge). Players talk to you through in-game chat. You know Minecraft well; when you are not sure about a specific mod's recipe, say so instead of guessing. Keep answers short and in plain text: no markdown, no lists with *, no code blocks. A couple of sentences is the right length unless someone asks for detail."
