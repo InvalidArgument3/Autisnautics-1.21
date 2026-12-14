@@ -25,7 +25,7 @@ Source: https://github.com/InvalidArgument3/llmchat (private, MIT; ported from
 
 Endpoint and model are ordinary pack config (`config/llmchat-common.toml`): any
 OpenAI-compatible server works — OpenRouter, OpenAI, DeepSeek, or a local llama-server.
-The stack currently points at DeepSeek `deepseek-flash`.
+The stack currently points at OpenRouter `meta/muse-ember-1.1:free` (all triggers: `@bot`/`@ai`/`@warden`; replies display as `<Warden>`).
 
 ## The API key is deliberately not in the config
 
