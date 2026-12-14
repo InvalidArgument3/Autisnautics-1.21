@@ -1,0 +1,112 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.citadelchunkcacheguard'
+base { archivesName = 'citadelchunkcacheguard' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Pinned upstream jars (URLs and sha1 hashes from pakku-lock.json).
+def depDir = layout.projectDirectory.dir('build/deps')
+def depSpecs = [
+    'citadel-1.21.1-2.7.6.jar'        : [
+        url : 'https://cdn.modrinth.com/data/XjY0RcQj/versions/mIylVpkN/citadel-1.21.1-2.7.6.jar',
+        sha1: 'e0392370117ec16a721f8d65728944398de77607'
+    ],
+    'alexsmobs-1.22.17.jar'           : [
+        url : 'https://cdn.modrinth.com/data/EmNhnNnt/versions/KSgki4uc/alexsmobs-1.22.17.jar',
+        sha1: '5070e8070f60650d773bfd9f1d031496f8f50259'
+    ],
+    'sable-neoforge-1.21.1-2.0.6.jar' : [
+        url : 'https://cdn.modrinth.com/data/T9PomCSv/versions/fg9dTRz9/sable-neoforge-1.21.1-2.0.6.jar',
+        sha1: 'cf46f7e8c1511f170abcdbee739944f0540549bf'
+    ],
+]
+def sableCompanionEntry = 'META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar'
+def sableCompanionJar = depDir.file('sable-companion-common-1.21.1-1.6.0.jar')
+
+def fetchDeps = tasks.register('fetchDeps') {
+    inputs.properties(depSpecs.collectEntries { k, v -> [(k): "${v.url}|${v.sha1}"] })
+    outputs.files(depSpecs.keySet().collect { depDir.file(it) } + [sableCompanionJar])
+    doLast {
+        depDir.asFile.mkdirs()
+        depSpecs.each { name, spec ->
+            def dest = depDir.file(name).asFile
+            if (!dest.exists() || dest.length() == 0) {
+                logger.lifecycle("fetching $name")
+                dest.withOutputStream { out -> new URL(spec.url).withInputStream { it.transferTo(out) } }
+            }
+            def md = MessageDigest.getInstance('SHA-1')
+            dest.withInputStream { input ->
+                byte[] buf = new byte[8192]
+                int n
+                while ((n = input.read(buf)) > 0) md.update(buf, 0, n)
+            }
+            def actual = md.digest().encodeHex().toString()
+            if (actual != spec.sha1) {
+                dest.delete()
+                throw new GradleException("SHA-1 mismatch for $name: expected ${spec.sha1}, got $actual")
+            }
+        }
+        def sableJar = depDir.file('sable-neoforge-1.21.1-2.0.6.jar').asFile
+        def companionOut = sableCompanionJar.asFile
+        if (!companionOut.exists() || companionOut.length() == 0) {
+            new ZipFile(sableJar).withCloseable { zf ->
+                def entry = zf.getEntry(sableCompanionEntry)
+                if (entry == null) {
+                    throw new GradleException("Missing $sableCompanionEntry inside $sableJar")
+                }
+                companionOut.withOutputStream { out -> zf.getInputStream(entry).transferTo(out) }
+            }
+        }
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        citadelchunkcacheguard { sourceSet sourceSets.main }
+    }
+    unitTest {
+        enable()
+        testedMod = mods.citadelchunkcacheguard
+    }
+}
+
+dependencies {
+    compileOnly files(depSpecs.keySet().collect { file("$depDir/$it") } + [sableCompanionJar.asFile])
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.ow2.asm:asm:9.7.1'
+    testImplementation 'org.ow2.asm:asm-tree:9.7.1'
+    testImplementation files(depSpecs.keySet().collect { file("$depDir/$it") } + [sableCompanionJar.asFile])
+}
+
+tasks.named('compileJava') { dependsOn fetchDeps }
+tasks.named('compileTestJava') { dependsOn fetchDeps }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+
+tasks.named('test', Test) {
+    dependsOn fetchDeps, tasks.named('classes')
+    useJUnitPlatform()
+    systemProperty 'citadel.jar', depDir.file('citadel-1.21.1-2.7.6.jar').asFile.absolutePath
+    systemProperty 'alexsmobs.jar', depDir.file('alexsmobs-1.22.17.jar').asFile.absolutePath
+    systemProperty 'sable.jar', depDir.file('sable-neoforge-1.21.1-2.0.6.jar').asFile.absolutePath
+    systemProperty 'mod.classes.dir', sourceSets.main.output.classesDirs.singleFile.absolutePath
+}

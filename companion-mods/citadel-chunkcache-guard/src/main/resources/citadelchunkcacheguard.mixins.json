@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.citadelchunkcacheguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChunkCacheMixin",
+    "AbstractPathJobMixin",
+    "EntityLeafcutterAntMixin",
+    "ReturnToHiveGoalMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
