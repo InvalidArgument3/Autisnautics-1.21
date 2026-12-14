@@ -1,4 +1,14 @@
 ServerEvents.recipes(event => {
+    // #230: Blackwood has no matching variant bookshelf.
+    event.shaped("minecraft:bookshelf", [
+        "PPP",
+        "BBB",
+        "PPP"
+    ], {
+        P: "regions_unexplored:blackwood_planks",
+        B: "minecraft:book"
+    }).id("kubejs:blackwood_bookshelf")
+
     // #111: Utilitarian adds "3 <wood> logs -> wood slabs" shaped recipes. Quark's
     // Slabs To Blocks recipe crawl keys slab -> the ingredient of any 3-in-a-row
     // slab recipe, so those recipes turned "2 spruce slabs -> 1 spruce log" (hidden
