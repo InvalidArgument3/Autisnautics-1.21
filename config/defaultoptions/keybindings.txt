@@ -321,6 +321,7 @@ key_key.astikorcartsredux.action:key.keyboard.unknown:NONE
 key_key.astikorcartsredux.slow:key.keyboard.unknown:NONE
 key_keybinds.bettercombat.feint:key.keyboard.unknown:NONE
 key_keybinds.bettercombat.toggle_mine_with_weapons:key.keyboard.unknown:NONE
+key_key.autisnautics_combat_toggle.toggle:key.keyboard.unknown:NONE
 key_key.chatbubbles.open_bubble_oonfig:key.keyboard.unknown:NONE
 key_key.clienttweaks.disableLogStripping:key.keyboard.unknown:NONE
 key_key.clienttweaks.disableStepAssist:key.keyboard.unknown:NONE

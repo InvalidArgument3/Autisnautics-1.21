@@ -33,6 +33,10 @@ The audit’s KEEP / REMAP / BLANK plan is the base. These maintainer choices re
 
 NeoOrigins skill 1 is F6 (first active power, e.g. Angel Envy of Flight) and skill 2 is F7 (second active power, e.g. Angel swoop). F3 stays free for vanilla debug. Harness radial menu uses its own default `X` since it is used frequently, so Ars Nouveau prev/next spell slot move to `,` / `.` (`<` / `>`), freeing `Z` (Fight or Flight start battle on foot). Accessories (`accessories.key.open_accessories_screen`) is unbound since it is already an inventory UI button (and on the EZ Actions radial menu), letting Thaumaturge hover harness keep its own default `H`. `key.geo_mod.open_config` stays unbound; `key.guideme.guide` keeps `G` because it is `KeyConflictContext.GUI` (inventory hover only). `key.thaumaturge.thaumonomicon` stays unbound and is accessible from the EZ Actions radial menu.
 
+## Combat toggle (unbound)
+
+`key.autisnautics_combat_toggle.toggle` (Controls → Combat Toggle) switches the local player between Better Combat and vanilla combat and shows the result on the action bar. It ships unbound; the choice is remembered in `config/autisnautics_combat_toggle-client.toml`. Details: `companion-mods/bettercombat-toggle/README.md`.
+
 ## EZ Actions radial menu (`~` / `` ` ``)
 
 `config/ezactions/menu.json` puts the pack’s most-used screens on `` ` `` (`~`): Backpack, Quests, Accessories, Harness Menu, World Map, Waypoints, Cobblemon Summary, and a **More…** submenu (Thaumonomicon, New Waypoint, Voice Chat, Sound Muffler, Origin Info, Visual Keybinder). EZ Actions fires unbound keybinds via `TICK` mode automatically, so Thaumonomicon, Sound Muffler, and Origin Info work from the radial menu without needing keyboard slots.

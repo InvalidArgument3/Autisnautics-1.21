@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "dev.wyseman.combattoggle.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "priority": 1500,
+  "mixins": [
+    "PlayerAttackHelperMixin",
+    "ServerNetworkMixin"
+  ],
+  "client": [
+    "ClientNetworkMixin",
+    "MultiPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
