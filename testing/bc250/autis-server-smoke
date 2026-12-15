@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Headless full-pack dedicated-server boot test. Boots a FRESH world on a scratch port, waits for
+# "Done", runs a few console commands, stops cleanly, then greps the logs for mixin, KubeJS and
+# crash errors. Exit 0 = PASS, 1 = FAIL (report printed and saved in ~/autis/out/smoke-*.txt).
+#
+# usage: autis-server-smoke [--port 25599] [--timeout 900] [--keep-world] [--ignore FILE]
+#   --ignore FILE  extra grep -E patterns (one per line) for known-noise lines to drop before judging
+#   --keep-world   keep ~/autis/server/smoke-world (autis world copies it into the client as AutisTest)
+set -uo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+load_blade
+
+PORT=25599; TIMEOUT=900; KEEP=0; IGNORE_FILE="$BIN_DIR/smoke-ignore.txt"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) PORT="$2"; shift ;;
+    --timeout) TIMEOUT="$2"; shift ;;
+    --keep-world) KEEP=1 ;;
+    --ignore) IGNORE_FILE="$2"; shift ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    *) die "unknown argument $1" 2 ;;
+  esac; shift
+done
+
+REPORT="$OUT_DIR/smoke-$(date +%Y%m%d-%H%M%S).txt"
+mkdir -p "$OUT_DIR"
+exec > >(tee "$REPORT") 2>&1
+SHA="$(jq -r '.server.sha // .sha // "?"' "$STATE_DIR/version.json" 2>/dev/null)"
+say "server smoke test on $BLADE, pack ${SHA:0:12}, port $PORT"
+
+"$BIN_DIR/autis-server-start" --port "$PORT" --world smoke-world --fresh --wait "$TIMEOUT"
+BOOT=$?
+if [ "$BOOT" = 0 ]; then
+  sleep 20                                   # let late loaders (KubeJS, structure/recipe caches) run
+  for c in "list" "neoforge tps"; do "$BIN_DIR/autis-server-cmd" "$c" || true; sleep 2; done
+  sleep 5
+fi
+"$BIN_DIR/autis-server-stop"
+[ "$KEEP" = 1 ] || rm -rf "$SERVER_DIR/smoke-world"
+
+# ---- judge the logs ----------------------------------------------------------
+cd "$SERVER_DIR/logs" 2>/dev/null || die "no logs"
+LOG=latest.log
+
+CRASH_RE='Fatal errors were detected|Crash report saved|Exception in thread "main"|Failed to start the minecraft server|Encountered an unexpected exception'
+# Real mixin failures only. The many "@Mixin target ... was not found" WARNs are optional-compat
+# mixins and client-only mixins on a server: counted as info, not judged.
+MIXIN_RE='Mixin apply failed|InvalidMixinException|MixinApplyError|MixinTransformerError|MixinPreProcessorException|Mixin transformation of .* failed|Critical injection failure|InjectionError|Could not find any targets matching|\[mixin/[^]]*(ERROR|FATAL)\]|(ERROR|FATAL)\] \[mixin'
+KUBEJS_RE='(ERROR|FATAL)\] \[KubeJS[^]]*\]'
+
+# drop known-noise lines (one grep -E pattern per line; # comments allowed)
+filter_ignore() {
+  if [ -f "$IGNORE_FILE" ] && grep -qvE '^\s*(#|$)' "$IGNORE_FILE"; then
+    grep -vEf <(grep -vE '^\s*(#|$)' "$IGNORE_FILE") || true
+  else cat; fi
+}
+show() {  # show LABEL  (reads matched lines on stdin; sets COUNT)
+  local out; out=$(sed -E 's/^\[[0-9A-Za-z: .]*\] //' | filter_ignore | sed '/^$/d' | sort | uniq -c | sort -rn)
+  COUNT=$(printf '%s' "$out" | sed '/^$/d' | wc -l)
+  echo "== $1: $COUNT distinct line(s)"
+  [ "$COUNT" -gt 0 ] && printf '%s\n' "$out" | cut -c1-260 | head -n 25
+}
+
+COUNT=0; FAIL=0
+if [ "$BOOT" != 0 ]; then echo "== BOOT: failed (exit $BOOT)"; FAIL=1; else echo "== BOOT: reached Done"; fi
+show CRASH < <(grep -E "$CRASH_RE" "$LOG" 2>/dev/null); [ "$COUNT" -gt 0 ] && FAIL=1
+show MIXIN < <(grep -E "$MIXIN_RE" "$LOG" 2>/dev/null); [ "$COUNT" -gt 0 ] && FAIL=1
+show KUBEJS < <(
+  # KubeJS prints "Loaded 68/68 KubeJS server scripts in ... with 0 errors and 1 warnings"
+  grep -E 'KubeJS (Startup|Server|Client)/\]: Loaded [0-9]+/[0-9]+ KubeJS' "$LOG" 2>/dev/null | \
+    awk '{ if (match($0, /Loaded ([0-9]+)\/([0-9]+)/, m) && (m[1] != m[2])) print; else if (match($0, /with ([0-9]+) errors/, e) && e[1] > 0) print }'
+  grep -E "$KUBEJS_RE" "$LOG" 2>/dev/null
+  grep -hE '\[ERROR\]' kubejs/startup.log kubejs/server.log 2>/dev/null | sed 's/^/kubejs log: /'
+)
+[ "$COUNT" -gt 0 ] && FAIL=1
+echo "== info: $(grep -c '@Mixin target .* was not found' "$LOG" 2>/dev/null || true) optional-mixin 'target not found' WARNs, $(grep -c '/ERROR\]' "$LOG" 2>/dev/null || true) ERROR-level lines in latest.log (datapack/loot noise is normal; compare against a known-good pack)"
+grep -hE 'Loaded [0-9]+/[0-9]+ KubeJS' "$LOG" 2>/dev/null | sed -E 's/^\[[^]]*\] //' | cut -c1-200
+if [ "$FAIL" = 0 ]; then echo "SMOKE: PASS"; else echo "SMOKE: FAIL (report: $REPORT)"; fi
+exit "$FAIL"

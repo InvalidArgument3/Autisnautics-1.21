@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Send mouse/keyboard input to the virtual screen (Minecraft runs under Xwayland, so xdotool works).
+# It is just `xdotool` with the screen environment set; screen is 1920x1080.
+#   autis input mousemove 1280 620 click 1      click at a point (e.g. a mod's "Ignore" button)
+#   autis input key Escape                      press a key        (key F3, key ctrl+a ...)
+#   autis input type "/say hi"                  type text
+# Always look at a fresh `autis shot` first to find coordinates, and again afterwards.
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 1 "$@"
+gui_env
+exec xdotool "$@"

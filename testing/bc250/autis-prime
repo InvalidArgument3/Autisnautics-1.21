@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# One-time (per blade, per Minecraft/NeoForge version) download of the game's libraries, assets and
+# the NeoForge install through the blade's own Prism. Rerun-safe: does nothing if they are present.
+#
+# Why this exists: Prism only downloads/installs when the launch is online or demo. A launch with an
+# offline name (what every normal test launch is) skips the download and fails on "Missing libraries".
+# The blades have no Microsoft account, so the priming launch is a DEMO launch: accounts.json is
+# temporarily reduced to the offline account, the quick-setup / "Play demo?" / player-name dialogs are
+# answered with xdotool (Prism runs under xcb for this), and the game is stopped as soon as its JVM is up.
+#
+# usage: autis-prime [--force]       takes ~3-6 minutes the first time
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 1 "$@"
+load_blade
+FORCE=0; [ "${1:-}" = "--force" ] && FORCE=1
+
+[ -d "$MC_DIR/mods" ] || die "instance has no pack yet: run autis update <ref> first"
+if [ "$FORCE" = 0 ] && [ -f "$PRISM_DIR/libraries/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar" ] \
+   && ls "$PRISM_DIR"/libraries/net/neoforged/neoforge/*/neoforge-*-universal.jar >/dev/null 2>&1 \
+   && [ -d "$PRISM_DIR/assets/objects" ]; then
+  say "libraries and assets already present; nothing to do (use --force to redo)"; exit 0
+fi
+[ -n "$(client_pids)$(prism_pids)" ] && die "a client is running: autis client-stop first"
+command -v xdotool >/dev/null || die "xdotool missing"
+gui_env
+export QT_QPA_PLATFORM=xcb
+
+# demo launch = only an offline account, direct internet (no filtering proxy)
+cp -f "$PRISM_DIR/accounts.json" "$STATE_DIR/accounts.full.json"
+python3 - "$PRISM_DIR/accounts.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.load(open(p))
+d["accounts"] = [a for a in d["accounts"] if a["type"] == "Offline"]
+json.dump(d, open(p, "w"), indent=2)
+PY
+cfg_set "$PRISM_DIR/prismlauncher.cfg" ProxyType None
+patch_instance_cfg; patch_options
+
+restore() {
+  [ -n "$(client_pids)$(prism_pids)" ] && "$BIN_DIR/autis-client-stop" || true
+  [ -f "$STATE_DIR/accounts.full.json" ] && cp -f "$STATE_DIR/accounts.full.json" "$PRISM_DIR/accounts.json"
+  rm -rf "$MC_DIR/saves/Demo_World"
+}
+trap restore EXIT
+
+say "priming launch (demo mode) ..."
+setsid -f "$PRISM_DIR/PrismLauncher" --dir "$PRISM_DIR" --launch "$INST_ID" > "$OUT_DIR/prime.log" 2>&1 < /dev/null
+
+winfocus() {  # winfocus TITLE_REGEX -> 0 if such a window exists (and is focused)
+  local id; id=$(xdotool search --name "$1" 2>/dev/null | head -1 || true)
+  [ -n "$id" ] || return 1
+  xdotool windowactivate --sync "$id" 2>/dev/null || xdotool windowfocus "$id" 2>/dev/null || true
+  sleep 0.5; return 0
+}
+DEADLINE=$(( $(date +%s) + 900 ))
+while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+  if [ -n "$(client_pids)" ]; then
+    say "game JVM is up: libraries, assets and NeoForge are installed"
+    sleep 5; exit 0
+  fi
+  if   winfocus 'Quick Setup'; then xdotool key Escape
+  elif winfocus 'No Accounts'; then xdotool key alt+n
+  elif winfocus 'Play demo';   then xdotool key Tab; sleep 0.3; xdotool key space
+  elif winfocus 'Player name'; then xdotool key Return
+  elif winfocus 'Account refresh failed'; then xdotool key alt+n
+  fi
+  sleep 3
+done
+die "priming timed out; see $OUT_DIR/prime.log and screenshot with autis shot" 3

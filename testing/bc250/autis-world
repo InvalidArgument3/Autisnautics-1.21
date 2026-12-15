@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Make sure the single-player test world exists in the client instance (default AutisTest).
+# It is cloned from a freshly generated dedicated-server world, so no GUI world-creation is needed.
+# usage: autis-world [NAME] [--recreate]
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+load_blade
+NAME="$TEST_WORLD"; RECREATE=0
+for a in "$@"; do case "$a" in --recreate) RECREATE=1 ;; -h|--help) sed -n '2,5p' "$0"; exit 0 ;; *) NAME="$a" ;; esac; done
+DEST="$MC_DIR/saves/$NAME"
+if [ -d "$DEST" ] && [ "$RECREATE" = 0 ]; then say "world $NAME already exists"; exit 0; fi
+[ -d "$MC_DIR/mods" ] || die "instance has no pack yet: run autis update <ref>"
+if [ ! -d "$SERVER_DIR/smoke-world" ]; then
+  say "generating a world with a server boot (smoke test, keeps the world)"
+  "$BIN_DIR/autis-server-smoke" --keep-world >/dev/null || warn "smoke test reported problems; using the world anyway"
+fi
+[ -d "$SERVER_DIR/smoke-world" ] || die "no world was generated"
+rm -rf "$DEST"; mkdir -p "$MC_DIR/saves"
+cp -a "$SERVER_DIR/smoke-world" "$DEST"
+rm -f "$DEST/session.lock"; rm -rf "$DEST/playerdata"
+say "world ready: $DEST"
