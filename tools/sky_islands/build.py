@@ -41,6 +41,65 @@ def dump(rel, data, pretty=False):
         f.write("\n")
 
 
+# --- connecting web ("cosmic web": nodes = islands, filaments = land bridges) ------------------
+WEB_W = 0.045  # half width of a filament in noise units (about 8-12 blocks per side)
+WEB_Y0 = 330   # mean height of the web, inside the island band
+WEB_Y_AMP = 90  # +-height swing over ~1000 blocks => slopes well below 1:3
+WEB_TOP = 4     # flat walkable top, blocks above the local centre height
+WEB_KEEL = 14   # extra thickness under the middle of a filament
+
+
+def noise2d(name, scale=1.0):
+    return {
+        "type": "minecraft:flat_cache",
+        "argument": {
+            "type": "minecraft:cache_2d",
+            "argument": {"type": "minecraft:noise", "noise": f"{NS}:{name}", "xz_scale": scale, "y_scale": 0},
+        },
+    }
+
+
+def add(*a):
+    r = a[0]
+    for x in a[1:]:
+        r = {"type": "minecraft:add", "argument1": r, "argument2": x}
+    return r
+
+
+def mul(a, b):
+    return {"type": "minecraft:mul", "argument1": a, "argument2": b}
+
+
+def write_web():
+    dump("worldgen/noise/sky_web_a.json", {"firstOctave": -9, "amplitudes": [1.0, 1.0, 0.5]})
+    dump("worldgen/noise/sky_web_b.json", {"firstOctave": -9, "amplitudes": [1.0, 1.0, 0.5]})
+    dump("worldgen/noise/sky_web_y.json", {"firstOctave": -10, "amplitudes": [1.0, 0.5]})
+    D = "worldgen/density_function/sky_web/"
+    ref = lambda n: f"{NS}:sky_web/{n}"
+
+    def line(noise):  # 1 on the filament centre line, 0 at +-WEB_W, negative outside
+        return add(1.0, mul(-1.0 / WEB_W, {"type": "minecraft:abs", "argument": noise}))
+
+    dump(D + "line.json", {"type": "minecraft:max", "argument1": line(noise2d("sky_web_a")), "argument2": line(noise2d("sky_web_b"))})
+    # centre height of the web: smooth, gently rolling, same everywhere a filament is
+    dump(D + "height.json", add(WEB_Y0, mul(WEB_Y_AMP, noise2d("sky_web_y"))))
+    y = {"type": "minecraft:y_clamped_gradient", "from_y": -64, "to_y": 656, "from_value": -64, "to_value": 656}
+    top = add(add(ref("height"), WEB_TOP), mul(-1.0, y))  # >0 below the flat top
+    clampline = {"type": "minecraft:clamp", "input": ref("line"), "min": 0, "max": 1}
+    bottom = add(y, mul(-1.0, add(ref("height"), mul(-1.0, add(2.0, mul(float(WEB_KEEL), clampline))))))  # >0 above the keel
+    dump(
+        D + "final.json",
+        mul(
+            0.2,
+            {
+                "type": "minecraft:min",
+                "argument1": {"type": "minecraft:min", "argument1": top, "argument2": bottom},
+                "argument2": mul(25.0, ref("line")),
+            },
+        ),
+    )
+
+
 def main():
     # 1. dimension_type: same as the skylands overworld (min_y -64, height 720).
     # (the overlay_1_20_5 copy is the one in 1.21 format, the base copy is pre-1.20.5)
@@ -59,14 +118,20 @@ def main():
     ns["ore_veins_enabled"] = False  # big copper/iron veins only exist at y<51
     # Skylands' terrain/combined = vanilla ground (y<81) + ocean (81..205) + islands.
     # Keep only the islands: everything under the lowest island layer is open sky.
+    # The islands are the nodes of a cosmic-web-like membrane: max() with sky_web/final, see write_web().
     ns["noise_router"]["final_density"] = {
         "type": "minecraft:range_choice",
         "input": "minecraft:y",
         "min_inclusive": dtype["min_y"],
         "max_exclusive": 205,
         "when_in_range": -1,
-        "when_out_of_range": "skylands_over_the_sea:terrain/final",
+        "when_out_of_range": {
+            "type": "minecraft:max",
+            "argument1": "skylands_over_the_sea:terrain/final",
+            "argument2": f"{NS}:sky_web/final",
+        },
     }
+    write_web()
     dump(f"worldgen/noise_settings/{ID}.json", ns)
 
     # 3. dimension: Terralith's overworld biome source + the settings above.
