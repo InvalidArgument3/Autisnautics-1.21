@@ -1,0 +1,5 @@
+#Client Settings
+[client]
+	#Whether scrolling in inventory should be handled by Mouse Tweaks mod if it is in the pack
+	#Disabled so the mouse wheel scrolls large Sophisticated Storage/Backpacks inventories (#233)
+	mouseTweaksScrollEnabled = false
