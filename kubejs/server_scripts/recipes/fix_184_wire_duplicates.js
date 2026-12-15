@@ -25,6 +25,9 @@ ServerEvents.recipes(event => {
         "createdieselgenerators:compat/immersiveengineering/copper_wire",
         "createdieselgenerators:compat/electroenergetics/copper_wire",
         "createdieselgenerators:compat/electroenergetics/iron_wire",
+        // Create's own IE compat saw recipe (2 IE copper wires per plate) vs
+        // powergrid:cutting/copper_wire_cutting (4 per plate), reported in #184.
+        "create:cutting/compat/immersiveengineering/wire_copper",
     ]
     dupes.forEach(id => event.remove({ id }))
 })
