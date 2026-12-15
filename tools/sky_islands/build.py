@@ -45,6 +45,7 @@ def dump(rel, data, pretty=False):
 WEB_W = 0.045  # half width of a filament in noise units (about 8-12 blocks per side)
 WEB_Y0 = 330   # mean height of the web, inside the island band
 WEB_Y_AMP = 90  # +-height swing over ~1000 blocks => slopes well below 1:3
+WEB_GATE = 0.22  # islands only survive within this many noise units of a web line (opens the voids)
 WEB_TOP = 4     # flat walkable top, blocks above the local centre height
 WEB_KEEL = 14   # extra thickness under the middle of a filament
 
@@ -82,6 +83,9 @@ def write_web():
 
     line_df = {"type": "minecraft:max", "argument1": line(noise2d("sky_web_a")), "argument2": line(noise2d("sky_web_b"))}
     dump(D + "line.json", line_df)
+    def gate(noise):
+        return add(1.0, mul(-1.0 / WEB_GATE, {"type": "minecraft:abs", "argument": noise}))
+    dump(D + "gate.json", {"type": "minecraft:max", "argument1": gate(noise2d("sky_web_a")), "argument2": gate(noise2d("sky_web_b"))})
     # centre height of the web: smooth, gently rolling, same everywhere a filament is
     dump(D + "height.json", add(WEB_Y0, mul(WEB_Y_AMP, noise2d("sky_web_y"))))
     y = {"type": "minecraft:y_clamped_gradient", "from_y": -64, "to_y": 656, "from_value": -64, "to_value": 656}
@@ -129,7 +133,11 @@ def main():
         "when_in_range": -1,
         "when_out_of_range": {
             "type": "minecraft:max",
-            "argument1": "skylands_over_the_sea:terrain/final",
+            "argument1": {
+                "type": "minecraft:min",
+                "argument1": "skylands_over_the_sea:terrain/final",
+                "argument2": mul(4.0, f"{NS}:sky_web/gate"),
+            },
             "argument2": f"{NS}:sky_web/final",
         },
     }
