@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node bridge.mjs",
     "auth": "node auth.mjs",
-    "test": "node --test bridge.test.mjs"
+    "test": "node --test bridge.test.mjs steam-connection.test.mjs"
   },
   "dependencies": {
     "steam-session": "^1.8.0",
