@@ -1,0 +1,71 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.3'
+group = 'dev.wyseman.autisnauticsclientperf'
+base { archivesName = 'autisnauticsclientperf' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def repoOverrides = file("${rootDir}/../../.pakku/overrides/mods")
+def repoMods = file("${rootDir}/../../mods")
+
+def findModJar = { String pattern ->
+    for (File dir : [prismMods, repoOverrides, repoMods]) {
+        if (dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
+            if (match != null) return match
+        }
+    }
+    throw new GradleException("Could not find mod jar matching ${pattern}")
+}
+
+def sableJar = findModJar('sable-neoforge-1\\.21\\.1-.*\\.jar')
+def submarineJar = findModJar('create_submarine-.*\\.jar')
+def particleRainJar = findModJar('particlerain-.*\\.jar')
+def sableXaeroJar = findModJar('sablexaeromaps-.*\\.jar')
+def aeroBundledJar = findModJar('create-aeronautics-bundled-.*\\.jar')
+def cobblemonJar = findModJar('Cobblemon-neoforge-.*\\.jar')
+
+// Extract jar-in-jar dependencies needed at compile time
+def extractJarJar = { File outerJar, String prefix, String outName ->
+    File out = file("${buildDir}/deps/${outName}")
+    if (!out.exists()) {
+        out.parentFile.mkdirs()
+        def zf = new java.util.zip.ZipFile(outerJar)
+        try {
+            def entry = zf.entries().find { it.name.startsWith(prefix) && it.name.endsWith('.jar') }
+            if (entry == null) throw new GradleException("Could not find ${prefix}*.jar inside ${outerJar}")
+            zf.getInputStream(entry).withCloseable { inp ->
+                out.withOutputStream { os -> os << inp }
+            }
+        } finally {
+            zf.close()
+        }
+    }
+    return out
+}
+
+def extractedAeroJar = extractJarJar(aeroBundledJar, 'META-INF/jarjar/dev.eriksonn.aeronautics.aeronautics-', 'aeronautics-inner.jar')
+def extractedSableCompanionJar = extractJarJar(sableJar, 'META-INF/jarjar/sable-companion-', 'sable-companion.jar')
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        autisnautics_client_perf { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, extractedSableCompanionJar, submarineJar, particleRainJar, sableXaeroJar, extractedAeroJar, cobblemonJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
