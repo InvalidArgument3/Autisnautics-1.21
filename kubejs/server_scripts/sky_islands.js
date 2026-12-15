@@ -16,6 +16,7 @@ function skyIslandsFindGround(level, cx, cz) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue
                 let x = Math.floor(cx) + dx * 32
                 let z = Math.floor(cz) + dz * 32
+                level.getBlock(x, 320, z) // loads/generates the chunk; getHeight() ignores unloaded chunks
                 let h = level.getHeight($SkyHeightmapTypes.MOTION_BLOCKING, x, z)
                 if (h > SKY_ISLANDS_MIN_GROUND_Y) return { x: x, y: h, z: z }
             }
@@ -44,7 +45,8 @@ ServerEvents.commandRegistry(event => {
             if (leave) {
                 let spawn = level.sharedSpawnPos
                 let y = level.getHeight($SkyHeightmapTypes.MOTION_BLOCKING, spawn.x, spawn.z)
-                sp.teleportTo(level, spawn.x + 0.5, y, spawn.z + 0.5, sp.yRot, sp.xRot)
+                // teleportTo() has ambiguous overloads under Rhino, use the command
+                server.runCommandSilent('execute in ' + wanted + ' run tp ' + sp.username + ' ' + (spawn.x + 0.5) + ' ' + y + ' ' + (spawn.z + 0.5))
                 return 1
             }
             let spot = skyIslandsFindGround(level, sp.x, sp.z)
@@ -60,7 +62,8 @@ ServerEvents.commandRegistry(event => {
                 spot = { x: px, y: 321, z: pz }
                 sp.sendSystemMessage(Text.yellow('No island within 128 blocks, built a small platform.'))
             }
-            sp.teleportTo(level, spot.x + 0.5, spot.y, spot.z + 0.5, sp.yRot, sp.xRot)
+            let cmd = 'execute in ' + wanted + ' run tp ' + sp.username + ' ' + (spot.x + 0.5) + ' ' + spot.y + ' ' + (spot.z + 0.5)
+            server.runCommandSilent(cmd)
             return 1
         } catch (err) {
             console.error('[skyislands] failed: ' + err)
