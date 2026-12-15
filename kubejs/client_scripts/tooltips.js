@@ -140,4 +140,3 @@ ItemEvents.modifyTooltips(tooltip => {
     // Soulbound items
     tooltip.add("adventurers_harness_portals:copper_harness", Text.aqua("Soulbound (kept on death)"))
 });
-
