@@ -212,9 +212,8 @@ activation-range:
   # Briefly ticks entities newly added to the world for 10 seconds (includes both spawning and loading).
   # This gives them a chance to properly immunize when they are spawned if they should be. Can be helpful for mobfarms.
   tick-new-entities: true
-  # Enables vertical range checks. By default, activation ranges only work horizontally.
-  # This can greatly improve performance on taller worlds, but might break a few very specific ai-based mobfarms.
-  use-vertical-range: false
+  # Enabled because the world has sky islands near y=280 and deep caves, so mobs far above or below players skip full AI.
+  use-vertical-range: true
   # Skips 1/4th of entity ticks whilst not immune.
   # This affects entities that are within the activation range, but not immune (for example by falling or being in water).
   skip-non-immune: false
