@@ -88,7 +88,7 @@ breeding-cap:
   # Note that this cap only checks for animals of the same type.
   # If the limit is 32 you can still breed 32 cows and 32 pigs next to each other.
   animals:
-    limit: 32
+    limit: 24
     range: 64
     unlimited-height: false
 
@@ -126,12 +126,12 @@ mob-spawning:
   # ► despawn-distance = The distance in blocks from players where non-persistent mobs of this category will immediately despawn.
   categories:
     - category: 'MONSTER'
-      mobcap: 70
+      mobcap: 52
       spawn-interval: 4
       despawn-distance: 128
 
     - category: 'CREATURE'
-      mobcap: 10
+      mobcap: 8
       spawn-interval: 400
       despawn-distance: 128
 
@@ -176,7 +176,7 @@ mob-spawning:
       despawn-distance: 64
 
     - category: 'FRIENDSANDFOES_GLARES'
-      mobcap: 5
+      mobcap: 3
       spawn-interval: 20
       despawn-distance: 128
 
