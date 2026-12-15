@@ -9,10 +9,8 @@
 // playing that disc gets Water Breathing I for 100 ticks (refreshed
 // while the disc plays, ambient + show-icon like upstream).
 const $KandelwickJukeboxBE = Java.loadClass('net.minecraft.world.level.block.entity.JukeboxBlockEntity')
-const $KandelwickBlocks = Java.loadClass('net.minecraft.world.level.block.Blocks')
 const $KandelwickMobEffects = Java.loadClass('net.minecraft.world.effect.MobEffects')
 const $KandelwickEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
-const $KandelwickBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
 const $KandelwickBuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
 const $KandelwickResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
 
@@ -33,25 +31,31 @@ function kandelwickItem() {
     return kandelwickDiscItem
 }
 
+// #242: the original 17x17x17 sphere scan did ~2,145 getBlockState calls per
+// player per second through Rhino (~6% of the server tick). Jukeboxes are block
+// entities, so instead walk only the already-loaded chunks overlapping the
+// radius (at most 4 for r=8) and test their JukeboxBlockEntity instances.
 function kandelwickHearsDisc(level, player) {
     let disc = kandelwickItem()
     if (disc == null) return false
     let px = Math.floor(player.getX())
     let py = Math.floor(player.getY())
     let pz = Math.floor(player.getZ())
-    let jukebox = $KandelwickBlocks.JUKEBOX
-    for (let x = px - KANDELWICK_RADIUS; x <= px + KANDELWICK_RADIUS; x++) {
-        for (let y = py - KANDELWICK_RADIUS; y <= py + KANDELWICK_RADIUS; y++) {
-            for (let z = pz - KANDELWICK_RADIUS; z <= pz + KANDELWICK_RADIUS; z++) {
-                let dx = x - px, dy = y - py, dz = z - pz
-                if (dx * dx + dy * dy + dz * dz > KANDELWICK_RADIUS * KANDELWICK_RADIUS) continue
-                let pos = new $KandelwickBlockPos(x, y, z)
-                let state = level.getBlockState(pos)
-                // Explicit-signature call: plain state.is(Block) is ambiguous
-                // with is(TagKey) under Rhino.
-                if (state == null || !state['is(net.minecraft.world.level.block.Block)'](jukebox)) continue
-                let be = level.getBlockEntity(pos)
+    let r2 = KANDELWICK_RADIUS * KANDELWICK_RADIUS
+    let cache = level.getChunkSource()
+    for (let cx = (px - KANDELWICK_RADIUS) >> 4; cx <= (px + KANDELWICK_RADIUS) >> 4; cx++) {
+        for (let cz = (pz - KANDELWICK_RADIUS) >> 4; cz <= (pz + KANDELWICK_RADIUS) >> 4; cz++) {
+            let chunk = cache.getChunkNow(cx, cz)
+            if (chunk == null) continue
+            let bes = chunk.getBlockEntities()
+            if (bes == null || bes.isEmpty()) continue
+            let it = bes.values().iterator()
+            while (it.hasNext()) {
+                let be = it.next()
                 if (!(be instanceof $KandelwickJukeboxBE)) continue
+                let bp = be.getBlockPos()
+                let dx = bp.getX() - px, dy = bp.getY() - py, dz = bp.getZ() - pz
+                if (dx * dx + dy * dy + dz * dz > r2) continue
                 let songPlayer = be.getSongPlayer()
                 if (songPlayer == null || !songPlayer.isPlaying()) continue
                 // JukeboxSongPlayer's record accessor differs across builds
