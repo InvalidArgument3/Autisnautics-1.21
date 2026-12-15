@@ -80,6 +80,14 @@ public class AdventurersHarnessPortals {
                     .rarity(Rarity.EPIC))
     );
 
+    public static final DeferredHolder<Item, BlazeHarnessItem> BLAZE_HARNESS = ITEMS.register(
+            "blaze_harness",
+            () -> new BlazeHarnessItem(new Item.Properties()
+                    .stacksTo(1)
+                    .fireResistant()
+                    .rarity(Rarity.EPIC))
+    );
+
     private static final ResourceKey<CreativeModeTab> HARNESS_TAB = ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("adventurers_harness", "main")
@@ -120,12 +128,14 @@ public class AdventurersHarnessPortals {
             event.accept(PSIDUST_HARNESS.get());
             event.accept(PSIMETAL_HARNESS.get());
             event.accept(PSI_WARRIOR_HARNESS.get());
+            event.accept(BLAZE_HARNESS.get());
         } else if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(COPPER_HARNESS.get());
             event.accept(GREATWOOD_HARNESS.get());
             event.accept(THAUMATURGE_HARNESS.get());
             event.accept(PSIDUST_HARNESS.get());
             event.accept(PSIMETAL_HARNESS.get());
+            event.accept(BLAZE_HARNESS.get());
         } else if (event.getTabKey().equals(CreativeModeTabs.COMBAT)) {
             event.accept(DIAMOND_WARRIOR_HARNESS.get());
             event.accept(THAUMATURGE_WARRIOR_HARNESS.get());
