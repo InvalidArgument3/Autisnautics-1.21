@@ -168,12 +168,52 @@ def build_textures():
         for n in ORDER:
             for i, c in enumerate(PARTS[n]["cubes"]):
                 mat, x, y, z, w, h, d, g = c
+                if mat == "smoke": continue
                 u, v = placed[(n, i)]
                 paint_cube(img, gimg, u, v, w, h, d, mat, g, var)
         img.save(TEX + f"models/harness/{name}.png")
         if var == "flame":
             gimg.save(TEX + "models/harness/blaze_extras_glow.png")
+    paint_smoke(placed)
     return placed
+
+def paint_smoke(placed):
+    """Soft translucent grey puffs: alpha-faded blobs, lighter at the core, no hard edges."""
+    img = Image.new("RGBA", (GW * PX, GH * PX), (0, 0, 0, 0))
+    rs = np.random.RandomState(5)
+    for n in ORDER:
+        for i, c in enumerate(PARTS[n]["cubes"]):
+            mat, x, y, z, w, h, d, g = c
+            if mat != "smoke": continue
+            u, v = placed[(n, i)]
+            for face, (rx, ry, rw, rh) in rects_of(u, v, w, h, d).items():
+                yy, xx = np.mgrid[0:rh, 0:rw]
+                dist = np.sqrt(((xx - (rw - 1) / 2) / (rw / 2)) ** 2 + ((yy - (rh - 1) / 2) / (rh / 2)) ** 2)
+                a = np.clip(1.15 - dist, 0, 1) * 0.9 + rs.rand(rh, rw) * 0.12
+                a = np.clip(a, 0, 1)
+                lum = 150 + 70 * np.clip(1 - dist, 0, 1) + rs.randint(-10, 11, (rh, rw))
+                arr = np.zeros((rh, rw, 4), np.uint8)
+                arr[..., 0] = np.clip(lum, 0, 255); arr[..., 1] = np.clip(lum - 2, 0, 255); arr[..., 2] = np.clip(lum + 4, 0, 255)
+                arr[..., 3] = (a * 255).astype(np.uint8)
+                img.paste(Image.fromarray(arr), (rx, ry))
+    img.save(TEX + "models/harness/blaze_smoke.png")
+
+def extents():
+    """World-space (model px) bounds of the scaled unit + hot parts + unscaled rig, for the clearance box."""
+    import itertools
+    px, py, pz = spec.UNIT_PIVOT; S = spec.UNIT_SCALE
+    lo = [1e9] * 3; hi = [-1e9] * 3
+    for n in ORDER:
+        P = spec.PARTS[n]
+        if P["group"] not in ("unit", "hot"): continue
+        ox, oy, oz = P["pose"][:3]
+        for mat, x, y, z, w, h, d, g in P["cubes"]:
+            for cx, cy, cz in itertools.product((x, x + w), (y, y + h), (z, z + d)):
+                p = (ox + cx, oy + cy, oz + cz)
+                for k, (v, pv) in enumerate(zip(p, (px, py, pz))):
+                    w_ = pv + S * (v - pv)
+                    lo[k] = min(lo[k], w_); hi[k] = max(hi[k], w_)
+    return lo, hi
 
 # ---------- Java ----------
 def f(v):
@@ -187,7 +227,7 @@ def java_layer(placed):
         px, py, pz, rx, ry, rz = P["pose"]
         pose = "PartPose.ZERO" if (px, py, pz, rx, ry, rz) == (0, 0, 0, 0, 0, 0) else \
             f"PartPose.offset({f(px)}, {f(py)}, {f(pz)})"
-        parent = {"base": "baseGroup", "hot": "hotGroup"}[P["group"]]
+        parent = {"base": "baseGroup", "unit": "unitInner", "hot": "hotInner", "smoke": "smokeGroup"}[P["group"]]
         cubes = []
         for i, c in enumerate(P["cubes"]):
             mat, x, y, z, w, h, d, g = c
@@ -203,6 +243,7 @@ def main():
     placed = build_textures()
     java = TEMPLATE.replace("//@@LAYER@@", java_layer(placed))
     open(JAVA, "w", encoding="utf-8", newline="\n").write(java)
+    lo, hi = extents(); print("unit extents (cog-rotation worst case +-1.4r not included)", [round(v, 2) for v in lo], [round(v, 2) for v in hi])
     print("textures + java written; cubes:", sum(len(PARTS[n]['cubes']) for n in ORDER))
 
 if __name__ == "__main__":

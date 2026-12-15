@@ -19,9 +19,9 @@ public final class BlazeHarnessClient {
     private static final double MODEL_PIXEL = 0.9375 / 16.0;
 
     private static final double[] BLAZE_CLEARANCE_BOX = new double[] {
-            -5.30 * MODEL_PIXEL,  5.30 * MODEL_PIXEL,
-            -3.60 * MODEL_PIXEL, 11.60 * MODEL_PIXEL,
-             2.40 * MODEL_PIXEL,  8.70 * MODEL_PIXEL
+            -8.90 * MODEL_PIXEL,  8.90 * MODEL_PIXEL,
+            -5.10 * MODEL_PIXEL, 14.10 * MODEL_PIXEL,
+             2.00 * MODEL_PIXEL, 10.30 * MODEL_PIXEL
     };
 
     private static BlazeHarnessModel blazeModel;

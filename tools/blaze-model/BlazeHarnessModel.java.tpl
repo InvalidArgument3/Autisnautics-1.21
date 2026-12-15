@@ -51,36 +51,56 @@ public final class BlazeHarnessModel {
     public static final ResourceLocation TEXTURE_SEETHING = tex("blaze_extras_seething");
     public static final ResourceLocation GLOW_TEXTURE = tex("blaze_extras_glow");
 
+    public static final ResourceLocation SMOKE_TEXTURE = tex("blaze_smoke");
+
     private final ModelPart root;
     private final ModelPart baseGroup;
     private final ModelPart hotGroup;
+    private final ModelPart smokeGroup;
     private final ModelPart cogLBig, cogLSmall, cogRBig, cogRSmall, needle;
     private final ModelPart head, rodsA, rodsB, flame;
-    private final ModelPart[] smoke = new ModelPart[4];
+    private final ModelPart[] smoke = new ModelPart[6];
     private final ModelPart[] embers = new ModelPart[6];
 
     public BlazeHarnessModel(ModelPart root) {
         this.root = root;
         this.baseGroup = root.getChild("base_group");
         this.hotGroup = root.getChild("hot_group");
-        this.cogLBig = baseGroup.getChild("cog_l_big");
-        this.cogLSmall = baseGroup.getChild("cog_l_small");
-        this.cogRBig = baseGroup.getChild("cog_r_big");
-        this.cogRSmall = baseGroup.getChild("cog_r_small");
+        this.smokeGroup = root.getChild("smoke_group");
+        ModelPart unit = baseGroup.getChild("unit_scale").getChild("unit_inner");
+        ModelPart hotInner = hotGroup.getChild("hot_scale").getChild("hot_inner");
+        this.cogLBig = unit.getChild("cog_l_big");
+        this.cogLSmall = unit.getChild("cog_l_small");
+        this.cogRBig = unit.getChild("cog_r_big");
+        this.cogRSmall = unit.getChild("cog_r_small");
         this.needle = baseGroup.getChild("needle");
-        this.head = hotGroup.getChild("head");
-        this.rodsA = hotGroup.getChild("rods_a");
-        this.rodsB = hotGroup.getChild("rods_b");
-        this.flame = hotGroup.getChild("flame");
-        for (int i = 0; i < smoke.length; i++) smoke[i] = baseGroup.getChild("smoke" + i);
-        for (int i = 0; i < embers.length; i++) embers[i] = hotGroup.getChild("ember" + i);
+        this.head = hotInner.getChild("head");
+        this.rodsA = hotInner.getChild("rods_a");
+        this.rodsB = hotInner.getChild("rods_b");
+        this.flame = hotInner.getChild("flame");
+        for (int i = 0; i < smoke.length; i++) smoke[i] = smokeGroup.getChild("smoke" + i);
+        for (int i = 0; i < embers.length; i++) embers[i] = hotInner.getChild("ember" + i);
     }
+
+    /** Pivot (model px) and factor of the uniform scale applied to the back unit and the blaze. */
+    private static final float[] UNIT_PIVOT = {0.0F, 2.5F, 5.9F};
+    public static final float UNIT_SCALE = 1.25F;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition baseGroup = root.addOrReplaceChild("base_group", CubeListBuilder.create(), PartPose.ZERO);
         PartDefinition hotGroup = root.addOrReplaceChild("hot_group", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition smokeGroup = root.addOrReplaceChild("smoke_group", CubeListBuilder.create(), PartPose.ZERO);
+        // back unit + blaze are scaled up about a pivot; the front rig stays unscaled against the torso
+        PartDefinition unitScale = baseGroup.addOrReplaceChild("unit_scale", CubeListBuilder.create(),
+                PartPose.offset(UNIT_PIVOT[0], UNIT_PIVOT[1], UNIT_PIVOT[2]));
+        PartDefinition unitInner = unitScale.addOrReplaceChild("unit_inner", CubeListBuilder.create(),
+                PartPose.offset(-UNIT_PIVOT[0], -UNIT_PIVOT[1], -UNIT_PIVOT[2]));
+        PartDefinition hotScale = hotGroup.addOrReplaceChild("hot_scale", CubeListBuilder.create(),
+                PartPose.offset(UNIT_PIVOT[0], UNIT_PIVOT[1], UNIT_PIVOT[2]));
+        PartDefinition hotInner = hotScale.addOrReplaceChild("hot_inner", CubeListBuilder.create(),
+                PartPose.offset(-UNIT_PIVOT[0], -UNIT_PIVOT[1], -UNIT_PIVOT[2]));
 
 //@@LAYER@@
         return LayerDefinition.create(mesh, 128, 64);
@@ -101,11 +121,18 @@ public final class BlazeHarnessModel {
         // desynchronise multiple wearers
         if (entity != null) time += (entity.getId() * 37) % 200;
 
+        this.root.getChild("base_group").getChild("unit_scale").xScale = UNIT_SCALE;
+        this.root.getChild("base_group").getChild("unit_scale").yScale = UNIT_SCALE;
+        this.root.getChild("base_group").getChild("unit_scale").zScale = UNIT_SCALE;
+        this.hotGroup.getChild("hot_scale").xScale = UNIT_SCALE;
+        this.hotGroup.getChild("hot_scale").yScale = UNIT_SCALE;
+        this.hotGroup.getChild("hot_scale").zScale = UNIT_SCALE;
+
         float gearSpeed = hot ? 0.20F : lit ? 0.08F : 0.012F;
-        this.cogLBig.xRot = time * gearSpeed;
-        this.cogLSmall.xRot = -time * gearSpeed * 1.8F + 0.4F;
-        this.cogRBig.xRot = -time * gearSpeed;
-        this.cogRSmall.xRot = time * gearSpeed * 1.8F + 0.4F;
+        this.cogLBig.zRot = time * gearSpeed;
+        this.cogLSmall.zRot = -time * gearSpeed * 1.8F + 0.4F;
+        this.cogRBig.zRot = -time * gearSpeed;
+        this.cogRSmall.zRot = time * gearSpeed * 1.8F + 0.4F;
 
         float rodSpeed = hot ? 0.38F : lit ? 0.16F : 0.02F;
         this.rodsA.yRot = time * rodSpeed;
@@ -129,17 +156,17 @@ public final class BlazeHarnessModel {
         this.needle.zRot = level == BlazeHeat.Level.COLD ? -1.05F
                 : hot ? 1.0F + Mth.sin(time * 0.9F) * 0.04F : Mth.sin(time * 0.3F) * 0.05F;
 
-        // smoke puffs rise from the stacks: heavy and dark when cold, thinner when lit, none superheated
+        // smoke: translucent puffs that rise from the stacks, grow and fade (rendered per puff in pass 4)
+        // stack centres in world model px (scaled unit): x = pivot + 1.25 * (+-2 - 0)
         for (int i = 0; i < smoke.length; i++) {
-            float t = (time * (lit ? 0.020F : 0.012F) + i * 0.25F) % 1.0F;
-            smoke[i].visible = !hot && (!lit ? true : i < 2);
-            float side = (i % 2 == 0) ? -2.0F : 2.0F;
-            smoke[i].x = side + Mth.sin(time * 0.05F + i * 1.3F) * (0.4F + t * 1.2F);
-            smoke[i].y = -4.0F - t * 7.0F;
-            smoke[i].z = 5.5F + Mth.cos(time * 0.04F + i) * 0.5F * t;
-            float s = (lit ? 0.5F : 0.9F) + t * 1.4F;
+            float t = (time * (lit ? 0.018F : 0.011F) + i / (float) smoke.length) % 1.0F;
+            float side = (i % 2 == 0) ? -2.5F : 2.5F;
+            smoke[i].x = side + Mth.sin(time * 0.05F + i * 1.7F) * (0.3F + t * 1.4F);
+            smoke[i].y = -5.2F - t * 9.0F;
+            smoke[i].z = 5.4F + Mth.cos(time * 0.04F + i * 2.1F) * 0.8F * t;
+            float s = (lit ? 0.7F : 1.0F) + t * 1.6F;
             smoke[i].xScale = s; smoke[i].yScale = s; smoke[i].zScale = s;
-            smoke[i].yRot = t * 3.0F;
+            smoke[i].xRot = t * 2.0F + i; smoke[i].yRot = t * 3.0F + i * 0.7F;
         }
         // embers spiral up around the cage
         int emberCount = hot ? embers.length : 3;
@@ -155,6 +182,7 @@ public final class BlazeHarnessModel {
         }
 
         // pass 1: casing, gears, rig (normal texture)
+        this.smokeGroup.visible = false;
         this.baseGroup.visible = true;
         this.hotGroup.visible = false;
         VertexConsumer base = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
@@ -179,6 +207,24 @@ public final class BlazeHarnessModel {
             VertexConsumer glow = buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE));
             this.root.render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
         }
+        // pass 4: smoke puffs, faint grey translucent (none while superheated), each fading with its age
+        if (!hot) {
+            this.baseGroup.visible = false;
+            this.hotGroup.visible = false;
+            this.smokeGroup.visible = true;
+            VertexConsumer sm = buffer.getBuffer(RenderType.entityTranslucent(SMOKE_TEXTURE));
+            for (int i = 0; i < smoke.length; i++) {
+                if (!lit || i < 3) {
+                    float t = (time * (lit ? 0.018F : 0.011F) + i / (float) smoke.length) % 1.0F;
+                    float fade = Mth.clamp(Math.min(t * 6.0F, (1.0F - t) * 1.6F), 0.0F, 1.0F) * (lit ? 0.45F : 0.7F);
+                    for (int j = 0; j < smoke.length; j++) smoke[j].visible = j == i;
+                    this.root.render(poseStack, sm, packedLight, OverlayTexture.NO_OVERLAY,
+                            FastColor.ARGB32.colorFromFloat(fade, 1.0F, 1.0F, 1.0F));
+                }
+            }
+            for (ModelPart p : smoke) p.visible = true;
+        }
+        this.smokeGroup.visible = false;
         this.baseGroup.visible = true;
         this.hotGroup.visible = true;
     }
