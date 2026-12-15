@@ -81,7 +81,8 @@ public final class CombatToggleClient {
     /** Called by ClientNetworkMixin after Better Combat finished handling the server's config sync. */
     public static void onBetterCombatConfigSync() {
         serverHasBetterCombat = true;
-        applyBetterCombatFlag(CombatToggleState.isBetterCombat(Minecraft.getInstance().player));
+        // Arrives in the configuration phase, before the player exists, so use the saved choice.
+        applyBetterCombatFlag(wantsBetterCombat());
     }
 
     /**
