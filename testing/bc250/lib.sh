@@ -141,7 +141,8 @@ patch_options() {
   else echo 'dependencyWelcomeScreen = false' > "$al"; fi
   # Vista's first-run "install FFmpeg?" modal (it comes back on every fresh config)
   local vc="$MC_DIR/config/vista-client.toml"
-  [ -f "$vc" ] && sed -i 's/ffmpeg_enabled = true/ffmpeg_enabled = false/' "$vc"
+  if [ -f "$vc" ]; then sed -i 's/ffmpeg_enabled = true/ffmpeg_enabled = false/' "$vc"
+  else printf '[wave_gate]\n\tffmpeg_enabled = false\n' > "$vc"; fi
   return 0
 }
 
