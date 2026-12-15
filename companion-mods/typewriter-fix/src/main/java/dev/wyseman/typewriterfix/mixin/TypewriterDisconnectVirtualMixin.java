@@ -1,4 +1,4 @@
-package dev.wyseman.autisnauticsrifts.mixin;
+package dev.wyseman.typewriterfix.mixin;
 
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(targets = "dev.simulated_team.simulated.network.packets.linked_typewriter.TypewriterDisconnectUser", remap = false)
 public class TypewriterDisconnectVirtualMixin {
-    private static final Logger AUTIS_LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
+    private static final Logger AUTIS_LOGGER = LoggerFactory.getLogger("TypewriterFix");
     private static boolean autisnautics$warned;
 
     @Inject(method = "handle", at = @At("HEAD"), remap = false, require = 0)

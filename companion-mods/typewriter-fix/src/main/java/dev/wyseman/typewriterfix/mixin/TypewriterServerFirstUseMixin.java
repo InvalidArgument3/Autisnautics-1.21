@@ -1,4 +1,4 @@
-package dev.wyseman.autisnauticsrifts.mixin;
+package dev.wyseman.typewriterfix.mixin;
 
 import java.lang.reflect.Method;
 import net.minecraft.core.BlockPos;
@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(targets = "com.titammods.aeronautics_curios_compat.util.LinkedTypewriterBlockEntityUtils", remap = false)
 public class TypewriterServerFirstUseMixin {
-    private static final Logger AUTIS_LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
+    private static final Logger AUTIS_LOGGER = LoggerFactory.getLogger("TypewriterFix");
     private static boolean autisnautics$warned;
 
     @Inject(method = "createVirtualLinkedTypewriterContextAt", at = @At("RETURN"), remap = false, require = 0)

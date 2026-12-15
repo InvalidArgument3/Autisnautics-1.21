@@ -1,4 +1,4 @@
-package dev.wyseman.autisnauticsrifts.mixin;
+package dev.wyseman.typewriterfix.mixin;
 
 import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(targets = "dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterInteractionHandler", remap = false)
 public class TypewriterClientDisconnectSyncMixin {
-    private static final Logger AUTIS_LOGGER = LoggerFactory.getLogger("AutisnauticsRifts");
+    private static final Logger AUTIS_LOGGER = LoggerFactory.getLogger("TypewriterFix");
     private static boolean autisnautics$warned;
     private static boolean autisnautics$busy;
 

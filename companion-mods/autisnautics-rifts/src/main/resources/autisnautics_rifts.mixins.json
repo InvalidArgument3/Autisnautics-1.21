@@ -30,10 +30,6 @@
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",
     "SoulElytraCooldownMixin",
-    "TypewriterCuriosFallbackMixin",
-    "TypewriterDisconnectVirtualMixin",
-    "TypewriterDummyLevelMixin",
-    "TypewriterServerFirstUseMixin",
     "UndergardenInfectionDimensionGuardMixin"
   ],
   "client": [
@@ -44,8 +40,6 @@
     "ParticleRainBiomeCacheMixin",
     "ImmPtlClientChunkMapFastPathMixin",
     "PortalRendererRiftGateMixin",
-    "TypewriterClientDisconnectSyncMixin",
-    "TypewriterHotkeyGuardMixin",
     "ClientChunkCacheEmptyChunkAccessor"
   ],
   "injectors": {
