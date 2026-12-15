@@ -1,4 +1,6 @@
 # Changelog
+## [0.1.147]
+- **Ocean monuments and shipwrecks generate in Deep Sea only (autisnauticsrifts 1.5.35):** Structurify no longer disables `minecraft:ocean_monuments`/`shipwrecks` (and the `monument`/`shipwreck` structures). The sky-island Overworld is an ocean world too (sea level 188) with the same ocean biomes, so biome lists cannot separate the dimensions; the existing Deep Sea mixins now also refuse to start these two structures in any dimension with sea level below 256, so `oceanworld:deepsea` (300) gets them and the Overworld does not. Beached shipwrecks and all Cobblemon/other-mod monuments and coves stay disabled. Verified with a headless server: `/locate structure minecraft:monument` and `minecraft:shipwreck` succeed in deepsea and fail in the Overworld; the 1.5.34 jar finds them in the Overworld.
 ## [0.1.146]
 - **Ponyta rideable, both forms (#57):** species-level riding addition (land/horse, middle seat) replaces the malformed PR74 form entry that created a duplicate junk Galar form. Verified in-game (species probe + send-out + mount on THEWORKSTATIONTM).
 ## [0.1.145]
