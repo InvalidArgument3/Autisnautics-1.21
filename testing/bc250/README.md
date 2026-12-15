@@ -23,7 +23,9 @@ workstation. Everything lives under `/home/tester/autis` on the blade; nothing i
 * `bc-lease claim '<worker>' '<purpose>' <hours>` before anything; if it prints BUSY use another blade.
   `bc-lease release '<worker>'` when done. One lease covers the whole blade.
 * **One client per blade.** Client ~6 GB heap + server ~6 GB heap on a 15 GB box is very tight; run
-  them one after the other unless you really need both (multiplayer: server + one client).
+  them one after the other unless you really need both (multiplayer: server + one client). Verified on bc3:
+  server + one client joined fine, but free memory dropped to ~0.5 GB at the peak (client loading); stop
+  everything else and expect slowness.
 * Never `bc250-8core-ensure`, never stop bc6's fan service, no `dnf`, no reboots. Ramp load blade by blade.
 * Never touch CT109 (the live server).
 
@@ -81,6 +83,9 @@ cannot overlap. Worlds, `server.properties`, `eula.txt` and `user_jvm_args.txt` 
 * Server smoke judging: `smoke-ignore.txt` lists known noise (`Couldn't load tag ... missing following
   references`). ~27 optional-mixin "target not found" WARNs and ~390 datapack/loot ERROR lines are
   baseline and only printed as info.
+* Pack finding: `config/aero_player_tilt-client.toml` and `config/aero_cam_sync-client.toml` ship
+  `configSchemaVersion = 0`, so a fresh install shows two "Config Reset / outdated" modals over the
+  title screen (real players see them too). The harness just clicks them away (`autis dismiss`).
 * The game window is called "Autisnautics II", so `swaymsg '[title=^Minecraft]' kill` does not match;
   `client-stop` falls back to TERM/KILL when a window close does not work.
 * Loading the single-player world on these blades is slow (several minutes: JEI/EMI recipe
