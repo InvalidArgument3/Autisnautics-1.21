@@ -1,0 +1,12 @@
+{
+    "values": {
+        "createdieselgenerators:diesel_bucket": { "burn_time": 24000 },
+        "createdieselgenerators:biodiesel_bucket": { "burn_time": 24000 },
+        "createaddition:bioethanol_bucket": { "burn_time": 24000 },
+        "createdieselgenerators:gasoline_bucket": { "burn_time": 16000 },
+        "createdieselgenerators:crude_oil_bucket": { "burn_time": 9600 },
+        "createdieselgenerators:ethanol_bucket": { "burn_time": 8000 },
+        "createdieselgenerators:plant_oil_bucket": { "burn_time": 4800 },
+        "createaddition:seed_oil_bucket": { "burn_time": 4800 }
+    }
+}
