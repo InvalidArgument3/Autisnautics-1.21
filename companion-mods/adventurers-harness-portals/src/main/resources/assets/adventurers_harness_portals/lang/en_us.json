@@ -35,6 +35,7 @@
   "tooltip.adventurers_harness_portals.blaze_motif": "Brass & blaze-rod limbs · A live blaze caged in a Create burner",
   "tooltip.adventurers_harness_portals.blaze_kindled": "Kindled (any fuel loaded): Fire & lava immunity",
   "tooltip.adventurers_harness_portals.blaze_superheated": "Superheated (Blaze Cake or Blaze Roll loaded): +%s Armor · Haste I · ignites hostiles within %s blocks and attackers",
+  "tooltip.adventurers_harness_portals.blaze_cannons": "%s arms (centre + one mirrored pair) each hold a Create Potato Cannon: ranged mode with Create ammo, damage and reload; the other two arms stay utility arms",
   "tooltip.adventurers_harness_portals.blaze_fuel": "Blaze Cake, Blaze Roll, Blaze Rods & Powder burn 1.5x as long · Superheating burns 4 fuel/s",
   "tooltip.adventurers_harness_portals.blaze_heat.cold": "Heat: Cold (the blaze sleeps)",
   "tooltip.adventurers_harness_portals.blaze_heat.kindled": "Heat: Kindled",

@@ -85,6 +85,9 @@ public final class BlazeHarnessModel {
     /** Pivot (model px) and factor of the uniform scale applied to the back unit and the blaze. */
     private static final float[] UNIT_PIVOT = {0.0F, 2.5F, 5.9F};
     public static final float UNIT_SCALE = 1.25F;
+    /** Angle (model plane) from each drive wheel's centre to its driven wheel's centre. */
+    private static final float PHI_L = (float) Math.atan2(5.65 - 9.5, -5.92 + 4.0);
+    private static final float PHI_R = (float) Math.atan2(5.65 - 9.5, 5.92 - 4.0);
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
@@ -128,11 +131,13 @@ public final class BlazeHarnessModel {
         this.hotGroup.getChild("hot_scale").yScale = UNIT_SCALE;
         this.hotGroup.getChild("hot_scale").zScale = UNIT_SCALE;
 
+        // 16-tooth drive wheel meshes with the 8-tooth wheel (2:1, opposite sense); phases keep teeth in the gaps
         float gearSpeed = hot ? 0.20F : lit ? 0.08F : 0.012F;
-        this.cogLBig.zRot = time * gearSpeed;
-        this.cogLSmall.zRot = -time * gearSpeed * 1.8F + 0.4F;
-        this.cogRBig.zRot = -time * gearSpeed;
-        this.cogRSmall.zRot = time * gearSpeed * 1.8F + 0.4F;
+        float th = time * gearSpeed;
+        this.cogLBig.zRot = PHI_L + th;
+        this.cogLSmall.zRot = PHI_L + Mth.PI + Mth.PI / 8.0F - 2.0F * th;
+        this.cogRBig.zRot = PHI_R - th;
+        this.cogRSmall.zRot = PHI_R + Mth.PI + Mth.PI / 8.0F + 2.0F * th;
 
         float rodSpeed = hot ? 0.38F : lit ? 0.16F : 0.02F;
         this.rodsA.yRot = time * rodSpeed;

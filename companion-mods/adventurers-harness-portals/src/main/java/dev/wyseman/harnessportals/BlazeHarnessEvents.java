@@ -1,7 +1,9 @@
 package dev.wyseman.harnessportals;
 
+import com.kompot.adventurersharness.harness.HarnessData;
 import com.kompot.adventurersharness.harness.HarnessFuel;
 import com.kompot.adventurersharness.harness.WornHarness;
+import dev.wyseman.harnessportals.ranged.PotatoCannonGuns;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -45,6 +47,9 @@ public final class BlazeHarnessEvents {
             return;
         }
         ItemStack worn = WornHarness.find(player);
+        if (player.tickCount % 20 == 7 && worn.getItem() instanceof BlazeHarnessItem) {
+            returnStrayRangedItems(player, worn);
+        }
         BlazeHeat.Level level = BlazeHeat.levelOf(worn);
 
         PsiHarnessEvents.syncTransientModifier(
@@ -74,6 +79,46 @@ public final class BlazeHarnessEvents {
             if (mob.distanceToSqr(player) <= (double) AURA_RADIUS * AURA_RADIUS) {
                 mob.igniteForSeconds(AURA_IGNITE_SECONDS);
             }
+        }
+    }
+
+    /**
+     * Only potato cannons (in the first {@link BlazeHarnessItem#CANNON_SLOTS} weapon slots) and potato ammo may sit in
+     * the blaze harness' ranged slots. Anything else that got in by other routes (a recipe copying an older
+     * harness' contents, a config change, another mod) is handed back to the wearer instead of being stranded.
+     */
+    static void returnStrayRangedItems(ServerPlayer player, ItemStack harness) {
+        ItemStack[] weapons = HarnessData.rangedWeapons(harness);
+        boolean changed = false;
+        for (int s = 0; s < weapons.length; s++) {
+            ItemStack w = weapons[s];
+            if (!w.isEmpty() && !(s < BlazeHarnessItem.CANNON_SLOTS && PotatoCannonGuns.isCannon(w))) {
+                weapons[s] = ItemStack.EMPTY;
+                give(player, w);
+                changed = true;
+            }
+        }
+        if (changed) {
+            HarnessData.setRangedWeapons(harness, weapons);
+        }
+        ItemStack[] ammo = HarnessData.ammo(harness);
+        changed = false;
+        for (int s = 0; s < ammo.length; s++) {
+            ItemStack a = ammo[s];
+            if (!a.isEmpty() && !PotatoCannonGuns.isPotatoAmmo(a)) {
+                ammo[s] = ItemStack.EMPTY;
+                give(player, a);
+                changed = true;
+            }
+        }
+        if (changed) {
+            HarnessData.setAmmo(harness, ammo);
+        }
+    }
+
+    private static void give(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
         }
     }
 

@@ -16,11 +16,18 @@ import java.util.List;
  * Blaze Burner Adventurer's Harness (Create late-game tier above the Brass Adventurer's Harness):
  * - Diamond-tier articulated harness (5 brass-and-blaze-rod limbs) with a Create-style blaze burner
  *   cage and a live blaze on its back.
+ * - Three of its five arms each carry a Create Potato Cannon as an arm gun (centre arm + one mirrored pair), using the
+ *   Adventurer's Harness ranged system with Create's own ammo, damage and reload; the other two stay utility arms.
  * - Burns normal furnace fuel; Blaze Cake / Blaze Roll / blaze rods and powder burn 1.5x as long.
  * - Heat levels: Kindled (any fuel) and Superheated (Blaze Cake or Blaze Roll loaded). See {@link BlazeHeat}
  *   and {@link BlazeHarnessEvents} for the bonuses.
  */
 public class BlazeHarnessItem extends HarnessItem {
+    /** Create potato cannons the harness carries: the centre arm and one mirrored pair of arms (see BlazeArms). */
+    public static final int CANNON_SLOTS = 3;
+    /** Ammo slots per cannon slot (the warrior ranged layout). */
+    public static final int AMMO_COLUMNS = 2;
+
     private static final ResourceLocation BLAZE_LOOKS =
             ResourceLocation.fromNamespaceAndPath(AdventurersHarnessPortals.MOD_ID, "blaze");
 
@@ -43,6 +50,8 @@ public class BlazeHarnessItem extends HarnessItem {
         tooltip.add(Component.translatable("tooltip.adventurers_harness_portals.blaze_superheated",
                 BlazeHarnessEvents.SUPERHEAT_ARMOR, BlazeHarnessEvents.AURA_RADIUS)
                 .withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable("tooltip.adventurers_harness_portals.blaze_cannons", CANNON_SLOTS)
+                .withStyle(ChatFormatting.GREEN));
         tooltip.add(Component.translatable("tooltip.adventurers_harness_portals.blaze_fuel")
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         BlazeHeat.Level level = BlazeHeat.levelOf(stack);

@@ -11,11 +11,14 @@
     "HarnessServerMixin",
     "HarnessMiningMixin",
     "RangedWeaponsMixin",
+    "ArmGunsBlazeMixin",
+    "ArmLayoutBlazeMixin",
     "BacktankTankMixin"
   ],
   "client": [
     "ArmRendererMixin",
     "ArmFrameScaleMixin",
+    "ArmRendererBlazeMixin",
     "ArmMeshMixin",
     "ClimbMotionPreserveSneakMixin",
     "MiningInputMixin",

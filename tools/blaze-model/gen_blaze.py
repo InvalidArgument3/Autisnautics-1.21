@@ -37,6 +37,8 @@ PAL = {
     "copper": dict(base=C(184, 98, 58), hi=C(236, 150, 96), lo=C(110, 52, 30), edge=C(66, 30, 18)),
     "leather": dict(base=C(104, 66, 40), hi=C(142, 98, 60), lo=C(64, 38, 22), edge=C(40, 24, 14)),
     "cog": dict(base=C(196, 146, 60), hi=C(246, 206, 104), lo=C(120, 80, 30), edge=C(76, 50, 22)),
+    "cogtooth": dict(base=C(236, 190, 90), hi=C(255, 236, 150), lo=C(150, 104, 40), edge=C(96, 64, 26)),
+    "cogdark": dict(base=C(128, 84, 34), hi=C(176, 124, 54), lo=C(78, 48, 20), edge=C(44, 28, 12)),
     "smoke": dict(base=C(84, 82, 86), hi=C(132, 130, 136), lo=C(48, 46, 50), edge=C(36, 34, 38)),
 }
 VARIANTS = {  # hot-part palettes
@@ -87,7 +89,7 @@ def paint_cube(img, gimg, u, v, w, h, d, mat, gspec, var):
         d_ = ImageDraw.Draw(img); g_ = ImageDraw.Draw(gimg)
         if mat in PAL:
             p = PAL[mat]
-            if mat == "cog":
+            if mat in ("cog", "cogtooth", "cogdark"):
                 fill_rect(img, rect, p["base"], 8, p["hi"], p["lo"], p["edge"])
             elif mat == "smoke":
                 fill_rect(img, rect, p["base"], 14, None, None, None, speck=True)
@@ -225,16 +227,22 @@ def java_layer(placed):
     for n in ORDER:
         P = PARTS[n]
         px, py, pz, rx, ry, rz = P["pose"]
-        pose = "PartPose.ZERO" if (px, py, pz, rx, ry, rz) == (0, 0, 0, 0, 0, 0) else \
-            f"PartPose.offset({f(px)}, {f(py)}, {f(pz)})"
-        parent = {"base": "baseGroup", "unit": "unitInner", "hot": "hotInner", "smoke": "smokeGroup"}[P["group"]]
+        if (px, py, pz, rx, ry, rz) == (0, 0, 0, 0, 0, 0):
+            pose = "PartPose.ZERO"
+        elif (rx, ry, rz) == (0, 0, 0):
+            pose = f"PartPose.offset({f(px)}, {f(py)}, {f(pz)})"
+        else:
+            pose = f"PartPose.offsetAndRotation({f(px)}, {f(py)}, {f(pz)}, {f(rx)}, {f(ry)}, {f(rz)})"
+        parent = P.get("parent") or {"base": "baseGroup", "unit": "unitInner", "hot": "hotInner", "smoke": "smokeGroup"}[P["group"]]
+        has_children = any(PARTS[m].get("parent") == n for m in ORDER)
         cubes = []
         for i, c in enumerate(P["cubes"]):
             mat, x, y, z, w, h, d, g = c
             u, v = placed[(n, i)]
             cubes.append(f"                        .texOffs({u}, {v}).addBox({f(x)}, {f(y)}, {f(z)}, {f(w)}, {f(h)}, {f(d)})")
-        out.append(f'        {parent}.addOrReplaceChild(\n                "{n}",\n                CubeListBuilder.create()\n' +
-                   "\n".join(cubes) + f",\n                {pose}\n        );\n")
+        body = "CubeListBuilder.create()" + ("\n" + "\n".join(cubes) if cubes else "")
+        lhs = f"PartDefinition {n} = " if has_children else ""
+        out.append(f'        {lhs}{parent}.addOrReplaceChild(\n                "{n}",\n                {body},\n                {pose}\n        );\n')
     return "\n".join(out)
 
 TEMPLATE = open(os.path.join(os.path.dirname(__file__), "BlazeHarnessModel.java.tpl"), encoding="utf-8").read()

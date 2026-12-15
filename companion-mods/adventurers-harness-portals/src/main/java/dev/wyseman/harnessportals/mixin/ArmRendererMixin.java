@@ -6,6 +6,7 @@ import com.kompot.adventurersharness.client.ClientArms;
 import com.kompot.adventurersharness.client.HarnessRenderHooks;
 import com.kompot.adventurersharness.harness.WornHarness;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.wyseman.harnessportals.BlazeArms;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.GreatwoodHarnessItem;
 import dev.wyseman.harnessportals.PsidustHarnessItem;
@@ -192,6 +193,9 @@ public abstract class ArmRendererMixin {
         }
         if (harnessPortals$isGreatwood(player)) {
             return GREATWOOD_READY;
+        }
+        if (BlazeArms.wearing(player)) {
+            return BlazeArms.READY;
         }
         return ArmLayout.READY;
     }
