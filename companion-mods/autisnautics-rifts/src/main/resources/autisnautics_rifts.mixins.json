@@ -31,6 +31,7 @@
     "SablePhysicsGuardMixin",
     "SoulElytraCooldownMixin",
     "TypewriterCuriosFallbackMixin",
+    "TypewriterDisconnectVirtualMixin",
     "TypewriterDummyLevelMixin",
     "TypewriterServerFirstUseMixin",
     "UndergardenInfectionDimensionGuardMixin"
@@ -43,6 +44,7 @@
     "ParticleRainBiomeCacheMixin",
     "ImmPtlClientChunkMapFastPathMixin",
     "PortalRendererRiftGateMixin",
+    "TypewriterClientDisconnectSyncMixin",
     "TypewriterHotkeyGuardMixin",
     "ClientChunkCacheEmptyChunkAccessor"
   ],
