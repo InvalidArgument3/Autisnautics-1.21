@@ -189,13 +189,13 @@ test('postDiscordText payload, object form, allowed_mentions', async () => {
 
 function stubs() { const steam = [], discord = [], discordText = [], relay = []; return { steam, discord, discordText, relay, deps: { postSteamFn: t => steam.push(t), postDiscordFn: (tag,n,m) => discord.push([tag,n,m]), postDiscordTextFn: t => { discordText.push(t); return Promise.resolve(204); }, relayPlayerChatFn: (o,n,m) => relay.push([o,n,m]) } }; }
 
-test('handler parity: say live, LOCAL live, death live, GLOBAL once', () => {
+test('handler parity: say live, death live, death live, GLOBAL once', () => {
   let s = stubs(); let h = createLineHandler({ origin: 'live', ...s.deps });
   h('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Server] hello all');
   assert.deepEqual(s.steam, ['[Live] hello all']); assert.deepEqual(s.discordText, ['[Live] hello all']);
   s = stubs(); h = createLineHandler({ origin: 'live', ...s.deps });
   h('[x] [Server thread/INFO] [KubeJS Server/]: [chat-bridge] burt LOCAL hi there');
-  assert.deepEqual(s.steam, ['[main] burt: hi there']); assert.deepEqual(s.discord, [['main','burt','hi there']]);
+  assert.equal(s.steam.length, 0); assert.equal(s.discord.length, 0); assert.equal(s.discordText.length, 0); assert.equal(s.relay.length, 0); // LOCAL never leaves the game
   s = stubs(); h = createLineHandler({ origin: 'live', ...s.deps });
   h('[x] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: AngelEnvy was slain by Warden');
   assert.deepEqual(s.steam, ['[Live] AngelEnvy was slain by Warden']); assert.deepEqual(s.discordText, s.steam); assert.equal(s.relay.length, 0);

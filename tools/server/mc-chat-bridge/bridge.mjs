@@ -355,11 +355,8 @@ export function createLineHandler({ origin, postSteamFn = postSteam, postDiscord
     }
     const mk = RE_MARKER.exec(line);
     if (mk) {
+      // LOCAL chat stays in-game only (owner 2026-12-15): never forward to Steam/Discord/other server.
       if (mk[2] === 'GLOBAL') relay(origin, mk[1], mk[3]);
-      else if (origin === 'live') {
-        try { postSteamFn('[main] ' + mk[1] + ': ' + mk[3]); } catch (e) { log('steam post error ' + e.message); }
-        try { const r = postDiscordFn('main', mk[1], mk[3]); if (r && r.catch) r.catch(e => log('discord post error ' + e.message)); } catch (e) { log('discord post error ' + e.message); }
-      }
       return;
     }
     const say = RE_SAY.exec(line);
