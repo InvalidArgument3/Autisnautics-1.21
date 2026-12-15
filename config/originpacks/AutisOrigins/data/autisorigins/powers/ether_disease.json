@@ -22,7 +22,7 @@
             "actions": [
                 {
                     "type": "origins:execute_command",
-                    "command": "/kubejs custom_command ether_mutate"
+                    "command": "/ether_mutate"
                 },
                 {
                     "type": "origins:play_sound",
