@@ -1,0 +1,60 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.cobblemonsablecompat'
+base { archivesName = 'cobblemonsablecompat' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def repoOverrides = file("${rootDir}/../../.pakku/overrides/mods")
+def repoMods = file("${rootDir}/../../mods")
+
+def findModJar = { String pattern ->
+    for (File dir : [prismMods, repoOverrides, repoMods]) {
+        if (dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
+            if (match != null) return match
+        }
+    }
+    throw new GradleException("Could not find mod jar matching ${pattern}")
+}
+
+def sableJar = findModJar('sable-neoforge-1\\.21\\.1-.*\\.jar')
+def cobblemonJar = findModJar('Cobblemon-neoforge-.*\\.jar')
+
+def extractedSableCompanionJar = file("${buildDir}/deps/sable-companion.jar")
+if (!extractedSableCompanionJar.exists()) {
+    extractedSableCompanionJar.parentFile.mkdirs()
+    def zf = new java.util.zip.ZipFile(sableJar)
+    try {
+        def entry = zf.entries().find { it.name.startsWith('META-INF/jarjar/sable-companion-') && it.name.endsWith('.jar') }
+        if (entry == null) throw new GradleException("Could not find sable-companion jar inside ${sableJar}")
+        zf.getInputStream(entry).withCloseable { inp ->
+            extractedSableCompanionJar.withOutputStream { os -> os << inp }
+        }
+    } finally {
+        zf.close()
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        cobblemon_sable_compat { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, extractedSableCompanionJar, cobblemonJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
