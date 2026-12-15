@@ -308,11 +308,6 @@ ServerEvents.tags("item", event => {
     event.get("chisel:carving/charcoal")
         .add("quark:charcoal_block")
 
-    // 1.21 chapter 2c: coke cakes stand up
-    event.get("create:upright_on_belt")
-        .add("kubejs:coke_cake")
-        .add("kubejs:incomplete_coke_cake")
-
     // 1.21: oredict alexscaves:sulfur_dust
     event.add("c:dusts/sulfur", "alexscaves:sulfur_dust")
 
