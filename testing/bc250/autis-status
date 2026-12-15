@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# What is installed and running on this blade.   usage: autis-status
+set -uo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+[ "$(id -u)" = 0 ] && export AUTIS_LEASE="$(bc-lease status 2>&1 | head -1)"
+as_tester 0 "$@"
+load_blade
+echo "blade:    $BLADE  (offline account $OFFLINE_NAME)"
+echo "lease:    ${AUTIS_LEASE:-(run as root over ssh to see it)}"
+echo "memory:   $(free -m | awk '/^Mem:/{print $7" MB available of "$2" MB"}')"
+echo "prism:    $([ -x "$PRISM_DIR/bin/prismlauncher" ] && echo "$PRISM_VERSION portable at $PRISM_DIR" || echo MISSING)"
+echo "java25:   $("$JAVA25" -version 2>&1 | head -1)"
+if [ -f "$STATE_DIR/version.json" ]; then
+  jq -r 'to_entries[] | "\(.key):   \(.value.ref) @ \(.value.sha[0:12]) (changelog \(.value.changelog_top), NeoForge \(.value.neoforge), deployed \(.value.deployed))"' "$STATE_DIR/version.json"
+else echo "pack:     nothing deployed yet (autis update <ref>)"; fi
+echo "mods:     client $(ls "$MC_DIR/mods" 2>/dev/null | wc -l), server $(ls "$SERVER_DIR/mods" 2>/dev/null | wc -l)"
+echo "worlds:   client saves: $(ls "$MC_DIR/saves" 2>/dev/null | tr '\n' ' ')"
+echo "client:   $([ -n "$(client_pids)" ] && echo "RUNNING pid $(client_pids | tr '\n' ' ')" || echo stopped)"
+echo "server:   $(tmux has-session -t "$SERVER_TMUX" 2>/dev/null && echo "RUNNING (tmux $SERVER_TMUX)" || echo stopped)"

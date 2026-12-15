@@ -1,0 +1,3 @@
+# Known noise on a healthy pack. One grep -E pattern per line; matching lines are not judged.
+# KubeJS tag loader reports tags that reference mods that are not installed (camass/sable compat tags).
+Couldn't load tag .* as it is missing following references

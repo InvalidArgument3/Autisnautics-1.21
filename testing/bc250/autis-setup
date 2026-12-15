@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# One-time (rerun-safe) setup of the Autisnautics test harness on a BC-250 blade.
+# Installs, under /home/tester/autis:  portable Prism Launcher, Java 25 JRE, an offline
+# test account, an (empty) instance + dedicated-server skeleton. It does NOT build the pack:
+# run `autis update <ref>` afterwards. Never installs system packages (no dnf).
+#
+# usage: autis-setup [bcN]       (blade name defaults from the hostname: invalbcN -> bcN)
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+mkdir -p "$AUTIS_HOME"/{bin,java,cache,state,out,dl}
+
+BLADE_ARG="${1:-}"
+if [ -n "$BLADE_ARG" ]; then BLADE="$BLADE_ARG"; else BLADE="$(hostname -s | sed 's/^inval//')"; fi
+case "$BLADE" in bc[0-9]*) ;; *) die "cannot work out the blade name from '$BLADE'; pass bcN";; esac
+OFFLINE_NAME="Autis_${BLADE^^}"
+cat > "$STATE_DIR/blade.env" <<ENV
+BLADE=$BLADE
+OFFLINE_NAME=$OFFLINE_NAME
+ENV
+say "blade=$BLADE offline account=$OFFLINE_NAME"
+
+# 1. scripts -> ~/autis/bin
+if [ "$SELF_DIR" != "$BIN_DIR" ]; then
+  cp -f "$SELF_DIR"/* "$BIN_DIR"/
+  say "scripts installed in $BIN_DIR"
+fi
+chmod +x "$BIN_DIR"/autis* "$BIN_DIR"/lfs-fetch.py 2>/dev/null || true
+
+# 2. Java 25 (the pack's patched Cobblemon is Java 25 bytecode; system Java is 21)
+if [ ! -x "$JAVA25" ]; then
+  say "installing Temurin JRE 25 under $AUTIS_HOME/java"
+  rm -rf "$AUTIS_HOME/java/.tmp" && mkdir -p "$AUTIS_HOME/java/.tmp"
+  curl -fsSL -o "$AUTIS_HOME/dl/jre25.tar.gz" \
+    "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jre/hotspot/normal/eclipse"
+  tar xzf "$AUTIS_HOME/dl/jre25.tar.gz" -C "$AUTIS_HOME/java/.tmp"
+  rm -rf "$JAVA25_DIR"
+  mv "$AUTIS_HOME/java/.tmp"/* "$JAVA25_DIR"
+  rm -rf "$AUTIS_HOME/java/.tmp" "$AUTIS_HOME/dl/jre25.tar.gz"
+fi
+"$JAVA25" -version 2>&1 | head -1
+
+# 3. Prism Launcher: ONE portable install per blade, reused afterwards
+if [ ! -x "$PRISM_DIR/bin/prismlauncher" ]; then
+  say "installing portable Prism Launcher $PRISM_VERSION in $PRISM_DIR"
+  mkdir -p "$PRISM_DIR"
+  curl -fsSL -o "$AUTIS_HOME/dl/prism.tar.gz" \
+    "https://github.com/PrismLauncher/PrismLauncher/releases/download/$PRISM_VERSION/PrismLauncher-Linux-Qt6-Portable-$PRISM_VERSION.tar.gz"
+  tar xzf "$AUTIS_HOME/dl/prism.tar.gz" -C "$PRISM_DIR"
+  rm -f "$AUTIS_HOME/dl/prism.tar.gz"
+else
+  say "Prism already installed in $PRISM_DIR (reusing)"
+fi
+[ -f "$PRISM_DIR/portable.txt" ] || touch "$PRISM_DIR/portable.txt"
+
+# 4. Prism global settings (only on first run, so Prism keeps whatever it learned later)
+PCFG="$PRISM_DIR/prismlauncher.cfg"
+if [ ! -f "$PCFG" ]; then
+  cat > "$PCFG" <<CFG
+[General]
+ApplicationTheme=system
+AutomaticJavaDownload=false
+AutomaticJavaSwitch=false
+IgnoreJavaCompatibility=true
+IgnoreJavaWizard=true
+InstanceDir=instances
+JavaPath=$JAVA25
+LowMemWarning=false
+MaxMemAlloc=$CLIENT_XMX_MB
+MinMemAlloc=2048
+ShowConsole=false
+FirstRun=false
+Language=en_US
+UserAskedAboutAutomaticJavaDownload=true
+CFG
+fi
+
+# 5. Offline test account (one per blade); written straight to accounts.json.
+# Prism refuses to launch anything until ONE Microsoft account "that owns Minecraft" exists, even
+# for offline play. A never-used placeholder entry (no tokens, never active, never contacts
+# Microsoft) satisfies that check; the offline account is the active one.
+python3 - "$PRISM_DIR/accounts.json" "$OFFLINE_NAME" <<'PY'
+import hashlib, json, sys, uuid
+path, name = sys.argv[1:3]
+def offline_id(n):
+    b = bytearray(hashlib.md5(("OfflinePlayer:" + n).encode()).digest())
+    b[6] = (b[6] & 0x0F) | 0x30; b[8] = (b[8] & 0x3F) | 0x80
+    return uuid.UUID(bytes=bytes(b)).hex
+ent = {"canPlayMinecraft": True, "ownsMinecraft": True}
+offline = {"active": True, "entitlement": ent, "type": "Offline",
+           "profile": {"capes": [], "id": offline_id(name), "name": name,
+                       "skin": {"id": "", "url": "", "variant": ""}}}
+# fake, far-future tokens: Prism then sees the stub as valid and never tries to refresh it
+tok = {"exp": 4102444800, "iat": 1700000000, "token": "placeholder"}
+stub = {"entitlement": ent, "type": "MSA", "msa-client-id": "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb",
+        "msa": dict(tok, refresh_token="placeholder", extra={}), "utoken": dict(tok, extra={"uhs": ""}),
+        "xrp-mc": dict(tok, extra={"uhs": ""}), "ygg": dict(tok),
+        "profile": {"capes": [], "id": "00000000000000000000000000000000", "name": "BC250_Placeholder",
+                    "skin": {"id": "", "url": "", "variant": ""}}}
+json.dump({"accounts": [offline, stub], "formatVersion": 3}, open(path, "w"), indent=2)
+print("account:", name, offline_id(name))
+PY
+
+# 6. Instance skeleton (the pack itself arrives with `autis update`)
+mkdir -p "$MC_DIR" "$SERVER_DIR"
+if [ ! -f "$INST_DIR/instance.cfg" ]; then
+  cat > "$INST_DIR/instance.cfg" <<CFG
+[General]
+InstanceType=OneSix
+name=Autisnautics 1.21
+iconKey=default
+JvmArgs="-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M"
+OverrideJavaArgs=true
+notes=BC-250 test harness instance. Managed by autis update; do not run the pack updater.
+CFG
+fi
+patch_instance_cfg
+if [ ! -f "$INST_DIR/mmc-pack.json" ]; then
+  # Matches pakku-lock.json at time of writing; `autis update` replaces it from the ref being tested.
+  cat > "$INST_DIR/mmc-pack.json" <<'JSON'
+{"components":[
+ {"uid":"org.lwjgl3","version":"3.3.3","dependencyOnly":true},
+ {"uid":"net.minecraft","version":"1.21.1","important":true},
+ {"uid":"net.neoforged","version":"21.1.265"}
+],"formatVersion":1}
+JSON
+fi
+
+# 7. Dedicated-server skeleton: the pack, loader and world arrive with `autis update`
+cat > "$SERVER_DIR/user_jvm_args.txt" <<JVM
+-Xms2G
+-Xmx${SERVER_XMX_MB}M
+-XX:+UseG1GC
+-XX:+UnlockExperimentalVMOptions
+-XX:G1NewSizePercent=20
+-XX:G1ReservePercent=20
+-XX:MaxGCPauseMillis=50
+-XX:G1HeapRegionSize=16M
+-Dfile.encoding=UTF-8
+JVM
+[ -f "$SERVER_DIR/eula.txt" ] || printf 'eula=true\n' > "$SERVER_DIR/eula.txt"
+
+say "setup done on $BLADE. Next: $BIN_DIR/autis update main"

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Send a console command to the running test server.   usage: autis-server-cmd "say hi"
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+[ $# -ge 1 ] || die "usage: autis-server-cmd <command>" 2
+tmux has-session -t "$SERVER_TMUX" 2>/dev/null || die "server is not running"
+tmux send-keys -t "$SERVER_TMUX" -l -- "$*"
+tmux send-keys -t "$SERVER_TMUX" Enter

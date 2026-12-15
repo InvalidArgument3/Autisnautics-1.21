@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Update the test client instance and dedicated server to a branch, tag, PR or commit.
+#
+# usage: autis-update [REF] [--client] [--server] [--no-build] [--refresh-scripts]
+#   REF   branch (main), tag (0.1.147), PR number (123 or pull/123/head), full or short commit sha.
+#         Default: main. Default scope: client AND server (always test both at the same ref, the
+#         pack's compatibility check compares their versions).
+#   --no-build  redeploy the last build without fetching/building again
+#
+# What it does: shallow-fetches REF into ~/autis/src, resolves the Git-LFS companion jars without
+# git-lfs, runs `pakku fetch` + `pakku export` (the same commands CI runs), then rsyncs the result
+# into the Prism instance and the server folder. Saves, options.txt, server world and ops are kept.
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+load_blade
+
+REF=""; DO_CLIENT=0; DO_SERVER=0; BUILD=1; SCRIPTS=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --client) DO_CLIENT=1 ;;
+    --server) DO_SERVER=1 ;;
+    --no-build) BUILD=0 ;;
+    --refresh-scripts) SCRIPTS=1 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    -*) die "unknown option $1" 2 ;;
+    *) [ -z "$REF" ] && REF="$1" || die "only one REF" 2 ;;
+  esac; shift
+done
+REF="${REF:-main}"
+[ "$DO_CLIENT$DO_SERVER" = "00" ] && { DO_CLIENT=1; DO_SERVER=1; }
+
+[ -x "$JAVA25" ] || die "harness not set up here: run $BIN_DIR/autis-setup first"
+[ -n "$(client_pids)$(prism_pids)" ] && [ "$DO_CLIENT" = 1 ] && die "a client is running: run autis client-stop first"
+[ -n "$(server_pids)" ] && [ "$DO_SERVER" = 1 ] && die "the server is running: run autis server-stop first"
+
+mkdir -p "$STATE_DIR"
+exec 9>"$STATE_DIR/update.lock"
+flock -n 9 || die "another autis-update is running on this blade"
+
+if [ "$BUILD" = 1 ]; then
+  # ---- 1. fetch the ref ---------------------------------------------------
+  case "$REF" in
+    ''|*[!0-9]*) FETCH_REF="$REF" ;;
+    *) FETCH_REF="pull/$REF/head" ;;          # bare number = PR
+  esac
+  if [ ! -d "$SRC_DIR/.git" ]; then
+    mkdir -p "$SRC_DIR"; git -C "$SRC_DIR" init -q
+    git -C "$SRC_DIR" remote add origin "$REPO_URL"
+  fi
+  git -C "$SRC_DIR" config advice.detachedHead false
+  git -C "$SRC_DIR" config gc.auto 0
+  say "fetching $FETCH_REF from $REPO_SLUG"
+  if ! git -C "$SRC_DIR" fetch -q --depth 1 origin "$FETCH_REF" 2>/dev/null; then
+    # short sha: ask the API for the full one
+    if [[ "$FETCH_REF" =~ ^[0-9a-f]{7,39}$ ]]; then
+      FULL=$(curl -fsS "https://api.github.com/repos/$REPO_SLUG/commits/$FETCH_REF" | jq -r .sha) || FULL=""
+      [ -n "$FULL" ] && [ "$FULL" != null ] || die "cannot resolve $FETCH_REF"
+      git -C "$SRC_DIR" fetch -q --depth 1 origin "$FULL"
+    else
+      die "cannot fetch '$REF' (is the branch/PR/commit pushed to GitHub?)"
+    fi
+  fi
+  SHA="$(git -C "$SRC_DIR" rev-parse FETCH_HEAD)"
+  # keep ignored runtime dirs (mods/, build/) but drop everything else untracked
+  git -C "$SRC_DIR" checkout -q -f --detach "$SHA"
+  git -C "$SRC_DIR" clean -fdq
+  say "checked out $SHA"
+
+  # ---- 2. Git-LFS companion jars (no git-lfs on the blade) ----------------
+  python3 "$BIN_DIR/lfs-fetch.py" "$SRC_DIR" "$SHA" "$CACHE_DIR/lfs" "$REPO_SLUG"
+
+  # ---- 3. pakku fetch + export (same as CI) --------------------------------
+  # The repo-pinned pakku.jar is used; Java 21 like CI. Stale build output must not leak in.
+  rm -rf "$SRC_DIR/build/serverpack" "$SRC_DIR/build/curseforge" "$SRC_DIR/build/modrinth" \
+         "$SRC_DIR/build/.cache/serverpack" "$SRC_DIR/build/.cache/curseforge" "$SRC_DIR/build/.cache/modrinth"
+  # pakku exports the working tree; stamp a dev version so builds are recognisable
+  cd "$SRC_DIR"
+  say "pakku fetch (downloads ~460 mods the first time; later refs only fetch the difference)"
+  /usr/bin/java -Xmx${PAKKU_XMX:-5G} -jar pakku.jar -y fetch 2>&1 | tail -n 15
+  say "pakku export"
+  /usr/bin/java -Xmx${PAKKU_XMX:-5G} -jar pakku.jar -y export 2>&1 | tail -n 15
+  ls build/serverpack/*.zip >/dev/null 2>&1 || die "pakku export produced no serverpack zip"
+  [ -d build/.cache/curseforge/overrides ] || die "pakku export left no curseforge overrides"
+  VERSION_TOP="$(grep -m1 -oE '^## \[[^]]+\]' CHANGELOG.md | tr -d '#[] ' || true)"
+  jq -n --arg ref "$REF" --arg sha "$SHA" --arg changelog "${VERSION_TOP:-unknown}" \
+        --arg loader "$(pack_loader_version)" --arg at "$(date -Is)" \
+        '{ref:$ref,sha:$sha,changelog_top:$changelog,neoforge:$loader,built:$at}' > "$STATE_DIR/build.json"
+else
+  [ -f "$STATE_DIR/build.json" ] || die "no previous build to redeploy"
+  cd "$SRC_DIR"
+  SHA="$(jq -r .sha "$STATE_DIR/build.json")"
+fi
+
+# ---- 4. deploy the client ----------------------------------------------------
+if [ "$DO_CLIENT" = 1 ]; then
+  say "deploying client to $MC_DIR"
+  mkdir -p "$MC_DIR"
+  OV="$SRC_DIR/build/.cache/curseforge/overrides"
+  # directories that must mirror the ref exactly
+  for d in config defaultconfigs kubejs; do
+    [ -d "$OV/$d" ] && rsync -a --delete "$OV/$d/" "$MC_DIR/$d/"
+  done
+  # everything else in the overrides (resourcepacks, icon, ...): add/overwrite only
+  for e in "$OV"/*; do
+    n="$(basename "$e")"
+    case "$n" in config|defaultconfigs|kubejs|mods|options.txt|saves|servers.dat) continue ;; esac
+    rsync -a "$e" "$MC_DIR/"
+  done
+  rsync -a --delete "$SRC_DIR/mods/" "$MC_DIR/mods/"
+  # the pack's own updater would replace this build with the newest release: switch it all off
+  rm -f "$MC_DIR"/mods/autis_updater_setup*.jar "$MC_DIR/autis/updater.jar"
+  # Prism instance metadata from the ref (NeoForge component), harness settings on top
+  [ -f "$SRC_DIR/.pakku/prism-overrides/mmc-pack.json" ] && \
+    cp -f "$SRC_DIR/.pakku/prism-overrides/mmc-pack.json" "$INST_DIR/mmc-pack.json"
+  patch_instance_cfg
+  patch_options
+  say "client: $(ls "$MC_DIR/mods" | wc -l) mod files"
+fi
+
+# ---- 5. deploy the server --------------------------------------------------
+if [ "$DO_SERVER" = 1 ]; then
+  say "deploying server to $SERVER_DIR"
+  STAGE="$CACHE_DIR/serverpack"
+  rm -rf "$STAGE"; mkdir -p "$STAGE"
+  unzip -q -o "$(ls -t "$SRC_DIR"/build/serverpack/*.zip | head -1)" -d "$STAGE"
+  # some pakku exports wrap everything in one folder
+  [ "$(ls "$STAGE" | wc -l)" = 1 ] && [ -d "$STAGE/$(ls "$STAGE")" ] && STAGE="$STAGE/$(ls "$STAGE")"
+  for d in mods config defaultconfigs kubejs; do
+    [ -d "$STAGE/$d" ] && rsync -a --delete "$STAGE/$d/" "$SERVER_DIR/$d/"
+  done
+  # remaining pack files, minus the server-starter wrapper (we run NeoForge directly) and local state
+  rsync -a \
+    --exclude=/mods --exclude=/config --exclude=/defaultconfigs --exclude=/kubejs \
+    --exclude='/world*' --exclude=/smoke-world --exclude=/logs --exclude=/crash-reports \
+    --exclude=/eula.txt --exclude=/user_jvm_args.txt --exclude=/libraries --exclude=/ops.json \
+    --exclude=/server.properties --exclude='/start_server.*' --exclude=/minecraft_server.jar \
+    --exclude=/forge-auto-install.txt --exclude=/server_starter.conf --exclude=/UPDATEFROMGITHUB.sh \
+    --exclude=/generate_auto_installation_file.bat --exclude=/README.md --exclude=/autis \
+    "$STAGE/" "$SERVER_DIR/"
+  # server.properties: first time from the pack, then keep local; test-friendly values always
+  [ -f "$SERVER_DIR/server.properties" ] || cp -f "$STAGE/server.properties" "$SERVER_DIR/" 2>/dev/null || touch "$SERVER_DIR/server.properties"
+  sp() { if grep -q "^$1=" "$SERVER_DIR/server.properties"; then sed -i "s|^$1=.*|$1=$2|" "$SERVER_DIR/server.properties"; else echo "$1=$2" >> "$SERVER_DIR/server.properties"; fi; }
+  sp online-mode false; sp enforce-secure-profile false; sp view-distance 8; sp simulation-distance 6
+  sp enable-rcon false; sp white-list false; sp motd "Autisnautics BC-250 test server"
+  # NeoForge loader for the pinned version
+  LV="$(pack_loader_version)"; [ -n "$LV" ] || die "no neoforge version in pakku-lock.json"
+  ARGS="$SERVER_DIR/libraries/net/neoforged/neoforge/$LV/unix_args.txt"
+  if [ ! -f "$ARGS" ]; then
+    say "installing NeoForge $LV server"
+    curl -fsSL -o "$CACHE_DIR/neoforge-installer.jar" \
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/$LV/neoforge-$LV-installer.jar"
+    ( cd "$SERVER_DIR" && "$JAVA25" -jar "$CACHE_DIR/neoforge-installer.jar" --installServer . >"$OUT_DIR/neoforge-install.log" 2>&1 ) \
+      || { tail -n 20 "$OUT_DIR/neoforge-install.log"; die "NeoForge server install failed"; }
+    [ -f "$ARGS" ] || die "NeoForge install finished but $ARGS is missing"
+  fi
+  say "server: $(ls "$SERVER_DIR/mods" | wc -l) mod files, NeoForge $LV"
+fi
+
+# ---- 6. optionally refresh these scripts from the same ref ---------------------
+if [ "$SCRIPTS" = 1 ] && [ -d "$SRC_DIR/testing/bc250" ]; then
+  cp -f "$SRC_DIR"/testing/bc250/* "$BIN_DIR"/ && chmod +x "$BIN_DIR"/autis* && say "scripts refreshed from $SHA"
+fi
+
+jq -n --argjson b "$(cat "$STATE_DIR/build.json")" \
+      --arg client "$DO_CLIENT" --arg server "$DO_SERVER" --arg at "$(date -Is)" \
+      '$b + {deployed:$at, client:($client=="1"), server:($server=="1")}' > "$STATE_DIR/version.json.new"
+# keep one record per side so `autis status` can show both
+python3 - "$STATE_DIR" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+new = json.load(open(os.path.join(d, "version.json.new")))
+path = os.path.join(d, "version.json")
+cur = json.load(open(path)) if os.path.exists(path) else {}
+for side in ("client", "server"):
+    if new.pop(side, False):
+        cur[side] = {k: v for k, v in new.items() if k != "deployed"} | {"deployed": new["deployed"]}
+json.dump(cur, open(path, "w"), indent=2)
+os.remove(os.path.join(d, "version.json.new"))
+PY
+say "update complete: $REF @ ${SHA:0:12}"
