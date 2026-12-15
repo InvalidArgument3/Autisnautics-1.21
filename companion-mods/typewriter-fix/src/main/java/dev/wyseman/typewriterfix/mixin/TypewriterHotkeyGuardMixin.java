@@ -1,4 +1,4 @@
-package dev.wyseman.autisnauticsrifts.mixin;
+package dev.wyseman.typewriterfix.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

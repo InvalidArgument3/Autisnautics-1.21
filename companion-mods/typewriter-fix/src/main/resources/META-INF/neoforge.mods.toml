@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="typewriterfix"
+version="${file.jarVersion}"
+displayName="Typewriter Fix"
+authors="Autisnautics"
+description='''
+Remote use of the Linked Typewriter from the Accessories/Curios slot (createaeronauticscurios) on dedicated servers (#214). All typewriter patching for the pack lives here.
+'''
+
+[[mixins]]
+config="typewriterfix.mixins.json"
+
+[[dependencies.typewriterfix]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.typewriterfix]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"

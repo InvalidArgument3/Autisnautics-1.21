@@ -1,4 +1,4 @@
-package dev.wyseman.autisnauticsrifts.mixin;
+package dev.wyseman.typewriterfix.mixin;
 
 import java.lang.reflect.Method;
 import java.util.Optional;
