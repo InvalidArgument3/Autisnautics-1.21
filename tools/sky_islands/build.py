@@ -6,7 +6,7 @@ already in the pack, so it follows them when they are updated:
 
   * "Skylands Over the Sea" (MIT, Klinbee): the 6 island layers, island noise,
     overworld-like continents/erosion/depth/ridges routers, surface rules and the
-    overworld dimension_type. We clip island bodies to crossings and drop the sea layer.
+    overworld dimension_type. We clip island bodies to widened edges and drop the sea layer.
   * "Terralith": the 1700+ entry multi_noise biome source of the overworld.
 
 Run from the pack root:  python tools/sky_islands/build.py
@@ -41,33 +41,26 @@ def dump(rel, data, pretty=False):
         f.write("\n")
 
 
-# --- connecting web ("cosmic web": nodes = islands, filaments = land bridges) ------------------
-# All the web terms are 2D (flat_cache/cache_2d over noises with y_scale 0); only the Skylands
-# island density is 3D. Islands are clipped to a window around the web height so that every
-# island top meets a filament top without a cliff, and islands in other layers are dropped.
-WEB_HW = 10       # half width in blocks before L1 gradient widening
-WEB_NODE_RADIUS = 58  # maximum summed distance from two crossing lines
-WEB_D = 24        # offset in blocks of the finite-difference gradient estimate
-WEB_Y0 = 330      # mean height of the web, inside the island band
-WEB_Y_AMP = 60    # +-height swing over ~1000 blocks => slopes well below 1:3
-WEB_SLOPE = 500   # density units per unit of the signed distance above (steep edge)
-WEB_TOP = 4       # flat walkable top, blocks above the local centre height
-WEB_RISE = 8     # top rises by this many blocks per noise unit away from a line (a gentle ramp)
-WEB_RELIEF = 0    # island tops may stand this far above the ramp
-WEB_FLOOR = 14    # islands keep only the part up to this far below the web height
-WEB_KEEL_K = 20   # keel thickness grows with this times the signed distance (reaches full near the centre)
-WEB_PAD = 6      # thickness of the flat pad under a node (the island body hangs below it)
-WEB_KEEL = 14     # extra thickness under the middle of a filament
-WEB_YMAX = 480    # nothing above this: the clipped islands never reach it
+# Lithostitched returns the distance to the second nearest site minus that to
+# the nearest. The gap vanishes along every shared edge, including junctions.
+WEB_GRID = 288
+WEB_GAP = 20
+WEB_PAD_GAP = 74
+WEB_PAD_FALLOFF = 240
+WEB_WARP = 60
+WEB_Y0 = 330
+WEB_Y_AMP = 60
+WEB_TOP = 4
+WEB_FLOOR = 14
+WEB_PAD = 6
+WEB_KEEL = 14
+WEB_YMAX = 480
 
 
-def noise2d(name, scale=1.0):
+def noise2d(name):
     return {
-        "type": "minecraft:flat_cache",
-        "argument": {
-            "type": "minecraft:cache_2d",
-            "argument": {"type": "minecraft:noise", "noise": f"{NS}:{name}", "xz_scale": scale, "y_scale": 0},
-        },
+        "type": "minecraft:cache_2d",
+        "argument": {"type": "minecraft:noise", "noise": f"{NS}:{name}", "xz_scale": 1.0, "y_scale": 0},
     }
 
 
@@ -83,80 +76,46 @@ def mul(a, b):
 
 
 def write_web():
-    dump("worldgen/noise/sky_web_a.json", {"firstOctave": -9, "amplitudes": [1.0, 0.5]})
-    dump("worldgen/noise/sky_web_b.json", {"firstOctave": -9, "amplitudes": [1.0, 0.5]})
-    dump("worldgen/noise/sky_web_c.json", {"firstOctave": -9, "amplitudes": [1.0, 0.5]})
-    dump("worldgen/noise/sky_web_y.json", {"firstOctave": -10, "amplitudes": [1.0, 0.5]})
+    for key in ("a", "b", "c", "y"):
+        dump(f"worldgen/noise/sky_web_{key}.json", {"firstOctave": -10 if key == "y" else -9, "amplitudes": [1.0, 0.5]})
     D = "worldgen/density_function/sky_web/"
     ref = lambda n: f"{NS}:sky_web/{n}"
+    fc = lambda e: {"type": "minecraft:flat_cache", "argument": e}
 
-    # The lines are the zero sets of three noises (ridges, abs(noise) ~ 0). A plain threshold on
-    # abs(noise) gives wildly varying widths and pools into floating blobs around flat spots of
-    # the noise that never reach zero. So the threshold is normalised by the local gradient, taken
-    # from two shifted samples and the centre: |noise| < halfwidth * |grad| is a strip of constant width in blocks
-    # that vanishes where the noise is flat.
-    fc = lambda e: {"type": "minecraft:flat_cache", "argument": e}  # evaluate once per 4x4 column cell, not per 3D point
-
-    def shifted(n, dx, dz):
-        return {
-            "type": "minecraft:flat_cache",
-            "argument": {
-                "type": "minecraft:cache_2d",
-                "argument": {
-                    "type": "minecraft:shifted_noise",
-                    "noise": f"{NS}:{n}",
-                    "xz_scale": 1.0,
-                    "y_scale": 0.0,
-                    "shift_x": float(dx),
-                    "shift_y": 0.0,
-                    "shift_z": float(dz),
-                },
-            },
-        }
-
-    def diff(n, dx, dz):  # forward difference: the centre sample is the cached noise itself
-        return {"type": "minecraft:abs", "argument": add(shifted(n, dx, dz), mul(-1.0, noise2d(n)))}
-
-    for n in ("a", "b", "c"):
-        dump(D + f"abs_{n}.json", {"type": "minecraft:abs", "argument": noise2d(f"sky_web_{n}")})
-        dump(D + f"grad_{n}.json", add(diff(f"sky_web_{n}", WEB_D, 0), diff(f"sky_web_{n}", 0, WEB_D)))  # ~ D * |grad|
-    # signed distance-like values, >0 inside: halfwidth*|grad| - |noise|
-    sd = lambda n, hw: add(mul(hw / WEB_D, ref(f"grad_{n}")), mul(-1.0, ref(f"abs_{n}")))
-    mx = lambda *xs: xs[0] if len(xs) == 1 else {"type": "minecraft:max", "argument1": xs[0], "argument2": mx(*xs[1:])}
-    mn2 = lambda p, q: {"type": "minecraft:min", "argument1": p, "argument2": q}
-    u_df = mn2(mn2(ref("abs_a"), ref("abs_b")), ref("abs_c"))
-    dump(D + "u.json", fc(u_df))
-    line_df = mul(WEB_SLOPE, mx(sd("a", WEB_HW), sd("b", WEB_HW), sd("c", WEB_HW)))
-    dump(D + "line.json", fc(line_df))  # >0 on a filament, scaled so it is ~1 at the centre
-    # Taper nodes toward both centre lines. A rectangular gate can leave detached
-    # corners near a bend. Compare |a|/ga + |b|/gb < radius by cross multiplication
-    # because the density codec has no division. Gradients include the sample offset.
-    def crossing(a, b):
-        ga, gb = ref("grad_" + a), ref("grad_" + b)
-        return add(mul(sd(a, WEB_NODE_RADIUS), gb), mul(-1.0, mul(ref("abs_" + b), ga)))
-
-    nodes = mx(crossing("a", "b"), crossing("b", "c"), crossing("a", "c"))
-    dump(D + "gate.json", fc(mul(1000.0, nodes)))
-    # Keep the mask on the quart grid, but sample height per column. Flat-caching
-    # the height creates four-block terraces exactly where vehicles cross a join.
-    height_noise = noise2d("sky_web_y")["argument"]
-    dump(D + "height.json", add(WEB_Y0, mul(WEB_Y_AMP, height_noise)))
-    dump(D + "surface.json", add(ref("height"), WEB_TOP, mul(float(WEB_RISE), ref("u"))))
+    # Use the same warped coordinate system for every cell. Unlike independent
+    # zero contours, the boundary of one cell always joins neighboring edges.
+    dump(D + "cells.json", {
+        "type": "lithostitched:cellular",
+        "grid_dimensions": {"horizontal": WEB_GRID, "vertical": 0},
+        "jitter": 0.65,
+        "return_type": "distance_2_sub",
+        "salt": 273125,
+    })
+    dump(D + "gap.json", fc({
+        "type": "lithostitched:shift", "input": ref("cells"),
+        "shift_x": mul(WEB_WARP, noise2d("sky_web_a")),
+        "shift_y": 0, "shift_z": mul(WEB_WARP, noise2d("sky_web_b")),
+    }))
+    # Widen the web into islands without ever narrowing the through route.
+    dump(D + "line.json", fc(add(WEB_GAP, mul(-1, ref("gap")))))
+    taper = mul(-WEB_PAD_FALLOFF, {"type": "minecraft:abs", "argument": noise2d("sky_web_c")})
+    dump(D + "gate.json", fc(add(WEB_PAD_GAP, taper, mul(-1, ref("gap")))))
+    # Keep the mask on the quart grid, but sample height per block to avoid terraces.
+    dump(D + "height.json", add(WEB_Y0, mul(WEB_Y_AMP, noise2d("sky_web_y"))))
+    dump(D + "surface.json", add(ref("height"), WEB_TOP))
     y = {"type": "minecraft:y_clamped_gradient", "from_y": -64, "to_y": 656, "from_value": -64, "to_value": 656}
     top = add(ref("surface"), mul(-1.0, y))  # >0 below the surface
-    clampline = {"type": "minecraft:clamp", "input": mul(WEB_KEEL_K, mx(sd("a", WEB_HW), sd("b", WEB_HW), sd("c", WEB_HW))), "min": 0, "max": 1}
+    clampline = {"type": "minecraft:clamp", "input": mul(1.0 / WEB_GAP, ref("line")), "min": 0, "max": 1}
     bottom = add(y, mul(-1.0, add(ref("height"), mul(-1.0, add(2.0, mul(float(WEB_KEEL), clampline))))))
     mn = lambda p, q: {"type": "minecraft:min", "argument1": p, "argument2": q}
     strip = mn(mn(top, bottom), ref("line"))
     pad_bottom = add(y, mul(-1.0, add(ref("height"), float(-WEB_PAD))))
-    pad = mn(mn(top, pad_bottom), mul(WEB_SLOPE / 100.0, ref("gate")))  # a flat plaza at every node
+    pad = mn(mn(top, pad_bottom), ref("gate"))
     dump(D + "final.json", mul(0.2, {"type": "minecraft:max", "argument1": strip, "argument2": pad}))
-    # island window: up to the surface plus some relief, down to WEB_FLOOR under the web height
-    dump(D + "cap.json", add(ref("surface"), WEB_RELIEF))
+    # island window: up to the surface, down to WEB_FLOOR under the web height
     dump(D + "floor.json", add(ref("height"), float(-WEB_FLOOR)))
-    win_top = add(ref("cap"), mul(-1.0, y))
     win_bot = add(y, mul(-1.0, ref("floor")))
-    dump(D + "window.json", mul(0.2, mn(win_top, win_bot)))
+    dump(D + "window.json", mul(0.2, mn(top, win_bot)))
 
 
 def main():
@@ -177,7 +136,7 @@ def main():
     ns["ore_veins_enabled"] = False  # big copper/iron veins only exist at y<51
     # Skylands' terrain/combined = vanilla ground (y<81) + ocean (81..205) + islands.
     # Keep only the islands: everything under the lowest island layer is open sky.
-    # The islands are the nodes of a cosmic-web-like membrane: max() with sky_web/final, see write_web().
+    # Routes and island pads share the same surface.
     ns["noise_router"]["final_density"] = {
         "type": "minecraft:range_choice",
         "input": "minecraft:y",

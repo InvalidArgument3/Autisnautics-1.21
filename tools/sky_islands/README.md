@@ -1,11 +1,19 @@
 # Sky Islands dimension (`autisnautics:sky_islands`)
 
 An overworld-like layer of floating islands with **no sea**: open sky under the islands.
-Three noise contours form land routes with wider pads where they cross. The pads
-and routes share a rolling surface. Skylands terrain adds depth below the pads.
-The mask uses four-block cells, while height is sampled per block. Closed contours
-can still form isolated loops. The Terralith biome source and Skylands surface
-rules remain in place. The ocean and underlying vanilla ground are removed.
+Routes follow the shared edges of jittered Voronoi cells. Lithostitched supplies
+the distance gap between the nearest two sites. A gap below 20 blocks keeps the
+route open. Two low-frequency noises bend the network and a third widens stretches
+into islands. All routes and pads use the same rolling surface, sampled per block.
+The footprint is cached in four-block cells. Skylands terrain adds depth below the
+pads, with the original surface rules and Terralith biome source.
+
+A clipped map can show disconnected land where the path leaves the frame.
+For connectivity checks, label the full sample with four-neighbor adjacency,
+then count labels in the interior after excluding a 512-block border. Compare
+that with labeling just the interior. Generated heightmaps can also contain
+isolated trees, structures and feature blocks. Check routes for actual surface
+steps and obstructions before treating them as drivable.
 
 Datapack: `config/paxi/datapacks/Autisnautics Sky Islands` (last in `datapack_load_order.json`).
 It only adds new ids under the `autisnautics:` namespace, it does not override anything,
@@ -20,6 +28,21 @@ datapacks (their overworld noise_settings, dimension_type, biome source):
 
 Re-run after updating either of those datapacks. The island density functions are
 referenced by id (`skylands_over_the_sea:terrain/final`), not copied.
+
+## Checking generated terrain
+
+Use a fresh world for each generator revision. With the server stopped or after
+`save-all flush`, inspect a fully generated square. The script requires Python,
+nbtlib, NumPy and SciPy. Its positional arguments are the region directory,
+minimum X, minimum Z and side length in blocks. The optional margin must also
+have full chunks. For the test tile centered near X -768, Z 848, use
+
+    python tools/sky_islands/check_region.py world/dimensions/autisnautics/sky_islands/region -864 752 208 --margin 32
+
+Land means an OCEAN_FLOOR height of at least 205. This counts solid features
+such as logs and buildings. Biome IDs come from occupied sections. Ore and
+water counts include the margin. The water check covers the removed sea layer
+below Y205, while features such as ponds can still place water on the islands.
 
 ## Getting there
 
