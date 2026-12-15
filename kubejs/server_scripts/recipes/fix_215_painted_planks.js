@@ -9,10 +9,6 @@ ServerEvents.recipes(event => {
     ]
 
     for (const color of colors) {
-        event.shaped(
-            Item.of(`regions_unexplored:${color}_painted_planks`, 8),
-            ["PPP", "PDP", "PPP"],
-            { P: "#minecraft:planks", D: `minecraft:${color}_dye` }
-        ).id(`kubejs:painted_planks/${color}`)
+        event.shaped(Item.of(`regions_unexplored:${color}_painted_planks`, 8), ["PPP", "PDP", "PPP"], { P: "#minecraft:planks", D: `minecraft:${color}_dye` }).id(`kubejs:painted_planks/${color}`)
     }
 })
