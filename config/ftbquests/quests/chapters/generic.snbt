@@ -1118,7 +1118,7 @@
 			}
 			id: "58CD5739BCB8A790"
 			rewards: [{
-				command: "/kubejs custom_command ether_mutate"
+				command: "/ether_mutate"
 				id: "09132FD26A341866"
 				type: "command"
 			}]

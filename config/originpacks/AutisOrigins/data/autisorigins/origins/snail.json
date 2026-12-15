@@ -1,12 +1,10 @@
 {
     "name": "Snail",
-    "description": "The Snails are a common infestation in these lands. They originally came to this world on vacation, but they move so slowly, they haven't made it back home yet after centuries.\n\nLuckily, Snails are too dumb and sluggish to escape when you throw salt on them, so they're easy to exterminate.\n\nA Snail can glide up ledges and through shallows without breaking stride. The locals insist this hardly counts as a redeeming quality. \"Snail\" is a common all-purpose slur nowadays.",
+    "description": "The Snails are a common infestation in these lands. They originally came to this world on vacation, but they move so slowly, they haven't made it back home yet after centuries.\n\nLuckily, Snails are too dumb and sluggish to escape when you throw salt on them, so they're easy to exterminate.\n\nEveryone knows Snails have no redeeming qualities. \"Snail\" is a common all-purpose slur nowadays.",
     "powers": [
         "autisorigins:snaily",
         "autisorigins:snails_pace",
         "autisorigins:snail_shell",
-        "autisorigins:snail_ooze",
-        "autisorigins:snail_mucus",
         "autisorigins:tourist",
         "autisorigins:ether_disease",
         "autisorigins:starting_fishing_rod"

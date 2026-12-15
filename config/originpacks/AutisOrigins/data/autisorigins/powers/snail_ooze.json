@@ -1,8 +1,0 @@
-{
-    "name": "Ooze",
-    "description": "You do not so much fall as pour. Fall damage is halved.",
-    "type": "neoorigins:modify_damage",
-    "direction": "in",
-    "damage_type": "#minecraft:is_fall",
-    "multiplier": 0.5
-}

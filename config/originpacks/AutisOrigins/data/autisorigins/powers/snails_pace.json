@@ -1,25 +1,11 @@
 {
     "name": "Snail's Pace",
-    "description": "You move 25% slower, but your slimy foot glides up one-block ledges without jumping and cuts water drag (+0.5 water movement efficiency).",
+    "description": "You move 25% slower than everyone else. That is the speed of a snail.",
     "type": "origins:attribute",
-    "modifiers": [
-        {
-            "attribute": "minecraft:generic.movement_speed",
-            "operation": "multiply_base",
-            "value": -0.25
-        },
-        {
-            "attribute": "minecraft:generic.step_height",
-            "operation": "addition",
-            "value": 0.4,
-            "name": "Snail Step"
-        },
-        {
-            "attribute": "minecraft:generic.water_movement_efficiency",
-            "operation": "addition",
-            "value": 0.5,
-            "name": "Snail Glide"
-        }
-    ],
+    "modifier": {
+        "attribute": "minecraft:generic.movement_speed",
+        "operation": "multiply_base",
+        "value": -0.25
+    },
     "update_health": true
 }
