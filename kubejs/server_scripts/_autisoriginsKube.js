@@ -372,3 +372,38 @@ NativeEvents.onEvent($LevelChangeEvent, event => {
         console.log('[blobbian xp] levelChange err: ' + err)
     }
 })
+
+
+// #229: most autisorigins:sugary_rich entries are cakes and pies. Those are placed
+// blocks with no food component, so NeoOrigins' food_finished never fires for them.
+// Grant the +500 rich refill when an Angel takes a bite or slice of one: the block
+// state changes (bites/servings) or the block is gone a tick after the use.
+const $AngelOrigin = Java.loadClass('net.minecraft.resources.ResourceLocation').parse('autisorigins:angel')
+BlockEvents.rightClicked(event => {
+    try {
+        let player = event.player
+        if (player == null || player.level.isClientSide()) return
+        if (String(event.hand) !== 'MAIN_HAND') return
+        let origin = getPlayerMainOrigin(player)
+        if (origin == null || !origin.equals($AngelOrigin)) return
+        let blockId = String(event.block.id)
+        if (!Ingredient.of('#autisorigins:sugary_rich').test(Item.of(blockId))) return
+        // Knives cut a slice off pies without eating it; a sneaking placement is not a bite.
+        if (event.item.hasTag('c:tools/knives') || event.item.hasTag('farmersdelight:tools/knives')) return
+        if (player.isSecondaryUseActive() && !event.item.isEmpty()) return
+        let level = event.level
+        let pos = event.block.pos
+        let before = String(event.block.blockState)
+        let server = event.server
+        server.scheduleInTicks(1, () => {
+            try {
+                if (String(level.getBlock(pos).blockState) === before) return
+                server.runCommandSilent(`/resource change ${player.getName().getString()} autisorigins:sugar_addict 500`)
+            } catch (err) {
+                console.log('[angel rich sugar] ' + err)
+            }
+        })
+    } catch (err) {
+        console.log('[angel rich sugar] rightClick err: ' + err)
+    }
+})
