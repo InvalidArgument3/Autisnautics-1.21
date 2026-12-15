@@ -4,6 +4,7 @@
 // - Diamond -> Netherite (crafting alternative without smithing template)
 // - Andesite -> Brass
 // - Brass -> Diamond
+// - Brass -> Blaze Burner (late-game Create tier above Brass, burns Blaze Cake)
 
 ServerEvents.recipes(event => {
     function addHarnessUpgrade(id, baseItem, outputItem, pattern, extraKey) {
@@ -103,6 +104,25 @@ ServerEvents.recipes(event => {
             A: 'adventurers_harness:diamond_harness_arm',
             D: '#c:gems/diamond',
             B: 'minecraft:blast_furnace'
+        }
+    )
+
+    // Brass -> Blaze Burner (late-game Create tier above Brass; keeps fuel contents)
+    addHarnessUpgrade(
+        'kubejs:harness_upgrade_brass_to_blaze',
+        'create_adventurers_harness:brass_harness',
+        'adventurers_harness_portals:blaze_harness',
+        [
+            'BPB',
+            'CHC',
+            'SKS'
+        ],
+        {
+            B: 'create:blaze_burner',
+            P: 'create:precision_mechanism',
+            C: 'create:brass_casing',
+            S: 'create:sturdy_sheet',
+            K: 'create:blaze_cake'
         }
     )
 })

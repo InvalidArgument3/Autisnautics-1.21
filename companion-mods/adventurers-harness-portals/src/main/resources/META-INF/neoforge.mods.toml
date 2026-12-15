@@ -4,10 +4,10 @@ license="MIT"
 
 [[mods]]
 modId="adventurers_harness_portals"
-version="1.4.0"
+version="1.5.0"
 displayName="Adventurer's Harness Portals, Thaumaturge & Psi"
 authors="Autisnautics"
-description='''Adds Copper, Diamond Combat, 3-tier Thaumaturge, and 3-tier Psi Adventurer's Harnesses (with Daemon origin synergy) and bridges harness mining through Immersive Portals.'''
+description='''Adds Copper, Diamond Combat, 3-tier Thaumaturge, and 3-tier Psi Adventurer's Harnesses (with Daemon origin synergy), the Create Blaze Burner Harness, and bridges harness mining through Immersive Portals.'''
 displayTest="MATCH_VERSION"
 
 [[mixins]]

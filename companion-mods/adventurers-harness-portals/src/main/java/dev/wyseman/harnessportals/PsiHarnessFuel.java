@@ -55,6 +55,9 @@ public final class PsiHarnessFuel {
     }
 
     public static int burnTimeFor(ItemStack harness, ItemStack fuel) {
+        if (BlazeHeat.isBlazeHarness(harness)) {
+            return BlazeHeat.burnTime(fuel);
+        }
         int vanilla = HarnessFuel.burnTime(fuel);
         if (vanilla > 0) {
             return vanilla;
