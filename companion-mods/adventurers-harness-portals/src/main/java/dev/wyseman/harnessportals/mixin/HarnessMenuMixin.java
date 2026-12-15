@@ -2,6 +2,8 @@ package dev.wyseman.harnessportals.mixin;
 
 import com.kompot.adventurersharness.harness.WornHarness;
 import com.kompot.adventurersharness.menu.HarnessMenu;
+import dev.wyseman.harnessportals.BlazeHarnessItem;
+import dev.wyseman.harnessportals.BlazeSlotControl;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.CopperSlotControl;
 import dev.wyseman.harnessportals.CrystalFuelSlotControl;
@@ -22,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Configures custom slot rules on HarnessMenu:
+ * - Limits the Blaze Burner Harness' weapon slots to Create potato cannons and its ammo slots to potato ammo.
  * - Restricts CopperHarnessItem to only Fuel and Tank (Backtank) slots.
  * - Enables energy/fire Vis crystal fuel placement & Shift-click transfer on Thaumaturge-line harnesses.
  */
@@ -50,7 +53,8 @@ public abstract class HarnessMenuMixin {
         boolean isCopper = worn.getItem() instanceof CopperHarnessItem;
         boolean acceptsCrystals = ThaumaturgeCrystalFuel.supportsCrystalFuel(worn);
         boolean acceptsPsi = PsiHarnessFuel.supportsPsiFuel(worn);
-        if (!isCopper && !acceptsCrystals && !acceptsPsi) {
+        boolean isBlaze = worn.getItem() instanceof BlazeHarnessItem;
+        if (!isCopper && !acceptsCrystals && !acceptsPsi && !isBlaze) {
             return;
         }
         AbstractContainerMenu self = (AbstractContainerMenu) (Object) this;
@@ -59,6 +63,9 @@ public abstract class HarnessMenuMixin {
                 HarnessMenu.Kind kind = filtered.kind();
                 if (isCopper && kind != HarnessMenu.Kind.FUEL && kind != HarnessMenu.Kind.TANK) {
                     ((CopperSlotControl) filtered).harnessportals$disable();
+                }
+                if (isBlaze && (kind == HarnessMenu.Kind.RANGED || kind == HarnessMenu.Kind.AMMO)) {
+                    ((BlazeSlotControl) filtered).harnessportals$cannonsOnly();
                 }
                 if (acceptsCrystals && kind == HarnessMenu.Kind.FUEL) {
                     ((CrystalFuelSlotControl) filtered).harnessportals$allowCrystalFuel();

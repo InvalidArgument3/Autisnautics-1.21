@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.5.2'
+version = '1.6.0'
 group = 'dev.wyseman.harnessportals'
 base { archivesName = 'adventurersharnessportals' }
 
@@ -76,6 +76,16 @@ if (neoOriginsJar == null) {
     throw new GradleException("Could not find neoorigins-2.2.38+1.21.1.jar in ${neoOriginsCandidates}")
 }
 
+def createCandidates = [
+    file("${rootDir}/../../mods/create-1.21.1-6.0.10.jar"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/create-1.21.1-6.0.10.jar"),
+    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/create-1.21.1-6.0.10.jar")
+]
+def createJar = createCandidates.find { it.isFile() && it.length() > 100_000 }
+if (createJar == null) {
+    throw new GradleException("Could not find create-1.21.1-6.0.10.jar in ${createCandidates}")
+}
+
 neoForge {
     version = '21.1.265'
     mods {
@@ -84,7 +94,7 @@ neoForge {
 }
 
 dependencies {
-    compileOnly files(ipJar, harnessJar, ironsArtificeJar, geckoJar, thaumaturgeJar, psiJar, neoOriginsJar)
+    compileOnly files(ipJar, harnessJar, ironsArtificeJar, geckoJar, thaumaturgeJar, psiJar, neoOriginsJar, createJar)
 }
 
 tasks.withType(JavaCompile).configureEach {

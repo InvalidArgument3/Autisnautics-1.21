@@ -17,5 +17,6 @@ public abstract class RangedWeaponsMixin {
     @Inject(method = "adapters", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z"))
     private static void harnessPortals$registerIronsArtifice(CallbackInfoReturnable<List<RangedWeapon>> cir) {
         tryAdd("irons_artifice", "dev.wyseman.harnessportals.ranged.IronsArtificeGuns");
+        tryAdd("create", "dev.wyseman.harnessportals.ranged.PotatoCannonGuns");
     }
 }
