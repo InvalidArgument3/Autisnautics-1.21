@@ -47,13 +47,14 @@ below Y205, while features such as ponds can still place water on the islands.
 ## Getting there
 
 - `/skyislands` (op, KubeJS `sky_islands.js`): teleports to an island near you (or builds a 3x3 platform at y320 if none within 128 blocks), `/skyislands leave` returns to overworld spawn.
-- Raw: `/execute in autisnautics:sky_islands run tp @s ~ 300 ~` (nothing below ~y205 except islands, so you may fall - use `/skyislands`).
+- Raw: `/execute in autisnautics:sky_islands run tp @s ~ 300 ~` (there is no ocean to catch a fall - use `/skyislands`).
 
 ## Structures
 
 Villages (vanilla + Terralith fortified), trial chambers, pillager outposts, woodland mansions, desert and jungle temples and igloos generate in the sky layer and NOT in the overworld.
 - `config/structurify.json`: those structures/sets are re-enabled with vanilla spacing (the global x5 spacing would put them thousands of blocks apart).
-- `autisnautics-rifts` 1.5.38 `SkyIslandsStructuresMixin`: rejects them in every dimension except `autisnautics:sky_islands` (it gates `Structure.findValidGenerationPoint`, so /locate and generation both skip the overworld). In the sky layer a start also needs ground at its centre and 24 blocks out on each side.
+- `autisnautics-rifts` 1.5.39 uses a shared list of 14 structures. `SkyIslandsStructuresMixin` checks placement in `Structure.findValidGenerationPoint`. In the sky layer a start also needs ground at its centre and 24 blocks out on each side.
+- `SkyStructureSearchMixin` skips region reads for impossible map and locate requests outside the sky layer. Mixed structure tags still follow the normal search path.
 - Datapack override `minecraft:trial_chambers`: projected to the island surface (-24) instead of the void at y -40..-20.
 - Known limit: villages are bigger than most islands, so edge pieces can hang off the island.
-Screenshots: `docs/sky_islands/`.
+Fresh terrain screenshots are in `docs/sky_islands/round2/`.

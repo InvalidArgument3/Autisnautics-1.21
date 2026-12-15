@@ -23,6 +23,7 @@
     "NuclearCraftRadiationThrottleMixin",
     "SealedOxygenatorRadiationMixin",
     "SkyIslandsStructuresMixin",
+    "SkyStructureSearchMixin",
     "ReliquaryMobCharmThrottleMixin",
     "ReliquaryTwilightCloakFastPathMixin",
     "ResultContainerNullStackMixin",
