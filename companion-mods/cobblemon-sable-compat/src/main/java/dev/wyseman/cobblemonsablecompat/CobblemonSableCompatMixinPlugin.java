@@ -27,7 +27,8 @@ public final class CobblemonSableCompatMixinPlugin implements IMixinConfigPlugin
         String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         boolean apply = switch (simple) {
             case "OmniPathNodeMakerMixin",
-                 "OmniPathNavigationMixin" -> hasMod("sable") && hasMod("cobblemon");
+                 "OmniPathNavigationMixin",
+                 "ProximityPCLinkMixin" -> hasMod("sable") && hasMod("cobblemon");
             case "EntityControlledMountStickMixin",
                  "ServerGamePacketListenerVehicleMixin" -> hasMod("sable");
             default -> true;
