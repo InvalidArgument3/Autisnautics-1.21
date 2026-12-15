@@ -80,12 +80,14 @@ def write_web():
     def line(noise):  # 1 on the filament centre line, 0 at +-WEB_W, negative outside
         return add(1.0, mul(-1.0 / WEB_W, {"type": "minecraft:abs", "argument": noise}))
 
-    dump(D + "line.json", {"type": "minecraft:max", "argument1": line(noise2d("sky_web_a")), "argument2": line(noise2d("sky_web_b"))})
+    line_df = {"type": "minecraft:max", "argument1": line(noise2d("sky_web_a")), "argument2": line(noise2d("sky_web_b"))}
+    dump(D + "line.json", line_df)
     # centre height of the web: smooth, gently rolling, same everywhere a filament is
     dump(D + "height.json", add(WEB_Y0, mul(WEB_Y_AMP, noise2d("sky_web_y"))))
     y = {"type": "minecraft:y_clamped_gradient", "from_y": -64, "to_y": 656, "from_value": -64, "to_value": 656}
     top = add(add(ref("height"), WEB_TOP), mul(-1.0, y))  # >0 below the flat top
-    clampline = {"type": "minecraft:clamp", "input": ref("line"), "min": 0, "max": 1}
+    # clamp/abs only take inline functions (DIRECT_CODEC), not references
+    clampline = {"type": "minecraft:clamp", "input": line_df, "min": 0, "max": 1}
     bottom = add(y, mul(-1.0, add(ref("height"), mul(-1.0, add(2.0, mul(float(WEB_KEEL), clampline))))))  # >0 above the keel
     dump(
         D + "final.json",
