@@ -1,28 +1,19 @@
 package dev.wyseman.autisnauticsrifts.mixin;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /**
  * Confines the land structures in {@link #SKY_ONLY} to autisnautics:sky_islands. The sky-island
@@ -51,35 +42,29 @@ public abstract class SkyIslandsStructuresMixin {
         "minecraft:desert_pyramid", "minecraft:jungle_pyramid", "minecraft:igloo", "terralith:igloo"
     );
 
-    @Inject(method = "generate", at = @At("HEAD"), cancellable = true)
+    // findValidGenerationPoint is the common entry of generate() and of StructureCheck (/locate, maps),
+    // so gating it keeps the overworld from even trying (generate() alone made /locate crawl there).
+    @Inject(method = "findValidGenerationPoint", at = @At("HEAD"), cancellable = true)
     private void autisnautics$skyOnly(
-        RegistryAccess registryAccess,
-        ChunkGenerator generator,
-        BiomeSource biomeSource,
-        RandomState randomState,
-        StructureTemplateManager templates,
-        long seed,
-        ChunkPos chunkPos,
-        int references,
-        LevelHeightAccessor heightAccessor,
-        Predicate<Holder<Biome>> validBiome,
-        CallbackInfoReturnable<StructureStart> cir
+        Structure.GenerationContext context,
+        CallbackInfoReturnable<Optional<Structure.GenerationStub>> cir
     ) {
-        ResourceLocation id = registryAccess.registryOrThrow(Registries.STRUCTURE).getKey((Structure) (Object) this);
+        ResourceLocation id = context.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey((Structure) (Object) this);
         if (id == null || !SKY_ONLY.contains(id.toString())) {
             return;
         }
+        ChunkGenerator generator = context.chunkGenerator();
         if (!(generator instanceof NoiseBasedChunkGenerator noise) || !noise.generatorSettings().is(SKY_SETTINGS)) {
-            cir.setReturnValue(StructureStart.INVALID_START);
+            cir.setReturnValue(Optional.empty());
             return;
         }
-        int cx = chunkPos.getMiddleBlockX();
-        int cz = chunkPos.getMiddleBlockZ();
+        int cx = context.chunkPos().getMiddleBlockX();
+        int cz = context.chunkPos().getMiddleBlockZ();
         int[][] points = {{0, 0}, {SPREAD, 0}, {-SPREAD, 0}, {0, SPREAD}, {0, -SPREAD}};
         for (int[] p : points) {
-            int h = generator.getFirstOccupiedHeight(cx + p[0], cz + p[1], Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState);
+            int h = generator.getFirstOccupiedHeight(cx + p[0], cz + p[1], Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
             if (h <= GROUND_MIN_Y) {
-                cir.setReturnValue(StructureStart.INVALID_START);
+                cir.setReturnValue(Optional.empty());
                 return;
             }
         }
