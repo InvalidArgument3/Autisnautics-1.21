@@ -22,6 +22,7 @@
     "ModernFoundryLazyResultNullMixin",
     "NuclearCraftRadiationThrottleMixin",
     "SealedOxygenatorRadiationMixin",
+    "SkyIslandsStructuresMixin",
     "ReliquaryMobCharmThrottleMixin",
     "ReliquaryTwilightCloakFastPathMixin",
     "ResultContainerNullStackMixin",
