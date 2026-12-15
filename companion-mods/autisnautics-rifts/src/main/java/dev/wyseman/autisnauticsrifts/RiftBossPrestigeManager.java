@@ -78,8 +78,8 @@ public final class RiftBossPrestigeManager {
         String delayLabel = formatDelayMinutes(delayMinutes);
         broadcastServerwide(server, Component.literal(
             "The Ender Dragon has been defeated! (Dragon Defeats: #" + newKillCount + ") "
-                + "In " + delayLabel + ", all Rift Bosses and the Ender Dragon will respawn as Infernal Tier "
-                + newKillCount + " (" + nextBossCount + " " + (nextBossCount == 1 ? "boss" : "bosses") + " per room)!"
+                + "In " + delayLabel + ", all rifts will reseal, boss dungeons will regenerate, and all Rift Bosses + the Ender Dragon will respawn as Infernal Tier "
+                + newKillCount + " (" + nextBossCount + " " + (nextBossCount == 1 ? "boss" : "bosses") + " per room)! Move anything built inside boss rooms before then."
         ).withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
 
         LOGGER.info("[RiftPrestige] Ender Dragon kill #{}; scheduled Infernal Tier {} ({} bosses/room) respawn in {} min",
@@ -120,13 +120,19 @@ public final class RiftBossPrestigeManager {
                 if (spec == null) continue;
 
                 RiftSealSavedData seals = RiftSealSavedData.get(level);
-                for (RiftSealSavedData.PlugRecord rec : seals.allPlaced()) {
+                for (RiftSealSavedData.PlugRecord rec : new java.util.ArrayList<>(seals.allPlaced())) {
                     if (!floor.boundary().equals(rec.boundary())) continue;
                     String roomKey = level.dimension().location() + "|" + rec.key();
                     if (data.getRoomRespawnLevel(roomKey) >= activeLevel) continue;
                     if (!level.hasChunk(rec.centerX() >> 4, rec.centerZ() >> 4)) continue;
 
-                    respawnRiftRoomBosses(level, spec, rec, activeLevel);
+                    if (seals.isRebuildPending(rec.key())) {
+                        // Rebuild the full dungeon + 3-layer bedrock seal; onEntityJoinLevel will
+                        // upgrade the freshly spawned / altar-summoned boss to the new Infernal Tier.
+                        RiftBossPlugs.rebuildPlugStructure(level, floor, spec, rec);
+                    } else {
+                        respawnRiftRoomBosses(level, spec, rec, activeLevel);
+                    }
                     data.markRoomRespawned(roomKey, activeLevel);
                 }
             }
@@ -137,9 +143,10 @@ public final class RiftBossPrestigeManager {
         data.activateScheduledRespawn();
         int level = data.getActivePrestigeLevel();
         int bossCount = RiftPrestigeSavedData.bossCountForLevel(level);
+        int resealed = RiftBossPlugs.resealAllDimensions(server);
 
         broadcastServerwide(server, Component.literal(
-            "The 6-hour respite has ended! All Rift Bosses and the Ender Dragon have respawned at Infernal Tier "
+            "The 6-hour respite has ended! All rifts have been resealed, boss dungeons are regenerating, and all Rift Bosses + the Ender Dragon have respawned at Infernal Tier "
                 + level + " (" + bossCount + " " + (bossCount == 1 ? "boss" : "bosses") + " per boss room)!"
         ).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 
@@ -147,8 +154,8 @@ public final class RiftBossPrestigeManager {
             player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, 0.85F);
         }
 
-        LOGGER.info("[RiftPrestige] Activated Infernal Tier {} ({} bosses/room); respawning loaded boss rooms & The End",
-            level, bossCount);
+        LOGGER.info("[RiftPrestige] Activated Infernal Tier {} ({} bosses/room); resealed {} rift(s) for dungeon regeneration & respawning The End",
+            level, bossCount, resealed);
     }
 
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {

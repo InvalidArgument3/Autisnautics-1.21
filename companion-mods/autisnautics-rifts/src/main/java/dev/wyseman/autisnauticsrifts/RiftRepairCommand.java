@@ -51,6 +51,12 @@ public final class RiftRepairCommand {
                 .requires(src -> src.hasPermission(2))
                 .executes(RiftRepairCommand::unsealNearest)
             )
+            .then(Commands.literal("reseal")
+                .requires(src -> src.hasPermission(2))
+                .executes(RiftRepairCommand::resealNearest)
+                .then(Commands.literal("nearest").executes(RiftRepairCommand::resealNearest))
+                .then(Commands.literal("all").executes(RiftRepairCommand::resealAll))
+            )
             .then(Commands.literal("prestige")
                 .executes(RiftRepairCommand::prestigeStatus)
                 .then(Commands.literal("status").executes(RiftRepairCommand::prestigeStatus))
@@ -168,6 +174,37 @@ public final class RiftRepairCommand {
             return 0;
         }
         ctx.getSource().sendSuccess(() -> Component.literal("Placed " + spec.structureId() + " (" + spec.bossName() + ") plugging rift at (" + center.getX() + ", " + center.getZ() + ")."), true);
+        return 1;
+    }
+
+    private static int resealNearest(CommandContext<CommandSourceStack> ctx) {
+        if (!RiftBossPlugs.isActive()) {
+            ctx.getSource().sendFailure(Component.literal("Cataclysm boss plugs are disabled (check config or Cataclysm install)."));
+            return 0;
+        }
+        ServerLevel level = ctx.getSource().getLevel();
+        BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+        BlockPos center = RiftBossPlugs.resealNearest(level, origin);
+        if (center == null) {
+            ctx.getSource().sendFailure(Component.literal("No Cataclysm boss-plugged floor rift found near your position in " + level.dimension().location() + "."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Resealed rift at (" + center.getX() + ", " + center.getZ() + ") in " + level.dimension().location()
+                + " and scheduled boss dungeon + bedrock seal regeneration."
+        ), true);
+        return 1;
+    }
+
+    private static int resealAll(CommandContext<CommandSourceStack> ctx) {
+        if (!RiftBossPlugs.isActive()) {
+            ctx.getSource().sendFailure(Component.literal("Cataclysm boss plugs are disabled (check config or Cataclysm install)."));
+            return 0;
+        }
+        int count = RiftBossPlugs.resealAllDimensions(ctx.getSource().getServer());
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Resealed " + count + " rift(s) across all dimensions. Boss dungeons & 3-layer seals will regenerate immediately for loaded rifts and lazily as players approach unloaded ones."
+        ), true);
         return 1;
     }
 
