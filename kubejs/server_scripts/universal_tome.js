@@ -217,8 +217,10 @@ function repairTomeStack(stack) {
         kept.add(inner)
     }
     if (changed) {
-        let patch = DataComponentPatch.builder().set(contentType, new ToolContentComponent(JavaList.copyOf(kept))).build()
-        stack.applyComponents(patch)
+        // Call the vanilla Builder.set explicitly: KubeJS ComponentFunctions.set would try to JSON-convert ToolContents and throw.
+        let builder = DataComponentPatch.builder()
+        builder["set(net.minecraft.core.component.DataComponentType,java.lang.Object)"](contentType, new ToolContentComponent(JavaList.copyOf(kept)))
+        stack.applyComponents(builder.build())
     }
 }
 
@@ -235,7 +237,11 @@ NativeEvents.onEvent(PlayerTickPre, event => {
     let player = event.entity
     if (player == null || player.level.isClientSide()) return
     if ((player.tickCount % 40) !== 0) return
-    repairPlayerTomes(player)
+    try {
+        repairPlayerTomes(player)
+    } catch (e) {
+        console.warn(`[universal-tome] repair failed for ${player.username}: ${e}`)
+    }
 })
 
 ItemEvents.dropped(event => {
