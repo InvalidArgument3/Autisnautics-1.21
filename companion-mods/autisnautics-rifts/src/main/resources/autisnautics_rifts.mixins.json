@@ -32,6 +32,7 @@
     "SoulElytraCooldownMixin",
     "TypewriterCuriosFallbackMixin",
     "TypewriterDummyLevelMixin",
+    "TypewriterServerFirstUseMixin",
     "UndergardenInfectionDimensionGuardMixin"
   ],
   "client": [
