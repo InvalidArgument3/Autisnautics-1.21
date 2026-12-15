@@ -384,10 +384,6 @@
       "is_disabled": true
     },
     {
-      "name": "minecraft:monument",
-      "is_disabled": true
-    },
-    {
       "name": "minecraft:ocean_ruin_cold",
       "is_disabled": true
     },
@@ -421,10 +417,6 @@
     },
     {
       "name": "minecraft:ruined_portal_swamp",
-      "is_disabled": true
-    },
-    {
-      "name": "minecraft:shipwreck",
       "is_disabled": true
     },
     {
@@ -1244,19 +1236,11 @@
       "is_disabled": true
     },
     {
-      "name": "minecraft:ocean_monuments",
-      "is_disabled": true
-    },
-    {
       "name": "minecraft:ocean_ruins",
       "is_disabled": true
     },
     {
       "name": "minecraft:pillager_outposts",
-      "is_disabled": true
-    },
-    {
-      "name": "minecraft:shipwrecks",
       "is_disabled": true
     },
     {

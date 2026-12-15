@@ -9,6 +9,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -17,9 +18,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Allows vanilla Ocean Monuments to generate in oceanworld:deepsea (seaLevel == 300)
- * even when alexscaves:abyssal_chasm is within the 29-block surrounding check
- * (which Alex's Caves blocks in the Overworld).
+ * Confines vanilla Ocean Monuments to oceanworld:deepsea (seaLevel 300). The sky-island Overworld
+ * is also an ocean world (seaLevel 188) with the same ocean biomes, so biome lists cannot tell the two
+ * apart; any dimension below {@link #DEEPSEA_MIN_SEA_LEVEL} never starts one. In deepsea it also
+ * allows monuments when alexscaves:abyssal_chasm is within the 29-block surrounding check.
  */
 @Mixin(OceanMonumentStructure.class)
 public abstract class DeepSeaOceanMonumentMixin extends Structure {
@@ -27,9 +29,22 @@ public abstract class DeepSeaOceanMonumentMixin extends Structure {
         super(settings);
     }
 
+    @Unique
+    private static final int DEEPSEA_MIN_SEA_LEVEL = 256;
+
     @Shadow
     private static void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
         throw new AssertionError();
+    }
+
+    @Inject(method = "findGenerationPoint", at = @At("HEAD"), cancellable = true)
+    private void autisnautics$deepSeaOnly(
+        Structure.GenerationContext context,
+        CallbackInfoReturnable<Optional<Structure.GenerationStub>> cir
+    ) {
+        if (context.chunkGenerator().getSeaLevel() < DEEPSEA_MIN_SEA_LEVEL) {
+            cir.setReturnValue(Optional.empty());
+        }
     }
 
     @Inject(method = "findGenerationPoint", at = @At("RETURN"), cancellable = true)
@@ -40,8 +55,7 @@ public abstract class DeepSeaOceanMonumentMixin extends Structure {
         if (cir.getReturnValue().isPresent()) {
             return;
         }
-        // Only apply in deepsea-scale ocean dimensions (seaLevel 300), leaving Overworld (seaLevel 63) unchanged.
-        if (context.chunkGenerator().getSeaLevel() <= 128) {
+        if (context.chunkGenerator().getSeaLevel() < DEEPSEA_MIN_SEA_LEVEL) {
             return;
         }
         int x = context.chunkPos().getBlockX(9);
