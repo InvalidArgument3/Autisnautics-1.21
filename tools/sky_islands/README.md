@@ -1,9 +1,11 @@
 # Sky Islands dimension (`autisnautics:sky_islands`)
 
 An overworld-like layer of floating islands with **no sea**: open sky under the islands.
-Same biomes (Terralith source), same island layers/heights, surface rules and feature
-placement as the live Skylands overworld, but the ocean (y 81..205) and the vanilla
-ground below it are gone.
+Three noise contours form land routes with wider pads where they cross. The pads
+and routes share a rolling surface. Skylands terrain adds depth below the pads.
+The mask uses four-block cells, while height is sampled per block. Closed contours
+can still form isolated loops. The Terralith biome source and Skylands surface
+rules remain in place. The ocean and underlying vanilla ground are removed.
 
 Datapack: `config/paxi/datapacks/Autisnautics Sky Islands` (last in `datapack_load_order.json`).
 It only adds new ids under the `autisnautics:` namespace, it does not override anything,
