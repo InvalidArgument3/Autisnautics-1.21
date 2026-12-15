@@ -2,6 +2,19 @@
 ## [0.1.147]
 - **Rifts reseal and boss dungeons rebuild on the Ender Dragon prestige respawn (autisnauticsrifts 1.5.37, by Wyseman):** when the prestige respawn fires, every Cataclysm boss-plugged rift is resealed and its boss dungeon plus 3-layer bedrock seal is rebuilt, immediately if the chunks are loaded and lazily (also after a restart) when they load. Stale bosses of the room are discarded so they cannot double-stack, and players inside a rebuilding dungeon are lifted above the roof with Slow Falling. New OP commands `/autisnautics_rift reseal nearest|all`. The prestige announcements now mention the reseal. Supersedes #262; verified in-game on THEWORKSTATIONTM (two boss rooms, kill+reseal, `reseal all`, restart with a rebuild pending, `prestige trigger_now`).
 - **Ocean monuments and shipwrecks generate in Deep Sea only (autisnauticsrifts 1.5.35):** Structurify no longer disables `minecraft:ocean_monuments`/`shipwrecks` (and the `monument`/`shipwreck` structures). The sky-island Overworld is an ocean world too (sea level 188) with the same ocean biomes, so biome lists cannot separate the dimensions; the existing Deep Sea mixins now also refuse to start these two structures in any dimension with sea level below 256, so `oceanworld:deepsea` (300) gets them and the Overworld does not. Beached shipwrecks and all Cobblemon/other-mod monuments and coves stay disabled. Verified with a headless server: `/locate structure minecraft:monument` and `minecraft:shipwreck` succeed in deepsea and fail in the Overworld; the 1.5.34 jar finds them in the Overworld.
+- **Client performance companion (#280, autisnautics-client-perf 1.0.3):** client-only mod plus two config defaults cutting the largest Render-thread CPU costs found in client Spark profiles, with no visual change.
+- **Better Combat toggle (#275):** new keybind (Controls -> Combat Toggle, unbound by default) switches between Better Combat and vanilla combat (autisnautics-combat-toggle 1.0.0).
+- **Typewriter remote-use hotkey works on dedicated servers (#214/#272):** new typewriterfix 1.0.0 mod.
+- **Sable Lodestone Compass (#248):** lodestone compasses now track lodestones placed on Sable crafts (sablelodestonecompass 1.0.0).
+- **Sable Leafcutter Anthill support (#252):** ship-bound Leafcutter Anthills work; Citadel ChunkCache cross-space OOM guard kept (citadel-chunkcache-guard).
+- **Psi Adventurer's Harness (#162/#254):** 3-tier harness line with Daemon origin synergy.
+- **Fix: universal tome repair (#261):** no longer throws or gets players kicked by Neruina.
+- **Fix: Angel sugary cakes/pies grant sugar (#229/#257); sugar-rich food findings #217/#218.**
+- **Fix: shulker box wheel scrolling (#233/#256):** large storage GUIs (e.g. manyullyn shulker) scroll over slots again.
+- **Fix: duplicate copper wire cutting recipe removed (#184/#258); Regions Unexplored painted planks recipes added (#215/#260).**
+- **Fix: Dimension Progression quest background and Rift Compass node (#253).**
+- **Server performance:** jukebox water-breathing scan now uses block entities (#242/#259); fewer campsites/mimics, Cobblemon and mobcap entity load (#265); ServerCore vertical activation range enabled (#263).
+- **Config:** FTB Essentials `/back` and `/tpa` disabled (#255); OPAC `maxPlayerClaims` set to 121 (#251); LLM chat bot renamed Warden, `@warden` trigger, new model and knowledge file (#241); MOTD points to the 1.21 repo (#266).
 ## [0.1.146]
 - **Ponyta rideable, both forms (#57):** species-level riding addition (land/horse, middle seat) replaces the malformed PR74 form entry that created a duplicate junk Galar form. Verified in-game (species probe + send-out + mount on THEWORKSTATIONTM).
 ## [0.1.145]
