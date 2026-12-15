@@ -10,4 +10,13 @@
 # 	}
 # }
 
-{ }
+{
+	teleportation: {
+		back: {
+			enabled: false
+		}
+		tpa: {
+			enabled: false
+		}
+	}
+}
