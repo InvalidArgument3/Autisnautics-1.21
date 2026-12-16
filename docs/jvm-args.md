@@ -29,3 +29,22 @@ JvmArgs="-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -
 ```text
 -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M
 ```
+
+## Optional Steam Deck experiment for heap slack
+
+If the client is swapping heavily after a resource reload, try appending these two flags to the existing G1 arguments in Prism. Leave the maximum heap unchanged so the client can still expand during loading.
+
+```text
+-XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20
+```
+
+These thresholds let G1 return more unused heap after a collection. The heap can grow again. If repeated expansion causes pauses during travel or reloads, remove both flags and restart the client.
+
+In two Steam Deck sessions on 0.1.147 with Java 21 and a 9,000 MiB maximum, we changed the ratios at runtime from 40/70 to 10/20 after F3+T at spawn. We requested a full GC with `jcmd GC.run` before each reading. Slack is committed heap minus used heap from `GC.heap_info`. All values below are MiB.
+
+| Client experiment | Live heap before → after | Slack before → after | RSS before → after | Swap before → after |
+|---|---:|---:|---:|---:|
+| Deferred Cobblemon animations | 5,660 → 5,653 | 3,364 → 1,547 | 8,997 → 7,197 | 3,424 → 3,377 |
+| ModernFix dynamic resources | 5,914 → 5,911 | 3,111 → 1,609 | 8,987 → 7,338 | 3,486 → 3,607 |
+
+Each row compares the same running client before and after the ratio change. Neither mod change is required to use the flags. The measurements show immediate reclamation after forced GC. They do not establish sustained savings, startup performance or frame pacing under normal play. The pack keeps its existing defaults.
