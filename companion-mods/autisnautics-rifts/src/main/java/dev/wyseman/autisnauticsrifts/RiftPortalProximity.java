@@ -47,15 +47,20 @@ public final class RiftPortalProximity {
         // VerticalConnectingPortal: floor portal has normal pointing +Y (up into level);
         // ceiling portal has normal pointing -Y (down into level).
         boolean isCeiling = portal.getNormal().y < 0.0;
-        RiftBoundary.Face face = RiftBoundary.resolveFace(level, isCeiling);
-        if (face == null) {
-            return true;
-        }
+        RiftBoundary.DimensionFaces faces = RiftBoundary.resolveDimensionFaces(level);
+        RiftBoundary.Face face = isCeiling ? faces.ceiling() : faces.floor();
 
-        // Vertical range gate (e.g. high Skylands islands don't load Deepsea 500 blocks below)
+        // Vertical range gate (e.g. high Skylands islands don't load Deepsea 500 blocks below,
+        // and low Overworld ocean doesn't force-load Sky Islands hundreds of blocks overhead)
         int vertRange = RiftConfig.PORTAL_LOAD_VERTICAL_RANGE.get();
         if (Math.abs(pos.y - portal.getY()) > vertRange) {
             return false;
+        }
+
+        // No rift barrier on this face (e.g. seamless Overworld <-> Sky Islands boundary):
+        // allow portal chunk loading everywhere horizontally within vertical range.
+        if (face == null) {
+            return true;
         }
 
         int margin = RiftConfig.PORTAL_LOAD_MARGIN_BLOCKS.get();

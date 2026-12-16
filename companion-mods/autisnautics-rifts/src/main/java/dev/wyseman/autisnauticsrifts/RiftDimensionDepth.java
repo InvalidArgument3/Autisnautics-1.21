@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
  */
 public final class RiftDimensionDepth {
     private static final Map<String, Integer> DEPTH_BY_DIM = Map.ofEntries(
+        Map.entry("autisnautics:sky_islands", 0),
         Map.entry("minecraft:overworld", 0),
         Map.entry("oceanworld:deepsea", 1),
         Map.entry("dimension_of_caves:cave", 2),
