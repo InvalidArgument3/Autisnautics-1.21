@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.5'
+version = '1.0.8'
 group = 'dev.wyseman.autisnauticsclientperf'
 base { archivesName = 'autisnauticsclientperf' }
 

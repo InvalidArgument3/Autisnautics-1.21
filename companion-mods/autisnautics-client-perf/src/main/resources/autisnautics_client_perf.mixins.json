@@ -18,7 +18,9 @@
     "SublevelMapTextureMixin",
     "AnimationRepositoryMixin",
     "CobblemonResourceExistsMixin",
-    "PartyOverlayCacheMixin"
+    "PartyOverlayCacheMixin",
+    "XaeroWaypointGlDrainMixin",
+    "LittleTilesNullChunkMixin"
   ],
   "injectors": {
     "defaultRequire": 0
