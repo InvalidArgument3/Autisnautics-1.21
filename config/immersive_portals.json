@@ -59,6 +59,16 @@
     "gravityTransform": false,
     "entries": [
       {
+        "dimensionIdStr": "autisnautics:sky_islands",
+        "scale": 1.0,
+        "flipped": false,
+        "horizontalRotation": 0.0,
+        "bedrockReplacementStr": "minecraft:air",
+        "connectsPrevious": false,
+        "connectsNext": true,
+        "bottomY": 180
+      },
+      {
         "dimensionIdStr": "minecraft:overworld",
         "scale": 1.0,
         "flipped": false,
@@ -66,6 +76,7 @@
         "bedrockReplacementStr": "minecraft:obsidian",
         "connectsPrevious": true,
         "connectsNext": true,
+        "topY": 656,
         "bottomY": -65
       },
       {
