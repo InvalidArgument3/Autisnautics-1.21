@@ -6,23 +6,14 @@ import org.spongepowered.asm.mixin.Mixin;
 
 /**
  * Ambient underwater SuspendedParticles do not need per-tick Sable sublevel intersection queries
- * and raycasts (they already check WaterOcclusionContainer.isOccluded() directly).
+ * and raycasts (they already check WaterOcclusionContainer.isOccluded() directly, and Sable's
+ * own SuspendedParticleMixin already implements the tracking kick/collide methods).
  */
 @Mixin(SuspendedParticle.class)
 public abstract class SuspendedParticleMixin implements ParticleSubLevelKickable {
 
     @Override
     public boolean sable$shouldCareAboutIntersectingSubLevels() {
-        return false;
-    }
-
-    @Override
-    public boolean sable$shouldKickFromTracking() {
-        return false;
-    }
-
-    @Override
-    public boolean sable$shouldCollideWithTrackingSubLevel() {
         return false;
     }
 }
