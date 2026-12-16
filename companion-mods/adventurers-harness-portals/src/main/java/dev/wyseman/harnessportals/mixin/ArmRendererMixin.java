@@ -194,7 +194,11 @@ public abstract class ArmRendererMixin {
             ),
             require = 0
     )
-    private static Object harnessPortals$upperFoldForStarter(
+    private static @Coerce Object harnessPortals$upperFoldForStarter(
+            int index,
+            double[] mount,
+            boolean upper,
+            int row,
             @Coerce Object mesh,
             Level level,
             Player player,
@@ -203,11 +207,7 @@ public abstract class ArmRendererMixin {
             boolean firstPerson,
             long gameTime,
             float partialTick,
-            float dt,
-            int index,
-            double[] mount,
-            boolean upper,
-            int row
+            float dt
     ) throws Exception {
         boolean forced = upper || harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player);
         if (ARM_FOLDS_POSE_METHOD == null) {
