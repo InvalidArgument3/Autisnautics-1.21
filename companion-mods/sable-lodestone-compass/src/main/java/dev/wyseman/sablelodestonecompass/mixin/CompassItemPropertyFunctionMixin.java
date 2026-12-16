@@ -36,19 +36,30 @@ public abstract class CompassItemPropertyFunctionMixin {
     ) {
         SableLodestoneBinding binding = SableLodestoneBinding.read(stack);
         if (binding == null) {
-            // Also handle legacy compasses bound to a Sable sublevel plot before sablelodestonecompass
-            // was installed: if LODESTONE_TRACKER points into a Sable plot, project it out live.
             LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
             if (tracker != null && tracker.target().isPresent()) {
                 GlobalPos target = tracker.target().get();
-                if (clientLevel.dimension().equals(target.dimension())
-                        && Sable.HELPER.getContaining(clientLevel, target.pos()) != null) {
-                    Vec3 worldPos = Sable.HELPER.projectOutOfSubLevel(clientLevel, Vec3.atCenterOf(target.pos()));
-                    return this.getRotationTowardsCompassTarget(
-                        entity,
-                        clientLevel.getGameTime(),
-                        BlockPos.containing(worldPos)
-                    );
+                if (clientLevel.dimension().equals(target.dimension())) {
+                    if (Sable.HELPER.getContaining(clientLevel, target.pos()) != null) {
+                        // Legacy compass pointing into a loaded Sable plot: project out live.
+                        Vec3 worldPos = Sable.HELPER.projectOutOfSubLevel(clientLevel, Vec3.atCenterOf(target.pos()));
+                        return this.getRotationTowardsCompassTarget(
+                            entity,
+                            clientLevel.getGameTime(),
+                            BlockPos.containing(worldPos)
+                        );
+                    }
+                    // Normal world-space lodestone target: point directly to it so a stale
+                    // simulated:lodestone_compass_tracker component cannot hijack it to (0, 0, 0).
+                    if (Math.abs(target.pos().getX()) < 10_000_000 && Math.abs(target.pos().getZ()) < 10_000_000) {
+                        return this.getRotationTowardsCompassTarget(
+                            entity,
+                            clientLevel.getGameTime(),
+                            target.pos()
+                        );
+                    }
+                } else {
+                    return this.getRandomlySpinningRotation(seed, clientLevel.getGameTime());
                 }
             }
             return original.call(stack, clientLevel, seed, entity);

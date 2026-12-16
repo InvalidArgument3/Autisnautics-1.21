@@ -107,6 +107,19 @@ public record SableLodestoneBinding(UUID subLevelUuid, BlockPos plotPos, Resourc
     public static void tickServer(ItemStack stack, ServerLevel holderLevel) {
         SableLodestoneBinding binding = read(stack);
         if (binding == null) {
+            // Auto-migrate legacy compasses bound to a Sable plot before sablelodestonecompass
+            // was installed so they track from any distance without needing to be re-bound.
+            LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
+            if (tracker != null && tracker.target().isPresent()) {
+                GlobalPos target = tracker.target().get();
+                ServerLevel targetLevel = holderLevel.getServer().getLevel(target.dimension());
+                if (targetLevel != null) {
+                    SubLevel sub = Sable.HELPER.getContaining(targetLevel, target.pos());
+                    if (sub != null && !sub.isRemoved()) {
+                        bind(stack, targetLevel, sub, target.pos());
+                    }
+                }
+            }
             return;
         }
         MinecraftServer server = holderLevel.getServer();
