@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.cobblemonsablecompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.wyseman.cobblemonsablecompat.CobblemonSableCompatMixinPlugin",
+  "mixins": [
+    "OmniPathNodeMakerMixin",
+    "OmniPathNavigationMixin",
+    "ProximityPCLinkMixin",
+    "EntityControlledMountStickMixin",
+    "ServerGamePacketListenerVehicleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
