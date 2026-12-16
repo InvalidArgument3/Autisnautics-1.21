@@ -38,6 +38,10 @@ public final class RiftRepairCommand {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("autisnautics_rift")
+            .then(Commands.literal("link_sky")
+                .requires(src -> src.hasPermission(4))
+                .executes(ctx -> SkyLinkCommand.run(ctx.getSource()))
+            )
             .then(Commands.literal("locate")
                 .executes(ctx -> locate(ctx, false))
                 .then(Commands.literal("floor").executes(ctx -> locate(ctx, false)))

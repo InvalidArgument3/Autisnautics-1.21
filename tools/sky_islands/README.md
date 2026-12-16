@@ -71,8 +71,9 @@ world (seed 7867479633346551577, Chunky radius 256 around 0,0).
 
 ## Getting there
 
-- `/skyislands` (op, KubeJS `sky_islands.js`): teleports to an island near you (or builds a 3x3 platform at y320 if none within 128 blocks), `/skyislands leave` returns to overworld spawn.
-- Raw: `/execute in autisnautics:sky_islands run tp @s ~ 300 ~` (there is no ocean to catch a fall - use `/skyislands`).
+Fly up through the Overworld ceiling at Y 656 to enter the islands at Y 180. Descend through Y 180 to return. Bring a way to stay airborne until you find land.
+
+For existing stacks missing this link, an operator can run `autisnautics_rift link_sky` from the server console after backing up the world. It uses the loaded dimension stack preset and skips occupied faces. Fresh dedicated worlds get the link from the preset.
 
 ## Structures
 
