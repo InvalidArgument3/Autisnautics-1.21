@@ -81,9 +81,13 @@ public abstract class ArmRendererMixin {
     @Unique
     private static final java.lang.reflect.Method ARM_TEXTURE_METHOD;
 
+    @Unique
+    private static final java.lang.reflect.Method ARM_FOLDS_POSE_METHOD;
+
     static {
         Field f = null;
         java.lang.reflect.Method m = null;
+        java.lang.reflect.Method pose = null;
         try {
             Class<?> bodyClass = Class.forName("com.kompot.adventurersharness.client.ArmRenderer$Body");
             f = bodyClass.getDeclaredField("exitUp");
@@ -95,8 +99,15 @@ public abstract class ArmRendererMixin {
             m.setAccessible(true);
         } catch (Throwable ignored) {
         }
+        try {
+            pose = Class.forName("com.kompot.adventurersharness.client.ArmFolds")
+                    .getDeclaredMethod("pose", int.class, double[].class, boolean.class, int.class);
+            pose.setAccessible(true);
+        } catch (Throwable ignored) {
+        }
         EXIT_UP_FIELD = f;
         ARM_TEXTURE_METHOD = m;
+        ARM_FOLDS_POSE_METHOD = pose;
     }
 
     @Unique
@@ -167,6 +178,42 @@ public abstract class ArmRendererMixin {
             return GREATWOOD_MOUNTS;
         }
         return ArmLayout.MOUNTS;
+    }
+
+    // Copper/Greatwood wearer arms 0,1 sit on the original UPPER mounts (2,3), but draw()
+    // computes `upper` from the wearer index (i==2||i==3), so their stowed fold used the
+    // lower-arm branch and diverged from the original upper fold (and clipped the
+    // Greatwood phial box). Force upper=true for those starter harnesses, matching the
+    // existing exitUp forcing below. ArmFolds is package-private; @Coerce carries the Pose.
+    @Redirect(
+            method = "draw",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/kompot/adventurersharness/client/ArmFolds;pose(I[DZI)Lcom/kompot/adventurersharness/client/ArmFolds$Pose;",
+                    ordinal = 0
+            ),
+            require = 0
+    )
+    private static Object harnessPortals$upperFoldForStarter(
+            @Coerce Object mesh,
+            Level level,
+            Player player,
+            ClientArms.Wearer wearer,
+            @Coerce Object frame,
+            boolean firstPerson,
+            long gameTime,
+            float partialTick,
+            float dt,
+            int index,
+            double[] mount,
+            boolean upper,
+            int row
+    ) throws Exception {
+        boolean forced = upper || harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player);
+        if (ARM_FOLDS_POSE_METHOD == null) {
+            return null;
+        }
+        return ARM_FOLDS_POSE_METHOD.invoke(null, index, mount, forced, row);
     }
 
     @Redirect(

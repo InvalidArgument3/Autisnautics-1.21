@@ -31,25 +31,33 @@ public final class ThaumaturgeHarnessClient {
     // single full-width slabs spanned the empty x ranges between clusters, so the base
     // renderer's clearFold/exit pushed stowed and ready arms sideways off the body.
     // Box format: {minX, maxX, minY, maxY, minZ, maxZ} in MODEL_PIXEL units, as before.
-    // Greatwood: centre crown socket x +/-1.65px (z 2.15..5.8) + right side phial only.
+    // Greatwood: centre unit only (real centre cubes x +/-1.55px, y 3.65..7.85px,
+    // z 4.25..5.8px) + right side phial. The crown socket cube above the centre mount
+    // is deliberately not boxed (deviation: the centre arm may pass its edge); boxing
+    // it pushed the centre arm sideways in the numeric clearFold check.
+    // GREATWOOD_BOXES[0] hook index must stay < 4 (see onClientSetup loop).
     private static final double[][] GREATWOOD_BOXES = {
-            {-1.65 * MODEL_PIXEL, 1.65 * MODEL_PIXEL, 1.00 * MODEL_PIXEL, 9.00 * MODEL_PIXEL, 2.15 * MODEL_PIXEL, 5.85 * MODEL_PIXEL},
+            {-1.55 * MODEL_PIXEL, 1.55 * MODEL_PIXEL, 3.65 * MODEL_PIXEL, 7.85 * MODEL_PIXEL, 4.25 * MODEL_PIXEL, 5.80 * MODEL_PIXEL},
             { 3.45 * MODEL_PIXEL, 4.65 * MODEL_PIXEL, 4.55 * MODEL_PIXEL, 7.00 * MODEL_PIXEL, 2.55 * MODEL_PIXEL, 3.75 * MODEL_PIXEL},
     };
 
-    // Thaumaturge: centre unit x +/-1.85px (z 4.1..6.1) + twin spires x +/-3.55..4.85px (z 2.5..3.8).
+    // Thaumaturge: centre unit x +/-1.85px (real centre cubes y 3.35..8.15px, z 4.1..6.1px)
+    // + twin spires x +/-3.55..4.85px (z 2.5..3.8).
     private static final double[][] THAUMATURGE_BOXES = {
-            {-1.85 * MODEL_PIXEL, 1.85 * MODEL_PIXEL, 1.00 * MODEL_PIXEL, 10.20 * MODEL_PIXEL, 4.10 * MODEL_PIXEL, 6.10 * MODEL_PIXEL},
+            {-1.85 * MODEL_PIXEL, 1.85 * MODEL_PIXEL, 3.35 * MODEL_PIXEL, 8.15 * MODEL_PIXEL, 4.10 * MODEL_PIXEL, 6.10 * MODEL_PIXEL},
             {-4.85 * MODEL_PIXEL, -3.55 * MODEL_PIXEL, 4.45 * MODEL_PIXEL, 7.05 * MODEL_PIXEL, 2.50 * MODEL_PIXEL, 3.80 * MODEL_PIXEL},
             { 3.55 * MODEL_PIXEL,  4.85 * MODEL_PIXEL, 4.45 * MODEL_PIXEL, 7.05 * MODEL_PIXEL, 2.50 * MODEL_PIXEL, 3.80 * MODEL_PIXEL},
     };
 
-    // Void warrior: centre unit x +/-2.05px (z 4.1..6.35) + twin pylons x +/-3.65..5.15px (z 2.4..3.9)
+    // Void warrior: centre unit x +/-2.05px (real centre cubes y 3.15..8.35px, z 4.1..6.35px)
+    // + twin pylon POSTS only (x +/-3.9..4.9px, y 4.8..6.75px, z 2.65..3.65px; the pylon
+    // caps are not boxed: the upper-arm fold passes within the 0.09 margin of a cap and
+    // clearFold amplified that hairline contact into a ~0.48 sideways push)
     // + the low mantle slab x +/-4.4px at y -1.65..0.55px (z 1.85..2.6), kept as authored.
     private static final double[][] WARRIOR_BOXES = {
-            {-2.05 * MODEL_PIXEL, 2.05 * MODEL_PIXEL, -0.50 * MODEL_PIXEL, 11.80 * MODEL_PIXEL, 4.10 * MODEL_PIXEL, 6.35 * MODEL_PIXEL},
-            {-5.15 * MODEL_PIXEL, -3.65 * MODEL_PIXEL, 4.25 * MODEL_PIXEL, 7.30 * MODEL_PIXEL, 2.40 * MODEL_PIXEL, 3.90 * MODEL_PIXEL},
-            { 3.65 * MODEL_PIXEL,  5.15 * MODEL_PIXEL, 4.25 * MODEL_PIXEL, 7.30 * MODEL_PIXEL, 2.40 * MODEL_PIXEL, 3.90 * MODEL_PIXEL},
+            {-2.05 * MODEL_PIXEL, 2.05 * MODEL_PIXEL, 3.15 * MODEL_PIXEL, 8.35 * MODEL_PIXEL, 4.10 * MODEL_PIXEL, 6.35 * MODEL_PIXEL},
+            {-4.90 * MODEL_PIXEL, -3.90 * MODEL_PIXEL, 4.80 * MODEL_PIXEL, 6.75 * MODEL_PIXEL, 2.65 * MODEL_PIXEL, 3.65 * MODEL_PIXEL},
+            { 3.90 * MODEL_PIXEL,  4.90 * MODEL_PIXEL, 4.80 * MODEL_PIXEL, 6.75 * MODEL_PIXEL, 2.65 * MODEL_PIXEL, 3.65 * MODEL_PIXEL},
             {-4.40 * MODEL_PIXEL, 4.40 * MODEL_PIXEL, -1.65 * MODEL_PIXEL, 0.55 * MODEL_PIXEL, 1.85 * MODEL_PIXEL, 2.60 * MODEL_PIXEL},
     };
 
