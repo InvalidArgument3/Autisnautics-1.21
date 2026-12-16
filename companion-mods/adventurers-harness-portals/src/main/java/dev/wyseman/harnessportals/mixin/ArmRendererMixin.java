@@ -81,9 +81,17 @@ public abstract class ArmRendererMixin {
     @Unique
     private static final java.lang.reflect.Method ARM_TEXTURE_METHOD;
 
+    @Unique
+    private static final java.lang.reflect.Method ARM_FOLDS_POSE_METHOD;
+
+    @Unique
+    private static final java.lang.reflect.Constructor<?> ARM_FOLDS_POSE_CTOR;
+
     static {
         Field f = null;
         java.lang.reflect.Method m = null;
+        java.lang.reflect.Method pose = null;
+        java.lang.reflect.Constructor<?> poseCtor = null;
         try {
             Class<?> bodyClass = Class.forName("com.kompot.adventurersharness.client.ArmRenderer$Body");
             f = bodyClass.getDeclaredField("exitUp");
@@ -95,8 +103,22 @@ public abstract class ArmRendererMixin {
             m.setAccessible(true);
         } catch (Throwable ignored) {
         }
+        try {
+            Class<?> foldsClass = Class.forName("com.kompot.adventurersharness.client.ArmFolds");
+            pose = foldsClass.getDeclaredMethod("pose", int.class, double[].class, boolean.class, int.class);
+            pose.setAccessible(true);
+        } catch (Throwable ignored) {
+        }
+        try {
+            poseCtor = Class.forName("com.kompot.adventurersharness.client.ArmFolds$Pose")
+                    .getDeclaredConstructor(Vec3.class, Vec3.class, Vec3.class, Vec3.class, Vec3.class);
+            poseCtor.setAccessible(true);
+        } catch (Throwable ignored) {
+        }
         EXIT_UP_FIELD = f;
         ARM_TEXTURE_METHOD = m;
+        ARM_FOLDS_POSE_METHOD = pose;
+        ARM_FOLDS_POSE_CTOR = poseCtor;
     }
 
     @Unique
@@ -167,6 +189,79 @@ public abstract class ArmRendererMixin {
             return GREATWOOD_MOUNTS;
         }
         return ArmLayout.MOUNTS;
+    }
+
+    // Copper/Greatwood wearer arms 0,1 sit on the original UPPER mounts (2,3), but draw()
+    // computes `upper` from the wearer index (i==2||i==3), so their stowed fold used the
+    // lower-arm branch and diverged from the original upper fold (and clipped the
+    // Greatwood phial box). Force upper=true for those starter harnesses, matching the
+    // existing exitUp forcing below. ArmFolds is package-private; @Coerce carries the Pose.
+    @Redirect(
+            method = "draw",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/kompot/adventurersharness/client/ArmFolds;pose(I[DZI)Lcom/kompot/adventurersharness/client/ArmFolds$Pose;",
+                    ordinal = 0
+            ),
+            require = 0
+    )
+    private static @Coerce Object harnessPortals$upperFoldForStarter(
+            int index,
+            double[] mount,
+            boolean upper,
+            int row,
+            @Coerce Object mesh,
+            Level level,
+            Player player,
+            ClientArms.Wearer wearer,
+            @Coerce Object frame,
+            boolean firstPerson,
+            long gameTime,
+            float partialTick,
+            float dt
+    ) throws Exception {
+        boolean forced = upper || harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player);
+        if (ARM_FOLDS_POSE_METHOD == null) {
+            // Never-should-happen fallback (reflection lookup failed at class init).
+            // Returning null would crash draw(); instead replicate the base WINGS fold
+            // (ArmFolds default style) so the fold is unchanged in this path.
+            if (ARM_FOLDS_POSE_CTOR != null) {
+                return harnessPortals$wingsFoldFallback(mount, forced, row);
+            }
+            throw new IllegalStateException("ArmFolds.pose unavailable and Pose constructor missing");
+        }
+        return ARM_FOLDS_POSE_METHOD.invoke(null, index, mount, forced, row);
+    }
+
+    @Unique
+    private static Vec3 harnessPortals$foldStep(Vec3 from, double dx, double dy, double len, double z) {
+        double dz = z - from.z;
+        double planar = Math.sqrt(Math.max(0.0, len * len - dz * dz));
+        double l = Math.sqrt(dx * dx + dy * dy);
+        if (l < 1.0E-6) {
+            return new Vec3(from.x, from.y, from.z + Math.signum(dz) * len);
+        }
+        return new Vec3(from.x + dx / l * planar, from.y + dy / l * planar, z);
+    }
+
+    @Unique
+    private static Object harnessPortals$wingsFoldFallback(double[] mount, boolean upper, int row) throws Exception {
+        double side = Math.signum(mount[0]);
+        boolean centre = side == 0.0;
+        Vec3 s = new Vec3(mount[0], mount[1], 0.24);
+        double v = upper ? -1.0 : 1.0;
+        double back = centre && upper ? 0.14 : (upper ? 0.05 : 0.0);
+        boolean hang = centre || row == 1;
+        double dx1 = hang ? 0.0 : side;
+        double dy1 = hang ? v : (upper ? -0.35 : 0.2);
+        Vec3 e = harnessPortals$foldStep(s, dx1, dy1, 0.5, 0.3 + back);
+        double dx2 = hang ? 0.0 : -side * 0.55;
+        double dy2 = hang ? -v : 1.0;
+        Vec3 wj = harnessPortals$foldStep(e, dx2, dy2, 0.45, (upper ? 0.52 : 0.46) + back);
+        double dx3 = hang ? 0.0 : -side * 0.15;
+        Vec3 w = harnessPortals$foldStep(wj, dx3, 1.0, 0.22, wj.z + 0.04);
+        Vec3 head = new Vec3(dx3, 1.0, 0.04).normalize();
+        return ARM_FOLDS_POSE_CTOR.newInstance(s, e, wj, w, head);
     }
 
     @Redirect(
