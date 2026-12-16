@@ -44,10 +44,10 @@ def dump(rel, data, pretty=False):
 # Lithostitched returns the distance to the second nearest site minus that to
 # the nearest. The gap vanishes along every shared edge, including junctions.
 WEB_GRID = 288
-WEB_GAP = 20
-WEB_PAD_GAP = 74
-WEB_PAD_FALLOFF = 240
-WEB_WARP = 60
+WEB_GAP = 55
+WEB_PAD_GAP = 130
+WEB_PAD_FALLOFF = 360
+WEB_WARP = 150
 WEB_Y0 = 330
 WEB_Y_AMP = 60
 WEB_TOP = 4

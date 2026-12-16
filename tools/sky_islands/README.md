@@ -2,9 +2,12 @@
 
 An overworld-like layer of floating islands with **no sea**: open sky under the islands.
 Routes follow the shared edges of jittered Voronoi cells. Lithostitched supplies
-the distance gap between the nearest two sites. A gap below 20 blocks keeps the
-route open. Two low-frequency noises bend the network and a third widens stretches
-into islands. All routes and pads use the same rolling surface, sampled per block.
+the distance gap between the nearest two sites. A gap below 55 blocks keeps the
+route open, so strands are broad rather than hairlines. Two low-frequency noises
+bend the network and a third widens stretches into islands, with heavier warping
+(150 blocks) so edges read as blobs and paddles instead of straight lines. Pads
+open up to a 130-block gap and blend over 360 blocks. All routes and pads use the
+same rolling surface, sampled per block.
 The footprint is cached in four-block cells. Skylands terrain adds depth below the
 pads, with the original surface rules and Terralith biome source.
 
@@ -57,4 +60,10 @@ Villages (vanilla + Terralith fortified), trial chambers, pillager outposts, woo
 - `SkyStructureSearchMixin` skips region reads for impossible map and locate requests outside the sky layer. Mixed structure tags still follow the normal search path.
 - Datapack override `minecraft:trial_chambers`: projected to the island surface (-24) instead of the void at y -40..-20.
 - Known limit: villages are bigger than most islands, so edge pieces can hang off the island.
-Fresh terrain screenshots are in `docs/sky_islands/round2/`.
+Fresh terrain screenshots are in `docs/sky_islands/round2/`; the wider-web pass is in `docs/sky_islands/round3/`.
+
+Biomes band by latitude, like the overworld: the sky dimension copies Terralith's
+`multi_noise` biome source verbatim, so a column gets the same biome the overworld
+would at the same X/Z facing (e.g. badlands to the north down to forest and taiga
+to the south along X 576). Sampling in game confirms the bands, and a 232-block
+run of route at X 812 is solid land with a smooth rolling surface and no gaps.
