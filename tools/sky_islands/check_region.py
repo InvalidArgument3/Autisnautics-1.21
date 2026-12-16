@@ -41,6 +41,8 @@ def inspect(region, bounds, margin):
     heights = np.full((width, width), -999, dtype=np.int16)
     biomes, ores, structures = Counter(), Counter(), Counter()
     water = 0
+    lava = 0
+    low_blocks = 0
     for chunk in chunks(region):
         x = 16 * int(chunk["xPos"]) - x0 + margin
         z = 16 * int(chunk["zPos"]) - z0 + margin
@@ -62,15 +64,19 @@ def inspect(region, bounds, margin):
             biomes.update(map(str, section["biomes"]["palette"]))
             bits = max(4, (len(names) - 1).bit_length())
             for index, name in enumerate(names):
-                if "_ore" not in name and name != "minecraft:water":
+                if name in ("minecraft:air", "minecraft:cave_air", "minecraft:void_air"):
                     continue
                 if len(names) == 1:
                     positions = np.arange(4096)
                 else:
                     positions = np.flatnonzero(unpack(blocks["data"], bits, 4096) == index)
+                ys = 16 * int(section["Y"]) + positions // 256
+                low_blocks += int(np.sum(ys < 205))
                 if name == "minecraft:water":
-                    water += int(np.sum(16 * int(section["Y"]) + positions // 256 < 205))
-                elif len(positions):
+                    water += int(np.sum(ys < 205))
+                elif name == "minecraft:lava":
+                    lava += int(np.sum(ys < 205))
+                elif "_ore" in name and len(positions):
                     ores[name] += len(positions)
 
     missing = int(np.sum(heights == -999)) // 256
@@ -87,7 +93,7 @@ def inspect(region, bounds, margin):
         if not sizes.size:
             raise ValueError("No land in sample")
         print(f"{name}: {np.count_nonzero(sizes)} components, {sizes.max()/sizes.sum():.4%} in largest")
-    print(f"Water below Y205: {water}")
+    print(f"Non-air blocks below Y205: {low_blocks} (water: {water}, lava: {lava})")
     print("Biome IDs in occupied sections:", sorted(biomes))
     print("Ore blocks:", dict(ores))
     print("Structure starts:", dict(structures))
