@@ -10,21 +10,29 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class GuardMixinPlugin implements IMixinConfigPlugin {
     private boolean iris;
     private boolean kubejs;
+    private boolean morered;
+    private boolean gadgetsngizmos;
 
     @Override
     public void onLoad(String mixinPackage) {
         this.iris = true;
         this.kubejs = true;
+        this.morered = true;
+        this.gadgetsngizmos = true;
         try {
             Class<?> loading = Class.forName("net.neoforged.fml.loading.LoadingModList");
             Object modList = loading.getMethod("get").invoke(null);
             if (modList != null) {
                 this.iris = modList.getClass().getMethod("getModFileById", String.class).invoke(modList, "iris") != null;
                 this.kubejs = modList.getClass().getMethod("getModFileById", String.class).invoke(modList, "kubejs") != null;
+                this.morered = modList.getClass().getMethod("getModFileById", String.class).invoke(modList, "morered") != null;
+                this.gadgetsngizmos = modList.getClass().getMethod("getModFileById", String.class).invoke(modList, "gadgetsngizmos") != null;
             }
         } catch (Throwable ignored) {
             this.iris = true;
             this.kubejs = true;
+            this.morered = true;
+            this.gadgetsngizmos = true;
         }
     }
 
@@ -41,6 +49,12 @@ public final class GuardMixinPlugin implements IMixinConfigPlugin {
         }
         if (mixinClassName.endsWith("HighlightRendererMixin")) {
             return this.kubejs;
+        }
+        if (mixinClassName.endsWith("RedAlloyWireTintMixin")) {
+            return this.morered;
+        }
+        if (mixinClassName.endsWith("HologramBlockColorMixin")) {
+            return this.gadgetsngizmos;
         }
         return true;
     }

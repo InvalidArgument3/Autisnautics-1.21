@@ -44,6 +44,20 @@ public final class MixinAudit {
         requireMethod(args[3], "net/minecraft/util/CubicSampler", "gaussianSampleVec3",
             "(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;");
 
+        String moreRedJar = args[4];
+        String gngJar = args[5];
+        requireStaticMethod(moreRedJar, "commoble/morered/client/ColorHandlers", "getRedAlloyWireBlockTint",
+            "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockAndTintGetter;"
+                + "Lnet/minecraft/core/BlockPos;I)I");
+        requireStaticMethod(gngJar, "com/rieno/gadgetsandgizmos/lib/client/render/HologramProjectionRenderer", "blockColor",
+            "(Lnet/minecraft/client/renderer/block/model/BakedQuad;"
+                + "Lcom/rieno/gadgetsandgizmos/lib/hologram/HologramChunk$SurfaceBlock;"
+                + "Lcom/rieno/gadgetsandgizmos/lib/hologram/HologramChunk;)I");
+        requireCallCount(gngJar, "com/rieno/gadgetsandgizmos/lib/client/render/HologramProjectionRenderer", "blockColor",
+            "net/minecraft/client/color/block/BlockColors", "getColor",
+            "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockAndTintGetter;"
+                + "Lnet/minecraft/core/BlockPos;I)I", 1);
+
         // (b) scan our own compiled mixin classes for @Mixin targets, then
         // verify each target class carries no @Mixin annotation in its jar.
         try (var stream = Files.walk(classesDir)) {
@@ -124,6 +138,53 @@ public final class MixinAudit {
                     }
                 }
             }
+        }
+    }
+
+    static void requireStaticMethod(String jar, String cls, String name, String desc) throws Exception {
+        MethodNode m = findMethod(jar, cls, name, desc);
+        if ((m.access & Opcodes.ACC_STATIC) == 0) throw new AssertionError(cls + "." + name + desc + " is not static");
+    }
+
+    /** The WrapOperation in HologramBlockColorMixin needs exactly one such call site to wrap. */
+    static void requireCallCount(String jar, String cls, String method, String owner, String callName,
+                                 String callDesc, int expected) throws Exception {
+        MethodNode target = null;
+        try (JarFile jf = new JarFile(Path.of(jar).toFile())) {
+            ClassNode node = new ClassNode();
+            try (InputStream in = jf.getInputStream(jf.getEntry(cls + ".class"))) {
+                new ClassReader(in).accept(node, 0);
+            }
+            for (MethodNode m : node.methods) {
+                if (m.name.equals(method)) target = m;
+            }
+        }
+        if (target == null) throw new AssertionError("missing " + cls + "." + method);
+        int count = 0;
+        for (var insn : target.instructions) {
+            if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call
+                && call.owner.equals(owner) && call.name.equals(callName) && call.desc.equals(callDesc)) {
+                count++;
+            }
+        }
+        if (count != expected) {
+            throw new AssertionError(cls + "." + method + " calls " + owner + "." + callName + " " + count
+                + " times, expected " + expected);
+        }
+    }
+
+    static MethodNode findMethod(String jar, String cls, String name, String desc) throws Exception {
+        try (JarFile jf = new JarFile(Path.of(jar).toFile())) {
+            var e = jf.getEntry(cls + ".class");
+            if (e == null) throw new AssertionError("missing class " + cls + " in " + jar);
+            ClassNode node = new ClassNode();
+            try (InputStream in = jf.getInputStream(e)) {
+                new ClassReader(in).accept(node, 0);
+            }
+            for (MethodNode m : node.methods) {
+                if (m.name.equals(name) && m.desc.equals(desc)) return m;
+            }
+            throw new AssertionError("missing " + cls + "." + name + desc);
         }
     }
 

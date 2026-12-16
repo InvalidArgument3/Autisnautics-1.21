@@ -4,10 +4,10 @@ license = "MIT"
 
 [[mods]]
 modId = "renderflushguard"
-version = "1.0.2"
+version = "1.0.3"
 displayName = "Render Flush Guard"
 authors = "Autisnautics"
-description = '''Client-only render optimizations for Iris buffer clearing, KubeJS highlight depth, and temporary vector allocation during color sampling.'''
+description = '''Client-only render optimizations for Iris buffer clearing, KubeJS highlight depth, temporary vector allocation during color sampling, and null-level block tint crashes (More Red wire in a Gadgets n Gizmos hologram).'''
 displayTest = "IGNORE_ALL_VERSION"
 
 [[mixins]]
