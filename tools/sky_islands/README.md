@@ -47,6 +47,19 @@ such as logs and buildings. Biome IDs come from occupied sections. Ore and
 water counts include the margin. The water check covers the removed sea layer
 below Y205, while features such as ponds can still place water on the islands.
 
+## Top-down terrain view
+
+`render_topdown.py` reads the same region files as `check_region.py` and writes
+block-resolution top-down PNGs (land = OCEAN_FLOOR surface >= Y205, void black;
+biome from the 4x4x4 container of the section holding the surface block):
+
+    python tools/sky_islands/render_topdown.py <regiondir> -256 -256 512 --out docs/sky_islands/visualizer
+
+Requires nbtlib, NumPy and Pillow. Outputs: `topdown_height.png`,
+`topdown_biomes.png` (with legend) and `legend.txt`. The committed view covers
+X -256..255, Z -256..255 (1024/1024 chunks, 36.96% land) of the SkyViz test
+world (seed 7867479633346551577, Chunky radius 256 around 0,0).
+
 ## Getting there
 
 - `/skyislands` (op, KubeJS `sky_islands.js`): teleports to an island near you (or builds a 3x3 platform at y320 if none within 128 blocks), `/skyislands leave` returns to overworld spawn.
