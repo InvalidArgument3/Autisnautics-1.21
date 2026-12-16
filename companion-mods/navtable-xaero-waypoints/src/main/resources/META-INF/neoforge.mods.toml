@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="navtablexaerowaypoints"
+version="1.0.0"
+displayName="NavTable Xaero Waypoints"
+description='''
+Lets Create Aeronautics Navigation Tables navigate directly to Xaero's Minimap waypoints or custom X/Y/Z coordinates via a searchable waypoint picker UI.
+'''
+
+[[mixins]]
+config="navtablexaerowaypoints.mixins.json"
+
+[[dependencies.navtablexaerowaypoints]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.navtablexaerowaypoints]]
+modId="simulated"
+type="required"
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"

@@ -75,47 +75,48 @@ public final class RiftBoundary {
 
     private static final int NO_FLUID_CAP = Integer.MAX_VALUE;
 
-    private static final Map<String, DimensionFaces> FACES = Map.of(
-        "minecraft:overworld", new DimensionFaces(
+    private static final Map<String, DimensionFaces> FACES = Map.ofEntries(
+        Map.entry("autisnautics:sky_islands", new DimensionFaces(null, null)),
+        Map.entry("minecraft:overworld", new DimensionFaces(
             new Face("0_1", true, -64, 290, -52, -2000.0, 0L, -64, 290, FillType.WATER, 188, false, false, false, "The Deepsea"),
             null
-        ),
-        "oceanworld:deepsea", new DimensionFaces(
+        )),
+        Map.entry("oceanworld:deepsea", new DimensionFaces(
             new Face("1_2", true, -64, 46, -64, -2006.0, 0L, -64, 46, FillType.WATER, NO_FLUID_CAP, false, false, false, "Dimension of Caves"),
             new Face("0_1", false, 275, 320, 299, -2005.0, 0L, 275, 320, FillType.WATER, NO_FLUID_CAP, false, true, false, "Overworld Skylands")
-        ),
-        "dimension_of_caves:cave", new DimensionFaces(
+        )),
+        Map.entry("dimension_of_caves:cave", new DimensionFaces(
             new Face("2_3", true, -48, 52, -48, -2008.0, 0L, -48, 52, FillType.AIR, NO_FLUID_CAP, false, false, false, "Infinite Abyss"),
             new Face("1_2", true, 28, 128, 127, -2007.0, 0L, 28, 128, FillType.AIR, NO_FLUID_CAP, false, true, false, "The Deepsea")
-        ),
-        "infinite_abyss:first_layer", new DimensionFaces(
+        )),
+        Map.entry("infinite_abyss:first_layer", new DimensionFaces(
             new Face("3_4", true, 0, 100, 0, -2002.0, 0L, 0, 100, FillType.AIR, NO_FLUID_CAP, false, false, false, "The Otherside"),
             new Face("2_3", true, 28, 128, 127, -2001.0, 0L, 28, 128, FillType.AIR, NO_FLUID_CAP, false, true, false, "Dimension of Caves")
-        ),
-        "deeperdarker:otherside", new DimensionFaces(
+        )),
+        Map.entry("deeperdarker:otherside", new DimensionFaces(
             new Face("4_5", true, 0, 100, 0, -2004.0, 0L, 0, 100, FillType.AIR, NO_FLUID_CAP, false, false, false, "The Undergarden"),
             new Face("3_4", true, 28, 128, 127, -2003.0, 0L, 28, 128, FillType.AIR, NO_FLUID_CAP, false, true, false, "Infinite Abyss")
-        ),
-        "undergarden:undergarden", new DimensionFaces(
+        )),
+        Map.entry("undergarden:undergarden", new DimensionFaces(
             new Face("5_6", true, -64, 36, -64, -2014.0, 0L, -64, 36, FillType.AIR, NO_FLUID_CAP, false, false, false, "Infernal Cross"),
             new Face("4_5", true, 28, 128, 127, -2013.0, 0L, 28, 128, FillType.AIR, NO_FLUID_CAP, false, true, false, "The Otherside")
-        ),
-        "infernalcross:dimension", new DimensionFaces(
+        )),
+        Map.entry("infernalcross:dimension", new DimensionFaces(
             new Face("6_7", true, -48, 52, -48, -2010.0, 0L, -48, 52, FillType.AIR, NO_FLUID_CAP, false, false, false, "The Nether"),
             new Face("5_6", true, -36, 64, 63, -2009.0, 0L, -36, 64, FillType.AIR, NO_FLUID_CAP, false, true, false, "The Undergarden")
-        ),
-        "minecraft:the_nether", new DimensionFaces(
+        )),
+        Map.entry("minecraft:the_nether", new DimensionFaces(
             new Face("7_8", true, 0, 100, 0, -2012.0, 0L, 0, 100, FillType.AIR, NO_FLUID_CAP, false, false, false, "Molten Depths"),
             new Face("6_7", true, 156, 256, 255, -2011.0, 0L, 156, 256, FillType.AIR, NO_FLUID_CAP, false, true, false, "Infernal Cross")
-        ),
-        "autisnautics:molten_depths", new DimensionFaces(
+        )),
+        Map.entry("autisnautics:molten_depths", new DimensionFaces(
             new Face("8_9", true, -64, 36, -64, -2017.0, 0L, -64, 36, FillType.LAVA, NO_FLUID_CAP, false, false, false, "The End"),
             new Face("7_8", true, 220, 320, 319, -2016.0, 0L, 220, 320, FillType.LAVA, NO_FLUID_CAP, false, true, false, "The Nether")
-        ),
-        "minecraft:the_end", new DimensionFaces(
+        )),
+        Map.entry("minecraft:the_end", new DimensionFaces(
             null,
             new Face("8_9", true, 284, 384, 383, -2015.0, 0L, 284, 384, FillType.AIR, NO_FLUID_CAP, false, true, false, "Molten Depths")
-        )
+        ))
     );
 
     private RiftBoundary() {}

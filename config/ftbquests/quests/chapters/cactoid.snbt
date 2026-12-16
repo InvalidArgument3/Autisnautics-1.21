@@ -265,7 +265,7 @@
 					timer_start: "FIRST_PROGRESS"
 				}
 				id: "1CE98EC067B435CB"
-				item: { count: 1, id: "psi:cad" }
+				item: { components: { "psi:components": ["psi:cad_assembly_iron", "psi:cad_core_basic", "psi:cad_socket_basic", "psi:cad_battery_basic", "minecraft:air"] }, count: 1, id: "psi:cad" }
 				only_from_crafting: false
 				type: "item"
 			}]

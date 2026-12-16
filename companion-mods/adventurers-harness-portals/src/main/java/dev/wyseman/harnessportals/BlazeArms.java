@@ -23,13 +23,18 @@ public final class BlazeArms {
     /** Per slot, the arm that carries that slot's cannon: centre arm first, then the mirrored lower pair. */
     public static final int[] CANNON_ARMS = {4, 0, 1};
 
-    /** Extended pose tips, body-local: {right, down (negative = above the neck), back}. Mirrored: x flips, rest equal. */
+    /**
+     * Extended pose tips, body-local: {right, down (negative = above the neck), back}.
+     * Deliberately identical to the base mod's ArmLayout.READY[0..4] (owner: reference the
+     * originals; the previous wider/higher values made the arms stick out at an odd angle).
+     * Deviation: none for the pose itself; the centre arm still sits on the centre plane.
+     */
     public static double[][] READY = {
-            {-1.20, -0.10, 0.35},
-            {1.20, -0.10, 0.35},
-            {-0.90, -0.62, 0.30},
-            {0.90, -0.62, 0.30},
-            {0.00, -0.95, 0.80},
+            {-1.10, -0.20, 0.30},
+            {1.10, -0.20, 0.30},
+            {-0.80, -1.00, 0.20},
+            {0.80, -1.00, 0.20},
+            {0.00, -1.32, 0.68},
     };
 
     private BlazeArms() {

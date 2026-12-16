@@ -41,7 +41,7 @@ public final class AutisnauticsClientPerfMixinPlugin implements IMixinConfigPlug
             case "WeatherParticleMixin",
                  "ParticleSpawnerMixin" -> hasMod("particlerain") && hasMod("sable");
             case "SublevelMapTextureMixin" -> hasMod("sablexaeromaps");
-            case "CobblemonResourceExistsMixin",
+            case "AnimationRepositoryMixin", "CobblemonResourceExistsMixin",
                  "PartyOverlayCacheMixin" -> hasMod("cobblemon");
             case "XaeroWaypointGlDrainMixin" -> hasMod("xaeroworldmap");
             case "LittleTilesNullChunkMixin" -> hasMod("littletiles");

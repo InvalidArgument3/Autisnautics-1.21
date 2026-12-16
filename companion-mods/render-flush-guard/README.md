@@ -1,7 +1,8 @@
 # Render Flush Guard
 
-Client-only companion for #145 items 1-3. It does not edit Iris, Sable or
-KubeJS. The pack loads `renderflushguard-1.0.2.jar` from
+Client-only companion for #145 items 1-3, plus a crash guard for More Red
+wire inside a Gadgets n Gizmos hologram (item 4). It does not edit Iris,
+Sable, KubeJS, More Red or Gadgets n Gizmos. The pack loads `renderflushguard-1.0.3.jar` from
 `.pakku/client-overrides/mods/` (Git LFS), the same place as
 `neodymiumguard`. It does not go in `.pakku/overrides/mods`, because that
 folder is copied onto the server and every hook here is client rendering.
@@ -140,10 +141,52 @@ something is highlighted the blit runs exactly as before.
 Veil/Ars multi-pass sky rendering is upstream behaviour with no pack-owned
 config found in this repo; untouched.
 
+### 4. Null-level block tint crash - More Red wire in a hologram projector
+
+Seen live on pack 0.1.147: a Create: Gadgets n Gizmos `world_hologram_projector`
+whose area contained More Red red alloy wire crashed every nearby client with
+`NullPointerException: Cannot invoke "BlockAndTintGetter.getBlockEntity(BlockPos)"
+because "world" is null` at `commoble.morered.client.ColorHandlers.getRedAlloyWireBlockTint`,
+called from `HologramProjectionRenderer.blockColor`.
+
+The projector (`gadgetsngizmos` 2.1.3, `HologramProjectionRenderer.blockColor`)
+calls `BlockColors.getColor(state, null, null, tintIndex)` for every tinted quad.
+Vanilla allows a null level and position there, and every vanilla handler copes,
+but More Red 6.0.0.3 does not check.
+
+Handlers checked in the shipped More Red jar (`javap -c` on `ColorHandlers` and the
+`RegisterColorHandlersEvent.Block` registrations in `ClientProxy`): five block tint
+handlers are registered, for the logic plates, latch, pulse gate, redwire posts
+(three blocks) and red alloy wire. Only `getRedAlloyWireBlockTint` reads the level
+or position; the other four compute from the `BlockState` and tint index alone and
+are safe with null.
+
+* `RedAlloyWireTintMixin` injects at HEAD of `getRedAlloyWireBlockTint`. With a null
+  level or position it returns the colour of a wire with zero power (`UNLIT`,
+  `lerp(86, 255, 0) << 16`) for tint indices 0-18, and `NO_TINT` outside the model's
+  range, which is exactly what the handler already answers when it does not read the
+  level. With a level and position the handler runs untouched.
+* `HologramBlockColorMixin` wraps the one `BlockColors.getColor` call in
+  `HologramProjectionRenderer.blockColor` and catches a `RuntimeException`. The block is
+  drawn untinted (`-1`, vanilla's "no handler" answer) and the failure is logged at WARN
+  once per block with its stack trace, so another mod's tint handler with the same flaw
+  cannot crash the client and is not hidden. This is a second line of defence; the
+  More Red hook is the fix.
+
+Both hooks are skipped by `GuardMixinPlugin` when `morered` / `gadgetsngizmos` is
+not installed.
+
 ## Verification
 
-`build.sh` runs `MixinAudit` against the target jars and `BufferGuardCheck`
-against the handlers. The latter checks the timeout and a sequence of
+`build.sh` runs `MixinAudit` against the target jars, `BufferGuardCheck`
+against the handlers, and `TintGuardCheck`. `TintGuardCheck` loads the real
+shipped More Red `ColorHandlers`, shows it throws "world is null" for every wire tint
+index with a null level, then checks the mixin handler and `TintGuard` fallback
+(cancel and answer for a null level or position, hands off when both are present,
+and the fallback equals the real handler's answer for the indices it resolves
+without a level). `MixinAudit` also asserts the More Red handler and the projector's
+`blockColor` exist with the expected signature and that `blockColor` has exactly one
+`BlockColors.getColor` call to wrap. The latter checks the timeout and a sequence of
 empty, single-draw and multi-draw flushes. With `SAMPLER_TEST_CP` set, the
 10,000 exact sampler comparisons also passed on Java 21.
 
@@ -191,6 +234,7 @@ unverified.
 
 ## Rollback
 
-Replace `.pakku/client-overrides/mods/renderflushguard-1.0.2.jar` and any
-installed copy with version 1.0.1 to restore Iris's adaptive timeout while
-retaining the previous optimizations. Keep only one version installed.
+Replace `.pakku/client-overrides/mods/renderflushguard-1.0.3.jar` and any
+installed copy with version 1.0.2 to remove the null-level tint guards (item 4)
+while keeping the earlier optimizations. Version 1.0.1 additionally restores
+Iris's adaptive idle timeout. Keep only one version installed.

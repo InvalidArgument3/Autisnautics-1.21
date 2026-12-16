@@ -16,6 +16,7 @@
     "CampfireSmokeParticleMixin",
     "ParticleSpawnerMixin",
     "SublevelMapTextureMixin",
+    "AnimationRepositoryMixin",
     "CobblemonResourceExistsMixin",
     "PartyOverlayCacheMixin",
     "XaeroWaypointGlDrainMixin",

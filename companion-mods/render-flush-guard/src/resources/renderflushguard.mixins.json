@@ -8,7 +8,9 @@
     "CubicSamplerMixin",
     "SegmentedBufferBuilderMixin",
     "FullyBufferedMultiBufferSourceMixin",
-    "HighlightRendererMixin"
+    "HighlightRendererMixin",
+    "RedAlloyWireTintMixin",
+    "HologramBlockColorMixin"
   ],
   "injectors": {
     "defaultRequire": 0
