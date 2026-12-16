@@ -42,7 +42,10 @@ public final class AutisnauticsClientPerfMixinPlugin implements IMixinConfigPlug
                  "ParticleSpawnerMixin" -> hasMod("particlerain") && hasMod("sable");
             case "SublevelMapTextureMixin" -> hasMod("sablexaeromaps");
             case "CobblemonResourceExistsMixin",
+                 "AnimationRepositoryMixin",
                  "PartyOverlayCacheMixin" -> hasMod("cobblemon");
+            case "XaeroWaypointGlDrainMixin" -> hasMod("xaeroworldmap");
+            case "LittleTilesNullChunkMixin" -> hasMod("littletiles");
             default -> true;
         };
         LOGGER.info("[AutisnauticsClientPerf] {} mixin {} -> {}", apply ? "Enabling" : "Skipping", simple, targetClassName);
