@@ -141,7 +141,7 @@ something is highlighted the blit runs exactly as before.
 Veil/Ars multi-pass sky rendering is upstream behaviour with no pack-owned
 config found in this repo; untouched.
 
-### 4. Null-level block tint crash — More Red wire in a hologram projector
+### 4. Null-level block tint crash - More Red wire in a hologram projector
 
 Seen live on pack 0.1.147: a Create: Gadgets n Gizmos `world_hologram_projector`
 whose area contained More Red red alloy wire crashed every nearby client with
@@ -235,5 +235,6 @@ unverified.
 ## Rollback
 
 Replace `.pakku/client-overrides/mods/renderflushguard-1.0.3.jar` and any
-installed copy with version 1.0.1 to restore Iris's adaptive timeout while
-retaining the previous optimizations. Keep only one version installed.
+installed copy with version 1.0.2 to remove the null-level tint guards (item 4)
+while keeping the earlier optimizations. Version 1.0.1 additionally restores
+Iris's adaptive idle timeout. Keep only one version installed.
