@@ -20,6 +20,10 @@
 // Cost: once per second per player, the block entities of the (at most 4)
 // loaded chunks around the player are walked, plus the plots of Sable ships
 // within 128 blocks. No per-block scan (#242).
+//
+// Sophisticated Backpacks / Storage jukebox upgrades (basic and advanced) are NOT
+// covered by upstream, which only looks at vanilla jukebox block entities. This
+// script grants Water Breathing for those itself: see "Backpack jukebox upgrades".
 const $KandelwickJukeboxBE = Java.loadClass('net.minecraft.world.level.block.entity.JukeboxBlockEntity')
 const $KandelwickMobEffects = Java.loadClass('net.minecraft.world.effect.MobEffects')
 const $KandelwickEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
@@ -81,7 +85,7 @@ function kandelwickJukeboxHits(be, disc, x, y, z) {
 
 // Walk block entities of the chunks overlapping the radius around (x, y, z).
 // getChunk(cx, cz) returns a LevelChunk or null; minCx..maxCz may be clamped.
-function kandelwickScanChunks(getChunk, disc, x, y, z, minCx, maxCx, minCz, maxCz) {
+function kandelwickScanChunks(getChunk, hit, x, y, z, minCx, maxCx, minCz, maxCz) {
     for (let cx = minCx; cx <= maxCx; cx++) {
         for (let cz = minCz; cz <= maxCz; cz++) {
             let chunk = getChunk(cx, cz)
@@ -90,22 +94,25 @@ function kandelwickScanChunks(getChunk, disc, x, y, z, minCx, maxCx, minCz, maxC
             if (bes == null || bes.isEmpty()) continue
             let it = bes.values().iterator()
             while (it.hasNext()) {
-                if (kandelwickJukeboxHits(it.next(), disc, x, y, z)) return true
+                if (hit(it.next(), x, y, z)) return true
             }
         }
     }
     return false
 }
 
-function kandelwickHearsDisc(level, player) {
-    let disc = kandelwickItem()
+// True if hit(be, x, y, z) holds for a block entity within 8 blocks of the player,
+// in the world or inside the plot of a nearby Sable ship. gate(level, x, y, z), if
+// given, is a cheap pre-check per coordinate space; a false skips that scan.
+function kandelwickScanAround(level, player, hit, gate) {
     let px = player.getX(), py = player.getY(), pz = player.getZ()
     let r = KANDELWICK_RADIUS
     let cache = level.getChunkSource()
     let minCx = Math.floor(px - r) >> 4, maxCx = Math.floor(px + r) >> 4
     let minCz = Math.floor(pz - r) >> 4, maxCz = Math.floor(pz + r) >> 4
-    if (kandelwickScanChunks(function (cx, cz) { return cache.getChunkNow(cx, cz) },
-        disc, px, py, pz, minCx, maxCx, minCz, maxCz)) return true
+    if ((gate == null || gate(level, px, py, pz)) &&
+        kandelwickScanChunks(function (cx, cz) { return cache.getChunkNow(cx, cz) },
+            hit, px, py, pz, minCx, maxCx, minCz, maxCz)) return true
 
     // Sable ship: its blocks live in a plot far from the world position, so map
     // the player into the ship's plot space and scan the plot's own chunks.
@@ -127,13 +134,114 @@ function kandelwickHearsDisc(level, player) {
         let bb = plot.getBoundingBox()
         if (bb == null) continue
         let lx = local.x, ly = local.y, lz = local.z
+        if (gate != null && !gate(level, lx, ly, lz)) continue
         let found = kandelwickScanChunks(function (cx, cz) { return plot.getChunk(plot.toLocal(new $KandelwickChunkPos(cx, cz))) },
-            disc, lx, ly, lz,
+            hit, lx, ly, lz,
             Math.max(Math.floor(lx - r) >> 4, bb.minX() >> 4), Math.min(Math.floor(lx + r) >> 4, bb.maxX() >> 4),
             Math.max(Math.floor(lz - r) >> 4, bb.minZ() >> 4), Math.min(Math.floor(lz + r) >> 4, bb.maxZ() >> 4))
         if (found) return true
     }
     return false
+}
+
+function kandelwickHearsDisc(level, player) {
+    let disc = kandelwickItem()
+    return kandelwickScanAround(level, player, function (be, x, y, z) {
+        return kandelwickJukeboxHits(be, disc, x, y, z)
+    }, null)
+}
+
+// ---- Backpack jukebox upgrades -------------------------------------------------
+// Sophisticated Backpacks / Sophisticated Storage jukebox upgrades (basic and
+// advanced share the JukeboxUpgradeWrapper from sophisticatedcore) play through
+// ServerStorageSoundHandler, not a JukeboxBlockEntity, so upstream never sees them.
+//
+// Source of truth is the upgrade wrapper itself: isPlaying() plus getDisc(), which is
+// the disc currently playing (the advanced upgrade holds several, with shuffle and
+// repeat), so this follows disc changes and stops with the music.
+// BackpackWrapper.fromStack returns the live, cached wrapper (verified in-game: the
+// same object on every call, isPlaying true while it plays).
+//
+// Sources: a worn or carried backpack (main/off hand/armor/Curios or Accessories, via
+// the mod's own PlayerInventoryProvider) is positioned at its carrier; a placed
+// backpack or Sophisticated Storage block (anything IControllableStorage) at its
+// block, including inside a Sable ship plot.
+//
+// Cost: the per-player gate is ServerStorageSoundHandler.isStorageSoundPlayingNear, a
+// lookup in the mod's own table of currently playing storage music (false almost
+// always). Only when it is true are nearby carriers' backpacks and the chunk block
+// entities looked at. No inventory is read otherwise.
+const KANDELWICK_BACKPACKS = Platform.isLoaded('sophisticatedbackpacks')
+// Wider than 8: the mod's stored sound position can lag a moving carrier.
+const KANDELWICK_GATE_RADIUS = 12
+let kandelwickBackpackApi = null
+
+function kandelwickBackpacks() {
+    if (kandelwickBackpackApi != null) return kandelwickBackpackApi
+    kandelwickBackpackApi = {
+        wrapper: Java.loadClass('net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper'),
+        provider: Java.loadClass('net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider'),
+        sounds: Java.loadClass('net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox.ServerStorageSoundHandler'),
+        jukebox: Java.loadClass('net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox.JukeboxUpgradeItem'),
+        storage: Java.loadClass('net.p3pp3rf1y.sophisticatedcore.controller.IControllableStorage')
+    }
+    return kandelwickBackpackApi
+}
+
+// True if a jukebox upgrade in this storage wrapper is playing the disc right now.
+function kandelwickWrapperPlays(storageWrapper, disc) {
+    let wrappers = storageWrapper.getUpgradeHandler().getTypeWrappers(kandelwickBackpacks().jukebox.TYPE)
+    for (let i = 0; i < wrappers.size(); i++) {
+        let w = wrappers.get(i)
+        if (w.isPlaying() && w.getDisc()['is(net.minecraft.world.item.Item)'](disc)) return true
+    }
+    return false
+}
+
+function kandelwickCarrierPlays(carrier, disc) {
+    let api = kandelwickBackpacks()
+    let hit = false
+    api.provider.get().runOnBackpacks(carrier, function (stack, handlerName, identifier, slot) {
+        if (hit) return true
+        try {
+            hit = kandelwickWrapperPlays(api.wrapper.fromStack(stack), disc)
+        } catch (err) {
+            kandelwickWarn('pack:' + err, 'could not read the backpack in ' + handlerName + ' slot ' + slot + ' of ' +
+                carrier.getGameProfile().getName() + ': ' + err + (err.stack ? '\n' + err.stack : ''))
+        }
+        return hit
+    })
+    return hit
+}
+
+function kandelwickStorageBlockHits(be, disc, x, y, z) {
+    if (!(be instanceof kandelwickBackpacks().storage)) return false
+    let bp = be.getBlockPos()
+    let dx = bp.getX() + 0.5 - x, dy = bp.getY() + 0.5 - y, dz = bp.getZ() + 0.5 - z
+    if (dx * dx + dy * dy + dz * dz > KANDELWICK_RADIUS * KANDELWICK_RADIUS) return false
+    return kandelwickWrapperPlays(be.getStorageWrapper(), disc)
+}
+
+function kandelwickStorageGate(level, x, y, z) {
+    return kandelwickBackpacks().sounds.isStorageSoundPlayingNear(level, new $KandelwickVec3(x, y, z), KANDELWICK_GATE_RADIUS)
+}
+
+// True if a backpack or storage block with a jukebox upgrade playing KANDELWICK is
+// within 8 blocks of the player. players is the server's player list (the carriers).
+function kandelwickBackpackHears(level, player, players) {
+    let disc = kandelwickItem()
+    if (kandelwickStorageGate(level, player.getX(), player.getY(), player.getZ())) {
+        let dim = String(level.dimension)
+        for (let i = 0; i < players.size(); i++) {
+            let carrier = players.get(i)
+            if (carrier.distanceToSqr(player) > KANDELWICK_RADIUS * KANDELWICK_RADIUS) continue
+            if (String(carrier.level.dimension) !== dim) continue
+            if (kandelwickCarrierPlays(carrier, disc)) return true
+        }
+    }
+    return kandelwickScanAround(level, player, function (be, x, y, z) {
+        return kandelwickStorageBlockHits(be, disc, x, y, z)
+    }, kandelwickStorageGate)
 }
 
 ServerEvents.tick(event => {
@@ -146,6 +254,10 @@ ServerEvents.tick(event => {
         let player = players.get(i)
         try {
             let who = String(player.getGameProfile().getName())
+            // Backpack jukebox upgrades are never covered upstream: grant directly, no warning.
+            if (KANDELWICK_BACKPACKS && !player.isSpectator() && kandelwickBackpackHears(player.level, player, players)) {
+                player.addEffect(new $KandelwickEffectInstance($KandelwickMobEffects.WATER_BREATHING, KANDELWICK_EFFECT_TICKS, 0, true, true))
+            }
             if (player.isSpectator() || !kandelwickHearsDisc(player.level, player) ||
                 player.hasEffect($KandelwickMobEffects.WATER_BREATHING)) {
                 delete kandelwickMissed[who]
@@ -167,5 +279,5 @@ ServerEvents.tick(event => {
 })
 
 ServerEvents.loaded(event => {
-    console.info('[Autisnautics] KANDELWICK disc jukebox watchdog active: upstream grants Water Breathing within 8 blocks, this script backs it up and warns if upstream fails (#174).')
+    console.info('[Autisnautics] KANDELWICK disc jukebox watchdog active: upstream grants Water Breathing within 8 blocks, this script backs it up and warns if upstream fails, and covers Sophisticated Backpacks/Storage jukebox upgrades itself (#174).')
 })
