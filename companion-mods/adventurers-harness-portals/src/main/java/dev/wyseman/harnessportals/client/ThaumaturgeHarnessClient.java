@@ -25,22 +25,32 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class ThaumaturgeHarnessClient {
     private static final double MODEL_PIXEL = 0.9375 / 16.0;
 
-    private static final double[] GREATWOOD_CLEARANCE_BOX = new double[] {
-            -4.20 * MODEL_PIXEL,  4.80 * MODEL_PIXEL,
-             1.00 * MODEL_PIXEL,  9.00 * MODEL_PIXEL,
-             2.50 * MODEL_PIXEL,  5.90 * MODEL_PIXEL
+    // Clearance boxes now cover only the model clusters that actually protrude behind the
+    // torso (centre unit + side spires/phials), mirroring the base mod's own BOXES pattern
+    // (side back boxes with a centre gap) and the Create addon's narrow tank box. The old
+    // single full-width slabs spanned the empty x ranges between clusters, so the base
+    // renderer's clearFold/exit pushed stowed and ready arms sideways off the body.
+    // Box format: {minX, maxX, minY, maxY, minZ, maxZ} in MODEL_PIXEL units, as before.
+    // Greatwood: centre crown socket x +/-1.65px (z 2.15..5.8) + right side phial only.
+    private static final double[][] GREATWOOD_BOXES = {
+            {-1.65 * MODEL_PIXEL, 1.65 * MODEL_PIXEL, 1.00 * MODEL_PIXEL, 9.00 * MODEL_PIXEL, 2.15 * MODEL_PIXEL, 5.85 * MODEL_PIXEL},
+            { 3.45 * MODEL_PIXEL, 4.65 * MODEL_PIXEL, 4.55 * MODEL_PIXEL, 7.00 * MODEL_PIXEL, 2.55 * MODEL_PIXEL, 3.75 * MODEL_PIXEL},
     };
 
-    private static final double[] THAUMATURGE_CLEARANCE_BOX = new double[] {
-            -4.85 * MODEL_PIXEL,  4.85 * MODEL_PIXEL,
-             1.00 * MODEL_PIXEL, 10.20 * MODEL_PIXEL,
-             2.50 * MODEL_PIXEL,  6.20 * MODEL_PIXEL
+    // Thaumaturge: centre unit x +/-1.85px (z 4.1..6.1) + twin spires x +/-3.55..4.85px (z 2.5..3.8).
+    private static final double[][] THAUMATURGE_BOXES = {
+            {-1.85 * MODEL_PIXEL, 1.85 * MODEL_PIXEL, 1.00 * MODEL_PIXEL, 10.20 * MODEL_PIXEL, 4.10 * MODEL_PIXEL, 6.10 * MODEL_PIXEL},
+            {-4.85 * MODEL_PIXEL, -3.55 * MODEL_PIXEL, 4.45 * MODEL_PIXEL, 7.05 * MODEL_PIXEL, 2.50 * MODEL_PIXEL, 3.80 * MODEL_PIXEL},
+            { 3.55 * MODEL_PIXEL,  4.85 * MODEL_PIXEL, 4.45 * MODEL_PIXEL, 7.05 * MODEL_PIXEL, 2.50 * MODEL_PIXEL, 3.80 * MODEL_PIXEL},
     };
 
-    private static final double[] WARRIOR_CLEARANCE_BOX = new double[] {
-            -6.15 * MODEL_PIXEL,  6.15 * MODEL_PIXEL,
-            -0.50 * MODEL_PIXEL, 11.80 * MODEL_PIXEL,
-             2.40 * MODEL_PIXEL,  6.60 * MODEL_PIXEL
+    // Void warrior: centre unit x +/-2.05px (z 4.1..6.35) + twin pylons x +/-3.65..5.15px (z 2.4..3.9)
+    // + the low mantle slab x +/-4.4px at y -1.65..0.55px (z 1.85..2.6), kept as authored.
+    private static final double[][] WARRIOR_BOXES = {
+            {-2.05 * MODEL_PIXEL, 2.05 * MODEL_PIXEL, -0.50 * MODEL_PIXEL, 11.80 * MODEL_PIXEL, 4.10 * MODEL_PIXEL, 6.35 * MODEL_PIXEL},
+            {-5.15 * MODEL_PIXEL, -3.65 * MODEL_PIXEL, 4.25 * MODEL_PIXEL, 7.30 * MODEL_PIXEL, 2.40 * MODEL_PIXEL, 3.90 * MODEL_PIXEL},
+            { 3.65 * MODEL_PIXEL,  5.15 * MODEL_PIXEL, 4.25 * MODEL_PIXEL, 7.30 * MODEL_PIXEL, 2.40 * MODEL_PIXEL, 3.90 * MODEL_PIXEL},
+            {-4.40 * MODEL_PIXEL, 4.40 * MODEL_PIXEL, -1.65 * MODEL_PIXEL, 0.55 * MODEL_PIXEL, 1.85 * MODEL_PIXEL, 2.60 * MODEL_PIXEL},
     };
 
     private static GreatwoodHarnessModel greatwoodModel;
@@ -69,7 +79,11 @@ public final class ThaumaturgeHarnessClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             HarnessRenderHooks.bodyExtra(ThaumaturgeHarnessClient::renderExtras);
-            HarnessRenderHooks.bodyBlock(ThaumaturgeHarnessClient::clearanceBox);
+            // One hook per cluster box; each returns its box only for its own tier.
+            for (int part = 0; part < 4; part++) {
+                final int p = part;
+                HarnessRenderHooks.bodyBlock((entity, harness) -> clearanceBox(harness, p));
+            }
         });
     }
 
@@ -91,18 +105,18 @@ public final class ThaumaturgeHarnessClient {
         }
     }
 
-    private static double[] clearanceBox(LivingEntity entity, ItemStack harness) {
+    private static double[] clearanceBox(ItemStack harness, int part) {
         Item item = harness.getItem();
-        double[] base = null;
+        double[][] boxes = null;
         if (item instanceof GreatwoodHarnessItem) {
-            base = GREATWOOD_CLEARANCE_BOX;
+            boxes = GREATWOOD_BOXES;
         } else if (item instanceof ThaumaturgeHarnessItem) {
-            base = THAUMATURGE_CLEARANCE_BOX;
+            boxes = THAUMATURGE_BOXES;
         } else if (item instanceof ThaumaturgeWarriorHarnessItem) {
-            base = WARRIOR_CLEARANCE_BOX;
+            boxes = WARRIOR_BOXES;
         }
         // Body clearance boxes are evaluated in ArmRenderer's canonical 1.0x
         // body-local space; ArmFrameScaleMixin handles wearer scale mapping.
-        return base;
+        return boxes != null && part < boxes.length ? boxes[part] : null;
     }
 }
