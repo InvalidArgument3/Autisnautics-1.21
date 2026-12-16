@@ -1048,6 +1048,7 @@ public final class RiftBossPlugs {
         final int minCx, maxCx, minCz, maxCz;
         final int minY, maxY;
         int curCx, curCz;
+        int delayTicks = 80;
         int chunksCleared = 0;
         long clearedBlocks = 0;
 
@@ -1071,6 +1072,13 @@ public final class RiftBossPlugs {
         }
 
         boolean step(long deadlineNs) {
+            // Wait 80 ticks (4s) before clearing the arena floor so Cataclysm bosses finish
+            // their 60-tick death animations and drop loot on solid ground instead of falling
+            // through the newly opened dimensional portal mid-death.
+            if (delayTicks > 0) {
+                delayTicks--;
+                return false;
+            }
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             int yLo = Math.max(face.lo(), minY);
             int yHi = Math.min(face.hi(), maxY);

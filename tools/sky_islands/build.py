@@ -51,9 +51,9 @@ WEB_WARP = 150
 WEB_Y0 = 330
 WEB_Y_AMP = 60
 WEB_TOP = 4
-WEB_FLOOR = 14
-WEB_PAD = 6
+WEB_PAD = 4
 WEB_KEEL = 14
+WEB_PAD_NOISE = 8
 WEB_YMAX = 480
 
 
@@ -78,9 +78,17 @@ def mul(a, b):
 def write_web():
     for key in ("a", "b", "c", "y"):
         dump(f"worldgen/noise/sky_web_{key}.json", {"firstOctave": -10 if key == "y" else -9, "amplitudes": [1.0, 0.5]})
+    # Higher-frequency 2D noise for organic floating-island underside contours on the single membrane.
+    dump("worldgen/noise/sky_web_u.json", {"firstOctave": -5, "amplitudes": [1.0, 0.5]})
     D = "worldgen/density_function/sky_web/"
     ref = lambda n: f"{NS}:sky_web/{n}"
     fc = lambda e: {"type": "minecraft:flat_cache", "argument": e}
+
+    # Remove obsolete multi-layer window files if present from earlier builds.
+    for old in ("floor.json", "window.json"):
+        old_path = os.path.join(OUT, "data", NS, D + old)
+        if os.path.exists(old_path):
+            os.remove(old_path)
 
     # Use the same warped coordinate system for every cell. Unlike independent
     # zero contours, the boundary of one cell always joins neighboring edges.
@@ -109,13 +117,13 @@ def write_web():
     bottom = add(y, mul(-1.0, add(ref("height"), mul(-1.0, add(2.0, mul(float(WEB_KEEL), clampline))))))
     mn = lambda p, q: {"type": "minecraft:min", "argument1": p, "argument2": q}
     strip = mn(mn(top, bottom), ref("line"))
-    pad_bottom = add(y, mul(-1.0, add(ref("height"), float(-WEB_PAD))))
+    # Organic tapered keel under widened island blobs (single continuous membrane, no detached underside layers).
+    clampgate = {"type": "minecraft:clamp", "input": mul(1.0 / WEB_PAD_GAP, ref("gate")), "min": 0, "max": 1}
+    underside = add(float(WEB_KEEL), mul(float(WEB_PAD_NOISE), {"type": "minecraft:abs", "argument": noise2d("sky_web_u")}))
+    pad_depth = add(float(WEB_PAD), mul(underside, clampgate))
+    pad_bottom = add(y, mul(-1.0, add(ref("height"), mul(-1.0, pad_depth))))
     pad = mn(mn(top, pad_bottom), ref("gate"))
     dump(D + "final.json", mul(0.2, {"type": "minecraft:max", "argument1": strip, "argument2": pad}))
-    # island window: up to the surface, down to WEB_FLOOR under the web height
-    dump(D + "floor.json", add(ref("height"), float(-WEB_FLOOR)))
-    win_bot = add(y, mul(-1.0, ref("floor")))
-    dump(D + "window.json", mul(0.2, mn(top, win_bot)))
 
 
 def main():
@@ -124,42 +132,52 @@ def main():
     dtype = load(os.path.join(SKY_OVERLAY, "dimension_type", "overworld.json"))
     dump(f"dimension_type/{ID}.json", dtype, pretty=True)
 
-    # 2. noise_settings: skylands overworld settings minus the sea.
+    # 2. noise_settings: skylands overworld settings minus the sea, lava floor, and bottom layer.
     ns = load(os.path.join(SKY, "worldgen", "noise_settings", "overworld.json"))
-    ns["sea_level"] = dtype["min_y"]  # nothing is below it: no water table at all
+    # Place sea_level far below minGridY*12 (-84) so NoiseBasedChunkGenerator.createFluidPicker
+    # (y < min(-54, sea_level) ? LAVA : sea) never returns the hardcoded Y=-54 lava FluidStatus.
+    ns["sea_level"] = dtype["min_y"] - 256
     # Aquifers have to stay ON: Better Caves casts the aquifer to its own mixin type and
-    # throws when aquifers are disabled. So make them inert instead: the global fluid is
-    # air and the lava noise is 0 (lava needs |noise| > 0.3), so no water/lava can appear.
+    # throws when aquifers are disabled. Make them completely inert:
+    #  - default_fluid = air, lava = 0, fluid_level_spread = 0, barrier = 0
+    #  - fluid_level_floodedness = 1 so every aquifer cell returns the identical globalFluid
+    #    (FluidStatus(-320, air)) -> calculatePressure() returns 0 -> no stone barrier walls
+    #  - initial_density_without_jaggedness > 0.390625 only at min_y so preliminarySurfaceLevel
+    #    equals min_y (keeps surface_rule above_preliminary_surface true on islands without
+    #    triggering underground aquifer mode at Y=-64..48).
     ns["aquifers_enabled"] = True
     ns["default_fluid"] = {"Name": "minecraft:air"}
+    ns["noise_router"]["barrier"] = 0
+    ns["noise_router"]["fluid_level_floodedness"] = 1
+    ns["noise_router"]["fluid_level_spread"] = 0
     ns["noise_router"]["lava"] = 0
+    ns["noise_router"]["initial_density_without_jaggedness"] = {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": dtype["min_y"],
+        "to_y": dtype["min_y"] + 1,
+        "from_value": 1,
+        "to_value": -1,
+    }
+    # Use surface land biomes at every Y so cave/ocean biomes never appear below the islands.
+    ns["noise_router"]["depth"] = 0
+    ns["noise_router"]["continents"] = "skylands_over_the_sea:continents/no_oceans"
     ns["ore_veins_enabled"] = False  # big copper/iron veins only exist at y<51
-    # Skylands' terrain/combined = vanilla ground (y<81) + ocean (81..205) + islands.
-    # Keep only the islands: everything under the lowest island layer is open sky.
-    # Routes and island pads share the same surface.
+
+    # Drop bedrock_floor from surface_rule (open sky floor stacked above minecraft:overworld).
+    seq = ns.get("surface_rule", {}).get("sequence")
+    if isinstance(seq, list):
+        ns["surface_rule"]["sequence"] = [
+            rule for rule in seq
+            if rule.get("if_true", {}).get("random_name") != "minecraft:bedrock_floor"
+        ]
+
+    # Single continuous membrane layer of floating islands (open sky above and below).
     ns["noise_router"]["final_density"] = {
         "type": "minecraft:range_choice",
         "input": "minecraft:y",
         "min_inclusive": 205,
         "max_exclusive": WEB_YMAX,
-        "when_in_range": {
-            "type": "minecraft:max",
-            "argument1": {
-                # Skip expensive 3D terrain outside node footprints. The pad already
-                # supplies the top, so the original islands only add underside detail.
-                "type": "minecraft:range_choice",
-                "input": f"{NS}:sky_web/gate",
-                "min_inclusive": 0,
-                "max_exclusive": 1000000,
-                "when_in_range": {
-                    "type": "minecraft:min",
-                    "argument1": "skylands_over_the_sea:terrain/final",
-                    "argument2": f"{NS}:sky_web/window",
-                },
-                "when_out_of_range": -1,
-            },
-            "argument2": f"{NS}:sky_web/final",
-        },
+        "when_in_range": f"{NS}:sky_web/final",
         "when_out_of_range": -1,
     }
     write_web()

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.wyseman.navtablexaerowaypoints.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "NavTableBlockEntityMixin",
+    "NavTableBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

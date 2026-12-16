@@ -1,6 +1,7 @@
 package dev.wyseman.autisnauticsrifts.mixin;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -49,7 +50,14 @@ public abstract class SealedOxygenatorRadiationMixin {
         double updateRate,
         CallbackInfoReturnable<Double> cir
     ) {
-        if (entity == null || ignoreResistance || ignoreEnvMult || rawRads <= 0.0) {
+        if (entity == null || rawRads <= 0.0) {
+            return;
+        }
+        if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            cir.setReturnValue(0.0);
+            return;
+        }
+        if (ignoreResistance || ignoreEnvMult) {
             return;
         }
         Level level = entity.level();

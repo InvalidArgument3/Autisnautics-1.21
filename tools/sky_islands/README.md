@@ -8,8 +8,17 @@ bend the network and a third widens stretches into islands, with heavier warping
 (150 blocks) so edges read as blobs and paddles instead of straight lines. Pads
 open up to a 130-block gap and blend over 360 blocks. All routes and pads use the
 same rolling surface, sampled per block.
-The footprint is cached in four-block cells. Skylands terrain adds depth below the
-pads, with the original surface rules and Terralith biome source.
+The footprint is cached in four-block cells. Each column forms a single continuous
+membrane layer of floating islands with organic tapered undersides, inert aquifers
+(no bottom lava or aquifer barrier shells), surface land biomes at every Y, and the
+original surface rules and Terralith biome source.
+
+## Dimension stack
+
+Stacked directly **above** `minecraft:overworld` in `config/immersive_portals.json`
+(`autisnautics:sky_islands` `bottomY: 180` ↔ `minecraft:overworld` `topY: 656`) with
+no barrier and no rift gating (`autisnautics-rifts` 1.5.40 exempts the Overworld ceiling
+↔ Sky Islands floor boundary from horizontal rift gating while keeping vertical range gating).
 
 A clipped map can show disconnected land where the path leaves the frame.
 For connectivity checks, label the full sample with four-neighbor adjacency,

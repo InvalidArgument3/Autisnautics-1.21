@@ -13,7 +13,9 @@
     "RangedWeaponsMixin",
     "ArmGunsBlazeMixin",
     "ArmLayoutBlazeMixin",
-    "BacktankTankMixin"
+    "BacktankTankMixin",
+    "CadAssemblerMenuMixin",
+    "CadAssemblerTileMixin"
   ],
   "client": [
     "ArmRendererMixin",
