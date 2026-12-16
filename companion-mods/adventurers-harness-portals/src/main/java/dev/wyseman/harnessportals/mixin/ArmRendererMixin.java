@@ -84,10 +84,14 @@ public abstract class ArmRendererMixin {
     @Unique
     private static final java.lang.reflect.Method ARM_FOLDS_POSE_METHOD;
 
+    @Unique
+    private static final java.lang.reflect.Constructor<?> ARM_FOLDS_POSE_CTOR;
+
     static {
         Field f = null;
         java.lang.reflect.Method m = null;
         java.lang.reflect.Method pose = null;
+        java.lang.reflect.Constructor<?> poseCtor = null;
         try {
             Class<?> bodyClass = Class.forName("com.kompot.adventurersharness.client.ArmRenderer$Body");
             f = bodyClass.getDeclaredField("exitUp");
@@ -100,14 +104,18 @@ public abstract class ArmRendererMixin {
         } catch (Throwable ignored) {
         }
         try {
-            pose = Class.forName("com.kompot.adventurersharness.client.ArmFolds")
-                    .getDeclaredMethod("pose", int.class, double[].class, boolean.class, int.class);
+            Class<?> foldsClass = Class.forName("com.kompot.adventurersharness.client.ArmFolds");
+            pose = foldsClass.getDeclaredMethod("pose", int.class, double[].class, boolean.class, int.class);
             pose.setAccessible(true);
+            poseCtor = Class.forName("com.kompot.adventurersharness.client.ArmFolds$Pose")
+                    .getDeclaredConstructor(Vec3.class, Vec3.class, Vec3.class, Vec3.class, Vec3.class);
+            poseCtor.setAccessible(true);
         } catch (Throwable ignored) {
         }
         EXIT_UP_FIELD = f;
         ARM_TEXTURE_METHOD = m;
         ARM_FOLDS_POSE_METHOD = pose;
+        ARM_FOLDS_POSE_CTOR = poseCtor;
     }
 
     @Unique
@@ -211,7 +219,14 @@ public abstract class ArmRendererMixin {
     ) throws Exception {
         boolean forced = upper || harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player);
         if (ARM_FOLDS_POSE_METHOD == null) {
-            return null;
+            // Never-should-happen fallback (reflection lookup failed at class init):
+            // returning null would crash draw(), so build a degenerate Pose at the
+            // shoulder instead. The arm renders collapsed at its mount for that frame.
+            if (ARM_FOLDS_POSE_CTOR != null) {
+                Vec3 s = new Vec3(mount[0], mount[1], 0.24);
+                return ARM_FOLDS_POSE_CTOR.newInstance(s, s, s, s, new Vec3(0.0, 1.0, 0.0));
+            }
+            throw new IllegalStateException("ArmFolds.pose unavailable and Pose constructor missing");
         }
         return ARM_FOLDS_POSE_METHOD.invoke(null, index, mount, forced, row);
     }
