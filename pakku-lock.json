@@ -20471,7 +20471,7 @@
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "sophisticatedcore-1.21.1-1.5.33.2470.jar",
+                    "file_name": "sophisticatedcore-1.21.1-1.5.49.2524.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -20479,16 +20479,16 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9555/37/sophisticatedcore-1.21.1-1.5.33.2470.jar",
-                    "id": "9555037",
+                    "url": "https://edge.forgecdn.net/files/10157/968/sophisticatedcore-1.21.1-1.5.49.2524.jar",
+                    "id": "10157968",
                     "parent_id": "618298",
                     "hashes": {
-                        "sha1": "988c68ff99f6d288c6086b525005c3f3299f12c2",
-                        "md5": "7f49d7d53909594c4658a2d7d90356df"
+                        "sha1": "a5797277d2a948d8f05bb5848b896fbc266cb7aa",
+                        "md5": "cd0e6fd6b59debf7b9509cf39f45ccfa"
                     },
                     "required_dependencies": [],
-                    "size": 1845993,
-                    "date_published": "2026-11-11T09:10:22.580Z"
+                    "size": 1882482,
+                    "date_published": "2026-12-09T07:58:58.190Z"
                 }
             ]
         },
@@ -20507,7 +20507,7 @@
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "sophisticatedstorage-1.21.1-1.6.17.2224.jar",
+                    "file_name": "sophisticatedstorage-1.21.1-1.6.28.2278.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -20515,18 +20515,18 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9555/26/sophisticatedstorage-1.21.1-1.6.17.2224.jar",
-                    "id": "9555026",
+                    "url": "https://edge.forgecdn.net/files/10220/528/sophisticatedstorage-1.21.1-1.6.28.2278.jar",
+                    "id": "10220528",
                     "parent_id": "619320",
                     "hashes": {
-                        "sha1": "062d70c0101ba53b85265fd272f81338a10515c6",
-                        "md5": "6cd9fda25dc39b0d6457d1a1cff772c1"
+                        "sha1": "7d09169fe3de7728942d93167595b2f300d1ba89",
+                        "md5": "b58faa8a71979b7b01ec197cf945547b"
                     },
                     "required_dependencies": [
                         "618298"
                     ],
-                    "size": 1938094,
-                    "date_published": "2026-11-11T09:09:46.547Z"
+                    "size": 2118902,
+                    "date_published": "2026-12-11T17:02:47.757Z"
                 }
             ]
         },
