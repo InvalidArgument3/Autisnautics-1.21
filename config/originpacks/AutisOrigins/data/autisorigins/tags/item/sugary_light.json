@@ -116,6 +116,26 @@
     "create_confectionery:full_white_chocolate_bar",
     "create_confectionery:gingerbread_man",
     "create_confectionery:honey_candy",
-    "create_confectionery:marshmallow"
+    "create_confectionery:marshmallow",
+    "alexscaves:sharpened_candy_cane",
+    "alexscaves:peppermint_powder",
+    "alexscaves:small_peppermint",
+    "alexscaves:large_peppermint",
+    "alexscaves:candy_cane_block",
+    "alexscaves:chiseled_candy_cane_block",
+    "alexscaves:stripped_candy_cane_block",
+    "alexscaves:candy_cane_pole",
+    "alexscaves:stripped_candy_cane_pole",
+    "alexscaves:cookie_block",
+    "alexscaves:wafer_cookie_block",
+    "alexscaves:wafer_cookie_stairs",
+    "alexscaves:wafer_cookie_slab",
+    "alexscaves:wafer_cookie_wall",
+    "alexscaves:sugar_glass",
+    "alexscaves:licoroot",
+    "alexscaves:licoroot_sprout",
+    "alexscaves:licoroot_vine",
+    "alexscaves:gumball_pile",
+    "alexscaves:dough_block"
   ]
 }
