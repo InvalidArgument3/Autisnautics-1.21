@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="navtablexaerowaypoints"
-version="1.0.0"
+version="1.0.1"
 displayName="NavTable Xaero Waypoints"
 description='''
 Lets Create Aeronautics Navigation Tables navigate directly to Xaero's Minimap waypoints or custom X/Y/Z coordinates via a searchable waypoint picker UI.
