@@ -162,7 +162,17 @@ function buildUniversalTome() {
     return tome
 }
 
+function isNpcBot(player) {
+    try {
+        if (player.getTags().contains('autisnautics_npc:bot')) return true
+        return player.getGameProfile().getProperties().containsKey('autisnautics_npc:bot')
+    } catch (e) {
+        return false
+    }
+}
+
 PlayerEvents.loggedIn(event => {
+    if (isNpcBot(event.player)) return
     let data = event.player.persistentData
     if (data.getBoolean(TOME_FLAG)) return
 
