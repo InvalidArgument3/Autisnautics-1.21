@@ -1,4 +1,8 @@
 # Changelog
+## [0.1.149]
+- **Sky Islands (#319, autisnauticsrifts 1.5.42)** Fly up through the Overworld ceiling at Y 656 to reach the Sky Islands. Descend through Y 180 to return. The `/skyislands` command has been removed. On existing worlds missing the connection, a server operator can run `autisnautics_rift link_sky` once from the console.
+- **Client memory (#314, autisnautics-client-perf 1.0.9)** Cleaning up scan data and adjusting the EMI cache reduced live Java heap usage by about 350 MiB. Total RAM usage did not drop in tests with the default Java settings.
+
 ## [0.1.148]
 - **Sky Islands dimension (#273, #313, autisnauticsrifts):** new dimension `autisnautics:sky_islands` with floating islands and no sea. Villages, trial chambers, pillager outposts, woodland mansions, desert and jungle temples and igloos now generate up there, not in the Overworld. It sits above the Overworld with no barrier, with no lava at the bottom and a single membrane layer. `/skyislands` (op) takes you to an island, `/skyislands leave` brings you back.
 - **Cataclysm bosses no longer leave a respawner block (#312, autisnauticsrifts 1.5.41):** the rift floor now clears 4 seconds after the boss dies, so loot lands on solid ground and the boss cannot loop through the portal.
