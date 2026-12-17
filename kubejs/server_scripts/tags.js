@@ -8,6 +8,10 @@ ServerEvents.tags("item", event => {
     event.add("c:dusts/obsidian", "create:powdered_obsidian")
     event.add("c:dusts", "create:powdered_obsidian")
 
+    // Modern Foundry's obsidian melting recipe uses c:obsidian, while NeoForge's
+    // common tag is c:obsidians. Fill the singular tag so obsidian melts in the smeltery.
+    event.add("c:obsidian", "minecraft:obsidian")
+
     // Fixes copper dupe.
     event.remove("c:storage_blocks/copper", "minecraft:cut_copper");
 
