@@ -121,6 +121,16 @@ public final class InfernalMobsHelper {
                         if (isDragon && name.equalsIgnoreCase("1UP")) {
                             continue;
                         }
+                        // Skip teleport/launch affixes on bosses (issue #352): Ender/Ninja
+                        // negate damage and teleport the boss (toward attacker or up to
+                        // +-32 blocks) out of its sealed rift arena, losing target and
+                        // tripping the party-wipe reset into a heal loop; Blastoff (displayed
+                        // "trolling") launches challengers away on the same 15s cadence.
+                        // Bosses must stay in the room and take damage to be killable.
+                        if (name.equalsIgnoreCase("Ender") || name.equalsIgnoreCase("Ninja")
+                                || name.equalsIgnoreCase("Blastoff")) {
+                            continue;
+                        }
                         names.add(name.trim());
                     }
                 } catch (Throwable ignored) {
