@@ -2,7 +2,17 @@
  * One-time give of items to new players
  */
 
+function isNpcBot(player) {
+    try {
+        if (player.getTags().contains('autisnautics_npc:bot')) return true
+        return player.getGameProfile().getProperties().containsKey('autisnautics_npc:bot')
+    } catch (e) {
+        return false
+    }
+}
+
 PlayerEvents.loggedIn(event => {
+    if (isNpcBot(event.player)) return
     // Use persistent data instead of Game Stages for better reliability
     let data = event.player.persistentData
     if (!data.getBoolean("received_starting_items")) {
