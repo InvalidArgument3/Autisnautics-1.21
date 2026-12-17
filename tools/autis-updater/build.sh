@@ -29,13 +29,42 @@ if [ -d /opt/cursor/artifacts ]; then
   cp -f "$DEST" /opt/cursor/artifacts/autis-updater.jar
 fi
 SANITY="$(mktemp -d)"
-mkdir -p "$SANITY/mods"
-java -jar "$DEST" --check --game-dir "$SANITY" >"$SANITY/out.txt"
-grep -q 'no .autis/version.txt, skipped' "$SANITY/out.txt"
-grep -q 'skipped-no-version' "$SANITY/autis/updater.log"
-if [ -f "$SANITY/.autis/version.txt" ]; then
+trap 'rm -rf "$SANITY"' EXIT
+# 1. Explicit --game-dir without .autis/version.txt skips and does not invent version.txt.
+mkdir -p "$SANITY/explicit/mods"
+java -jar "$DEST" --check --game-dir "$SANITY/explicit" >"$SANITY/explicit/out.txt"
+grep -q 'no .autis/version.txt, skipped' "$SANITY/explicit/out.txt"
+grep -q 'skipped-no-version' "$SANITY/explicit/autis/updater.log"
+if [ -f "$SANITY/explicit/.autis/version.txt" ]; then
   echo "skip must not invent .autis/version.txt" >&2
   exit 1
 fi
-rm -rf "$SANITY"
+# 2. Running from inside autis/ without --game-dir walks up to the minecraft root.
+mkdir -p "$SANITY/walkup/mods" "$SANITY/walkup/autis"
+cp -f "$DEST" "$SANITY/walkup/autis/updater.jar"
+(cd "$SANITY/walkup/autis" && java -jar updater.jar --check) >"$SANITY/walkup/out.txt"
+grep -q 'no .autis/version.txt, skipped' "$SANITY/walkup/out.txt"
+grep -q 'skipped-no-version' "$SANITY/walkup/autis/updater.log"
+if [ -d "$SANITY/walkup/autis/.autis" ] || [ -d "$SANITY/walkup/autis/autis" ]; then
+  echo "walkup polluted autis/ instead of resolving parent gameDir" >&2
+  exit 1
+fi
+# 3. Running from a Prism instance root descends into minecraft/.
+mkdir -p "$SANITY/prism/minecraft/mods"
+printf '[General]\nInstanceType=OneSix\n' > "$SANITY/prism/instance.cfg"
+cp -f "$DEST" "$SANITY/prism/autis-updater.jar"
+(cd "$SANITY/prism" && java -jar autis-updater.jar --check) >"$SANITY/prism/out.txt"
+grep -q 'no .autis/version.txt, skipped' "$SANITY/prism/out.txt"
+grep -q 'skipped-no-version' "$SANITY/prism/minecraft/autis/updater.log"
+# 4. Running from an unrelated folder with the jar there fails cleanly without creating .autis/.
+mkdir -p "$SANITY/unrelated"
+cp -f "$DEST" "$SANITY/unrelated/autis-updater.jar"
+if (cd "$SANITY/unrelated" && java -jar autis-updater.jar --check >/dev/null 2>&1); then
+  echo "unrelated folder should not be accepted as a gameDir" >&2
+  exit 1
+fi
+if [ -d "$SANITY/unrelated/.autis" ] || [ -d "$SANITY/unrelated/autis" ]; then
+  echo "unrelated folder must not be polluted" >&2
+  exit 1
+fi
 echo "built $DEST (Updater-Version $ver)"
