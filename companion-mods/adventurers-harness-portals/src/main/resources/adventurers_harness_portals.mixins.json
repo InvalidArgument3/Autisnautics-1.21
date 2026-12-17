@@ -15,7 +15,9 @@
     "ArmLayoutBlazeMixin",
     "BacktankTankMixin",
     "CadAssemblerMenuMixin",
-    "CadAssemblerTileMixin"
+    "CadAssemblerTileMixin",
+    "ThrowingDaggerSoulSnareMixin",
+    "SpiritusSnareDropMixin"
   ],
   "client": [
     "ArmRendererMixin",
