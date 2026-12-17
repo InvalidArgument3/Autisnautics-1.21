@@ -1,4 +1,9 @@
 ServerEvents.recipes(event => {
+    // #330: Allow converting Regions Unexplored saguaro cactus into regular cactus.
+    event.shapeless("minecraft:cactus", [
+        "regions_unexplored:saguaro_cactus"
+    ]).id("kubejs:cactus_from_saguaro_cactus")
+
     // #230: Blackwood has no matching variant bookshelf.
     event.shaped("minecraft:bookshelf", [
         "PPP",
