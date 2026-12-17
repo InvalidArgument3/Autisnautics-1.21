@@ -21,7 +21,7 @@ Source: https://github.com/InvalidArgument3/llmchat (private, MIT; ported from
    boundaries into several chat lines, prefixed `<Bot>` then `...`.
 4. The exchange is appended to a shared, bounded conversation history, so a follow-up
    question from anyone in the server keeps context (`historySize`, 0 disables).
-5. Per-player cooldown (`cooldownSeconds`, default 15) stops someone spamming the API.
+5. Per-player cooldown (`limits.cooldownSeconds`, 600 = 10 minutes in this pack) stops someone spamming the API.
 
 Endpoint and model are ordinary pack config (`config/llmchat-common.toml`): any
 OpenAI-compatible server works — OpenRouter, OpenAI, DeepSeek, or a local llama-server.
@@ -91,7 +91,7 @@ the reply parser and the broadcast, and works from the server console or RCON.
 | `behaviour.knowledgeFile` | `config/llmchat-knowledge.md` | extra system message; missing file is fine |
 | `behaviour.historySize` | 24 | shared memory, 0 = off |
 | `behaviour.maxTokens` / `maxReplyChars` | 400 / 1200 | keeps answers chat-sized |
-| `limits.cooldownSeconds` | 15 | per player |
+| `limits.cooldownSeconds` | 600 | per player (10 minutes) |
 | `issues.enabled` / `issues.repo` | `true` / `InvalidArgument3/Autisnautics-1.21` | target GitHub repo (`owner/repo`) |
 | `issues.allowViaChat` | `true` | lets `@bot` call `report_issue` for all players |
 | `issues.cooldownSeconds` | 60 | per-player report cooldown (ops exempt) |
