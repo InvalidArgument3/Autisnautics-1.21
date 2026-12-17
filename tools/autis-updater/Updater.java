@@ -59,11 +59,14 @@ import javax.swing.border.EmptyBorder;
 /**
  * Autisnautics pack sync.
  *
- * {@code java -jar} is the Prism pre-launch command and is unchanged: it prompts,
- * then downloads the client zip. Loaded as {@code -javaagent}, {@link #premain}
- * runs that same sync on the calling thread and returns, so NeoForge scans mods
- * only after the files are in place. The agent never throws out of {@code premain},
- * and only calls {@code System.exit(1)} if the user cancels launch after an error.
+ * {@code java -jar} runs as the Prism/Modrinth pre-launch command or standalone
+ * when launched manually without arguments (discovering the game directory from
+ * the jar location, working directory, parent folder, or child
+ * {@code minecraft}/{@code .minecraft} folder). Loaded as {@code -javaagent},
+ * {@link #premain} runs that same sync on the calling thread and returns, so
+ * NeoForge scans mods only after the files are in place. The agent never throws
+ * out of {@code premain}, and only calls {@code System.exit(1)} if the user
+ * cancels launch after an error.
  */
 public class Updater {
     static final String REPO = "InvalidArgument3/Autisnautics-1.21";
@@ -74,7 +77,7 @@ public class Updater {
      * manifest and {@code updater-version.txt} in the jar. A release copy
      * older than this, or with no readable version, is never installed.
      */
-    static final int UPDATER_VERSION = 6;
+    static final int UPDATER_VERSION = 7;
     /**
      * Whole agent sync, including applying the zip after the download.
      * A dead connect still fails at the 20s connect timeout. The download
@@ -112,6 +115,7 @@ public class Updater {
     static String seenLatest = "unknown";
     static Path activeGameDir;
     static String activeMode = "prelaunch";
+    static boolean manualMode = false;
 
     public static void premain(String agentArgs, Instrumentation instrumentation) {
         agentMode = true;
@@ -133,6 +137,9 @@ public class Updater {
         boolean auto = false;
         boolean allowDev = false;
         boolean force = false;
+        boolean explicitPrelaunch = false;
+        boolean explicitGameDir = false;
+        boolean explicitTimeout = false;
         Path gameDir = null;
         int timeout = 90;
         String asset = DEFAULT_ASSET;
@@ -141,6 +148,9 @@ public class Updater {
                 String opt = args[i];
                 switch (opt) {
                     case "--prelaunch":
+                        mode = "gui";
+                        explicitPrelaunch = true;
+                        break;
                     case "--gui":
                         mode = "gui";
                         break;
@@ -168,9 +178,11 @@ public class Updater {
                         break;
                     case "--game-dir":
                         gameDir = Paths.get(args[++i]);
+                        explicitGameDir = true;
                         break;
                     case "--timeout":
                         timeout = Integer.parseInt(args[++i]);
+                        explicitTimeout = true;
                         break;
                     case "--asset":
                         asset = args[++i];
@@ -192,13 +204,28 @@ public class Updater {
             System.exit(2);
             return;
         }
-        activeMode = "prelaunch";
+        manualMode = mode.equals("gui") && !isPrismEnv() && !explicitPrelaunch && !explicitGameDir;
+        activeMode = manualMode ? "manual" : "prelaunch";
+        if (manualMode && !explicitTimeout) {
+            timeout = 0;
+        }
         gameDir = resolveGameDir(gameDir);
         activeGameDir = gameDir;
         if (gameDir == null) {
-            log("ERROR: cannot locate the game directory (pass --game-dir)");
+            String msg = "Cannot locate the Minecraft/instance directory.\n\n"
+                    + "Place updater.jar in your instance folder, minecraft folder, or minecraft/autis folder "
+                    + "and run it again, or pass --game-dir <path>.";
+            log("ERROR: " + msg.replaceAll("\\s+", " "));
+            if (manualMode) {
+                swingInfo(msg, JOptionPane.ERROR_MESSAGE);
+                System.exit(1);
+                return;
+            }
             exitFor(mode, 1);
             return;
+        }
+        if (verbose || manualMode) {
+            log("using game directory: " + gameDir);
         }
         if (!allowDev && isPackSource(gameDir)) {
             String installedSource = readTrimmed(gameDir.resolve(".autis/version.txt"));
@@ -207,6 +234,10 @@ public class Updater {
             }
             log("pack source detected in " + gameDir + " — not syncing (pass --allow-dev to override)");
             note(gameDir, "skipped-pack-source");
+            if (manualMode) {
+                swingInfo("Pack source detected in:\n" + gameDir + "\n\nNot syncing (pass --allow-dev to override).",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
             exitFor(mode, 0);
             return;
         }
@@ -220,7 +251,7 @@ public class Updater {
         }
         String installed = readTrimmed(dot.resolve("version.txt"));
         seenInstalled = nz(installed);
-        if (noInstalledVersion(installed) && !force) {
+        if (noInstalledVersion(installed) && !force && !manualMode) {
             // A missing file used to look like "update available" on every launch,
             // including a fresh import that simply never received the stamp.
             log("no .autis/version.txt — skipping the update");
@@ -258,10 +289,14 @@ public class Updater {
         seenLatest = latest;
         boolean current = installed != null && compareVersions(latest, installed) <= 0;
         if (current && !force) {
-            if (mode.equals("check")) {
+            if (mode.equals("check") || manualMode) {
                 System.out.println("up to date (" + installed + ")");
             }
             note(gameDir, "up-to-date");
+            if (manualMode) {
+                swingInfo("Autisnautics 1.21 is already up to date (" + installed + ").\n\nFolder:\n" + gameDir,
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
             System.exit(0);
             return;
         }
@@ -269,8 +304,12 @@ public class Updater {
         if (chosen == null) {
             log("release " + latest + " is incomplete (no downloadable pack zip yet) — skipping update");
             note(gameDir, "skipped-incomplete-release");
-            if (mode.equals("check")) {
+            if (mode.equals("check") || manualMode) {
                 System.out.println("release " + latest + " incomplete, skipped");
+            }
+            if (manualMode) {
+                swingInfo("Release " + latest + " is still uploading (no downloadable pack zip yet).\nTry again in a few minutes.",
+                        JOptionPane.INFORMATION_MESSAGE);
             }
             System.exit(0);
             return;
@@ -299,6 +338,11 @@ public class Updater {
             return;
         }
         if (GraphicsEnvironment.isHeadless()) {
+            if (manualMode) {
+                String hint = noInstalledVersion(installed) ? "--apply --force" : "--apply";
+                System.out.println("update available: " + nz(installed) + " -> " + latest
+                        + " in " + gameDir + " (headless; run with " + hint + " to install)");
+            }
             note(gameDir, "skipped-headless");
             System.exit(0);
             return;
@@ -570,41 +614,227 @@ public class Updater {
 
     static void usage() {
         System.out.println("autis-updater - Autisnautics pack sync\n"
-                + "  (no args)             prompt, then download the release and apply it\n"
+                + "  (no args)             locate instance/minecraft root and prompt to update\n"
                 + "  --auto                same, without asking\n"
                 + "  --check               exit 0 up to date, 3 update available, 1 error\n"
                 + "  --apply               download and apply, no window\n"
-                + "  --game-dir <path>     instance minecraft/ dir (default: $INST_MC_DIR or cwd)\n"
-                + "  --timeout <sec>       prompt auto-dismiss, 0 = wait (default 90)\n"
+                + "  --game-dir <path>     instance or minecraft/ dir (default: auto-detected from\n"
+                + "                        $INST_MC_DIR, $INST_DIR, jar folder, cwd, or parent)\n"
+                + "  --timeout <sec>       prompt auto-dismiss, 0 = wait (default 90 in prelaunch, 0 manual)\n"
                 + "  --asset <name>        release asset to use (default: Autisnautics-1.21-{version}-client.zip)\n"
                 + "  --force               apply even when versions match\n"
                 + "  --allow-dev           operate on a directory that holds the pack source\n"
                 + "  --verbose             more logging\n");
     }
 
+    static boolean isPrismEnv() {
+        return hasEnv("INST_MC_DIR") || hasEnv("INST_DIR")
+                || hasEnv("INST_ID") || hasEnv("INST_NAME");
+    }
+
+    static boolean hasEnv(String name) {
+        String value = System.getenv(name);
+        return value != null && !value.isBlank();
+    }
+
     static Path resolveGameDir(Path path) {
-        List<Path> candidates = new ArrayList<>();
-        if (path != null) {
-            candidates.add(path);
+        return resolveGameDir(
+                path,
+                System.getenv("INST_MC_DIR"),
+                System.getenv("INST_DIR"),
+                Paths.get("").toAbsolutePath(),
+                runningJarDir());
+    }
+
+    static Path resolveGameDir(Path explicitPath, String instMcDir, String instDir, Path cwd, Path jarDir) {
+        if (explicitPath != null) {
+            Path abs = explicitPath.toAbsolutePath().normalize();
+            if (!Files.isDirectory(abs)) {
+                return null;
+            }
+            List<Path> explicitCandidates = new ArrayList<>();
+            addUnique(explicitCandidates, abs);
+            addChildMinecraftDirs(explicitCandidates, abs);
+            Path found = pickBestGameDir(explicitCandidates);
+            return found != null ? found : abs;
         }
-        String env = System.getenv("INST_MC_DIR");
-        if (env != null && !env.isBlank()) {
-            candidates.add(Paths.get(env));
-        }
-        candidates.add(Paths.get("").toAbsolutePath());
-        for (Path candidate : candidates) {
-            Path abs = candidate.toAbsolutePath().normalize();
-            if (Files.isDirectory(abs.resolve("mods")) || Files.isDirectory(abs.resolve(".autis"))) {
-                return abs;
+        if (instMcDir != null && !instMcDir.isBlank()) {
+            Path mc = Paths.get(instMcDir).toAbsolutePath().normalize();
+            if (Files.isDirectory(mc)) {
+                return mc;
             }
         }
-        for (Path candidate : candidates) {
-            Path abs = candidate.toAbsolutePath().normalize();
-            if (Files.isDirectory(abs)) {
-                return abs;
+        if (instDir != null && !instDir.isBlank()) {
+            Path inst = Paths.get(instDir).toAbsolutePath().normalize();
+            if (Files.isDirectory(inst)) {
+                List<Path> instCandidates = new ArrayList<>();
+                addChildMinecraftDirs(instCandidates, inst);
+                addUnique(instCandidates, inst);
+                Path found = pickBestGameDir(instCandidates);
+                if (found != null) {
+                    return found;
+                }
+                for (String sub : new String[] {"minecraft", ".minecraft"}) {
+                    Path child = inst.resolve(sub);
+                    if (Files.isDirectory(child)) {
+                        return child;
+                    }
+                }
+                return inst;
+            }
+        }
+        List<Path> candidates = new ArrayList<>();
+        addAnchorCandidates(candidates, jarDir);
+        addAnchorCandidates(candidates, cwd);
+        return pickBestGameDir(candidates);
+    }
+
+    static void addAnchorCandidates(List<Path> out, Path anchor) {
+        if (anchor == null) {
+            return;
+        }
+        Path abs = anchor.toAbsolutePath().normalize();
+        if (!Files.isDirectory(abs)) {
+            return;
+        }
+        addUnique(out, abs);
+        addChildMinecraftDirs(out, abs);
+        Path parent = abs.getParent();
+        if (parent != null && Files.isDirectory(parent)) {
+            addUnique(out, parent);
+            if (isPrismInstanceRoot(parent)) {
+                addChildMinecraftDirs(out, parent);
+            }
+        }
+    }
+
+    static void addChildMinecraftDirs(List<Path> out, Path dir) {
+        boolean prismRoot = isPrismInstanceRoot(dir);
+        Path home = userHome();
+        boolean isHome = home != null && dir.equals(home);
+        for (String sub : new String[] {"minecraft", ".minecraft"}) {
+            Path child = dir.resolve(sub);
+            if (!Files.isDirectory(child)) {
+                continue;
+            }
+            if (prismRoot) {
+                addUnique(out, child);
+            } else if (sub.equals("minecraft") && !isHome) {
+                if (hasVersionStamp(child) || isModsGameDir(child) || Files.isDirectory(child.resolve(".autis"))) {
+                    addUnique(out, child);
+                }
+            } else if (sub.equals(".minecraft")) {
+                if (Files.isDirectory(child.resolve(".autis"))
+                        || (!isHome && Files.isDirectory(child.resolve("mods")))) {
+                    addUnique(out, child);
+                }
+            }
+        }
+    }
+
+    static Path pickBestGameDir(List<Path> candidates) {
+        for (Path dir : candidates) {
+            if (hasVersionStamp(dir)) {
+                return dir;
+            }
+        }
+        for (Path dir : candidates) {
+            if (isModsGameDir(dir)) {
+                return dir;
+            }
+        }
+        for (Path dir : candidates) {
+            if (isWeakGameDir(dir)) {
+                return dir;
             }
         }
         return null;
+    }
+
+    static boolean hasVersionStamp(Path dir) {
+        return dir != null && Files.isDirectory(dir)
+                && !isInsidePakkuDir(dir)
+                && Files.isRegularFile(dir.resolve(".autis/version.txt"));
+    }
+
+    static boolean isModsGameDir(Path dir) {
+        return dir != null && Files.isDirectory(dir)
+                && !isInsidePakkuDir(dir)
+                && Files.isDirectory(dir.resolve("mods"));
+    }
+
+    static boolean isWeakGameDir(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return false;
+        }
+        if (isPackSource(dir)) {
+            return true;
+        }
+        if (isInsidePakkuDir(dir)) {
+            return false;
+        }
+        if (Files.isDirectory(dir.resolve(".autis"))
+                || Files.isDirectory(dir.resolve("config"))
+                || Files.isDirectory(dir.resolve("kubejs"))
+                || Files.isDirectory(dir.resolve("saves"))
+                || Files.isRegularFile(dir.resolve("options.txt"))
+                || Files.isRegularFile(dir.resolve("minecraftinstance.json"))
+                || Files.isRegularFile(dir.resolve("profile.json"))) {
+            return true;
+        }
+        Path name = dir.getFileName();
+        return name != null
+                && (name.toString().equals("minecraft") || name.toString().equals(".minecraft"))
+                && isPrismInstanceRoot(dir.getParent());
+    }
+
+    static boolean isPrismInstanceRoot(Path dir) {
+        return dir != null && Files.isDirectory(dir)
+                && (Files.isRegularFile(dir.resolve("instance.cfg"))
+                    || Files.isRegularFile(dir.resolve("mmc-pack.json")));
+    }
+
+    static boolean isInsidePakkuDir(Path dir) {
+        Path cur = dir;
+        for (int i = 0; i < 4 && cur != null; i++) {
+            Path name = cur.getFileName();
+            if (name != null && name.toString().equals(".pakku")) {
+                return true;
+            }
+            cur = cur.getParent();
+        }
+        return false;
+    }
+
+    static void addUnique(List<Path> out, Path path) {
+        if (path != null && !out.contains(path)) {
+            out.add(path);
+        }
+    }
+
+    static Path userHome() {
+        String home = System.getProperty("user.home");
+        if (home == null || home.isBlank()) {
+            return null;
+        }
+        try {
+            return Paths.get(home).toAbsolutePath().normalize();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static Path runningJarDir() {
+        try {
+            var source = Updater.class.getProtectionDomain().getCodeSource();
+            if (source == null || source.getLocation() == null) {
+                return null;
+            }
+            Path loaded = Paths.get(source.getLocation().toURI()).toAbsolutePath().normalize();
+            return Files.isRegularFile(loaded) ? loaded.getParent() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     static String latestTag() throws Exception {
@@ -1000,14 +1230,17 @@ public class Updater {
 
     static void replaceSelf(Path pending, Path installed) {
         String os = System.getProperty("os.name", "").toLowerCase();
-        if (!os.contains("win")) {
+        if (!os.contains("win") || !isLoadedJar(installed)) {
             try {
                 Files.move(pending, installed, StandardCopyOption.REPLACE_EXISTING);
                 log("updater jar replaced");
+                return;
             } catch (IOException e) {
-                log("WARN: cannot replace updater jar yet: " + e.getMessage());
+                if (!os.contains("win")) {
+                    log("WARN: cannot replace updater jar yet: " + e.getMessage());
+                    return;
+                }
             }
-            return;
         }
         try {
             String script = "ping -n 3 127.0.0.1 >nul & move /y \"" + pending + "\" \"" + installed + "\"";
@@ -1386,6 +1619,13 @@ public class Updater {
             heading.add(title);
             heading.add(Box.createVerticalStrut(4));
             heading.add(versions);
+            if (manualMode) {
+                JLabel folder = new JLabel("Folder: " + gameDir);
+                folder.setFont(folder.getFont().deriveFont(Font.PLAIN, 11f));
+                folder.setAlignmentX(Component.LEFT_ALIGNMENT);
+                heading.add(Box.createVerticalStrut(2));
+                heading.add(folder);
+            }
             JPanel middle = new JPanel(new BorderLayout(0, 6));
             middle.add(scroll, BorderLayout.CENTER);
             middle.add(hint, BorderLayout.SOUTH);
@@ -1482,12 +1722,30 @@ public class Updater {
                     bar.setIndeterminate(false);
                     bar.setValue(1000);
                     bar.setString("100%");
-                    title.setText("Updated to " + latest + ". Starting Minecraft…");
+                    title.setText(manualMode
+                            ? "Updated to " + latest + "."
+                            : "Updated to " + latest + ". Starting Minecraft…");
                     detail.setText("replaced files are in .autis/backups");
                     note(gameDir, "updated");
-                    Timer close = new Timer(1200, ev -> frame.dispose());
-                    close.setRepeats(false);
-                    close.start();
+                    String autotest = System.getenv("AUTIS_UPDATER_AUTOTEST");
+                    if (manualMode && (autotest == null || autotest.isBlank())) {
+                        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+                        JButton closeBtn = new JButton("Close");
+                        closeBtn.addActionListener(ev -> frame.dispose());
+                        JPanel south = new JPanel(new BorderLayout(0, 8));
+                        south.add(detail, BorderLayout.CENTER);
+                        JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+                        east.add(closeBtn);
+                        south.add(east, BorderLayout.SOUTH);
+                        panel.add(south, BorderLayout.SOUTH);
+                        frame.pack();
+                        frame.setLocationRelativeTo(null);
+                        closeBtn.requestFocusInWindow();
+                    } else {
+                        Timer close = new Timer(1200, ev -> frame.dispose());
+                        close.setRepeats(false);
+                        close.start();
+                    }
                 });
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> {
@@ -1497,26 +1755,38 @@ public class Updater {
                     title.setText("Update failed");
                     detail.setText("<html><body style='width:400px'>" + escape(e.getMessage())
                             + "<br><br>Installed pack: " + nz(installed) + ".</body></html>");
-                    JButton cancel = new JButton("Cancel");
-                    cancel.addActionListener(ev -> {
-                        abortLaunch = true;
-                        frame.dispose();
-                    });
-                    JButton cont = new JButton("Launch anyway");
-                    cont.addActionListener(ev -> {
-                        abortLaunch = false;
-                        frame.dispose();
-                    });
                     JPanel south = new JPanel(new BorderLayout(0, 8));
                     south.add(detail, BorderLayout.CENTER);
                     JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-                    east.add(cont);
-                    east.add(cancel);
+                    JButton primary;
+                    if (manualMode) {
+                        JButton closeBtn = new JButton("Close");
+                        closeBtn.addActionListener(ev -> {
+                            abortLaunch = true;
+                            frame.dispose();
+                        });
+                        east.add(closeBtn);
+                        primary = closeBtn;
+                    } else {
+                        JButton cancel = new JButton("Cancel");
+                        cancel.addActionListener(ev -> {
+                            abortLaunch = true;
+                            frame.dispose();
+                        });
+                        JButton cont = new JButton("Launch anyway");
+                        cont.addActionListener(ev -> {
+                            abortLaunch = false;
+                            frame.dispose();
+                        });
+                        east.add(cont);
+                        east.add(cancel);
+                        primary = cancel;
+                    }
                     south.add(east, BorderLayout.SOUTH);
                     panel.add(south, BorderLayout.SOUTH);
                     frame.pack();
                     frame.setLocationRelativeTo(null);
-                    cancel.requestFocusInWindow();
+                    primary.requestFocusInWindow();
                     note(gameDir, "error: " + e.getMessage());
                 });
             }
@@ -1530,7 +1800,29 @@ public class Updater {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    /** Shows an error dialog with Cancel and Launch anyway. Returns true if the user cancelled launch. */
+    static void swingInfo(String message, int messageType) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                JOptionPane pane = new JOptionPane(message, messageType, JOptionPane.DEFAULT_OPTION);
+                JDialog dialog = pane.createDialog("Autisnautics 1.21 — updater");
+                String autotest = System.getenv("AUTIS_UPDATER_AUTOTEST");
+                if (autotest != null && !autotest.isBlank()) {
+                    Timer timer = new Timer(400, ev -> dialog.dispose());
+                    timer.setRepeats(false);
+                    timer.start();
+                }
+                dialog.setVisible(true);
+                dialog.dispose();
+            });
+        } catch (Exception ignored) {
+            // headless or a display that is not ready yet
+        }
+    }
+
+    /** Shows an error dialog with Cancel and Launch anyway (or Close in manual mode). Returns true if cancelled. */
     static boolean swingError(String message, int timeout) {
         if (GraphicsEnvironment.isHeadless()) {
             return false;
@@ -1538,12 +1830,18 @@ public class Updater {
         AtomicBoolean cancelled = new AtomicBoolean(false);
         try {
             SwingUtilities.invokeAndWait(() -> {
-                Object[] options = {"Cancel", "Launch anyway"};
+                Object[] options = manualMode ? new Object[] {"Close"} : new Object[] {"Cancel", "Launch anyway"};
+                int optionType = manualMode ? JOptionPane.DEFAULT_OPTION : JOptionPane.YES_NO_OPTION;
                 JOptionPane pane = new JOptionPane(message, JOptionPane.WARNING_MESSAGE,
-                        JOptionPane.YES_NO_OPTION, null, options, options[0]);
+                        optionType, null, options, options[0]);
                 JDialog dialog = pane.createDialog("Autisnautics 1.21 — updater");
                 AtomicBoolean timedOut = new AtomicBoolean(false);
-                if (timeout > 0) {
+                String autotest = System.getenv("AUTIS_UPDATER_AUTOTEST");
+                if (autotest != null && !autotest.isBlank()) {
+                    Timer timer = new Timer(400, ev -> dialog.dispose());
+                    timer.setRepeats(false);
+                    timer.start();
+                } else if (timeout > 0) {
                     Timer timer = new Timer(timeout * 1000, ev -> {
                         timedOut.set(true);
                         dialog.dispose();
@@ -1554,7 +1852,7 @@ public class Updater {
                 dialog.setVisible(true);
                 Object choice = pane.getValue();
                 dialog.dispose();
-                if (!timedOut.get() && !"Launch anyway".equals(choice)) {
+                if (manualMode || (!timedOut.get() && !"Launch anyway".equals(choice))) {
                     cancelled.set(true);
                 }
             });
