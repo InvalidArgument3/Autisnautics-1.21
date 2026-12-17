@@ -1,0 +1,35 @@
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "bossbarguard"
+version = "1.0.0"
+displayName = "Boss Bar Guard"
+authors = "Autisnautics"
+description = '''Isolates Infernal Mobs crosshair boss-bar keys from entity UUIDs so server BossEvents keyed by entity UUID (such as Iron's Spellbooks bosses) are never deleted, and guards BossHealthOverlay$1 packet update handlers against missing entries. Client only.'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "bossbarguard.mixins.json"
+
+[[dependencies.bossbarguard]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.bossbarguard]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.bossbarguard]]
+modId = "infernalmobs"
+type = "optional"
+versionRange = "[1.21.1,)"
+ordering = "AFTER"
+side = "CLIENT"

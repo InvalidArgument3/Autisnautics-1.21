@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.bossbarguard.mixin",
+  "plugin": "dev.wyseman.bossbarguard.BossBarGuardMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BossHealthOverlayAccessor",
+    "BossHealthOverlayHandlerMixin",
+    "InfernalOverlayBossBarMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
