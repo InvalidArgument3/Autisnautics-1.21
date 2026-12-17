@@ -6,7 +6,8 @@
 ;(function () {
     if (!Platform.isLoaded('neovitae')) return
 
-    const $SoulSnareIncomingDamage = Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent')
+    const $SoulSnareProjectileImpact = Java.loadClass('net.neoforged.neoforge.event.entity.ProjectileImpactEvent')
+    const $SoulSnareEntityHitResult = Java.loadClass('net.minecraft.world.phys.EntityHitResult')
     const $SoulSnareDeath = Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingDeathEvent')
     const $SoulSnareLiving = Java.loadClass('net.minecraft.world.entity.LivingEntity')
     const $SoulSnareEnemy = Java.loadClass('net.minecraft.world.entity.monster.Enemy')
@@ -19,20 +20,15 @@
     const $SoulSnareAttributes = Java.loadClass('com.breakinblocks.neovitae.common.attribute.NVAttributes')
     const $SoulSnareItems = Java.loadClass('com.breakinblocks.neovitae.common.item.NVItems')
 
-    function isDaggerDamageSource(source) {
-        if (source == null) return false
-        let direct = source.getDirectEntity()
-        if (direct != null && direct instanceof $SoulSnareDagger) return true
-        let owner = source.getEntity()
-        return owner != null && owner instanceof $SoulSnareDagger
-    }
-
-    NativeEvents.onEvent($SoulSnareIncomingDamage, event => {
+    NativeEvents.onEvent($SoulSnareProjectileImpact, event => {
         try {
-            if (!isDaggerDamageSource(event.getSource())) return
-            let target = event.getEntity()
+            let projectile = event.getProjectile()
+            if (!(projectile instanceof $SoulSnareDagger)) return
+            let hit = event.getRayTraceResult()
+            if (!(hit instanceof $SoulSnareEntityHitResult)) return
+            let target = hit.getEntity()
             if (!(target instanceof $SoulSnareLiving)) return
-            let owner = event.getSource().getEntity()
+            let owner = projectile.getOwner()
             if (owner != null && target == owner) return
             if (target.hasEffect($SoulSnareEffects.SPIRITUS_SNARE)) return
             target.addEffect(new $SoulSnareEffectInstance($SoulSnareEffects.SPIRITUS_SNARE, 1200, 0, false, true))
@@ -49,11 +45,8 @@
             if (dead.level.isClientSide()) return
             if (dead instanceof $SoulSnareEnemy) return
             if (String(dead.level.getDifficulty()) === 'PEACEFUL') return
-            let killer = event.getSource().getEntity()
-            if (!(killer instanceof $SoulSnarePlayer)) {
-                killer = dead.getKillCredit()
-                if (!(killer instanceof $SoulSnarePlayer)) return
-            }
+            let killer = dead.getKillCredit()
+            if (!(killer instanceof $SoulSnarePlayer)) return
             let scale = (dead instanceof $SoulSnareSlime) ? 0.67 : 1.0
             let drop = scale * (1.0 + Math.random() * 4.0) * dead.getMaxHealth() / 20.0
             let bonus = killer.getAttributeValue($SoulSnareAttributes.BONUS_SPIRITUS)
