@@ -462,7 +462,7 @@
     },
     {
       "name": "modernfoundry:clay_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "modernfoundry:earth_slime_island",
@@ -474,7 +474,7 @@
     },
     {
       "name": "modernfoundry:sky_slime_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "mowziesmobs:frostmaw_spawn",
@@ -942,7 +942,7 @@
     },
     {
       "name": "modernfoundry:overworld_sky_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "modernfoundry:overworld_ocean_island",
@@ -1304,7 +1304,7 @@
     },
     {
       "name": "modernfoundry:overworld_sky_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "mowziesmobs:frostmaw_spawns",
@@ -1469,4 +1469,4 @@
       "is_disabled": true
     }
   ]
-}
+}\n
