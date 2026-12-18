@@ -819,19 +819,48 @@ public final class RiftBossPlugs {
 
         // Deduplicate: cap simultaneous instances of the same rift boss within 160 blocks
         // to the current prestige room limit (1 for kills 0-4, +1 every 5 dragon kills, max 5).
+        // Never cancel EntityJoinLevelEvent here: Cataclysm's Cursed Tombstone treats a failed
+        // addFreshEntity as "try again next tick", spawning a cataclysm:screen_shake entity every
+        // tick and leaving the tombstone looping forever (#351).
         int maxAllowed = RiftPrestigeSavedData.getMaxBossesPerRoom(level.getServer());
-        int existing = 0;
+        List<LivingEntity> existing = new ArrayList<>();
         AABB box = new AABB(boss.blockPosition()).inflate(160.0);
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, box)) {
             if (other == boss || !other.isAlive()) continue;
             if (entityId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
-                existing++;
-                if (existing >= maxAllowed) {
-                    boss.discard();
-                    event.setCanceled(true);
-                    return;
-                }
+                existing.add(other);
             }
+        }
+        if (existing.size() < maxAllowed) {
+            return;
+        }
+
+        if (spec.spawnKind() == SpawnKind.ALTAR_SUMMONED) {
+            // Keep the freshly summoned boss that the altar expects; drop oldest excess bosses
+            // (for example a stale pre-spawned instance left by an older build).
+            existing.sort((a, b) -> Integer.compare(b.tickCount, a.tickCount));
+            int toRemove = Math.min(existing.size(), existing.size() - maxAllowed + 1);
+            for (int i = 0; i < toRemove; i++) {
+                LivingEntity old = existing.get(i);
+                WIPE_WATCH.remove(old.getUUID());
+                old.discard();
+            }
+            return;
+        }
+
+        // Other spawn kinds keep their existing boss(es); let the new entity join so any caller
+        // sees a successful add, then remove the extra on the next server tick.
+        MinecraftServer server = level.getServer();
+        if (server != null) {
+            server.execute(() -> {
+                if (boss.isAlive()) {
+                    WIPE_WATCH.remove(boss.getUUID());
+                    boss.discard();
+                }
+            });
+        } else {
+            WIPE_WATCH.remove(boss.getUUID());
+            boss.discard();
         }
     }
 
