@@ -5871,6 +5871,9 @@
         },
         {
             "pakku_id": "LflpkhF0yDSHksTV",
+            "pakku_links": [
+                "VGIqrIYResfHaLcM"
+            ],
             "type": "MOD",
             "slug": {
                 "curseforge": "create-aeronautics-x-curios-api-compat"
@@ -13644,6 +13647,9 @@
         },
         {
             "pakku_id": "kyAq8bJcQNceNqE8",
+            "pakku_links": [
+                "ycf4NTlQfWKjfubW"
+            ],
             "type": "MOD",
             "side": "BOTH",
             "slug": {
@@ -15594,6 +15600,43 @@
                     "required_dependencies": [],
                     "size": 36096,
                     "date_published": "2024-06-21T07:52:59.533Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "ycf4NTlQfWKjfubW",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "mezzconfig"
+            },
+            "name": {
+                "modrinth": "MezzConfig"
+            },
+            "id": {
+                "modrinth": "7tEfOcA7"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "mezz_config-1.21.1-neoforge-0.7.4-standalone.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/EhHegHg5/mezz_config-1.21.1-neoforge-0.7.4-standalone.jar",
+                    "id": "EhHegHg5",
+                    "parent_id": "7tEfOcA7",
+                    "hashes": {
+                        "sha512": "ed1f44d0e87f5a29b1f8af4b24a93346c5377ae01849d1ec3b5ff9017ea23c2325fd589a9b133b630be73c1fd255f64852f96827d938bc682b9d7ed3fc24cfc3",
+                        "sha1": "9ccf250d2fa167a4b12634a0b273510b26e4f2de"
+                    },
+                    "required_dependencies": [],
+                    "size": 347845,
+                    "date_published": "2026-12-14T14:35:06.044468Z"
                 }
             ]
         },
@@ -21862,6 +21905,42 @@
                     ],
                     "size": 368997,
                     "date_published": "2026-09-11T09:14:02.874024Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "VGIqrIYResfHaLcM",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "titam-library"
+            },
+            "name": {
+                "curseforge": "Titam Library"
+            },
+            "id": {
+                "curseforge": "1862541"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "titamlib-neoforge-1.21.1-1.0.3.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10315/360/titamlib-neoforge-1.21.1-1.0.3.jar",
+                    "id": "10315360",
+                    "parent_id": "1862541",
+                    "hashes": {
+                        "sha1": "ce8ea4f2ece8f8ddf3610eb086ffb76fec169fb4",
+                        "md5": "cea6f48a5202cc9d246dc52a09a990a5"
+                    },
+                    "required_dependencies": [],
+                    "size": 48955,
+                    "date_published": "2026-12-14T23:36:07.217Z"
                 }
             ]
         },

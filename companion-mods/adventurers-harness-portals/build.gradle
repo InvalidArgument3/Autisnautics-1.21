@@ -17,7 +17,7 @@ if (!ipJar.isFile() || ipJar.length() < 1_000_000) {
 }
 
 def harnessCandidates = [
-    file("${rootDir}/../../mods/adventurers_harness-1.3-NeoForge-1.21.1.jar"),
+    file("${rootDir}/../../mods/adventurers_harness-1.4-NeoForge-1.21.1.jar"),
     file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/adventurers_harness-1.3-NeoForge-1.21.1.jar"),
     new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/adventurers_harness-1.3-NeoForge-1.21.1.jar")
 ]
@@ -37,13 +37,13 @@ if (ironsArtificeJar == null) {
 }
 
 def geckoCandidates = [
-    file("${rootDir}/../../mods/geckolib-neoforge-1.21.1-4.9.3.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.3.jar"),
-    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.3.jar")
+    file("${rootDir}/../../mods/geckolib-neoforge-1.21.1-4.9.6.jar"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.6.jar"),
+    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/geckolib-neoforge-1.21.1-4.9.6.jar")
 ]
 def geckoJar = geckoCandidates.find { it.isFile() && it.length() > 100_000 }
 if (geckoJar == null) {
-    throw new GradleException("Could not find geckolib-neoforge-1.21.1-4.9.3.jar in ${geckoCandidates}")
+    throw new GradleException("Could not find geckolib-neoforge-1.21.1-4.9.6.jar in ${geckoCandidates}")
 }
 
 def thaumaturgeCandidates = [
@@ -67,13 +67,13 @@ if (psiJar == null) {
 }
 
 def neoOriginsCandidates = [
-    file("${rootDir}/../../mods/neoorigins-2.2.38+1.21.1.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/neoorigins-2.2.38+1.21.1.jar"),
-    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/neoorigins-2.2.38+1.21.1.jar")
+    file("${rootDir}/../../mods/neoorigins-2.2.48+1.21.1.jar"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/neoorigins-2.2.48+1.21.1.jar"),
+    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/neoorigins-2.2.48+1.21.1.jar")
 ]
 def neoOriginsJar = neoOriginsCandidates.find { it.isFile() && it.length() > 100_000 }
 if (neoOriginsJar == null) {
-    throw new GradleException("Could not find neoorigins-2.2.38+1.21.1.jar in ${neoOriginsCandidates}")
+    throw new GradleException("Could not find neoorigins-2.2.48+1.21.1.jar in ${neoOriginsCandidates}")
 }
 
 def createCandidates = [
@@ -87,13 +87,13 @@ if (createJar == null) {
 }
 
 def neoVitaeCandidates = [
-    file("${rootDir}/../../mods/neovitae-1.21.1-1.1.55.jar"),
-    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/neovitae-1.21.1-1.1.55.jar"),
-    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/neovitae-1.21.1-1.1.55.jar")
+    file("${rootDir}/../../mods/neovitae-1.21.1-1.1.58.jar"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods/neovitae-1.21.1-1.1.58.jar"),
+    new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/neovitae-1.21.1-1.1.58.jar")
 ]
 def neoVitaeJar = neoVitaeCandidates.find { it.isFile() && it.length() > 100_000 }
 if (neoVitaeJar == null) {
-    throw new GradleException("Could not find neovitae-1.21.1-1.1.55.jar in ${neoVitaeCandidates}")
+    throw new GradleException("Could not find neovitae-1.21.1-1.1.58.jar in ${neoVitaeCandidates}")
 }
 
 neoForge {
