@@ -413,6 +413,12 @@
         },
         "chtr": {
             "side": "SERVER"
+        },
+        "quark": {
+            "update_strategy": "NONE"
+        },
+        "zeta": {
+            "update_strategy": "NONE"
         }
     },
     "export_server_side_projects_to_client": true

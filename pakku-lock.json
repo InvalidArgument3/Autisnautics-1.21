@@ -18970,7 +18970,7 @@
             "files": [
                 {
                     "type": "modrinth",
-                    "file_name": "Quark-4.1-490.jar",
+                    "file_name": "Quark-4.1-488.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -18978,22 +18978,22 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/EAcIW3dC/Quark-4.1-490.jar",
-                    "id": "EAcIW3dC",
+                    "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/pMjjsBGF/Quark-4.1-488.jar",
+                    "id": "pMjjsBGF",
                     "parent_id": "qnQsVE2z",
                     "hashes": {
-                        "sha512": "21ca6eb4a94ec62bb58e4d67d685e9c50564692159744c8a69f52650691c75b0f0b7040a39383f7299cae3c180e02097cd6db68a6957ab9b21a46549235438a2",
-                        "sha1": "5c8accd6aac0a80ba65ce5ab63324baaa7c1e5a0"
+                        "sha512": "06f68ae18faa06497bf2495ef8c34b6f34cccd304939736e009aec024879b2998234bc4fedd7abd9125112e7c0afeb5fd7ddbcc54b6034bd4c95b479ed8880f4",
+                        "sha1": "db882304edf822719b6f582b30a25c04b7f94889"
                     },
                     "required_dependencies": [
                         "MVARlG2f"
                     ],
-                    "size": 13843829,
-                    "date_published": "2026-12-11T21:13:32.652026Z"
+                    "size": 15614268,
+                    "date_published": "2026-10-26T17:50:25.453065Z"
                 },
                 {
                     "type": "curseforge",
-                    "file_name": "Quark-4.1-490.jar",
+                    "file_name": "Quark-4.1-488.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -19001,20 +19001,21 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10226/256/Quark-4.1-490.jar",
-                    "id": "10226256",
+                    "url": "https://edge.forgecdn.net/files/9335/735/Quark-4.1-488.jar",
+                    "id": "9335735",
                     "parent_id": "243121",
                     "hashes": {
-                        "sha1": "5c8accd6aac0a80ba65ce5ab63324baaa7c1e5a0",
-                        "md5": "006959486728ee52824bfd11d3332602"
+                        "sha1": "db882304edf822719b6f582b30a25c04b7f94889",
+                        "md5": "bd8d7a7e84409a0796e831c3a370e00d"
                     },
                     "required_dependencies": [
                         "968868"
                     ],
-                    "size": 13843829,
-                    "date_published": "2026-12-11T21:13:34.127Z"
+                    "size": 15614268,
+                    "date_published": "2026-10-26T17:50:26.807Z"
                 }
-            ]
+            ],
+            "update_strategy": "NONE"
         },
         {
             "pakku_id": "m6F6q1DF9488K5Mj",
@@ -23616,7 +23617,7 @@
             "files": [
                 {
                     "type": "modrinth",
-                    "file_name": "Zeta-1.1-41.jar",
+                    "file_name": "Zeta-1.1-40.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -23624,20 +23625,20 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/MVARlG2f/versions/K1ud4eOu/Zeta-1.1-41.jar",
-                    "id": "K1ud4eOu",
+                    "url": "https://cdn.modrinth.com/data/MVARlG2f/versions/9GjNW2Gf/Zeta-1.1-40.jar",
+                    "id": "9GjNW2Gf",
                     "parent_id": "MVARlG2f",
                     "hashes": {
-                        "sha512": "a2953ae352d94a62a5d1f0a68cf858611eed2434ce66225aa85ad7720deda2264955a9152bd71a3fb78fda9063cf61cfe842c2068969d082bc70d39c6ab9af5b",
-                        "sha1": "494fda38fd83341e5b72d026e79218e61c2d9212"
+                        "sha512": "a81dcf44f2bfd0fc1a52f00d9ca47a84ad2baf067adedb35eec859f6b9cec7b61ca432e549a3342b10902f84e76d70224cd54400285c8b13a0926835a62c667c",
+                        "sha1": "72f6efe421cfc0547c774ae8241d727b7d996754"
                     },
                     "required_dependencies": [],
-                    "size": 763764,
-                    "date_published": "2026-11-25T03:01:52.947960Z"
+                    "size": 763725,
+                    "date_published": "2026-04-24T23:54:23.786067Z"
                 },
                 {
                     "type": "curseforge",
-                    "file_name": "Zeta-1.1-41.jar",
+                    "file_name": "Zeta-1.1-40.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -23645,18 +23646,19 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9804/404/Zeta-1.1-41.jar",
-                    "id": "9804404",
+                    "url": "https://edge.forgecdn.net/files/7980/10/Zeta-1.1-40.jar",
+                    "id": "7980010",
                     "parent_id": "968868",
                     "hashes": {
-                        "sha1": "494fda38fd83341e5b72d026e79218e61c2d9212",
-                        "md5": "35b9ac9c8111cd35381c3719d6b354a7"
+                        "sha1": "72f6efe421cfc0547c774ae8241d727b7d996754",
+                        "md5": "cc0d6e584cfca1f1383c9f120c035c22"
                     },
                     "required_dependencies": [],
-                    "size": 763764,
-                    "date_published": "2026-11-25T03:01:53.297Z"
+                    "size": 763725,
+                    "date_published": "2026-04-24T23:54:24.360Z"
                 }
-            ]
+            ],
+            "update_strategy": "NONE"
         },
         {
             "pakku_id": "8FTlX3P5EndjLU1S",
