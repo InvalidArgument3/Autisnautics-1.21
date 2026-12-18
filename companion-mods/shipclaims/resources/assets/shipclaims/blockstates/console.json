@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "shipclaims:block/console"
+    }
+  }
+}
