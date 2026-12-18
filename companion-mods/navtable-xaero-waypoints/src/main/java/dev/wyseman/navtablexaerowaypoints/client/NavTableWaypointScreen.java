@@ -218,8 +218,12 @@ public class NavTableWaypointScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(gfx, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+        // In 1.21.1, Screen.render() calls renderBackground() before rendering widgets.
+        // Drawing the panel and waypoint list here (after super.renderBackground() blurs
+        // the world behind the screen) keeps the entire panel razor-sharp instead of
+        // getting blurred over by super.render().
+        super.renderBackground(gfx, mouseX, mouseY, partialTick);
 
         // Panel frame
         gfx.fill(this.panelLeft, this.panelTop, this.panelLeft + PANEL_W, this.panelTop + PANEL_H, 0xE6181A20);
@@ -304,7 +308,10 @@ public class NavTableWaypointScreen extends Screen {
         } else {
             gfx.drawString(this.font, "Double-click a waypoint to set immediately", this.panelLeft + 10, this.panelTop + 167, 0xFF7D8898);
         }
+    }
 
+    @Override
+    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
     }
 
