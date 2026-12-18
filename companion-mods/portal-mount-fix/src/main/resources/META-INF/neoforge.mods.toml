@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="portalmountfix"
+version="1.0.0"
+displayName="Portal Mount Fix"
+description='''
+Prevents Immersive Portals interdimensional transitions from unmounting players from Cobblemon mounts, Immersive Aircraft, and other rideable vehicles.
+'''
+
+[[mixins]]
+config="portalmountfix.mixins.json"
+
+[[dependencies.portalmountfix]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.portalmountfix]]
+modId="immersive_portals_core"
+type="required"
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"
