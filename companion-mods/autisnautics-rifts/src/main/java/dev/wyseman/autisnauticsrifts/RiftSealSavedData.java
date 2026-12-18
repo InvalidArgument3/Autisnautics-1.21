@@ -31,6 +31,7 @@ public class RiftSealSavedData extends SavedData {
     private final Set<String> unsealed = new HashSet<>();
     private final Map<String, PlugRecord> placed = new HashMap<>();
     private final Set<String> rebuildPending = new HashSet<>();
+    private final Set<String> clearPending = new HashSet<>();
 
     public static RiftSealSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -66,6 +67,10 @@ public class RiftSealSavedData extends SavedData {
         for (int i = 0; i < rebuildList.size(); i++) {
             data.rebuildPending.add(rebuildList.getString(i));
         }
+        ListTag clearList = tag.getList("clearPending", Tag.TAG_STRING);
+        for (int i = 0; i < clearList.size(); i++) {
+            data.clearPending.add(clearList.getString(i));
+        }
         return data;
     }
 
@@ -99,6 +104,12 @@ public class RiftSealSavedData extends SavedData {
             rebuildList.add(StringTag.valueOf(k));
         }
         tag.put("rebuildPending", rebuildList);
+
+        ListTag clearList = new ListTag();
+        for (String k : clearPending) {
+            clearList.add(StringTag.valueOf(k));
+        }
+        tag.put("clearPending", clearList);
         return tag;
     }
 
@@ -131,11 +142,12 @@ public class RiftSealSavedData extends SavedData {
     }
 
     public boolean markUnsealed(String key) {
-        if (unsealed.add(key)) {
+        boolean added = unsealed.add(key);
+        boolean clearedRebuild = rebuildPending.remove(key);
+        if (added || clearedRebuild) {
             setDirty();
-            return true;
         }
-        return false;
+        return added;
     }
 
     public boolean isPlaced(String key) {
@@ -191,6 +203,22 @@ public class RiftSealSavedData extends SavedData {
         return Set.copyOf(rebuildPending);
     }
 
+    public void markClearPending(String key) {
+        if (clearPending.add(key)) {
+            setDirty();
+        }
+    }
+
+    public void clearClearPending(String key) {
+        if (clearPending.remove(key)) {
+            setDirty();
+        }
+    }
+
+    public Set<String> allClearPending() {
+        return Set.copyOf(clearPending);
+    }
+
     /**
      * Reseals all rifts for the given boundary and queues every previously placed
      * boss plug structure on that boundary for lazy regeneration.
@@ -208,6 +236,7 @@ public class RiftSealSavedData extends SavedData {
         int queued = 0;
         for (PlugRecord rec : placed.values()) {
             if (boundary.equals(rec.boundary())) {
+                clearPending.remove(rec.key());
                 if (rebuildPending.add(rec.key())) {
                     queued++;
                 }
@@ -246,8 +275,11 @@ public class RiftSealSavedData extends SavedData {
             }
         }
         PlugRecord rec = findNearbyPlaced(boundary, x, z);
-        if (rec != null && rebuildPending.add(rec.key())) {
-            changed = true;
+        if (rec != null) {
+            changed |= clearPending.remove(rec.key());
+            if (rebuildPending.add(rec.key())) {
+                changed = true;
+            }
         }
         if (changed) {
             setDirty();
