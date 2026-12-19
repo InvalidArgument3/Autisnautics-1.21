@@ -4285,6 +4285,48 @@
             ]
         },
         {
+            "pakku_id": "uPk7fK5L1ZAmkn3X",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "cobbreeding"
+            },
+            "name": {
+                "modrinth": "Cobbreeding"
+            },
+            "id": {
+                "modrinth": "ItmVb4zY"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "Cobbreeding-neoforge-2.4.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/ItmVb4zY/versions/jzxflH2c/Cobbreeding-neoforge-2.4.1.jar",
+                    "id": "jzxflH2c",
+                    "parent_id": "ItmVb4zY",
+                    "hashes": {
+                        "sha512": "1c986d7d7ce331bd9a1d4a3f4b1da6cee8e420e294189c4ad876a38884f4229b2a3dd8b3a4a72e9873fa50ac1980f60255d78936e15c0bb833d3177a431b749c",
+                        "sha1": "dff540f197b058fc63761997830768799f22aff9"
+                    },
+                    "required_dependencies": [
+                        "ordsPcFz",
+                        "9s6osm5g",
+                        "MdwFAVRL",
+                        "lhGA9TYQ"
+                    ],
+                    "size": 469802,
+                    "date_published": "2026-10-12T16:10:08.716937Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "gBw9je6drUEB4YUk",
             "type": "MOD",
             "side": "BOTH",
