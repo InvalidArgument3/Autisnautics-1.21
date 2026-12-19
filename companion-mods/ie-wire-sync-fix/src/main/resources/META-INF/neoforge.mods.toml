@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="iewiresyncfix"
+version="1.0.0"
+displayName="IE Wire Sync Fix"
+authors="Autisnautics"
+description='''
+Issue #247: Immersive Portals replaces vanilla chunk sending and never fires ChunkWatchEvent.Watch, which Immersive Engineering uses to sync saved wires to clients. This replays IE's own watch handler when IP sends a chunk, and clears IE's per-player watch set when IP drops a player.
+'''
+
+[[mixins]]
+config="iewiresyncfix.mixins.json"
+
+[[dependencies.iewiresyncfix]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.iewiresyncfix]]
+modId="ip_aeronautics"
+type="required"
+versionRange="[2.8.17,2.8.18)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.iewiresyncfix]]
+modId="immersiveengineering"
+type="required"
+versionRange="[12.4.2-194,12.4.3)"
+ordering="AFTER"
+side="BOTH"
