@@ -1,4 +1,7 @@
 # Changelog
+## [0.1.152]
+- **Autisnautics NPC (autisnautics-npc 0.1.0):** updated the bundled NPC mod to the latest build, adding recipe ingredient preparation for blocked recipe steps and labels on bot inventory slots.
+
 ## [0.1.151]
 - **Fix: Create World crash from stale CobGyms ancient relic ore features:** removed the remaining CobGyms ancient relic ore references from the Density Ores submarine hull config, Thaumaturge aspect index and rifts biome tag; the pack updater now also deletes the dead `ancient_relic` configured/placed feature and biome modifier files left behind by older installs, so world creation no longer fails with "Failed to load registries".
 
