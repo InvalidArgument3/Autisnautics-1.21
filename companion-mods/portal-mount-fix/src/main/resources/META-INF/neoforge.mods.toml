@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="portalmountfix"
-version="1.0.0"
+version="1.0.1"
 displayName="Portal Mount Fix"
 description='''
 Prevents Immersive Portals interdimensional transitions from unmounting players from Cobblemon mounts, Immersive Aircraft, and other rideable vehicles.
