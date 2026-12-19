@@ -1,4 +1,7 @@
 # Changelog
+## [0.1.151]
+- **Fix: Create World crash from stale CobGyms ancient relic ore features:** removed the remaining CobGyms ancient relic ore references from the Density Ores submarine hull config, Thaumaturge aspect index and rifts biome tag; the pack updater now also deletes the dead `ancient_relic` configured/placed feature and biome modifier files left behind by older installs, so world creation no longer fails with "Failed to load registries".
+
 ## [0.1.150]
 - **Stay mounted through portals (#323, portalmountfix 1.0.1):** ridden Cobblemon, Immersive Aircraft and other mounts no longer throw you off when crossing an Immersive Portal.
 - **Rifts 1.5.45 (#351, #352, #353, #354, #357, #358):** opened Cataclysm rifts stay open when the Ender Dragon prestige respawn fires, and OP `/autisnautics_rift unseal nearest|dimension|all` re-seals them and clears their bosses. Prestige rift bosses no longer roll teleport/launch affixes. Cataclysm altar bosses (Maledictus) no longer loop spawning on their tombstone and spam screen shake. Modern Foundry sky slime islands now generate in the Sky Islands instead of the Overworld.
