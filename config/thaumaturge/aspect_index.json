@@ -38,7 +38,6 @@
     "recipes/cobblemon": "1c0a732780b00efca05597cfdb48683edd764e41425126ff15037fcc2dc3c464",
     "recipes/cobblemon_industries": "cd70a091da58ced27bd5091b9a18daa52efc6913030b9bc537e41a1ee0a00503",
     "recipes/cobblemon_legendary_orbs": "6bb635ac884707aa24a987f591383d66381790b3cb561d29e30c7d40c7d0c259",
-    "recipes/cobgyms": "3aeec7fff05fa4020b4740e22df90a42cb19a43d3b106bf56ab2d26d40f4bd0d",
     "recipes/comforts": "5c605c8a45ccfa1b475a349239dc2b160adb7712a57922a83fd91e0070b94646",
     "recipes/computercraft": "3705479fc08cfea2c0b3fddce3ff523968e0f4553f5280fbe5bc6a637926f3a5",
     "recipes/cookingforblockheads": "cd3be684e31ca8dc3d65cd4cffd363f963e984660fa47331d8b87b7ca1685481",
@@ -8606,20 +8605,6 @@
       {
         "aspect": "thaumaturge:motus",
         "amount": 15
-      }
-    ],
-    "cobgyms:lesser_cache_shiny": [
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 22
       }
     ],
     "alexscaves:nuclear_furnace_component": [
@@ -25799,24 +25784,6 @@
       {
         "aspect": "thaumaturge:lux",
         "amount": 5
-      }
-    ],
-    "cobgyms:master_cache_shiny": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 22
       }
     ],
     "create_massive_turbines:huge_turbine_rotor": [
@@ -54209,36 +54176,6 @@
         "amount": 5
       }
     ],
-    "cobgyms:legendary_cache_shiny": [
-      {
-        "aspect": "thaumaturge:sensus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:tenebrae",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 22
-      },
-      {
-        "aspect": "thaumaturge:ignis",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 22
-      }
-    ],
     "irons_spellbooks:concentration_amulet": [
       {
         "aspect": "thaumaturge:metallum",
@@ -65540,24 +65477,6 @@
       },
       {
         "aspect": "thaumaturge:ordo"
-      }
-    ],
-    "cobgyms:master_cache": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 22
-      },
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 22
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 30
       }
     ],
     "minecraft:blue_glazed_terracotta": [
@@ -87735,36 +87654,6 @@
         "aspect": "thaumaturge:ignis"
       }
     ],
-    "cobgyms:legendary_cache": [
-      {
-        "aspect": "thaumaturge:sensus",
-        "amount": 7
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:tenebrae",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 30
-      },
-      {
-        "aspect": "thaumaturge:ignis",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 30
-      }
-    ],
     "chisel:hexplating_gray/hexbase": [
       {
         "aspect": "thaumaturge:terra",
@@ -96446,20 +96335,6 @@
         "aspect": "thaumaturge:herba"
       }
     ],
-    "cobgyms:lesser_cache": [
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 22
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 30
-      }
-    ],
     "minecraft:chiseled_quartz_block": [
       {
         "aspect": "thaumaturge:vitreus",
@@ -99601,24 +99476,6 @@
       {
         "aspect": "thaumaturge:aversio",
         "amount": 20
-      }
-    ],
-    "cobgyms:adept_cache": [
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 30
       }
     ],
     "powergrid:electromagnet": [
@@ -139156,24 +139013,6 @@
       },
       {
         "aspect": "thaumaturge:potentia"
-      }
-    ],
-    "cobgyms:adept_cache_shiny": [
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 11
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 22
       }
     ],
     "aeronautics:mounted_potato_cannon": [

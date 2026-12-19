@@ -77,7 +77,7 @@ public class Updater {
      * manifest and {@code updater-version.txt} in the jar. A release copy
      * older than this, or with no readable version, is never installed.
      */
-    static final int UPDATER_VERSION = 7;
+    static final int UPDATER_VERSION = 8;
     /**
      * Whole agent sync, including applying the zip after the download.
      * A dead connect still fails at the 20s connect timeout. The download
@@ -100,13 +100,34 @@ public class Updater {
      * installer can leave README.txt, updater.log, and java-hook.json beside the
      * updater. The only file under {@code autis/} the sync may replace is
      * {@code autis/updater.jar}, and only when that copy is an acceptable agent.
-     * The sync removes extra {@code mods/*.jar} files and trims
-     * {@code .autis/backups} to two directories. It does not delete other folders.
+     * The sync removes extra {@code mods/*.jar} files, deletes {@link #RETIRED_FILES}
+     * left behind by older packs, and trims {@code .autis/backups} to two
+     * directories. It does not delete other folders.
      */
     static final Set<String> PROTECTED_TOP = Set.of(
             ".autis", "autis", "saves", "logs", "screenshots", "crash-reports",
             "options.txt", "servers.dat", "servers.dat_old", "usercache.json",
             "usernamecache.json", "realms_persistence.json");
+    /** Files older packs shipped that are gone from the pack now; existing installs delete them. */
+    static final List<String> RETIRED_FILES = List.of(
+            "config/cristellib/cobgyms/structure_placement_config.json5",
+            "config/cristellib/cobgyms/structure_toggle_config.json5",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_1.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_2.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_3.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_4.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_5.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_1.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_2.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_3.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_4.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_5.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_1.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_2.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_3.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_4.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_5.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/cobgyms/worldgen/configured_feature/ancient_relic.json");
     static final CountDownLatch guiExit = new CountDownLatch(1);
     static volatile boolean outcomeLogged = false;
     static volatile boolean updateApplied = false;
@@ -289,6 +310,16 @@ public class Updater {
         seenLatest = latest;
         boolean current = installed != null && compareVersions(latest, installed) <= 0;
         if (current && !force) {
+            try {
+                Path cleanupBackup = dot.resolve("backups").resolve(installed + "-cleanup-" + System.currentTimeMillis() / 1000L);
+                int cleaned = removeRetiredFiles(gameDir, null, cleanupBackup);
+                if (cleaned > 0) {
+                    pruneBackups(dot.resolve("backups"), 2);
+                    log("removed " + cleaned + " retired pack file(s)");
+                }
+            } catch (IOException e) {
+                log("WARN: cannot remove retired pack files: " + e.getMessage());
+            }
             if (mode.equals("check") || manualMode) {
                 System.out.println("up to date (" + installed + ")");
             }
@@ -444,6 +475,12 @@ public class Updater {
         }
         seenLatest = latest;
         if (installed != null && compareVersions(latest, installed) <= 0) {
+            Path cleanupBackup = dot.resolve("backups").resolve(installed + "-cleanup-" + System.currentTimeMillis() / 1000L);
+            int cleaned = removeRetiredFiles(gameDir, null, cleanupBackup);
+            if (cleaned > 0) {
+                pruneBackups(dot.resolve("backups"), 2);
+                log("removed " + cleaned + " retired pack file(s)");
+            }
             log("up to date (" + installed + ")");
             return "up-to-date";
         }
@@ -1200,6 +1237,7 @@ public class Updater {
         }
         status.set("Finishing up…");
         progress.tick(total, total);
+        int retired = removeRetiredFiles(gameDir, stage, backup);
         Files.writeString(dot.resolve("version.txt"), version + "\n", StandardCharsets.UTF_8);
         saveApplied(dot, next);
         deleteTree(stage);
@@ -1207,7 +1245,29 @@ public class Updater {
         deleteTree(dot.resolve("tmp"));
         pruneBackups(dot.resolve("backups"), 2);
         updateApplied = true;
-        log("applied " + version + " — " + keepJars.size() + " mods, " + written + " files written, " + kept + " local edits kept");
+        log("applied " + version + " �?" + keepJars.size() + " mods, " + written + " files written, "
+                + kept + " local edits kept, " + retired + " retired files removed");
+    }
+
+    /** Delete files from RETIRED_FILES that this install still has and the pack no longer ships. */
+    static int removeRetiredFiles(Path gameDir, Path stage, Path backup) throws IOException {
+        int removed = 0;
+        for (String rel : RETIRED_FILES) {
+            if (stage != null && Files.isRegularFile(stage.resolve(rel))) {
+                continue;
+            }
+            Path file = gameDir.resolve(rel);
+            if (!Files.isRegularFile(file)) {
+                continue;
+            }
+            backup(backup, gameDir, file);
+            Files.deleteIfExists(file);
+            removed++;
+            if (verbose) {
+                log("removed retired " + rel);
+            }
+        }
+        return removed;
     }
 
     static void stageUpdaterJar(Path staged, Path installed) throws IOException {
