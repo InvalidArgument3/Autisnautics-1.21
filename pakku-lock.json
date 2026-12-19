@@ -10648,7 +10648,7 @@
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "ftb-library-neoforge-2101.1.39.jar",
+                    "file_name": "ftb-library-neoforge-2101.1.41.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -10656,18 +10656,18 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9350/706/ftb-library-neoforge-2101.1.39.jar",
-                    "id": "9350706",
+                    "url": "https://edge.forgecdn.net/files/10116/940/ftb-library-neoforge-2101.1.41.jar",
+                    "id": "10116940",
                     "parent_id": "404465",
                     "hashes": {
-                        "sha1": "ff852d99ade215fb892369687d0634ecf0bca6ae",
-                        "md5": "8e2c107c470a2c0e15a0880d767d3ca3"
+                        "sha1": "74f01c5288fa370996e18260597b46ec58bc4c55",
+                        "md5": "44d8fcb48f80bea1ab96f7adff0bd671"
                     },
                     "required_dependencies": [
                         "419699"
                     ],
-                    "size": 1477833,
-                    "date_published": "2026-10-28T09:03:54.897Z"
+                    "size": 1709635,
+                    "date_published": "2026-12-07T16:45:31.220Z"
                 }
             ]
         },

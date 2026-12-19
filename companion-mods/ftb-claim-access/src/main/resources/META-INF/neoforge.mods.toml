@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="ftb_claim_access"
-version="1.0.0"
+version="1.0.1"
 displayName="FTB Claim Access"
 
 [[dependencies.ftb_claim_access]]
@@ -17,7 +17,7 @@ side="CLIENT"
 [[dependencies.ftb_claim_access]]
 modId="ftblibrary"
 type="required"
-versionRange="[2101.1.39]"
+versionRange="[2101.1.39,2102.0.0)"
 ordering="AFTER"
 side="CLIENT"
 

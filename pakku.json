@@ -426,9 +426,6 @@
         "adventurers-harness": {
             "update_strategy": "NONE"
         },
-        "ftb-library-forge": {
-            "update_strategy": "NONE"
-        },
         "open-parties-and-claims": {
             "side": "BOTH",
             "update_strategy": "NONE"
