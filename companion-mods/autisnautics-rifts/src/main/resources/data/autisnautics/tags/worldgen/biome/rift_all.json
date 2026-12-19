@@ -2581,22 +2581,6 @@
       "required": false
     },
     {
-      "id": "cobgyms:has_structure/gym_entrance_aquatic",
-      "required": false
-    },
-    {
-      "id": "cobgyms:has_structure/gym_entrance_volcanic",
-      "required": false
-    },
-    {
-      "id": "cobgyms:has_structure/gym_entrance_woodland",
-      "required": false
-    },
-    {
-      "id": "cobgyms:cobgyms_biome",
-      "required": false
-    },
-    {
       "id": "create_abyss:abyss",
       "required": false
     },

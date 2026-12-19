@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 Main-Class: Updater
 Premain-Class: Updater
-Updater-Version: 7
+Updater-Version: 8
 Created-By: 21 (autis-updater)
 
