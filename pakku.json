@@ -414,6 +414,9 @@
         "chtr": {
             "side": "SERVER"
         },
+        "cobbreeding": {
+            "side": "BOTH"
+        },
         "quark": {
             "update_strategy": "NONE"
         },

@@ -1,6 +1,7 @@
 package dev.wyseman.combattoggle;
 
 import dev.wyseman.combattoggle.client.CombatToggleClient;
+import net.bettercombat.logic.PlayerAttackProperties;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,8 @@ public class CombatToggle {
         modBus.addListener(this::registerPayloads);
         NeoForge.EVENT_BUS.addListener(CombatToggle::onLogin);
         NeoForge.EVENT_BUS.addListener(CombatToggle::onLogout);
+        NeoForge.EVENT_BUS.addListener(CombatToggle::onRespawn);
+        NeoForge.EVENT_BUS.addListener(CombatToggle::onChangedDimension);
         NeoForge.EVENT_BUS.addListener(CombatToggle::onServerStopped);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CombatToggleClient.init(modBus, container);
@@ -40,21 +43,39 @@ public class CombatToggle {
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        if (CombatToggleState.setServer(player.getUUID(), payload.betterCombat())) {
-            // Switching mode resets the attack cooldown, so toggling cannot be used to dodge the swing timer.
+        boolean betterCombat = payload.betterCombat();
+        boolean changed = CombatToggleState.setServer(player.getUUID(), betterCombat);
+        CombatToggleState.setCombatFlag(player, betterCombat);
+        if (changed) {
+            // Switching mode resets the attack cooldown and combo count, so toggling cannot dodge the swing timer.
             player.resetAttackStrengthTicker();
+            ((PlayerAttackProperties) player).setComboCount(0);
         }
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CombatToggleState.forgetServer(player.getUUID());
+            CombatToggleState.setCombatFlag(player, true);
         }
     }
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CombatToggleState.forgetServer(player.getUUID());
+            CombatToggleState.setCombatFlag(player, true);
+        }
+    }
+
+    private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CombatToggleState.syncCombatFlag(player);
+        }
+    }
+
+    private static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CombatToggleState.syncCombatFlag(player);
         }
     }
 

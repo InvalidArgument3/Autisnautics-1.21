@@ -4,12 +4,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.wyseman.combattoggle.CombatToggle;
 import dev.wyseman.combattoggle.CombatToggleState;
 import dev.wyseman.combattoggle.ToggleStatePayload;
-import net.bettercombat.api.MinecraftClient_BetterCombat;
+import java.lang.ref.WeakReference;
 import net.bettercombat.client.BetterCombatClientMod;
+import net.bettercombat.logic.WeaponSwing;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -43,6 +45,8 @@ public final class CombatToggleClient {
 
     /** True once the connected server has told Better Combat to switch itself on (its config sync arrived). */
     private static volatile boolean serverHasBetterCombat;
+    private static WeakReference<LocalPlayer> lastPlayer = new WeakReference<>(null);
+    private static int upswingOnlyStartTick = -1;
 
     private CombatToggleClient() {}
 
@@ -67,13 +71,19 @@ public final class CombatToggleClient {
     }
 
     private static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        LocalPlayer player = event.getPlayer();
         boolean on = wantsBetterCombat();
-        CombatToggleState.setClient(event.getPlayer().getUUID(), on);
+        clearState(Minecraft.getInstance(), player, false);
+        lastPlayer = new WeakReference<>(player);
+        CombatToggleState.setClient(player.getUUID(), on);
         applyBetterCombatFlag(on);
         PacketDistributor.sendToServer(new ToggleStatePayload(on));
     }
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        Minecraft mc = Minecraft.getInstance();
+        clearState(mc, event.getPlayer() != null ? event.getPlayer() : mc.player, false);
+        lastPlayer = new WeakReference<>(null);
         serverHasBetterCombat = false;
         CombatToggleState.clearClient();
     }
@@ -94,21 +104,60 @@ public final class CombatToggleClient {
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
-        while (TOGGLE.consumeClick()) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player == null) {
-                continue;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null) {
+            if (lastPlayer.get() != null) {
+                clearState(mc, null, false);
+                lastPlayer = new WeakReference<>(null);
             }
-            toggle(player);
+            return;
+        }
+        if (lastPlayer.get() != player) {
+            clearState(mc, player, false);
+            lastPlayer = new WeakReference<>(player);
+        }
+        while (TOGGLE.consumeClick()) {
+            toggle(mc, player);
+        }
+        checkStuckSwing(mc, player);
+    }
+
+    private static void checkStuckSwing(Minecraft mc, LocalPlayer player) {
+        WeaponSwing ongoing = BetterCombatClientState.getOngoingSwing(mc);
+        ItemStack upswing = BetterCombatClientState.getUpswingStack(mc);
+        if (ongoing != null) {
+            upswingOnlyStartTick = -1;
+            int elapsed = player.tickCount - ongoing.startedAt();
+            int limit = Math.max(ongoing.durationTicks() * 2, 40);
+            if (!CombatToggleState.isBetterCombat(player) || elapsed < 0 || elapsed > limit) {
+                clearState(mc, player, true);
+            }
+        } else if (upswing != null) {
+            if (!CombatToggleState.isBetterCombat(player)) {
+                clearState(mc, player, true);
+            } else if (upswingOnlyStartTick < 0) {
+                upswingOnlyStartTick = player.tickCount;
+            } else {
+                int elapsed = player.tickCount - upswingOnlyStartTick;
+                if (elapsed < 0 || elapsed > 40) {
+                    clearState(mc, player, true);
+                }
+            }
+        } else {
+            upswingOnlyStartTick = -1;
         }
     }
 
-    private static void toggle(LocalPlayer player) {
+    private static void clearState(Minecraft mc, LocalPlayer player, boolean sendStopPacket) {
+        upswingOnlyStartTick = -1;
+        BetterCombatClientState.clearSwingState(mc, player, sendStopPacket);
+    }
+
+    private static void toggle(Minecraft mc, LocalPlayer player) {
         boolean on = !CombatToggleState.isBetterCombat(player);
-        if (!on) {
-            // Drop any half-finished Better Combat swing so it cannot land after the switch.
-            ((MinecraftClient_BetterCombat) Minecraft.getInstance()).cancelUpswing();
-        }
+        // Clear any leftover swing state when switching in either direction.
+        clearState(mc, player, true);
         CombatToggleState.setClient(player.getUUID(), on);
         applyBetterCombatFlag(on);
         BETTER_COMBAT.set(on);

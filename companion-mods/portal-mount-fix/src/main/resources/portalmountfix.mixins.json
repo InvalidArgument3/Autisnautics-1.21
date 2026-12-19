@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.wyseman.portalmountfix.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "ServerTeleportationManagerMixin"
+  ],
+  "client": [
+    "ClientPacketListenerMountMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

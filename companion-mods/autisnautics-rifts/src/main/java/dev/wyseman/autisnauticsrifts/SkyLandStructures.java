@@ -16,7 +16,8 @@ public final class SkyLandStructures {
         "minecraft:village_snowy", "minecraft:village_taiga",
         "terralith:fortified_village", "terralith:fortified_desert_village",
         "minecraft:trial_chambers", "minecraft:pillager_outpost", "minecraft:mansion",
-        "minecraft:desert_pyramid", "minecraft:jungle_pyramid", "minecraft:igloo", "terralith:igloo"
+        "minecraft:desert_pyramid", "minecraft:jungle_pyramid", "minecraft:igloo", "terralith:igloo",
+        "modernfoundry:sky_slime_island", "modernfoundry:clay_island"
     );
 
     public static boolean isSky(ChunkGenerator generator) {
