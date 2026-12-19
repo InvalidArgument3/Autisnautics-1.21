@@ -1,4 +1,19 @@
 # Changelog
+## [0.1.150]
+- **Stay mounted through portals (#323, portalmountfix 1.0.1):** ridden Cobblemon, Immersive Aircraft and other mounts no longer throw you off when crossing an Immersive Portal.
+- **Rifts 1.5.45 (#351, #352, #353, #354, #357, #358):** opened Cataclysm rifts stay open when the Ender Dragon prestige respawn fires, and OP `/autisnautics_rift unseal nearest|dimension|all` re-seals them and clears their bosses. Prestige rift bosses no longer roll teleport/launch affixes. Cataclysm altar bosses (Maledictus) no longer loop spawning on their tombstone and spam screen shake. Modern Foundry sky slime islands now generate in the Sky Islands instead of the Overworld.
+- **Autisnautics Ship Claims 0.1.0 (#356):** new claim console block you can place on an assembled ship to claim it and protect it with Open Parties and Claims. Craft with a compass, iron ingots and a Create brass casing; empty-hand right-click opens the menu.
+- **Fix: struts crash on girder break (#331/#333/#334, strutsfix 1.0.0):** breaking a strut no longer throws a ConcurrentModificationException in `StrutBlockEntity.tick`.
+- **Fix: boss health overlay disconnect (#339, bossbar-guard 1.0.0):** looking at an Infernal Mobs boss that also owns a boss bar (Iron's Spellbooks FireBoss/Tyros, DeadKing) no longer disconnects the client.
+- **Fix: false magic death message from poison (#350):** Enigmatic Legacy's Poison now leaves you at half a heart without announcing a magic death.
+- **Fix: Sable lodestone compasses (#302, sablelodestonecompass 1.0.3):** compasses track Sable-placed lodestones correctly alongside Quark, and legacy compasses migrate on join.
+- **Fix: Navigation Table waypoint screen double-blur (#321, navtablexaerowaypoints 1.0.1).**
+- **Better Combat toggle 1.0.1 (#362):** integrates boogaloo core best practices - two-handed offhand hiding, weapon range tooltips, combo tracking, and stuck-swing cleanup when toggling between Better Combat and vanilla.
+- **Angel origin (#328/#329):** Alex's Caves candy cavity sweets now count as sugar.
+- **Recipes (#293, #326, #327, #330, #332, #340):** twisted log and sapling get an overworld recipe; obsidian melts in the smeltery; default Create gravel and red sand washing duplicates removed; saguaro cactus can be shaped into vanilla cactus.
+- **Server and config:** Analog Audio's built-in cassette file server is enabled (#322); NeoVitae soul snare no longer targets non-Enemy mobs (adventurers-harness-portals 1.6.4, #338); LLM chat bot per-player cooldown raised to 10 minutes (#324); pack updater supports manual no-argument runs with root auto-discovery (#341); first-join starter items and MOTD are skipped for NPC bots.
+- **Cobbreeding 2.4.1 (#363/#364):** added for Cobblemon breeding.
+
 ## [0.1.149]
 - **Sky Islands (#319, autisnauticsrifts 1.5.42)** Fly up through the Overworld ceiling at Y 656 to reach the Sky Islands. Descend through Y 180 to return. The `/skyislands` command has been removed. On existing worlds missing the connection, a server operator can run `autisnautics_rift link_sky` once from the console.
 - **Client memory (#314, autisnautics-client-perf 1.0.9)** Cleaning up scan data and adjusting the EMI cache reduced live Java heap usage by about 350 MiB. Total RAM usage did not drop in tests with the default Java settings.
