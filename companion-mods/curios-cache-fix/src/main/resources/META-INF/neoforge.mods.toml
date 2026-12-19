@@ -24,14 +24,14 @@ side="BOTH"
 [[dependencies.curioscachefix]]
 modId="curios"
 type="required"
-versionRange="[9.5.1,9.6)"
+versionRange="[9.5.1,9.7)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.curioscachefix]]
 modId="enigmaticlegacyplus"
 type="required"
-versionRange="[1.21.1-1.1.2,1.21.1-1.1.3)"
+versionRange="[1.21.1-1.1.2,1.21.1-1.1.4)"
 ordering="AFTER"
 side="BOTH"
 

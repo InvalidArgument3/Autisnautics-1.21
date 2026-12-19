@@ -416,6 +416,22 @@
         },
         "cobbreeding": {
             "side": "BOTH"
+        },
+        "quark": {
+            "update_strategy": "NONE"
+        },
+        "zeta": {
+            "update_strategy": "NONE"
+        },
+        "adventurers-harness": {
+            "update_strategy": "NONE"
+        },
+        "open-parties-and-claims": {
+            "side": "BOTH",
+            "update_strategy": "NONE"
+        },
+        "context-item-models": {
+            "side": "CLIENT"
         }
     },
     "export_server_side_projects_to_client": true

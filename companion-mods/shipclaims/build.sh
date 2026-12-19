@@ -10,7 +10,7 @@ unzip -p ../minecraft/mods/sable-neo*.jar "META-INF/jarjar/sable-companion*.jar"
 cp="$cp:$out/companion.jar"
 javac -proc:none --release 21 -cp "$cp" -d "$out" ShipClaims.java
 rm "$out/companion.jar"
-jar cf shipclaims-1.21.1-0.1.0.jar -C "$out" . -C resources .
+jar cf shipclaims-1.21.1-0.1.1.jar -C "$out" . -C resources .
 if [[ ${1:-} == test ]]; then
     unzip -p ../minecraft/mods/sable-neo*.jar "META-INF/jarjar/sable-companion*.jar" >"$out/companion.jar"
     javac -proc:none --release 21 -cp "$cp:$out" -d "$out" Test.java

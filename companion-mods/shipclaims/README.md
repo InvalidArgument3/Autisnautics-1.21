@@ -1,6 +1,6 @@
-# Autisnautics Ship Claims 0.1.0
+# Autisnautics Ship Claims 0.1.1
 
-Test build for Minecraft 1.21.1, NeoForge 21.1.265, Create 6.0.10, Aeronautics bundled 1.3.2, Sable 2.0.6 and Open Parties and Claims 0.33.0. Install the jar on the server and each client. Use a disposable world first. Leave OPAC claims and protection enabled. This build targets individual ownership and anchorBasedClaiming=false.
+Test build for Minecraft 1.21.1, NeoForge 21.1.265, Create 6.0.10, Aeronautics bundled 1.3.2, Sable 2.0.6 and Open Parties and Claims 0.33.0-0.34.x (0.34.1 verified by compile). Install the jar on the server and each client. Use a disposable world first. Leave OPAC claims and protection enabled. This build targets individual ownership and anchorBasedClaiming=false.
 
 Craft with a compass in the center, iron ingots above, left and right, and a Create brass casing below. Or use `/give @s shipclaims:console`. Place on an assembled ship. Empty-hand right-click opens the menu. Left-click the shield to claim. Private admits the owner and operators, Allies also admits the owner's OPAC party and allied parties, Public admits all players. Only the owner or an operator can manage or normally break the console. Alliance buttons change the owner's entire OPAC party when used by its leader. OPAC controls automation, including kinetic breakers.
 

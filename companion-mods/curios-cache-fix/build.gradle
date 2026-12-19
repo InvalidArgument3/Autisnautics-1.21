@@ -14,8 +14,8 @@ java {
 // Pinned upstream jars (sha1 verified in fetch task below against pakku-lock.json).
 def depDir = layout.projectDirectory.dir('build/deps')
 def depSpecs = [
-    'curios-neoforge-9.5.1+1.21.1.jar'          : 'https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1+1.21.1.jar',
-    'enigmaticlegacyplus-1.21.1-1.1.2.jar'      : 'https://edge.forgecdn.net/files/9141/458/enigmaticlegacyplus-1.21.1-1.1.2.jar',
+    'curios-neoforge-9.6.1+1.21.1.jar'          : 'https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1+1.21.1.jar',
+    'enigmaticlegacyplus-1.21.1-1.1.3.jar'      : 'https://edge.forgecdn.net/files/10027/916/enigmaticlegacyplus-1.21.1-1.1.3.jar',
     'xaerominimap-neoforge-1.21.1-26.6.0.jar'   : 'https://cdn.modrinth.com/data/1bokaNcj/versions/irjR7dHk/xaerominimap-neoforge-1.21.1-26.6.0.jar',
     'gliders-1.21.1-neoforge-1.1.8.jar'         : 'https://cdn.modrinth.com/data/XiC6HzoU/versions/XMduptKZ/gliders-1.21.1-neoforge-1.1.8.jar',
 ]
