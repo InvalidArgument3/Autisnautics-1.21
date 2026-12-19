@@ -44,7 +44,8 @@ fi
 cd "$SERVER_DIR/logs" 2>/dev/null || die "no logs"
 LOG=latest.log
 
-CRASH_RE='Fatal errors were detected|Crash report saved|Exception in thread "main"|Failed to start the minecraft server|Encountered an unexpected exception'
+CRASH_RE='Fatal errors were detected|Crash report saved|Exception in thread "main"|Failed to start the minecraft server|Encountered an unexpected exception|Failed to load registries'
+REGISTRY_RE='Failed to load registries|RegistryDataLoader|Failed to parse (data file|worldgen|configured_feature|placed_feature|biome_modifier)|Failed to load (configured_)?feature|Failed to load worldgen|Unknown block'
 # Real mixin failures only. The many "@Mixin target ... was not found" WARNs are optional-compat
 # mixins and client-only mixins on a server: counted as info, not judged.
 MIXIN_RE='Mixin apply failed|InvalidMixinException|MixinApplyError|MixinTransformerError|MixinPreProcessorException|Mixin transformation of .* failed|Critical injection failure|InjectionError|Could not find any targets matching|\[mixin/[^]]*(ERROR|FATAL)\]|(ERROR|FATAL)\] \[mixin'
@@ -66,6 +67,7 @@ show() {  # show LABEL  (reads matched lines on stdin; sets COUNT)
 COUNT=0; FAIL=0
 if [ "$BOOT" != 0 ]; then echo "== BOOT: failed (exit $BOOT)"; FAIL=1; else echo "== BOOT: reached Done"; fi
 show CRASH < <(grep -E "$CRASH_RE" "$LOG" 2>/dev/null); [ "$COUNT" -gt 0 ] && FAIL=1
+show REGISTRY < <({ grep -E "$REGISTRY_RE" "$LOG" 2>/dev/null || true; grep -E "Couldn't parse element" "$LOG" 2>/dev/null | grep -v 'LootDataType' || true; }); [ "$COUNT" -gt 0 ] && FAIL=1
 show MIXIN < <(grep -E "$MIXIN_RE" "$LOG" 2>/dev/null); [ "$COUNT" -gt 0 ] && FAIL=1
 show KUBEJS < <(
   # KubeJS prints "Loaded 68/68 KubeJS server scripts in ... with 0 errors and 1 warnings"
