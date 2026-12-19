@@ -5,7 +5,9 @@
 #   --port N     default 25565
 #   --world NAME world folder (default: world). Persists between runs.
 #   --fresh      delete that world first
-#   --wait N     block until "Done (...)!" (exit 0), crash/exit (1) or timeout (3). Default 900 with --wait alone.
+#   --wait N     block until "Done (...)!" (exit 0), crash/exit/loading-error (1) or timeout (3).
+#                Loading errors (registry/datapack/worldgen load failures) fail fast instead of
+#                sitting until timeout: the offending log lines are printed. Default 900 with --wait alone.
 # Heap is 6 GB (user_jvm_args.txt). Do not run it next to someone else's game on the same blade.
 set -euo pipefail
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -51,10 +53,21 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   if [ -f "$LOG" ] && [ "$LOG" -nt "$STATE_DIR/server-launch.stamp" ]; then
     if grep -qE 'Done \([0-9.]+s\)! For help' "$LOG"; then echo "RESULT: ok ($(grep -oE 'Done \([0-9.]+s\)' "$LOG" | tail -1))"; exit 0; fi
     if grep -qE 'Fatal errors were detected|Failed to start the minecraft server|Crash report saved' "$LOG"; then echo "RESULT: crash"; tail -n 30 "$LOG"; exit 1; fi
+    if LERROR=$(loading_error_lines "$LOG"); then
+      echo "RESULT: loading-error"
+      printf '%s\n' "$LERROR"
+      tail -n 10 "$LOG"
+      exit 1
+    fi
   fi
   if ! tmux has-session -t "$SERVER_TMUX" 2>/dev/null; then
     echo "RESULT: exited"; tail -n 30 "$LOG" 2>/dev/null || true; exit 1
   fi
   sleep 3
 done
-echo "RESULT: timeout"; exit 3
+echo "RESULT: timeout"
+if LERROR=$(loading_error_lines "$LOG"); then
+  echo "loading-error lines found in $LOG:"
+  printf '%s\n' "$LERROR"
+fi
+exit 3
