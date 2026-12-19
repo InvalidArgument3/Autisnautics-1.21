@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="shipclaims"
-version="0.1.0"
+version="0.1.1"
 displayName="Autisnautics Ship Claims"
 description="OPAC claim consoles for assembled Sable ships."
 
@@ -31,6 +31,6 @@ side="BOTH"
 [[dependencies.shipclaims]]
 modId="openpartiesandclaims"
 type="required"
-versionRange="[0.33.0,0.34)"
+versionRange="[0.33.0,0.35)"
 ordering="AFTER"
 side="BOTH"
