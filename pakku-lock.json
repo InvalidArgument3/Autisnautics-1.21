@@ -10648,7 +10648,7 @@
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "ftb-library-neoforge-2101.1.41.jar",
+                    "file_name": "ftb-library-neoforge-2101.1.39.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -10656,18 +10656,81 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10116/940/ftb-library-neoforge-2101.1.41.jar",
-                    "id": "10116940",
+                    "url": "https://edge.forgecdn.net/files/9350/706/ftb-library-neoforge-2101.1.39.jar",
+                    "id": "9350706",
                     "parent_id": "404465",
                     "hashes": {
-                        "sha1": "74f01c5288fa370996e18260597b46ec58bc4c55",
-                        "md5": "44d8fcb48f80bea1ab96f7adff0bd671"
+                        "sha1": "ff852d99ade215fb892369687d0634ecf0bca6ae",
+                        "md5": "8e2c107c470a2c0e15a0880d767d3ca3"
                     },
                     "required_dependencies": [
                         "419699"
                     ],
-                    "size": 1709635,
-                    "date_published": "2026-12-07T16:45:31.220Z"
+                    "size": 1477833,
+                    "date_published": "2026-10-28T09:03:54.897Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "wRKQxumbkHFwlEg9",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "open-parties-and-claims",
+                "modrinth": "open-parties-and-claims"
+            },
+            "name": {
+                "curseforge": "Open Parties and Claims",
+                "modrinth": "Open Parties and Claims"
+            },
+            "id": {
+                "curseforge": "636608",
+                "modrinth": "gF3BGWvG"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/gF3BGWvG/versions/yWmXD7GW/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "id": "yWmXD7GW",
+                    "parent_id": "gF3BGWvG",
+                    "hashes": {
+                        "sha512": "646fd9796ef2dfd1132e22aacf1a417639233d90fb7eb862a718badfed955d54714c88327b7ddc651f98cd5b7d2a80e8c91233d2232680d4998fdd10ef392ffb",
+                        "sha1": "6075cf36ac8d70bd1fd870e0eb9ac84685388df7"
+                    },
+                    "required_dependencies": [],
+                    "size": 1903256,
+                    "date_published": "2026-10-17T11:52:19.995715Z"
+                },
+                {
+                    "type": "curseforge",
+                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/9221/991/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "id": "9221991",
+                    "parent_id": "636608",
+                    "hashes": {
+                        "sha1": "6075cf36ac8d70bd1fd870e0eb9ac84685388df7",
+                        "md5": "ac0441ce054b0c07cd76515283f7eab4"
+                    },
+                    "required_dependencies": [],
+                    "size": 1903256,
+                    "date_published": "2026-10-17T11:31:08.863Z"
                 }
             ]
         },
@@ -17550,69 +17613,7 @@
                 }
             ]
         },
-        {
-            "pakku_id": "wRKQxumbkHFwlEg9",
-            "type": "MOD",
-            "side": "SERVER",
-            "slug": {
-                "curseforge": "open-parties-and-claims",
-                "modrinth": "open-parties-and-claims"
-            },
-            "name": {
-                "curseforge": "Open Parties and Claims",
-                "modrinth": "Open Parties and Claims"
-            },
-            "id": {
-                "curseforge": "636608",
-                "modrinth": "gF3BGWvG"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.34.1.jar",
-                    "mc_versions": [
-                        "1.21.1",
-                        "1.21"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://cdn.modrinth.com/data/gF3BGWvG/versions/ZekDWLzZ/open-parties-and-claims-neoforge-1.21.1-0.34.1.jar",
-                    "id": "ZekDWLzZ",
-                    "parent_id": "gF3BGWvG",
-                    "hashes": {
-                        "sha512": "cb43838600b6dd2532ae6ca989aa78e698ba838103e39f38dd9a26b805b52a30c15b13c60206861c3b335bdc35edd37ea7d2d7fe98dc829e277534883abe126f",
-                        "sha1": "2173577940e069adf64fec02748a991a63bc0f98"
-                    },
-                    "required_dependencies": [],
-                    "size": 2051671,
-                    "date_published": "2026-11-30T08:08:46.958197Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.34.1.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://edge.forgecdn.net/files/9927/815/open-parties-and-claims-neoforge-1.21.1-0.34.1.jar",
-                    "id": "9927815",
-                    "parent_id": "636608",
-                    "hashes": {
-                        "sha1": "2173577940e069adf64fec02748a991a63bc0f98",
-                        "md5": "6f4bf31a37e71505000f106db489aff3"
-                    },
-                    "required_dependencies": [],
-                    "size": 2051671,
-                    "date_published": "2026-11-30T07:48:52.980Z"
-                }
-            ]
-        },
+
         {
             "pakku_id": "tpRgImSFu5sHS3J3",
             "type": "MOD",
