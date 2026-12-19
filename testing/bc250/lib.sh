@@ -162,3 +162,35 @@ stop_netproxy() { pkill -u "$(id -u)" -f "autis-netproxy.py" 2>/dev/null || true
 pack_loader_version() {  # prints the NeoForge version from the checked-out pakku-lock.json
   jq -r '.loaders.neoforge // empty' "$SRC_DIR/pakku-lock.json"
 }
+
+# ---- loading-error detection (shared by the wait loops and the watch scripts) ----
+# Registry/datapack/worldgen load failures plus client world-load failures. Before this the
+# wait loops (server-start/client-start --wait) only watched for "Done" and hard-crash lines:
+# a world-load failure that logs these errors without those exact lines sat until timeout and
+# printed nothing. Every wait/watch loop now fails fast on a match and prints the offending
+# lines. Keep these patterns a superset of the REGISTRY_RE judging in autis-world-check and
+# autis-server-smoke.
+LOADING_ERROR_RE='Failed to load registries|Registry loading errors|Unbound values in registry|Failed to load (configured_)?feature|Failed to load worldgen|Failed to load (biome|structure|density_function|noise|processor_list|template_pool)|Unknown block|Failed to parse (data file|worldgen|configured_feature|placed_feature|biome_modifier)|Couldn.t parse element|RegistryDataLoader|Failed to load (world|level)|Failed to create a world|Exception loading blockstate'
+
+filter_known_noise() {  # drop smoke-ignore.txt patterns from stdin (one grep -E pattern per line; # and blanks skipped)
+  local f="${1:-$BIN_DIR/smoke-ignore.txt}"
+  if [ -f "$f" ] && grep -qvE '^\s*(#|$)' "$f"; then
+    grep -vEf <(grep -vE '^\s*(#|$)' "$f") || true
+  else
+    cat
+  fi
+}
+
+# Print the distinct loading-error lines found in $1, deduplicated and bounded the way the
+# world-check judge shows them: up to 25 lines cut to 260 chars, known noise from
+# smoke-ignore.txt dropped and the LootDataType loot-table baseline excluded.
+# Returns 0 if any lines were found, 1 if the log is clean.
+loading_error_lines() {
+  local log="${1:?usage: loading_error_lines LOG [IGNORE_FILE]}"; local ignore="${2:-$BIN_DIR/smoke-ignore.txt}"
+  local out
+  out=$(grep -E "$LOADING_ERROR_RE" "$log" 2>/dev/null || true)
+  out=$(printf '%s\n' "$out" | grep -v 'LootDataType' || true)
+  out=$(printf '%s\n' "$out" | sed -E 's/^\[[0-9A-Za-z: .]*\] //' | filter_known_noise "$ignore" | sed '/^$/d' | sort -u | cut -c1-260 | head -n 25)
+  [ -n "$out" ] || return 1
+  printf '%s\n' "$out"
+}

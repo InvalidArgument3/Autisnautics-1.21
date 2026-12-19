@@ -49,9 +49,9 @@ installs NeoForge) and copies `title-bcN.png` back so you can look at it.
 | `autis update [REF]` | build REF (`main`, a branch, tag, sha, or a PR number) and deploy to client **and** server. `--client`, `--server`, `--no-build`, `--refresh-scripts` |
 | `autis server-smoke` | boot a fresh world headless on port 25599, wait for `Done`, run `list` and `neoforge tps`, stop. Greps for crashes, registry/worldgen parse errors, real mixin failures and KubeJS errors. Exit 0 = PASS. Report in `~/autis/out/smoke-*.txt` |
 | `autis world-check` | **mandatory fresh-world creation check**: wipes and boots a brand-new scratch world headless, waits for `Done`, saves/stops, checks `level.dat`, and fails on registry/worldgen datapack errors (`Failed to load registries`, non-loot `Couldn't parse element`, bad `configured_feature`/`placed_feature`/`biome_modifier`/worldgen JSON). Exit 0 = PASS. Report in `~/autis/out/world-check-*.txt` |
-| `autis server-start [--port N] [--world W] [--wait]` / `server-stop` / `server-cmd "<cmd>"` | long-running test server in tmux session `autis-server` |
+| `autis server-start [--port N] [--world W] [--wait]` / `server-stop` / `server-cmd "<cmd>"` | long-running test server in tmux session `autis-server`. With `--wait`, fails fast on loading errors (`RESULT: loading-error`, exit 1) and prints the offending lines |
 | `autis world` | create the single-player test world `AutisTest` (copy of a generated smoke world) |
-| `autis client-start [--world W \| --server HOST:PORT] [--wait N]` | one client on the virtual screen (sway). No args = title screen |
+| `autis client-start [--world W \| --server HOST:PORT] [--wait N]` | one client on the virtual screen (sway). No args = title screen. With `--wait`, fails fast on loading errors (title screen, world or server targets) and prints the offending lines |
 | `autis shot [FILE]` | screenshot (grim); prints the path. **Open it and look at it.** |
 | `autis input <xdotool args>` | click / type, e.g. `autis input mousemove 1280 620 click 1` |
 | `autis dismiss [N]` | click away stacked "Config Reset" modals on the title screen |
@@ -94,6 +94,15 @@ cannot overlap. Worlds, `server.properties`, `eula.txt` and `user_jvm_args.txt` 
 * Server smoke judging: `smoke-ignore.txt` lists known noise (`Couldn't load tag ... missing following
   references`). ~27 optional-mixin "target not found" WARNs and ~390 datapack/loot ERROR lines are
   baseline and only printed as info.
+* **Loading-error fail-fast.** The `--wait` loops of `server-start`/`client-start` and the
+  `testing/watch-smoke.{sh,ps1}` pollers also watch for registry/datapack/worldgen load failures
+  (`Failed to load registries`, `Failed to parse ...`, `Failed to load worldgen`, unknown blocks,
+  client `Failed to load world`/`Failed to create a world`/`Exception loading blockstate`, ...) via
+  `LOADING_ERROR_RE` + `loading_error_lines` in `bc250/lib.sh`. A match prints the offending lines
+  (deduplicated, capped at 25 lines x 260 chars) and exits `RESULT: loading-error` (1) immediately
+  instead of sitting until timeout; timeouts print any loading-error lines found. The same known-noise
+  filtering applies: `smoke-ignore.txt` patterns and the LootDataType loot-table baseline are dropped,
+  so healthy boots do not trip it. `world-check`/`server-smoke` keep judging the full log afterwards.
 * Pack finding: `config/aero_player_tilt-client.toml` and `config/aero_cam_sync-client.toml` ship
   `configSchemaVersion = 0`, so a fresh install shows two "Config Reset / outdated" modals over the
   title screen (real players see them too). The harness just clicks them away (`autis dismiss`).

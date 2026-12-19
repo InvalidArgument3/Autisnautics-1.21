@@ -6,7 +6,9 @@
 #   --world NAME      opens a single-player world from the instance saves/ (default test world: AutisTest,
 #                     created from a server boot by `autis world` when missing)
 #   --server H:P      joins a multiplayer server directly (use the local test server: 127.0.0.1:25565)
-#   --wait N          block up to N seconds until the game is up; exit 0 = ready, 1 = crashed/exited, 3 = timeout
+#   --wait N          block up to N seconds until the game is up; exit 0 = ready, 1 = crashed/exited/loading-error,
+#                     3 = timeout. Loading errors (registry/datapack/worldgen failures, world-load failures) fail
+#                     fast and print the offending log lines instead of sitting until timeout.
 #   --name PLAYER     offline player name (default: this blade's Autis_BCn account)
 # Run it as root over ssh (`ssh bcN /home/tester/autis/bin/autis client-start ...`) or inside bc-gui.
 set -euo pipefail
@@ -87,8 +89,18 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
       world|server) grep -qE 'logged in with entity id|joined the game' "$LOG" && { sleep 5; echo "RESULT: ok (in world)"; exit 0; } ;;
       *)            grep -qE "${READY_RE:-NOPE}" "$LOG" && { sleep 15; echo "RESULT: ok (title screen)"; exit 0; } ;;
     esac
+    if LERROR=$(loading_error_lines "$LOG"); then
+      echo "RESULT: loading-error"
+      printf '%s\n' "$LERROR"
+      exit 1
+    fi
   fi
   if [ "$SEEN" = 1 ] && [ -z "$(client_pids)" ]; then echo "RESULT: exited"; tail -n 30 "$LOG" 2>/dev/null; exit 1; fi
   sleep 3
 done
-echo "RESULT: timeout"; exit 3
+echo "RESULT: timeout"
+if LERROR=$(loading_error_lines "$LOG"); then
+  echo "loading-error lines found in $LOG:"
+  printf '%s\n' "$LERROR"
+fi
+exit 3
