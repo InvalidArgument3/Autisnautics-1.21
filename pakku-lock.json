@@ -4246,7 +4246,8 @@
         {
             "pakku_id": "laIVhKy2PMSU0h1j",
             "pakku_links": [
-                "pnA6l4VlHf6DtW9N"
+                "pnA6l4VlHf6DtW9N",
+                "BurJEXx3PavZ5aFR"
             ],
             "type": "MOD",
             "slug": {
@@ -5164,6 +5165,43 @@
                     ],
                     "size": 115891,
                     "date_published": "2026-09-29T13:02:20.317Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "BurJEXx3PavZ5aFR",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "context-item-models"
+            },
+            "name": {
+                "curseforge": "Context Item Models"
+            },
+            "id": {
+                "curseforge": "1834135"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "context_item_models-neoforge-1.0.1-1.21.1.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9951/837/context_item_models-neoforge-1.0.1-1.21.1.jar",
+                    "id": "9951837",
+                    "parent_id": "1834135",
+                    "hashes": {
+                        "sha1": "4aa5b6abc0d2d7e61063771a2c126bb549633716",
+                        "md5": "7de4bd6866cf3d0fb42ed1fec1624119"
+                    },
+                    "required_dependencies": [],
+                    "size": 555710,
+                    "date_published": "2026-12-01T17:31:40.863Z"
                 }
             ]
         },
@@ -19009,6 +19047,7 @@
                 "curseforge": "243121",
                 "modrinth": "qnQsVE2z"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "modrinth",
@@ -19056,8 +19095,7 @@
                     "size": 15614268,
                     "date_published": "2026-10-26T17:50:26.807Z"
                 }
-            ],
-            "update_strategy": "NONE"
+            ]
         },
         {
             "pakku_id": "m6F6q1DF9488K5Mj",
@@ -23656,6 +23694,7 @@
                 "curseforge": "968868",
                 "modrinth": "MVARlG2f"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "modrinth",
@@ -23699,8 +23738,7 @@
                     "size": 763725,
                     "date_published": "2026-04-24T23:54:24.360Z"
                 }
-            ],
-            "update_strategy": "NONE"
+            ]
         },
         {
             "pakku_id": "8FTlX3P5EndjLU1S",
