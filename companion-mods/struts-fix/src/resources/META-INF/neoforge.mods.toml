@@ -1,0 +1,35 @@
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "strutsfix"
+version = "1.0.0"
+displayName = "Struts Tick CME Fix"
+authors = "Autisnautics"
+description = '''Fixes StrutBlockEntity.tick() in Strut Your Stuff 1.3.1 to snapshot connections before iterating (preventing ConcurrentModificationException) and continue instead of returning early on a valid peer (so remaining stale connections are pruned and removeIfEmpty runs). Matches upstream cakeGit/StrutYourStuff PR #8 (issue #9; Autisnautics #331, #333, #334).'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "strutsfix.mixins.json"
+
+[[dependencies.strutsfix]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.strutsfix]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.strutsfix]]
+modId = "struts"
+type = "required"
+versionRange = "[1.3.1,1.3.2)"
+ordering = "AFTER"
+side = "BOTH"
