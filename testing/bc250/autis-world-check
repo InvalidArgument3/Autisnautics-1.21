@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Fresh-world creation check (mandatory gate on every PR and every release).
+# Boots a brand-new scratch world headless, waits for Done so the server loads every
+# datapack/worldgen registry, saves and stops, then fails on registry/worldgen parse errors.
+# usage: autis-world-check [--port 25598] [--timeout 900] [--ignore FILE] [--keep-world]
+set -uo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+load_blade
+
+PORT=25598; TIMEOUT=900; IGNORE_FILE="$BIN_DIR/smoke-ignore.txt"; KEEP=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) PORT="$2"; shift ;;
+    --timeout) TIMEOUT="$2"; shift ;;
+    --ignore) IGNORE_FILE="$2"; shift ;;
+    --keep-world) KEEP=1 ;;
+    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    *) die "unknown argument $1" 2 ;;
+  esac; shift
+done
+
+REPORT="$OUT_DIR/world-check-$(date +%Y%m%d-%H%M%S).txt"
+mkdir -p "$OUT_DIR"
+exec > >(tee "$REPORT") 2>&1
+SHA="$(jq -r '.server.sha // .sha // "?"' "$STATE_DIR/version.json" 2>/dev/null)"
+say "fresh world creation check on $BLADE, pack ${SHA:0:12}, port $PORT"
+
+WORLD_NAME="world-check"
+WORLD_DIR="$SERVER_DIR/$WORLD_NAME"
+"$BIN_DIR/autis-server-start" --port "$PORT" --world "$WORLD_NAME" --fresh --wait "$TIMEOUT"
+BOOT=$?
+if [ "$BOOT" = 0 ]; then
+  sleep 15                                   # let late loaders finish registry/datapack work
+  "$BIN_DIR/autis-server-cmd" "save-all flush" || true
+  sleep 3
+fi
+"$BIN_DIR/autis-server-stop"
+HAVE_LEVEL=0
+[ -f "$WORLD_DIR/level.dat" ] && HAVE_LEVEL=1
+[ "$KEEP" = 1 ] || rm -rf "$WORLD_DIR"
+
+# ---- judge the log -----------------------------------------------------------
+cd "$SERVER_DIR/logs" 2>/dev/null || die "no logs"
+LOG=latest.log
+
+CRASH_RE='Fatal errors were detected|Crash report saved|Exception in thread "main"|Failed to start the minecraft server|Encountered an unexpected exception|Failed to load registries'
+# Datapack/worldgen registry failures. A healthy pack logs loot-table "Couldn't parse element"
+# errors and optional tag-missing warnings; those are filtered below.
+REGISTRY_RE='Failed to load registries|RegistryDataLoader|Failed to load (configured_)?feature|Failed to load worldgen|Failed to load (biome|structure|density_function|noise|processor_list|template_pool)|Unknown block|Failed to parse (data file|worldgen|configured_feature|placed_feature|biome_modifier)'
+
+# drop known-noise lines (one grep -E pattern per line; # comments allowed)
+filter_ignore() {
+  if [ -f "$IGNORE_FILE" ] && grep -qvE '^\s*(#|$)' "$IGNORE_FILE"; then
+    grep -vEf <(grep -vE '^\s*(#|$)' "$IGNORE_FILE") || true
+  else cat; fi
+}
+show() {  # show LABEL  (reads matched lines on stdin; sets COUNT)
+  local out; out=$(sed -E 's/^\[[0-9A-Za-z: .]*\] //' | filter_ignore | sed '/^$/d' | sort | uniq -c | sort -rn)
+  COUNT=$(printf '%s' "$out" | sed '/^$/d' | wc -l)
+  echo "== $1: $COUNT distinct line(s)"
+  [ "$COUNT" -gt 0 ] && printf '%s\n' "$out" | cut -c1-260 | head -n 25
+}
+
+COUNT=0; FAIL=0
+if [ "$BOOT" != 0 ]; then echo "== BOOT: failed (exit $BOOT)"; FAIL=1; else echo "== BOOT: reached Done"; fi
+if [ "$HAVE_LEVEL" = 1 ]; then echo "== WORLD: level.dat created"; else echo "== WORLD: level.dat missing"; FAIL=1; fi
+show CRASH < <(grep -E "$CRASH_RE" "$LOG" 2>/dev/null); [ "$COUNT" -gt 0 ] && FAIL=1
+show REGISTRY < <({ grep -E "$REGISTRY_RE" "$LOG" 2>/dev/null || true; grep -E "Couldn't parse element" "$LOG" 2>/dev/null | grep -v 'LootDataType' || true; }); [ "$COUNT" -gt 0 ] && FAIL=1
+echo "== info: $(grep -c "Couldn't parse element" "$LOG" 2>/dev/null || true) datapack parse lines ($(grep -E "Couldn't parse element" "$LOG" 2>/dev/null | grep -c 'LootDataType' || true) loot-table baseline filtered)"
+if [ "$FAIL" = 0 ]; then echo "WORLD CHECK: PASS"; else echo "WORLD CHECK: FAIL (report: $REPORT)"; fi
+exit "$FAIL"

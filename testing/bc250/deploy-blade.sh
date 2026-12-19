@@ -18,6 +18,7 @@ if [ "$FULL" = 1 ]; then
   ssh "$BLADE" "$DEST/autis update $REF"
   ssh "$BLADE" "$DEST/autis prime"
   ssh "$BLADE" "$DEST/autis server-smoke"
+  ssh "$BLADE" "$DEST/autis world-check"
   # client smoke: title screen -> screenshot copied back here. LOOK at it before trusting it.
   ssh "$BLADE" "$DEST/autis client-start --wait 600 && $DEST/autis dismiss 4 && $DEST/autis shot /home/tester/autis/out/title-$BLADE.png; $DEST/autis client-stop"
   scp -q "$BLADE:/home/tester/autis/out/title-$BLADE.png" "${TMPDIR:-/tmp}/title-$BLADE.png" && echo "title screenshot: ${TMPDIR:-/tmp}/title-$BLADE.png"

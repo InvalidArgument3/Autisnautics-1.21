@@ -3,13 +3,14 @@
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cmd="${1:-help}"; shift || true
 case "$cmd" in
-  setup|prime|update|status|world|input|dismiss|shot|client-start|client-stop|server-start|server-stop|server-cmd|server-smoke)
+  setup|prime|update|status|world|world-check|input|dismiss|shot|client-start|client-stop|server-start|server-stop|server-cmd|server-smoke)
     exec "$D/autis-$cmd" "$@" ;;
   *) cat <<'H'
 autis <command>
   status                      what is installed / running here
   update [REF]                build+deploy branch|tag|PR#|sha to client AND server (default main)
   server-smoke                headless server boot, grep mixin/KubeJS errors  (exit 0 = PASS)
+  world-check                 fresh scratch world creation + registry/worldgen parse check (exit 0 = PASS)
   server-start|stop|cmd       run / stop / send console command to the test server
   world                       make the single-player test world (AutisTest)
   client-start [--world W|--server H:P] [--wait N]   one client on the virtual screen

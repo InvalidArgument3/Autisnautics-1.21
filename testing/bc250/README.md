@@ -47,7 +47,8 @@ installs NeoForge) and copies `title-bcN.png` back so you can look at it.
 |---|---|
 | `autis status` | lease, memory, Prism/Java, deployed pack ref, client/server state |
 | `autis update [REF]` | build REF (`main`, a branch, tag, sha, or a PR number) and deploy to client **and** server. `--client`, `--server`, `--no-build`, `--refresh-scripts` |
-| `autis server-smoke` | boot a fresh world headless on port 25599, wait for `Done`, run `list` and `neoforge tps`, stop. Greps for crashes, real mixin failures and KubeJS errors. Exit 0 = PASS. Report in `~/autis/out/smoke-*.txt` |
+| `autis server-smoke` | boot a fresh world headless on port 25599, wait for `Done`, run `list` and `neoforge tps`, stop. Greps for crashes, registry/worldgen parse errors, real mixin failures and KubeJS errors. Exit 0 = PASS. Report in `~/autis/out/smoke-*.txt` |
+| `autis world-check` | **mandatory fresh-world creation check**: wipes and boots a brand-new scratch world headless, waits for `Done`, saves/stops, checks `level.dat`, and fails on registry/worldgen datapack errors (`Failed to load registries`, non-loot `Couldn't parse element`, bad `configured_feature`/`placed_feature`/`biome_modifier`/worldgen JSON). Exit 0 = PASS. Report in `~/autis/out/world-check-*.txt` |
 | `autis server-start [--port N] [--world W] [--wait]` / `server-stop` / `server-cmd "<cmd>"` | long-running test server in tmux session `autis-server` |
 | `autis world` | create the single-player test world `AutisTest` (copy of a generated smoke world) |
 | `autis client-start [--world W \| --server HOST:PORT] [--wait N]` | one client on the virtual screen (sway). No args = title screen |
@@ -57,9 +58,19 @@ installs NeoForge) and copies `title-bcN.png` back so you can look at it.
 | `autis client-stop` | close the client, then Prism and the offline-auth proxy |
 | `autis prime` | one-time download of libraries/assets/NeoForge through Prism (setup/deploy runs it) |
 
-Typical test: `autis update my-branch` -> `autis server-smoke` -> (only if needed)
-`autis client-start --server 127.0.0.1:25565 --wait 600` after `autis server-start --wait` ->
-`autis shot` -> `autis client-stop`, `autis server-stop` -> `bc-lease release`.
+**World creation is a mandatory gate on every PR and every release**, even for small patches:
+run `autis world-check` (headless/CLI is fine) after `autis server-smoke`; it catches broken
+datapack/worldgen JSON, missing block/item references and registry load failures that only show
+up on "Create World" (for example the 0.1.150 cobgyms `ancient_relic` crash). Before testing also
+grep `config/paxi/datapacks` and `kubejs` for references to removed mods/blocks. For client-side
+risk, also verify the client path: `autis world --recreate` (fresh world),
+`autis client-start --world AutisTest --wait 900`, then `autis shot` and confirm the world actually
+loads and the client log has no registry/datapack parse errors.
+
+Typical test: `autis update my-branch` -> `autis server-smoke` -> `autis world-check` ->
+(only if needed) `autis client-start --server 127.0.0.1:25565 --wait 600` after
+`autis server-start --wait` -> `autis shot` -> `autis client-stop`, `autis server-stop` ->
+`bc-lease release`.
 
 `autis update` refuses to run while a client or server is running, and takes a lock so two runs
 cannot overlap. Worlds, `server.properties`, `eula.txt` and `user_jvm_args.txt` survive an update.
