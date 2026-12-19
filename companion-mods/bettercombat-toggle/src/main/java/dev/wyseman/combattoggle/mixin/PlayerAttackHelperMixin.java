@@ -42,6 +42,22 @@ public abstract class PlayerAttackHelperMixin {
         }
     }
 
+    @Inject(method = "shouldAttackWithOffHand(Lnet/minecraft/world/entity/player/Player;I)Z",
+        at = @At("HEAD"), cancellable = true)
+    private static void combattoggle$noOffHandAttack(Player player, int comboCount, CallbackInfoReturnable<Boolean> cir) {
+        if (!CombatToggleState.isBetterCombat(player)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "isTwoHandedWielding(Lnet/minecraft/world/entity/player/Player;)Z",
+        at = @At("HEAD"), cancellable = true)
+    private static void combattoggle$noTwoHandedWielding(Player player, CallbackInfoReturnable<Boolean> cir) {
+        if (!CombatToggleState.isBetterCombat(player)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "poseForPlayer(Lnet/minecraft/world/entity/player/Player;)Lnet/bettercombat/logic/Pose;",
         at = @At("HEAD"), cancellable = true)
     private static void combattoggle$noPose(Player player, CallbackInfoReturnable<Pose> cir) {
