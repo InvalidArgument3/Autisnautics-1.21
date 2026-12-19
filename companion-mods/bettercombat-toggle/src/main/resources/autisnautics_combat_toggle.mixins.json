@@ -6,11 +6,13 @@
   "priority": 1500,
   "mixins": [
     "PlayerAttackHelperMixin",
+    "PlayerOffhandMixin",
     "ServerNetworkMixin"
   ],
   "client": [
     "ClientNetworkMixin",
-    "MultiPlayerGameModeMixin"
+    "MultiPlayerGameModeMixin",
+    "WeaponAttributeTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

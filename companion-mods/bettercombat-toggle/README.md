@@ -21,20 +21,26 @@ Better Combat has a client master switch (`BetterCombatClientMod.ENABLED`) that 
 check first, but several of its behaviours reach the vanilla attack path regardless of that switch. All of them go
 through `PlayerAttackHelper`, which this mod mixes into on both sides:
 
-| Better Combat behaviour | Mixin | In vanilla mode |
+| Better Combat behaviour | Mixin / hook | In vanilla mode |
 |---|---|---|
 | combo attack hand, off-hand swings; also what stops vanilla sweeping (`allow_vanilla_sweeping: false`) | `PlayerAttackHelper.getCurrentAttack` -> `null` | vanilla attack, vanilla sweeping edge |
 | weapon reach added to `entityInteractionRange` (client targeting **and** server interact-range validation) | `getRangeWithWeapon` -> vanilla range | vanilla reach |
-| dual wielding (attack speed bonus) | `isDualWielding` -> `false` | no bonus |
+| dual wielding (attack speed bonus), off-hand attack selection, two-handed check | `isDualWielding`, `shouldAttackWithOffHand`, `isTwoHandedWielding` -> `false` | vanilla checks |
 | idle weapon pose | `poseForPlayer` -> empty pose | no pose |
+| two-handed weapon hiding the real offhand slot | `Player.getItemBySlot` (`@WrapMethod`, priority 1500) | returns `inventory.offhand.get(0)` directly |
+| weapon range tooltip lines | `WeaponAttributeTooltip.modifyTooltip` (client, HEAD cancel) | hidden |
 | Better Combat attack packet (BC reach, multi-target sweep, `allow_fast_attacks` hit throttle bypass) | `ServerNetwork.handleAttackRequest` / `handleAttackAnimation` cancelled | dropped |
 | softened cooldown reset after cancelling mining | `MultiPlayerGameMode.stopDestroyBlock` (TAIL) | full vanilla reset |
 | Better Combat re-enables itself on each server config sync | `ClientNetwork.handleConfigSync` (TAIL) re-applies the choice to `ENABLED` | keeps the choice |
+| stuck swing / leftover attack state on toggle, respawn, login, logout | `BetterCombatClientState` + client tick watchdog | resets `ongoingSwing`, `upswingStack`, `isHoldingAttackInput`, `isHarvesting`, `targetsInReach`, `comboReset`, `missTime`, `comboCount`; invokes `cancelWeaponSwing()` when connected |
 
 The client sends its mode to the server on login and on every toggle. The server stores it per connection (keyed by
-the sending player, never by anything in the packet), resets the attack cooldown when the mode changes (so toggling
-cannot dodge the swing timer), and forgets it on logout. A player the server has no state for counts as Better Combat,
-which is Better Combat's own default.
+the sending player, never by anything in the packet), mirrors it into bit `2` (`0x04`) of Better Combat's synced
+`CombatFlags` byte (bits `0` = `TAG_DISABLED` and `1` = `API_DISABLED` are reserved by Better Combat, and bit `0` is
+overwritten each server tick from entity tags), resets the attack cooldown and combo count when the mode changes (so
+toggling cannot dodge the swing timer), re-syncs the flag on respawn and dimension change, and clears it on logout.
+Client side, the local player's state is immediately authoritative while remote players read the synced `0x04` flag.
+A player the server has no state for counts as Better Combat, which is Better Combat's own default.
 
 Exploit check: a client that claims "vanilla" cannot send Better Combat attacks (cancelled server side) and gets vanilla
 reach on the server; a client that claims "Better Combat" gets exactly what Better Combat gives anyone. A modified
