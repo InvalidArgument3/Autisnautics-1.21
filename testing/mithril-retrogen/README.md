@@ -10,7 +10,7 @@ Run it in a disposable NeoForge 21.1.265 dedicated server with Java 21 and these
 
 Compile the harness as a separate Java 21 ModDevGradle project (plugin 2.0.141, NeoForge 21.1.265), with mod ID `mithrilsmoke`, version `1.0.0`, javafml loader `[4,)`, and this source under `dev/wyseman/smoke/Smoke.java`. The production retrogen project's wrapper/settings/build setup can be reused with the mod name changed. Keep the harness JAR out of the production overrides directory.
 
-Create a disposable world with seed 917236. Install a vanilla world datapack containing the three mithril worldgen JSONs and the two Undergarden biome tags from Autisnautics Progression, plus the Undergarden noise settings from Autisnautics Undergarden Floor. Set the server to localhost on an unused port, with view/simulation distance 2. The local validation used 2304 MiB maximum heap and port 25585.
+Create a disposable world with seed 917236. Install a vanilla world datapack containing the mithril configured-feature and biome-modifier JSONs and the two Undergarden biome tags from Autisnautics Progression, plus the Undergarden noise settings from Autisnautics Undergarden Floor. Set the server to localhost on an unused port, with view/simulation distance 2. The local validation used 2304 MiB maximum heap and port 25585.
 
 Boot the **same world** three times, supplying the stage as a JVM system property before the NeoForge arguments:
 
