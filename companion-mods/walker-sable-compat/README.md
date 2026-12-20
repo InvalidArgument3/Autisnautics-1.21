@@ -37,7 +37,7 @@ Sable 2.0.7 on clients and servers. Remove the old addon jars. No `fml.toml`
 overrides are required; the pack updater can replace these jars even when a
 user has local configuration changes.
 
-## Bits n Tracks follow-up (not enabled in the active pack)
+## Bits n Tracks collision compatibility
 
 Sable 2.0.7 replaced `hasCollision` with `sweep` and `shouldStopStepUp`.
 Bits n Tracks CE alpha.70 still injects into the removed method and requires two

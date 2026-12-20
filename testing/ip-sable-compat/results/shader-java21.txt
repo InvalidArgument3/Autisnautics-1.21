@@ -1,0 +1,5 @@
+[03:47:30] [Render thread/INFO] [Iris/]: Using shaderpack: ComplementaryReimagined_r5.9.3.zip
+[03:51:51] [Render thread/INFO] [qo.im.co.co.ir.IPIrisHelper/]: [IPSableCompat] Matched compatibility depth texture 1902 -> 8cad
+[03:52:06] [Render thread/INFO] [de.wy.re.ResizeSmoke/]: RESIZE_SMOKE PASS: 21 background-thread resize callbacks; restored dimensions; Java 21.0.7
+[03:52:13] [Render thread/INFO] [de.wy.re.RenderClientSmoke/]: RENDER_SMOKE PASS: shader pack, compatibility renderer, 60 portal frames, destination RGB=119,140,46; Java 21.0.7
+Format-mismatch errors: 0

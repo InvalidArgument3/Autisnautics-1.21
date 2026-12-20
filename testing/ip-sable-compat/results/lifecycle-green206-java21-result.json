@@ -1,0 +1,12 @@
+{
+  "ready": true,
+  "reason": "ready",
+  "exit_code": 0,
+  "fresh_level_dat": true,
+  "elapsed_seconds": 196,
+  "errors": [],
+  "sable_fixture_pass": true,
+  "walker_fixture_pass": false,
+  "lifecycle_fixture_pass": true,
+  "pass": true
+}

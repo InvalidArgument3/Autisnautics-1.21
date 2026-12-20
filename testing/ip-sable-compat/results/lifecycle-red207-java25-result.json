@@ -1,0 +1,14 @@
+{
+  "ready": true,
+  "reason": "ready",
+  "exit_code": 1,
+  "fresh_level_dat": true,
+  "elapsed_seconds": 310,
+  "errors": [
+    "[20Dec2026 03:19:09.557] [Server thread/ERROR] [net.minecraft.server.MinecraftServer/]: Encountered an unexpected exception"
+  ],
+  "sable_fixture_pass": false,
+  "walker_fixture_pass": false,
+  "lifecycle_fixture_pass": false,
+  "pass": false
+}
