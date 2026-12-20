@@ -1,5 +1,6 @@
 # Changelog
 ## [0.1.154]
+- Add the client-only Sodium x Accessories render fix 1.0.0 to restore accessory previews and prevent the Sodium 0.8.15 vertex consumer crash.
 - Keep Ixeris enabled and queue framebuffer resize callbacks on the render thread to prevent the Veil resize crash.
 - Hold Sable at 2.0.6 while fixing a Bits n Tracks collision injection incompatible with 2.0.7; keep the current Walker addons.
 
