@@ -19600,7 +19600,7 @@
             "files": [
                 {
                     "type": "modrinth",
-                    "file_name": "sable-neoforge-1.21.1-2.0.7.jar",
+                    "file_name": "sable-neoforge-1.21.1-2.0.6.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -19608,20 +19608,20 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/T9PomCSv/versions/vmXpTRHT/sable-neoforge-1.21.1-2.0.7.jar",
-                    "id": "vmXpTRHT",
+                    "url": "https://cdn.modrinth.com/data/T9PomCSv/versions/fg9dTRz9/sable-neoforge-1.21.1-2.0.6.jar",
+                    "id": "fg9dTRz9",
                     "parent_id": "T9PomCSv",
                     "hashes": {
-                        "sha512": "3256611d44bb29e496e529adbaa00e9c7afea63b8f78241ee75bc8109d84526e32d92f040affa5491b8d4e5165d3c307474256607fe10545eb7ee130dd31f3eb",
-                        "sha1": "862dac46490b223a6fa1b3034a4689161a02a44c"
+                        "sha512": "76d293ce751a01cb9c095a3659b0a41e03e005480bc9d76dfdc73ec7c2eabf7923740c7b077921d42616673c496cd5143569f2085ddcebe174fd91d81e2a04b8",
+                        "sha1": "cf46f7e8c1511f170abcdbee739944f0540549bf"
                     },
                     "required_dependencies": [],
-                    "size": 13035732,
-                    "date_published": "2026-12-20T03:35:55.339550Z"
+                    "size": 12986135,
+                    "date_published": "2026-10-03T04:17:59.727160Z"
                 },
                 {
                     "type": "curseforge",
-                    "file_name": "sable-neoforge-1.21.1-2.0.7.jar",
+                    "file_name": "sable-neoforge-1.21.1-2.0.6.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -19629,16 +19629,16 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10459/668/sable-neoforge-1.21.1-2.0.7.jar",
-                    "id": "10459668",
+                    "url": "https://edge.forgecdn.net/files/9043/865/sable-neoforge-1.21.1-2.0.6.jar",
+                    "id": "9043865",
                     "parent_id": "1312371",
                     "hashes": {
-                        "sha1": "862dac46490b223a6fa1b3034a4689161a02a44c",
-                        "md5": "baee832f1cf430271720720c82db249b"
+                        "sha1": "cf46f7e8c1511f170abcdbee739944f0540549bf",
+                        "md5": "d993da0e7c149976dc9ab42b22a5686f"
                     },
                     "required_dependencies": [],
-                    "size": 13035732,
-                    "date_published": "2026-12-20T03:35:56.267Z"
+                    "size": 12986135,
+                    "date_published": "2026-10-03T04:18:00.617Z"
                 }
             ]
         },

@@ -51,3 +51,20 @@ The client probe executes background-thread framebuffer resizes with Ixeris
 and Client Resize Guard enabled. Full multiplayer portal traversal with occupied
 ships, ropes, joints and handles is broader than the single-block transfer
 probe; the upstream IP version warning is retained.
+
+## Deployment hold (2026-12-20)
+
+The Java 25 full-pack test passed the IP ship bridge round trip, but the bundled
+Walker tests then loaded Sable's entity collision code and exposed this failure:
+
+```text
+bits_n_tracks.mixins.json:SubLevelEntityCollisionMixin
+bnt$collideWithPhysicsCogwheel failed injection check: (1/2) succeeded
+```
+
+This is a real runtime incompatibility in another Sable addon. Sable 2.0.7 and
+the patched Walker jars were withdrawn from the active pack; production and the
+main client were restored to 2.0.6. The companion sources and test harness remain
+for the follow-up. Java 21 reached server startup but did not complete the runtime
+probes, and its client resize probe did not complete. Neither is reported as a
+full compatibility pass. The Ixeris resize guard remains active.
