@@ -1,9 +1,26 @@
 # Ixeris / Veil window-resize crash
 
-Observed on the real multiplayer client after upgrading to 0.1.153. The captured stack starts at Veil dynamic framebuffer resizing, then Minecraft's framebuffer-size callback, GLFW event polling, and Ixeris's event-thread dispatcher. RenderSystem rejects the off-render-thread OpenGL call. See `crash-excerpt.txt`.
+The real multiplayer crash on 0.1.153 starts in Veil framebuffer resizing,
+Minecraft's framebuffer-size callback, GLFW event polling, and Ixeris's event
+thread. RenderSystem rejects the off-render-thread OpenGL call. See
+`crash-excerpt.txt`.
 
-Remove the optional client-only Ixeris 4.7.1 optimization. This restores Minecraft's normal event polling instead of hiding RenderSystem's thread check or changing ship/world data. There are no remaining Ixeris references in the lockfile. The local jar is preserved outside `mods` in `.autis/manual-backups/ixeris-join-crash`.
+`clientresizeguard-1.0.0.jar` intercepts `Window.onFramebufferResize` at HEAD.
+Off-thread calls are queued with `RenderSystem.recordRenderCall`; calls on the
+render thread run normally. Ixeris 4.7.1 remains enabled and the original thread
+assertion remains intact. The mixin is client-only and requires its injection.
 
-Runtime acceptance check: restart the client, join the same multiplayer server, and repeatedly resize/maximize the window. The original report is the failing observation; the post-change multiplayer check is pending user confirmation. The earlier Harness smoke did not exercise window resizing and does not validate this fix.
+The test-only fixture invokes the actual callback 21 times from a background
+thread while an integrated world is loaded, then asserts completion on the
+render thread and restoration of the initial dimensions. Without the guard it
+reproduces the original `Rendersystem called from wrong thread` exception; with
+the guard it passes on Java 25. Final Java 21/latest-Sable results are recorded
+with the compatibility evidence once completed.
 
-The separate NeoForge warning is `ip_aeronautics` discouraging `simulated` versions above 1.3.2, with 1.3.3 installed. Its own reason names ropes, joints and handles through portals. It is not a Sable exception and does not occur in the crash stack. Do not suppress the warning or downgrade the live physics stack without validating those interactions and saved ships.
+This is an automated reproduction of the failing callback path. It does not
+claim the user has completed a new multiplayer join/resize session.
+
+The separate warning is `ip_aeronautics` discouraging `simulated` above 1.3.2,
+with 1.3.3 installed. It is not a Sable exception and is absent from the crash
+stack. The upstream warning specifically mentions ropes, joints and handles.
+See `../ip-sable-compat` for the narrower API and transfer checks.

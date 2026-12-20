@@ -107,7 +107,7 @@
             "side": "BOTH"
         },
         "sable": {
-            "update_strategy": "LATEST"
+            "update_strategy": "NONE"
         },
         "mcef": {
             "side": "BOTH"

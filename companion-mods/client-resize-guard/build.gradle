@@ -1,0 +1,36 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+version = '1.0.0'
+group = 'dev.wyseman'
+base { archivesName = 'clientresizeguard' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+neoForge {
+    version = '21.1.265'
+    mods { client_resize_guard { sourceSet sourceSets.main } }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+sourceSets {
+    resizeSmoke {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+tasks.register('resizeSmokeJar', Jar) {
+    dependsOn tasks.named('resizeSmokeClasses')
+    archiveBaseName = 'autis-resize-smoke'
+    from sourceSets.resizeSmoke.output
+}
+
+// Optional runtime compatibility fixture dependencies, never shipped in the guard.
+def testSable = providers.gradleProperty('sableTestJar').map { file(it) }
+def testCompanion = providers.gradleProperty('sableCompanionTestJar').map { file(it) }
+dependencies {
+    resizeSmokeCompileOnly files(testSable.getOrElse(file('missing-test-sable.jar')),
+        testCompanion.getOrElse(file('missing-test-companion.jar')),
+        file('../../.pakku/overrides/mods/ip_aeronautics-2.8.17.jar'))
+}
