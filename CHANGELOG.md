@@ -1,7 +1,7 @@
 # Changelog
 ## [0.1.155]
 - Add the client-only Sodium x Accessories render fix 1.0.0 to restore the Accessories window and preview rendering with Sodium 0.8.15.
-- Upgrade Sable to 2.0.7 with updated Walker addons and the Bits n Tracks collision fix, plus Immersive Petroleum physics and shader compatibility.
+- Upgrade Sable to 2.0.7 with updated Walker addons and the Bits n Tracks collision fix, plus Immersive Portals physics and shader compatibility.
 - Update the bundled AnalogLib yt-dlp to 2026.12.12.
 
 ## [0.1.154]
