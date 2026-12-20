@@ -1,0 +1,20 @@
+{
+  "serverpack": {
+    "companion": "1.7.0",
+    "companion_sha256": "8a7b82c929a909aff07dcebffecbb68bfac2fa5ec966b147d4ec9f6d13624f00",
+    "fixture_excluded": true,
+    "base_harness": "1.4"
+  },
+  "curseforge": {
+    "companion": "1.7.0",
+    "companion_sha256": "8a7b82c929a909aff07dcebffecbb68bfac2fa5ec966b147d4ec9f6d13624f00",
+    "fixture_excluded": true,
+    "base_harness_file_id": 10335659
+  },
+  "modrinth": {
+    "companion": "1.7.0",
+    "companion_sha256": "8a7b82c929a909aff07dcebffecbb68bfac2fa5ec966b147d4ec9f6d13624f00",
+    "fixture_excluded": true,
+    "base_harness_note": "CurseForge-only nonredistributable dependency is omitted by the existing Modrinth export; install separately."
+  }
+}

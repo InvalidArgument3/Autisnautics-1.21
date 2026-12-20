@@ -432,6 +432,14 @@
         },
         "context-item-models": {
             "side": "CLIENT"
+        },
+        "neovitae": {
+            "update_strategy": "NONE",
+            "redistributable": true
+        },
+        "biomespy": {
+            "update_strategy": "NONE",
+            "redistributable": true
         }
     },
     "export_server_side_projects_to_client": true

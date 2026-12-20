@@ -1,0 +1,41 @@
+[19Dec2026 23:02:58.229] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS copper_harness arms=2 rows=2
+[19Dec2026 23:02:58.229] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS diamond_warrior_harness arms=6 rows=2
+[19Dec2026 23:02:58.229] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS greatwood_harness arms=3 rows=2
+[19Dec2026 23:02:58.230] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS thaumaturge_harness arms=5 rows=2
+[19Dec2026 23:02:58.230] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS thaumaturge_warrior_harness arms=6 rows=2
+[19Dec2026 23:02:58.230] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS psidust_harness arms=3 rows=2
+[19Dec2026 23:02:58.230] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS psimetal_harness arms=5 rows=2
+[19Dec2026 23:02:58.230] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS psi_warrior_harness arms=6 rows=2
+[19Dec2026 23:02:58.232] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS blaze_harness arms=5 rows=2
+[19Dec2026 23:02:58.232] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE Overdrive PASS multiplayer=false rawConfig=true effective=true
+[19Dec2026 23:02:58.232] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE SERVER PASS
+[19Dec2026 23:03:57.571] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE RADIAL PASS: disabled Overdrive hidden, Inject Stimulants retained
+[19Dec2026 23:04:01.584] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS copper_harness scale=1.0
+[19Dec2026 23:04:06.556] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS diamond_warrior_harness scale=1.0
+[19Dec2026 23:04:11.551] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS greatwood_harness scale=1.0
+[19Dec2026 23:04:16.551] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS thaumaturge_harness scale=1.0
+[19Dec2026 23:04:21.557] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS thaumaturge_warrior_harness scale=1.0
+[19Dec2026 23:04:26.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psidust_harness scale=1.0
+[19Dec2026 23:04:31.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psimetal_harness scale=1.0
+[19Dec2026 23:04:36.550] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psi_warrior_harness scale=1.0
+[19Dec2026 23:04:41.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS blaze_harness scale=1.0
+[19Dec2026 23:04:46.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS copper_harness scale=0.5
+[19Dec2026 23:04:51.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS diamond_warrior_harness scale=0.5
+[19Dec2026 23:04:56.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS greatwood_harness scale=0.5
+[19Dec2026 23:05:01.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS thaumaturge_harness scale=0.5
+[19Dec2026 23:05:06.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS thaumaturge_warrior_harness scale=0.5
+[19Dec2026 23:05:11.551] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psidust_harness scale=0.5
+[19Dec2026 23:05:16.550] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psimetal_harness scale=0.5
+[19Dec2026 23:05:21.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psi_warrior_harness scale=0.5
+[19Dec2026 23:05:26.550] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS blaze_harness scale=0.5
+[19Dec2026 23:05:31.551] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS copper_harness scale=2.0
+[19Dec2026 23:05:36.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS diamond_warrior_harness scale=2.0
+[19Dec2026 23:05:41.548] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS greatwood_harness scale=2.0
+[19Dec2026 23:05:46.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS thaumaturge_harness scale=2.0
+[19Dec2026 23:05:51.548] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS thaumaturge_warrior_harness scale=2.0
+[19Dec2026 23:05:56.549] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psidust_harness scale=2.0
+[19Dec2026 23:06:01.548] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psimetal_harness scale=2.0
+[19Dec2026 23:06:06.548] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS psi_warrior_harness scale=2.0
+[19Dec2026 23:06:11.548] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE render/menu PASS blaze_harness scale=2.0
+[19Dec2026 23:06:12.548] [Render thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE CLIENT PASS: 27 harness/scale cases, first/third person and menus
+[19Dec2026 23:06:12.566] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE LAN STATE PASS: private activation allowed, LAN clears and rejects Overdrive

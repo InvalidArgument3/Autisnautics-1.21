@@ -1,0 +1,19 @@
+{
+  "pass": true,
+  "harness_scale_cases": 27,
+  "scales": [
+    1.0,
+    0.5,
+    2.0
+  ],
+  "first_and_third_person": true,
+  "inventories": true,
+  "radial_hides_disabled_overdrive": true,
+  "radial_retains_stimulants": true,
+  "private_overdrive_activation": true,
+  "published_state_cancels_and_rejects_overdrive": true,
+  "lan_socket_opened": false,
+  "java": 25,
+  "heap_gib": 12,
+  "companion_sha256": "8a7b82c929a909aff07dcebffecbb68bfac2fa5ec966b147d4ec9f6d13624f00"
+}

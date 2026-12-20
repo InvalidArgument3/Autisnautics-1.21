@@ -13,6 +13,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.injection.Coerce;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -40,82 +43,73 @@ public abstract class ArmRendererBlazeMixin {
     @Unique
     private static Vec3 harnessPortals$normal;
 
-    private static final String DRAW_LIMBS = "Lcom/kompot/adventurersharness/client/ArmRenderer;drawLimbs(Lcom/kompot/adventurersharness/client/ArmMesh;"
-            + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;"
-            + "Lnet/minecraft/world/phys/Vec3;II)V";
+    @Unique private static Player harnessPortals$player;
+    @Unique private static ClientArms.Wearer harnessPortals$wearer;
+    @Unique private static long harnessPortals$now;
+    @Unique private static float harnessPortals$partial;
 
-    /** Arms that are out and idle (the "ready" pose). */
-    @WrapOperation(
-            method = "draw",
-            at = @At(value = "INVOKE", target = DRAW_LIMBS, ordinal = 1),
-            remap = false
-    )
-    private static void harnessPortals$mirrorIdleArms(
-            ArmMesh mesh,
-            Vec3 shoulder,
-            Vec3 elbowIn,
-            Vec3 wjIn,
-            Vec3 wristIn,
-            int armLight,
-            int tipLight,
-            Operation<Void> original,
-            @Local(name = "player") Player player,
-            @Local(name = "w") ClientArms.Wearer wearer,
-            @Local(name = "now") long now,
-            @Local(name = "partial") float partial,
-            @Local(name = "i") int i,
-            @Local(name = "elbow") LocalRef<Vec3> elbow,
-            @Local(name = "wj") LocalRef<Vec3> wj,
-            @Local(name = "wrist") LocalRef<Vec3> wrist,
-            @Local(name = "head") LocalRef<Vec3> head
-    ) {
-        Vec3[] s = harnessPortals$symmetrize(player, wearer, now, partial, i, shoulder, elbowIn, wjIn, wristIn, head.get());
-        if (s == null) {
-            original.call(mesh, shoulder, elbowIn, wjIn, wristIn, armLight, tipLight);
-            return;
-        }
-        elbow.set(s[0]);
-        wj.set(s[1]);
-        wrist.set(s[2]);
-        head.set(s[3]);
-        original.call(mesh, shoulder, s[0], s[1], s[2], armLight, tipLight);
+    @Inject(method = "drawArmsTimed", at = @At("HEAD"))
+    private static void harnessPortals$captureWearer(ArmMesh mesh, Level level, Player player,
+            ClientArms.Wearer wearer, @Coerce Object frame, boolean firstPerson, long now,
+            float partial, float dt, CallbackInfo ci) {
+        harnessPortals$player = player;
+        harnessPortals$wearer = wearer;
+        harnessPortals$now = now;
+        harnessPortals$partial = partial;
     }
 
-    /** Arms that are stowed (harness unpowered): the base fold pose sends the centre arm to one side. */
-    @WrapOperation(
-            method = "draw",
-            at = @At(value = "INVOKE", target = DRAW_LIMBS, ordinal = 0),
-            remap = false
-    )
-    private static void harnessPortals$mirrorStowedArms(
-            ArmMesh mesh,
-            Vec3 shoulder,
-            Vec3 elbowIn,
-            Vec3 wjIn,
-            Vec3 wristIn,
-            int armLight,
-            int tipLight,
-            Operation<Void> original,
-            @Local(name = "player") Player player,
-            @Local(name = "w") ClientArms.Wearer wearer,
-            @Local(name = "now") long now,
-            @Local(name = "partial") float partial,
-            @Local(name = "i") int i,
-            @Local(name = "elbowW") LocalRef<Vec3> elbow,
-            @Local(name = "wjW") LocalRef<Vec3> wj,
-            @Local(name = "wristW") LocalRef<Vec3> wrist,
-            @Local(name = "headW") LocalRef<Vec3> head
-    ) {
-        Vec3[] s = harnessPortals$symmetrize(player, wearer, now, partial, i, shoulder, elbowIn, wjIn, wristIn, head.get());
-        if (s == null) {
-            original.call(mesh, shoulder, elbowIn, wjIn, wristIn, armLight, tipLight);
+    @Inject(method = "drawArmsTimed", at = @At("RETURN"))
+    private static void harnessPortals$clearWearer(CallbackInfo ci) {
+        harnessPortals$player = null;
+        harnessPortals$wearer = null;
+    }
+
+    private static final String DRAW_LIMBS = "Lcom/kompot/adventurersharness/client/ArmRenderer;drawLimbs(Lcom/kompot/adventurersharness/client/ArmMesh;"
+            + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;"
+            + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;II)V";
+
+    // Harness 1.4 finishes active arms in a helper, including the jointly solved arms.
+    @WrapOperation(method = "finishArm", at = @At(value = "INVOKE", target = DRAW_LIMBS), remap = false)
+    private static void harnessPortals$mirrorIdleArms(ArmMesh mesh, Vec3 mount, Vec3 back,
+            Vec3 shoulder, Vec3 elbowIn, Vec3 wjIn, Vec3 wristIn, int armLight, int tipLight,
+            Operation<Void> original, @Local(argsOnly = true) ClientArms.Arm arm,
+            @Local(argsOnly = true, ordinal = 2) LocalRef<Vec3> elbow,
+            @Local(argsOnly = true, ordinal = 3) LocalRef<Vec3> wj,
+            @Local(argsOnly = true, ordinal = 4) LocalRef<Vec3> wrist,
+            @Local(argsOnly = true, ordinal = 5) LocalRef<Vec3> head) {
+        int index = -1;
+        if (harnessPortals$wearer != null) {
+            for (int i = 0; i < harnessPortals$wearer.arms.length; i++) {
+                if (harnessPortals$wearer.arms[i] == arm) { index = i; break; }
+            }
+        }
+        Vec3[] pose = index < 0 ? null : harnessPortals$symmetrize(harnessPortals$player,
+                harnessPortals$wearer, harnessPortals$now, harnessPortals$partial, index,
+                shoulder, elbowIn, wjIn, wristIn, head.get());
+        if (pose == null) {
+            original.call(mesh, mount, back, shoulder, elbowIn, wjIn, wristIn, armLight, tipLight);
             return;
         }
-        elbow.set(s[0]);
-        wj.set(s[1]);
-        wrist.set(s[2]);
-        head.set(s[3]);
-        original.call(mesh, shoulder, s[0], s[1], s[2], armLight, tipLight);
+        elbow.set(pose[0]); wj.set(pose[1]); wrist.set(pose[2]); head.set(pose[3]);
+        original.call(mesh, mount, back, shoulder, pose[0], pose[1], pose[2], armLight, tipLight);
+    }
+
+    @WrapOperation(method = "drawArmsTimed", at = @At(value = "INVOKE", target = DRAW_LIMBS), remap = false)
+    private static void harnessPortals$mirrorStowedArms(ArmMesh mesh, Vec3 mount, Vec3 back,
+            Vec3 shoulder, Vec3 elbowIn, Vec3 wjIn, Vec3 wristIn, int armLight, int tipLight,
+            Operation<Void> original, @Local(name = "player") Player player,
+            @Local(name = "w") ClientArms.Wearer wearer, @Local(name = "now") long now,
+            @Local(name = "partial") float partial, @Local(name = "i") int i,
+            @Local(name = "elbowW") LocalRef<Vec3> elbow, @Local(name = "wjW") LocalRef<Vec3> wj,
+            @Local(name = "wristW") LocalRef<Vec3> wrist, @Local(name = "headW") LocalRef<Vec3> head) {
+        Vec3[] pose = harnessPortals$symmetrize(player, wearer, now, partial, i,
+                shoulder, elbowIn, wjIn, wristIn, head.get());
+        if (pose == null) {
+            original.call(mesh, mount, back, shoulder, elbowIn, wjIn, wristIn, armLight, tipLight);
+            return;
+        }
+        elbow.set(pose[0]); wj.set(pose[1]); wrist.set(pose[2]); head.set(pose[3]);
+        original.call(mesh, mount, back, shoulder, pose[0], pose[1], pose[2], armLight, tipLight);
     }
 
     /**

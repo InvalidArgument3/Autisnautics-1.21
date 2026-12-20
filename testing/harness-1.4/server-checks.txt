@@ -1,0 +1,11 @@
+[19Dec2026 22:58:03.909] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS copper_harness arms=2 rows=2
+[19Dec2026 22:58:03.909] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS diamond_warrior_harness arms=6 rows=2
+[19Dec2026 22:58:03.910] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS greatwood_harness arms=3 rows=2
+[19Dec2026 22:58:03.910] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS thaumaturge_harness arms=5 rows=2
+[19Dec2026 22:58:03.910] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS thaumaturge_warrior_harness arms=6 rows=2
+[19Dec2026 22:58:03.910] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS psidust_harness arms=3 rows=2
+[19Dec2026 22:58:03.910] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS psimetal_harness arms=5 rows=2
+[19Dec2026 22:58:03.911] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS psi_warrior_harness arms=6 rows=2
+[19Dec2026 22:58:03.912] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE menu PASS blaze_harness arms=5 rows=2
+[19Dec2026 22:58:03.925] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE Overdrive PASS multiplayer=true rawConfig=true effective=false
+[19Dec2026 22:58:03.925] [Server thread/INFO] [dev.wyseman.harnesssmoke.HarnessSmoke/]: HARNESS_SMOKE SERVER PASS
