@@ -1,0 +1,8 @@
+{
+  "replace": true,
+  "values": [
+    "#autisnautics:undergarden_biomes",
+    "undergarden:depths",
+    "undergarden:infected_depths"
+  ]
+}
