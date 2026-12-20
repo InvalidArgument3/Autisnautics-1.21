@@ -1,4 +1,11 @@
 # Changelog
+## [0.1.153]
+- Upgrade Adventurer's Harness to 1.4 and all nine custom harnesses to companion 1.7.0; disable Overdrive in multiplayer while retaining Inject Stimulants.
+- Add a template-free Diamond Warrior to Netherite Warrior Harness upgrade that preserves components and contents.
+- Fix Undergarden mithril generation and add one-time retrogen for loaded chunks.
+- Include the merged mod updates and compatibility fixes; reconcile NeoVitae 1.1.58 and BiomeSpy 1.4.0 across exports.
+- Include the latest merged Autisnautics NPC build from PR #393.
+
 ## [0.1.152]
 - **Autisnautics NPC (autisnautics-npc 0.1.0):** updated the bundled NPC mod to the latest build, adding recipe ingredient preparation for blocked recipe steps and labels on bot inventory slots.
 
