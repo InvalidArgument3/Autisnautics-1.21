@@ -8,4 +8,4 @@ The deterministic repair tries seven clusters of up to three positions per chunk
 
 The marker and block changes dirty the same chunk for normal saving. Repeated loads do not replenish mined ore after that save. Ordinary unsaved-world rollback remains possible after a crash.
 
-Validation: Gradle build and deterministic candidate tests over 4,000 chunks, including negative coordinates. Runtime old/new chunk handling, save/reload idempotence and actual ore counts still require a disposable-world smoke test before production rollout. This has not been deployed to the live server.
+Validation: Gradle build and deterministic candidate tests over 4,000 chunks, including negative coordinates. A three-boot disposable NeoForge server smoke test also passed: 20 ore blocks added to an old chunk, fresh chunks skipped, protected obsidian unchanged, and saved completion markers preserved across restart without replenishing a mined ore. See `testing/mithril-retrogen/` for the harness and procedure. This has not been deployed to the live server.
