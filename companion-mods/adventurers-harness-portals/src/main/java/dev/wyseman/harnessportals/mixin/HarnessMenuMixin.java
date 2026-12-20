@@ -35,7 +35,7 @@ public abstract class HarnessMenuMixin {
     private Player player;
 
     @Inject(
-        method = "<init>(ILnet/minecraft/world/entity/player/Inventory;ZZIIZZI)V",
+        method = "<init>(ILnet/minecraft/world/entity/player/Inventory;ZZIIZZ)V",
         at = @At("RETURN")
     )
     private void harnessportals$configureCustomSlots(
@@ -47,7 +47,6 @@ public abstract class HarnessMenuMixin {
         int ammoColumns,
         boolean fuel,
         boolean tank,
-        int blockRows,
         CallbackInfo ci
     ) {
         ItemStack worn = WornHarness.find(this.player);

@@ -2619,27 +2619,6 @@
             },
             "files": [
                 {
-                    "type": "modrinth",
-                    "file_name": "biomespy-neoforge-1.21.1-1.3.3.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/OieZFwRr/versions/5ARULl76/biomespy-neoforge-1.21.1-1.3.3.jar",
-                    "id": "5ARULl76",
-                    "parent_id": "OieZFwRr",
-                    "hashes": {
-                        "sha512": "ec5d3e5e33b13427167e83f07f65ab7545ace4fd9fb51292e42ae8bf7f2febced60964716bd8d3d7b6f52e3d8efb3be352d96381f39f78a774ecc557ee46b241",
-                        "sha1": "079f612d2b3eed5502896c7cd691969f33b7ab1c"
-                    },
-                    "required_dependencies": [],
-                    "size": 38566,
-                    "date_published": "2026-01-19T11:47:30.454136Z"
-                },
-                {
                     "type": "curseforge",
                     "file_name": "biomespy-neoforge-1.21.1-1.4.0.jar",
                     "mc_versions": [
@@ -16701,30 +16680,6 @@
                     ],
                     "size": 12654134,
                     "date_published": "2026-12-18T00:10:23.154617Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "neovitae-1.21.1-1.1.57.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10387/451/neovitae-1.21.1-1.1.57.jar",
-                    "id": "10387451",
-                    "parent_id": "1404763",
-                    "hashes": {
-                        "sha1": "82eb0e9c88b20674fc5ef6a64b0b11f2463d1c8e",
-                        "md5": "9bef3df8b9d5937fb3945e07ba5c0160"
-                    },
-                    "required_dependencies": [
-                        "538392",
-                        "388172"
-                    ],
-                    "size": 12653579,
-                    "date_published": "2026-12-17T17:22:36.063Z"
                 }
             ]
         },
