@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="mithrilretrogen"
+version="1.0.0"
+displayName="Autisnautics Mithril Retrogen"
+description="One-time buried mithril repair in existing Undergarden chunks."
+[[dependencies.mithrilretrogen]]
+modId="irons_spellbooks"
+type="required"
+versionRange="*"
+ordering="AFTER"
+side="SERVER"
+[[dependencies.mithrilretrogen]]
+modId="undergarden"
+type="required"
+versionRange="*"
+ordering="AFTER"
+side="SERVER"
