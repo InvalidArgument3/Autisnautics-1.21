@@ -36,3 +36,21 @@ licenses; the companion source is MIT. Install all three resulting jars and
 Sable 2.0.7 on clients and servers. Remove the old addon jars. No `fml.toml`
 overrides are required; the pack updater can replace these jars even when a
 user has local configuration changes.
+
+## Bits n Tracks follow-up (not enabled in the active pack)
+
+Sable 2.0.7 replaced `hasCollision` with `sweep` and `shouldStopStepUp`.
+Bits n Tracks CE alpha.70 still injects into the removed method and requires two
+successful injections, so entity movement fails after startup. The replacement
+class under `src/bitsCompat` targets all three current collision-shape call sites
+and requires **three** successful injections. It retains the displaced-cogwheel
+hook and the original collision-shape logic; it does not disable collision or
+weaken the injection requirement.
+
+This class is GPL-3.0-only, adapted from
+[upstream source](https://github.com/Atmerek/bits-n-tracks-ce/tree/75843e9961892c1fd26fe6f574f83c2f0ca311c4).
+See `LICENSE-bits-n-tracks`. The optional `patchedBitsJar` Gradle task takes
+`-PbitsTestJar`, `-PbitsBobsTestJar`, `-PcreateTestJar` and `-PsableTestJar`
+absolute paths. It checks the original Bits n Tracks jar hash and preserves all
+archive entry contents except the replacement mixin class. The generated addon
+remains GPL-3.0-only and separate from the MIT compatibility admission mod.

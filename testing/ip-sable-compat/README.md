@@ -68,3 +68,15 @@ main client were restored to 2.0.6. The companion sources and test harness remai
 for the follow-up. Java 21 reached server startup but did not complete the runtime
 probes, and its client resize probe did not complete. Neither is reported as a
 full compatibility pass. The Ixeris resize guard remains active.
+
+## Collision follow-up source
+
+The optional Bits n Tracks patch adapts its collision mixin to Sable 2.0.7's
+`getSubLevelEntityCollisionShape`, `sweep` and `shouldStopStepUp` methods and
+requires all three injection sites. Java 21 compilation and archive comparison
+pass: exactly that class changes. A Java 25 full-pack run again completed the
+IP transfer round trip and progressed into entity ticking without the previous
+critical collision injection failure. The extended suite was interrupted by
+unrelated CobbleGen GameTests in the global registry; the fixture now filters
+by the two Walker namespaces. A complete filtered rerun remains outstanding.
+This follow-up source does not enable 2.0.7 in the released pack.
