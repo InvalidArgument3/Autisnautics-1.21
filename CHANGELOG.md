@@ -1,7 +1,7 @@
 # Changelog
 ## [0.1.154]
 - Keep Ixeris enabled and queue framebuffer resize callbacks on the render thread to prevent the Veil resize crash.
-- Upgrade Sable to 2.0.7 and add version-bounded compatibility for Walker Convoys 0.1.1 and Walker Pistons 0.2.2.
+- Hold Sable at 2.0.6 while fixing a Bits n Tracks collision injection incompatible with 2.0.7; keep the current Walker addons.
 
 ## [0.1.153]
 - Upgrade Adventurer's Harness to 1.4 and all nine custom harnesses to companion 1.7.0; disable Overdrive in multiplayer while retaining Inject Stimulants.
