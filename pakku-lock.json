@@ -13381,69 +13381,6 @@
             ]
         },
         {
-            "pakku_id": "6MSs6UcOBAQfeHEM",
-            "type": "MOD",
-            "side": "CLIENT",
-            "slug": {
-                "curseforge": "ixeris",
-                "modrinth": "ixeris"
-            },
-            "name": {
-                "curseforge": "Ixeris",
-                "modrinth": "Ixeris"
-            },
-            "id": {
-                "curseforge": "1285307",
-                "modrinth": "p8RJPJIC"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "Ixeris-4.7.1+1.21.1-neoforge.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/p8RJPJIC/versions/Nj3Fk2Ev/Ixeris-4.7.1+1.21.1-neoforge.jar",
-                    "id": "Nj3Fk2Ev",
-                    "parent_id": "p8RJPJIC",
-                    "hashes": {
-                        "sha512": "5d3d46412dcfbbef35d6350b32a701552e47f1e497f99cdebeed54285f0aef62ba3c88721aece8269ddf113b4d456ed6298e3b2d2ebc1ba8dc8b32490daab821",
-                        "sha1": "c28fee52da5107796fc837b742dee52081a5d2bf"
-                    },
-                    "required_dependencies": [],
-                    "size": 698734,
-                    "date_published": "2026-12-14T08:17:55.755404Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "Ixeris-4.7.1-1.21.1-neoforge.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10298/780/Ixeris-4.7.1-1.21.1-neoforge.jar",
-                    "id": "10298780",
-                    "parent_id": "1285307",
-                    "hashes": {
-                        "sha1": "c28fee52da5107796fc837b742dee52081a5d2bf",
-                        "md5": "bb8dfd4ae4c926a43568c746c7033c37"
-                    },
-                    "required_dependencies": [],
-                    "size": 698734,
-                    "date_published": "2026-12-14T08:17:51.457Z"
-                }
-            ]
-        },
-        {
             "pakku_id": "WoAxzdHNXVOd1p5W",
             "type": "MOD",
             "side": "BOTH",
