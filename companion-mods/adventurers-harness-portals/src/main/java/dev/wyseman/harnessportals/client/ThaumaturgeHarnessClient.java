@@ -124,7 +124,7 @@ public final class ThaumaturgeHarnessClient {
             boxes = WARRIOR_BOXES;
         }
         // Body clearance boxes are evaluated in ArmRenderer's canonical 1.0x
-        // body-local space; ArmFrameScaleMixin handles wearer scale mapping.
+        // body-local space; Harness 1.4 handles wearer scale mapping.
         return boxes != null && part < boxes.length ? boxes[part] : null;
     }
 }

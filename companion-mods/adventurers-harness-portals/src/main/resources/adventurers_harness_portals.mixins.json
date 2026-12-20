@@ -17,19 +17,19 @@
     "CadAssemblerMenuMixin",
     "CadAssemblerTileMixin",
     "ThrowingDaggerSoulSnareMixin",
-    "SpiritusSnareDropMixin"
+    "SpiritusSnareDropMixin",
+    "HarnessMultiplayerConfigMixin"
   ],
   "client": [
     "ArmRendererMixin",
-    "ArmFrameScaleMixin",
     "ArmRendererBlazeMixin",
-    "ArmMeshMixin",
     "ClimbMotionPreserveSneakMixin",
     "MiningInputMixin",
     "RadialMenuScreenMixin",
     "RegisterClientExtensionsEventMixin",
     "WarriorCoreLayerMixin",
-    "BacktankOnHarnessMixin"
+    "BacktankOnHarnessMixin",
+    "HarnessMultiplayerClientConfigMixin"
   ],
   "injectors": {
     "defaultRequire": 1

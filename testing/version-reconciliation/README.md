@@ -1,4 +1,6 @@
-# Version reconciliation validation
+# Version reconciliation validation (historical 1.3 baseline)
+
+These results describe commit `8a64d89f`, before the requested Harness 1.4 upgrade. See [Harness 1.4 validation](../harness-1.4/README.md) for the current companion and runtime checks.
 
 Base: `7823f9a8` (main). Dedicated server: Minecraft 1.21.1, NeoForge 21.1.265, Java 25, 6 GiB maximum heap, four active processors. Tests use isolated fresh worlds, loopback port 25599, seed 910407, and no production files/worlds. Analog Audio's file server was disabled only in the scratch configuration.
 

@@ -5,30 +5,21 @@ import com.kompot.adventurersharness.client.ArmRenderer;
 import com.kompot.adventurersharness.client.ClientArms;
 import com.kompot.adventurersharness.client.HarnessRenderHooks;
 import com.kompot.adventurersharness.harness.WornHarness;
-import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wyseman.harnessportals.BlazeArms;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.GreatwoodHarnessItem;
 import dev.wyseman.harnessportals.PsidustHarnessItem;
-import dev.wyseman.harnessportals.client.ArmScaleState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -39,9 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * - Remaps starter harness arm mounts:
  *   - CopperHarnessItem's 2 arms (0, 1) to upper mounts (2, 3)
  *   - GreatwoodHarnessItem & PsidustHarnessItem's 3 arms (0, 1, 2) to the symmetrical upper triad (2, 3, 4)
- * - Uniformly scales all rendered mechanical arm geometry (joints, sleeves/segments,
- *   heads/claws, IK base lengths, hook cable, and held weapons) by wearer entity scale
- *   while ArmFrameScaleMixin maps canonical 1.0x body-local coordinates to scaled world space.
+ * - Uses Harness 1.4 native wearer scaling for frames, limbs, claws and weapons.
  * - Preserves custom arm textures while arms retract on unequip (#195).
  */
 @Mixin(value = ArmRenderer.class, remap = false)
@@ -135,36 +124,8 @@ public abstract class ArmRendererMixin {
         return item instanceof GreatwoodHarnessItem || item instanceof PsidustHarnessItem;
     }
 
-    @Inject(method = "drawWearer", at = @At("HEAD"), remap = false)
-    private static void harnessPortals$beginWearerScale(
-            @Coerce Object event,
-            @Coerce Object mc,
-            Level level,
-            Player player,
-            ClientArms.Wearer wearer,
-            long nanos,
-            @Coerce Object into,
-            CallbackInfoReturnable<Object> cir
-    ) {
-        ArmScaleState.beginWearer(player);
-    }
-
-    @Inject(method = "drawWearer", at = @At("RETURN"), remap = false)
-    private static void harnessPortals$endWearerScale(
-            @Coerce Object event,
-            @Coerce Object mc,
-            Level level,
-            Player player,
-            ClientArms.Wearer wearer,
-            long nanos,
-            @Coerce Object into,
-            CallbackInfoReturnable<Object> cir
-    ) {
-        ArmScaleState.endWearer();
-    }
-
     @Redirect(
-            method = "draw",
+            method = "drawArmsTimed",
             at = @At(
                     value = "FIELD",
                     target = "Lcom/kompot/adventurersharness/client/ArmRenderer;MOUNTS:[[D",
@@ -191,13 +152,13 @@ public abstract class ArmRendererMixin {
         return ArmLayout.MOUNTS;
     }
 
-    // Copper/Greatwood wearer arms 0,1 sit on the original UPPER mounts (2,3), but draw()
+    // Copper/Greatwood wearer arms 0,1 sit on the original UPPER mounts (2,3), but drawArmsTimed()
     // computes `upper` from the wearer index (i==2||i==3), so their stowed fold used the
     // lower-arm branch and diverged from the original upper fold (and clipped the
     // Greatwood phial box). Force upper=true for those starter harnesses, matching the
     // existing exitUp forcing below. ArmFolds is package-private; @Coerce carries the Pose.
     @Redirect(
-            method = "draw",
+            method = "drawArmsTimed",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/kompot/adventurersharness/client/ArmFolds;pose(I[DZI)Lcom/kompot/adventurersharness/client/ArmFolds$Pose;",
@@ -223,7 +184,7 @@ public abstract class ArmRendererMixin {
         boolean forced = upper || harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player);
         if (ARM_FOLDS_POSE_METHOD == null) {
             // Never-should-happen fallback (reflection lookup failed at class init).
-            // Returning null would crash draw(); instead replicate the base WINGS fold
+            // Returning null would crash drawArmsTimed(); instead replicate the base WINGS fold
             // (ArmFolds default style) so the fold is unchanged in this path.
             if (ARM_FOLDS_POSE_CTOR != null) {
                 return harnessPortals$wingsFoldFallback(mount, forced, row);
@@ -265,7 +226,7 @@ public abstract class ArmRendererMixin {
     }
 
     @Redirect(
-            method = "draw",
+            method = "drawArmsTimed",
             at = @At(
                     value = "FIELD",
                     target = "Lcom/kompot/adventurersharness/client/ArmRenderer;READY:[[D",
@@ -296,7 +257,7 @@ public abstract class ArmRendererMixin {
     }
 
     @Redirect(
-            method = "draw",
+            method = "drawArmsTimed",
             at = @At(
                     value = "FIELD",
                     target = "Lcom/kompot/adventurersharness/client/ArmRenderer$Body;exitUp:Z",
@@ -325,15 +286,16 @@ public abstract class ArmRendererMixin {
     }
 
     @Redirect(
-            method = "draw",
+            method = "drawArmsTimed",
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/kompot/adventurersharness/arms/ArmLayout;mountDirection(IZ)[D"
+                    target = "Lcom/kompot/adventurersharness/arms/ArmLayout;mountDirection(IZZ)[D"
             )
     )
     private static double[] harnessPortals$upperMountDirectionForStarter(
             int armIndex,
             boolean wings,
+            boolean set,
             @Coerce Object mesh,
             Level level,
             Player player,
@@ -345,154 +307,7 @@ public abstract class ArmRendererMixin {
             float dt
     ) {
         int mapped = (harnessPortals$isCopper(player) || harnessPortals$isGreatwood(player)) ? armIndex + 2 : armIndex;
-        return ArmLayout.mountDirection(mapped, wings);
-    }
-
-    // Scale world-space HEAD (0.36d) offsets in draw() (ordinals 1, 2, 4; ordinals 0 & 3 are body-local).
-    @ModifyConstant(method = "draw", constant = @Constant(doubleValue = 0.36D, ordinal = 1), remap = false)
-    private static double harnessPortals$scaleFoldedRememberHead(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "draw", constant = @Constant(doubleValue = 0.36D, ordinal = 2), remap = false)
-    private static double harnessPortals$scaleActiveHeadOffset(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "draw", constant = @Constant(doubleValue = 0.36D, ordinal = 4), remap = false)
-    private static double harnessPortals$scaleActiveRememberHead(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    // Both 0.22d constants in draw() are world-space (READY_MAX_SWAY clamp & WRIST offset).
-    @ModifyConstant(method = "draw", constant = @Constant(doubleValue = 0.22D), remap = false)
-    private static double harnessPortals$scaleWorldWristAndSway(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    // Scale base IK upper/fore segment lengths so ready/close poses fold compactly;
-    // solve() automatically telescopes upper+fore when reaching distant world blocks.
-    @ModifyVariable(method = "solve", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
-    private static double harnessPortals$scaleSolveUpper(double upper) {
-        return ArmScaleState.scale(upper);
-    }
-
-    @ModifyVariable(method = "solve", at = @At("HEAD"), argsOnly = true, ordinal = 1, remap = false)
-    private static double harnessPortals$scaleSolveFore(double fore) {
-        return ArmScaleState.scale(fore);
-    }
-
-    // Scale joint half-size (which proportionally scales all clevis cylinders/plates too).
-    @ModifyVariable(method = "joint", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
-    private static double harnessPortals$scaleJointHalf(double half) {
-        return ArmScaleState.scale(half);
-    }
-
-    // Scale arm segment thickness and longitudinal detail dimensions (sleeves, collars, slimLinks).
-    @ModifyVariable(method = "segment", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
-    private static double harnessPortals$scaleSegmentHalfWidth(double halfWidth) {
-        return ArmScaleState.scale(halfWidth);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.13D), remap = false)
-    private static double harnessPortals$scaleSlimLinkPitch(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.04D), remap = false)
-    private static double harnessPortals$scaleSlimLinkThickness(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.32D), remap = false)
-    private static double harnessPortals$scaleSleeveMaxLength(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.02D), remap = false)
-    private static double harnessPortals$scaleSleeveMinInset(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.022D), remap = false)
-    private static double harnessPortals$scaleMidCollarThickness(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.035D), remap = false)
-    private static double harnessPortals$scaleEndCollarOffset(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "segment", constant = @Constant(doubleValue = 0.025D), remap = false)
-    private static double harnessPortals$scaleEndCollarThickness(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    // Bracket drawHead() so ArmMeshMixin scales the entire claw assembly around its origin.
-    @Inject(method = "drawHead", at = @At("HEAD"), remap = false)
-    private static void harnessPortals$beginHeadScale(
-            @Coerce Object mesh,
-            Vec3 origin,
-            Vec3 dir,
-            float open,
-            float spin,
-            int prongs,
-            int light,
-            float alpha,
-            CallbackInfo ci
-    ) {
-        if (ArmScaleState.isScaled()) {
-            ArmScaleState.headOrigin = origin;
-        }
-    }
-
-    @Inject(method = "drawHead", at = @At("RETURN"), remap = false)
-    private static void harnessPortals$endHeadScale(
-            @Coerce Object mesh,
-            Vec3 origin,
-            Vec3 dir,
-            float open,
-            float spin,
-            int prongs,
-            int light,
-            float alpha,
-            CallbackInfo ci
-    ) {
-        ArmScaleState.headOrigin = null;
-    }
-
-    // Scale grapple hook standoff and cable thickness.
-    @ModifyConstant(method = "drawHook", constant = @Constant(doubleValue = 0.216D), remap = false)
-    private static double harnessPortals$scaleHookStandoff(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @ModifyConstant(method = "drawHook", constant = @Constant(doubleValue = 0.022D), remap = false)
-    private static double harnessPortals$scaleHookCableRadius(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    // Scale held weapon grip offset and rendered item scale.
-    @ModifyConstant(method = "holdWeapon", constant = @Constant(doubleValue = 0.24D), remap = false)
-    private static double harnessPortals$scaleWeaponGripOffset(double v) {
-        return ArmScaleState.scale(v);
-    }
-
-    @Redirect(
-            method = "drawWeapons",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionf;)V",
-                    ordinal = 0
-            )
-    )
-    private static void harnessPortals$scaleHeldWeapon(PoseStack poseStack, Quaternionf rotation) {
-        poseStack.mulPose(rotation);
-        if (ArmScaleState.isScaled()) {
-            float s = ArmScaleState.activeScale;
-            poseStack.scale(s, s, s);
-        }
+        return ArmLayout.mountDirection(mapped, wings, set);
     }
 
     // #195: Prevent brief silver (arm_iron.png) flash while legs retract after unequipping a custom harness.

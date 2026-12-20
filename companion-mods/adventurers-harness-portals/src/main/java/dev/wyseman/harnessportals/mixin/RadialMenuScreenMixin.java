@@ -1,6 +1,8 @@
 package dev.wyseman.harnessportals.mixin;
 
 import com.kompot.adventurersharness.client.RadialMenuScreen;
+import com.kompot.adventurersharness.config.HarnessConfig;
+import org.spongepowered.asm.mixin.Final;
 import com.kompot.adventurersharness.harness.WornHarness;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import net.minecraft.Util;
@@ -25,6 +27,19 @@ import java.util.List;
  */
 @Mixin(value = RadialMenuScreen.class, remap = false)
 public abstract class RadialMenuScreenMixin {
+    @Shadow @Final private int[] nodes;
+    @Shadow private int modeFanPlate;
+
+    @Inject(method = "modeCount", at = @At("HEAD"), cancellable = true)
+    private void harnessPortals$hideDisabledOverdrive(CallbackInfoReturnable<Integer> cir) {
+        if (this.modeFanPlate >= 0 && this.modeFanPlate < this.nodes.length
+                && this.nodes[this.modeFanPlate] == 6
+                && !HarnessConfig.get(HarnessConfig.OVERDRIVE_ENABLED)) {
+            // Mode zero is Inject Stimulants; only remove the slow-motion option.
+            cir.setReturnValue(1);
+        }
+    }
+
     @Shadow private boolean fanOpen;
     @Shadow private boolean toolFanOpen;
     @Shadow private int hovered;

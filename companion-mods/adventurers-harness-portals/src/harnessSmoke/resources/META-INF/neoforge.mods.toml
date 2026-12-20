@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="autis_harness_smoke"
+version="1.0.0"
+displayName="Autis Harness Runtime Fixture (TEST ONLY)"

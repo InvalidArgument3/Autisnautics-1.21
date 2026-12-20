@@ -126,7 +126,7 @@ public final class PsiHarnessClient {
             base = PSI_WARRIOR_CLEARANCE_BOX;
         }
         // Body clearance boxes are evaluated in ArmRenderer's canonical 1.0x
-        // body-local space; ArmFrameScaleMixin handles wearer scale mapping.
+        // body-local space; Harness 1.4 handles wearer scale mapping natively.
         return base;
     }
 }
