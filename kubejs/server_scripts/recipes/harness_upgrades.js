@@ -1,7 +1,7 @@
 // Alternate upgrade recipes for Adventurer's Harnesses:
 // - Copper -> Iron
 // - Iron -> Diamond
-// - Diamond -> Netherite (crafting alternative without smithing template)
+// - Diamond -> Netherite, regular and combat (without smithing template)
 // - Andesite -> Brass
 // - Brass -> Diamond
 // - Brass -> Blaze Burner (late-game Create tier above Brass, burns Blaze Cake)
@@ -62,6 +62,23 @@ ServerEvents.recipes(event => {
         'kubejs:harness_upgrade_diamond_to_netherite',
         'adventurers_harness:diamond_harness',
         'adventurers_harness:netherite_harness',
+        [
+            'SNS',
+            'GHG',
+            'SGS'
+        ],
+        {
+            N: '#c:ingots/netherite',
+            S: 'minecraft:netherite_scrap',
+            G: '#c:ingots/gold'
+        }
+    )
+
+    // Diamond combat -> Netherite combat (same template-free cost as regular harnesses)
+    addHarnessUpgrade(
+        'kubejs:harness_upgrade_diamond_warrior_to_netherite',
+        'adventurers_harness_portals:diamond_warrior_harness',
+        'adventurers_harness:netherite_warrior_harness',
         [
             'SNS',
             'GHG',
