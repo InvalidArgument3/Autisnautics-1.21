@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.9'
+version = '1.0.10'
 group = 'dev.wyseman.autisnauticsclientperf'
 base { archivesName = 'autisnauticsclientperf' }
 
@@ -63,9 +63,16 @@ neoForge {
 
 dependencies {
     compileOnly files(sableJar, extractedSableCompanionJar, submarineJar, particleRainJar, sableXaeroJar, extractedAeroJar, cobblemonJar)
+
+    // RenderSystem initializes LWJGL even without a window.
+    testImplementation files(sourceSets.main.runtimeClasspath)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.add('-proc:none')
 }
+
+test { useJUnitPlatform() }
