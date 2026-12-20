@@ -1,0 +1,4 @@
+[03:47:28] [main/INFO] [de.wy.ip.mi.IrisFramebufferCopyMixin/]: [IPSableCompat] Matched compatibility depth texture 88f0 -> 8cac
+[03:47:28] [main/INFO] [de.wy.ip.mi.IrisFramebufferCopyMixin/]: [IPSableCompat] Matched compatibility depth texture 88f0 -> 8cad
+GL_COPY PASS: 3 depth formats, HDR color conversion, pixels and bindings; Java 21.0.7
+BUILD SUCCESSFUL in 36s

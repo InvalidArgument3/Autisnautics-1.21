@@ -25,6 +25,7 @@ public final class WalkerSmoke {
             }
             var level=event.getServer().overworld();
             var infos=GameTestRegistry.getAllTestFunctions().stream()
+                .filter(f -> f.structureName().startsWith("walkerpistons:") || f.structureName().startsWith("walkerconvoys:"))
                 .map(f -> new GameTestInfo(f, Rotation.NONE, level, RetryOptions.noRetries())).toList();
             tracker=new MultipleTestTracker(infos);
             tracker.addFailureListener(info -> LogUtils.getLogger().error("WALKER_SMOKE FAIL: {}",info.getTestName(),info.getError()));

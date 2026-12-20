@@ -14,3 +14,45 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.add('-proc:none')
 }
+
+// Optional GPL Bits n Tracks replacement class, packaged only into its own jar.
+sourceSets {
+    bitsCompat {
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+def bitsOriginal = providers.gradleProperty('bitsTestJar').map { file(it) }
+def sableOriginal = providers.gradleProperty('sableTestJar').map { file(it) }
+dependencies {
+    bitsCompatCompileOnly files(bitsOriginal.getOrElse(file('missing-bits.jar')),
+        sableOriginal.getOrElse(file('missing-sable.jar')),
+        providers.gradleProperty('createTestJar').map { file(it) }.getOrElse(file('missing-create.jar')),
+        providers.gradleProperty('bitsBobsTestJar').map { file(it) }.getOrElse(file('missing-bits-bobs.jar')))
+}
+tasks.register('patchedBitsJar') {
+    dependsOn tasks.named('bitsCompatClasses')
+    def outputJar = layout.buildDirectory.file('libs/bits_n_tracks-3.2.0-alpha.70-sable207.jar')
+    inputs.file(bitsOriginal)
+    inputs.files(sourceSets.bitsCompat.output)
+    outputs.file(outputJar)
+    doLast {
+        def original = bitsOriginal.get()
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(original.bytes).encodeHex().toString()
+        if (digest != '14d04c2abee10c61c0f99f7d98f52166ce780cf7ba9ca1e5f0ce88622be871dc') throw new GradleException('Unrecognized Bits n Tracks original jar')
+        def className = 'dev/qwxon/bitsntracks/mixin/SubLevelEntityCollisionMixin.class'
+        def replacement = layout.buildDirectory.file('classes/java/bitsCompat/' + className).get().asFile.bytes
+        def outFile = outputJar.get().asFile
+        outFile.parentFile.mkdirs()
+        new java.util.zip.ZipFile(original).withCloseable { input ->
+            new java.util.zip.ZipOutputStream(new FileOutputStream(outFile)).withCloseable { output ->
+                input.entries().each { entry ->
+                    def fresh = new java.util.zip.ZipEntry(entry.name)
+                    fresh.time = entry.time
+                    output.putNextEntry(fresh)
+                    if (!entry.directory) output.write(entry.name == className ? replacement : input.getInputStream(entry).bytes)
+                    output.closeEntry()
+                }
+            }
+        }
+    }
+}

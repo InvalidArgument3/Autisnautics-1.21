@@ -1,5 +1,44 @@
 # Sable 2.0.7 compatibility verification
 
+## Ship lifecycle fix: Sable 2.0.6 and 2.0.7
+
+`ipsablecompat-1.0.0.jar` is now included in the common overrides. It prevents a
+removed ship from running pending split work and enables IP 2.8.17's shared
+physics provider for the audited 2.0.7 backend. It retains support for 2.0.6.
+
+The disposable full-pack regression reproduced the production exception without
+the fix: `Sub-level assembly attempted inside plot of already removed sub-level`.
+The corrected build passed this matrix:
+
+| Sable | Java | Removed ship cleanup / active splitting | IP bridge round trip | Shared physics / clean save and exit |
+| --- | --- | --- | --- | --- |
+| 2.0.6 | 21.0.7 | PASS | PASS | PASS |
+| 2.0.6 | 25.0.5 | PASS | PASS | PASS |
+| 2.0.7 | 21.0.7 | PASS | PASS | PASS |
+| 2.0.7 | 25.0.5 | PASS | PASS | PASS |
+
+Machine-readable reports are in `results/`. The 2.0.7 tests also include the
+Bits n Tracks collision patch and the metadata-patched Walker addons. The
+lifecycle suite does not run the Walker GameTests (`walker_fixture_pass: false`
+in these reports means not run). Shader rendering is a separate client check.
+
+`check-rapier.py sable206.jar sable207.jar` confirms that all 16 Rapier classes,
+the compressed native binary bundle and other backend resources are identical;
+only manifest/Fabric version metadata is excluded. `rapier-206-207.json` records
+the hashes. This evidence does not admit any later Sable version.
+
+Build the test fixture below, then run in an isolated full-pack server directory:
+
+```sh
+# TEST_ROOT/server must be a disposable server, not production.
+touch TEST_ROOT/.autis-disposable
+python3 testing/ip-sable-compat/run-lifecycle.py TEST_ROOT unique-label /path/to/java
+```
+
+This creates a fresh world, asserts the lifecycle and real IP bridge outcomes,
+checks registry/mixin/KubeJS failures, and requires a clean process exit and saved
+`level.dat`. Do not ship the test fixture. Existing historical results follow.
+
 Pinned inputs: NeoForge 21.1.265, Minecraft 1.21.1, Sable 2.0.7,
 Create Aeronautics/Simulated 1.3.3, IP Aeronautics 2.8.17,
 Walker Convoys 0.1.1, Walker Pistons 0.2.2, Let It Walk 1.0.0.
@@ -52,19 +91,43 @@ and Client Resize Guard enabled. Full multiplayer portal traversal with occupied
 ships, ropes, joints and handles is broader than the single-block transfer
 probe; the upstream IP version warning is retained.
 
-## Deployment hold (2026-12-20)
+## Walker runtime results
 
-The Java 25 full-pack test passed the IP ship bridge round trip, but the bundled
-Walker tests then loaded Sable's entity collision code and exposed this failure:
+All 23 bundled Walker GameTests passed on Sable 2.0.7 with IP shared/native
+physics active on Java 21.0.7 and 25.0.5. Both runs also passed the actual IP
+ship bridge round trip, saved their fresh worlds and exited with code 0.
+The final combined companion jar was used by the Java 21 dedicated server,
+confirming that the Iris hooks remain client-only.
 
-```text
-bits_n_tracks.mixins.json:SubLevelEntityCollisionMixin
-bnt$collideWithPhysicsCogwheel failed injection check: (1/2) succeeded
-```
+## Pack selection
 
-This is a real runtime incompatibility in another Sable addon. Sable 2.0.7 and
-the patched Walker jars were withdrawn from the active pack; production and the
-main client were restored to 2.0.6. The companion sources and test harness remain
-for the follow-up. Java 21 reached server startup but did not complete the runtime
-probes, and its client resize probe did not complete. Neither is reported as a
-full compatibility pass. The Ixeris resize guard remains active.
+This PR selects Sable 2.0.7 with metadata-patched Walker addons, their version
+gate and the patched Bits n Tracks jar. The upstream Bits n Tracks lock entry is
+removed to prevent duplicate mods. The IP companion also supports 2.0.6 with
+its original Walker and Bits n Tracks jars, as tested above.
+
+## Resolved deployment hold
+
+The initial 2.0.7 run exposed Bits n Tracks CE alpha.70's obsolete `hasCollision`
+injection. The pack was held on 2.0.6 while this was repaired. The replacement
+mixin targets `getSubLevelEntityCollisionShape`, `sweep` and `shouldStopStepUp`,
+requires all three injection sites and preserves the cogwheel collision hook.
+The patch replaces exactly one class; its GPL source and rebuild task are in
+`companion-mods/walker-sable-compat`.
+
+## Shader compatibility rendering
+
+The original compatibility framebuffer copies produced 61
+`GL_INVALID_OPERATION in glCopyImageSubData(internalFormat mismatch)` errors
+in the headless shader reproduction. The companion matches depth formats and
+uses a color framebuffer blit for HDR conversion. Focused real OpenGL tests
+exercise the actual mixin handlers on Java 21 and 25, including negative controls,
+three depth formats, pixel values and restoration of GL bindings and scissor state.
+
+The full-pack client uses Sable 2.0.7, Complementary Reimagined r5.9.3,
+`compatibilityRenderMode=true`, and a private Xvfb/llvmpipe display. It requires
+`IrisCompatibilityPortalRenderer`, 60 portal frames and a visible green Nether
+wall, and runs 21 background-thread resizes with Ixeris enabled. Both Java 21 and Java 25
+runs passed with zero format-mismatch errors; screenshots and markers are in
+`results/`. This verifies the tested shader pack on Mesa software rendering;
+it is not a guarantee for every shader pack or GPU driver.

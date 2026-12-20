@@ -3,5 +3,9 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 @Mod("autis_resize_smoke")
 public final class SmokeMod {
-    public SmokeMod() { NeoForge.EVENT_BUS.register(SableSmoke.class); NeoForge.EVENT_BUS.register(WalkerSmoke.class); }
+    public SmokeMod() {
+        if (Boolean.getBoolean("autis.renderSmoke")) NeoForge.EVENT_BUS.register(RenderSceneSmoke.class);
+        else if (Boolean.getBoolean("autis.lifecycleSmoke")) { NeoForge.EVENT_BUS.register(LifecycleSmoke.class); NeoForge.EVENT_BUS.register(SableSmoke.class); }
+        else { NeoForge.EVENT_BUS.register(SableSmoke.class); NeoForge.EVENT_BUS.register(WalkerSmoke.class); }
+    }
 }
