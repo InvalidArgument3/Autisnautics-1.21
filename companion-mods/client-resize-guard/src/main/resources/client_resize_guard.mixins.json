@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.wyseman.resizeguard.mixin","compatibilityLevel":"JAVA_21","client":["WindowResizeMixin"],"injectors":{"defaultRequire":1}}
