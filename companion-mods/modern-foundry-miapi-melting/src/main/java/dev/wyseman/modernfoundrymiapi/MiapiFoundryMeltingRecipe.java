@@ -1,7 +1,8 @@
 package dev.wyseman.modernfoundrymiapi;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,8 @@ import modernmods.modernfoundry.library.recipe.material.MaterialRecipe;
 import modernmods.modernfoundry.library.recipe.material.MaterialRecipeCache;
 import modernmods.modernfoundry.library.recipe.melting.IMeltingContainer;
 import modernmods.modernfoundry.library.recipe.melting.IMeltingRecipe;
+import modernmods.modernfoundry.smeltery.block.entity.module.MeltingModule;
+import modernmods.modernfoundry.smeltery.block.entity.tank.SmelteryTank;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +28,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import smartin.miapi.datapack.ReloadEvents;
 import smartin.miapi.item.modular.ModularItem;
 import smartin.miapi.material.ComponentMaterial;
@@ -37,7 +42,6 @@ import smartin.miapi.modules.ModuleInstance;
 import smartin.miapi.modules.StackStorageComponent;
 import smartin.miapi.modules.abilities.gun.GunMagazineComponent;
 import smartin.miapi.modules.properties.inventory.InventoryComponent;
-import smartin.miapi.modules.properties.tag.ModuleTagProperty;
 import smartin.miapi.registries.RegistryInventory;
 
 public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
@@ -45,7 +49,6 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
             ResourceLocation.fromNamespaceAndPath(ModernFoundryMiapiCompat.MOD_ID, "truly_modular_melting");
     private static final TagKey<Fluid> METAL_FLUIDS =
             TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("modernfoundry", "tooltips/metal"));
-    private static final List<String> PRIMARY_TAGS = List.of("head", "arrow_head", "bow_arms", "crossbow_arms", "helmet");
     private static final Map<String, String> EXPLICIT_FLUIDS = Map.of(
             "miapi:metal/iron", "modernfoundry:molten_iron",
             "miapi:metal/copper", "modernfoundry:molten_copper",
@@ -53,7 +56,7 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
             "miapi:metal/netherite", "modernfoundry:molten_netherite"
     );
     private static final int MAX_MODULES = 256;
-    private static final double MAX_HEAD_COST = 16.0;
+    private static final double MAX_TOTAL_COST = 64.0;
     private static final int DEFAULT_MOLTEN_AMOUNT = 90;
 
     private final ResourceLocation id;
@@ -74,7 +77,7 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
     @Override
     public FluidStack getOutput(IMeltingContainer inv) {
         ResolvedOutput output = resolve(inv.getStack());
-        return output == null ? FluidStack.EMPTY : output.fluid().copy();
+        return output == null || output.outputs().isEmpty() ? FluidStack.EMPTY : output.outputs().get(0).copy();
     }
 
     @Override
@@ -86,10 +89,11 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
     @Override
     public int getTime(IMeltingContainer inv) {
         ResolvedOutput output = resolve(inv.getStack());
-        if (output == null) {
+        if (output == null || output.outputs().isEmpty()) {
             return 0;
         }
-        return Math.max(1, IMeltingRecipe.calcTimeForAmount(output.temperature(), output.fluid().getAmount()));
+        int totalAmount = output.outputs().stream().mapToInt(FluidStack::getAmount).sum();
+        return Math.max(1, IMeltingRecipe.calcTimeForAmount(output.temperature(), totalAmount));
     }
 
     @Override
@@ -102,6 +106,46 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
         return ModernFoundryMiapiCompat.MELTING_SERIALIZER.get();
     }
 
+    public boolean fillAllFluids(MeltingModule module, IFluidHandler handler) {
+        if (module == null || handler == null) {
+            return false;
+        }
+        ResolvedOutput output = resolve(module.getStack());
+        if (output == null || output.outputs().isEmpty()) {
+            return false;
+        }
+        List<FluidStack> outputs = output.outputs();
+        if (handler instanceof SmelteryTank<?> tank) {
+            int required = outputs.stream().mapToInt(FluidStack::getAmount).sum();
+            if (tank.getRemainingSpace() < required) {
+                return false;
+            }
+            List<FluidStack> filled = new ArrayList<>();
+            for (FluidStack stack : outputs) {
+                int amount = tank.fill(stack.copy(), FluidAction.EXECUTE);
+                if (amount != stack.getAmount()) {
+                    if (amount > 0) {
+                        tank.drain(stack.copyWithAmount(amount), FluidAction.EXECUTE);
+                    }
+                    for (FluidStack done : filled) {
+                        tank.drain(done, FluidAction.EXECUTE);
+                    }
+                    return false;
+                }
+                filled.add(stack.copy());
+            }
+            return true;
+        }
+        if (outputs.size() != 1) {
+            return false;
+        }
+        FluidStack single = outputs.get(0);
+        if (handler.fill(single.copy(), FluidAction.SIMULATE) != single.getAmount()) {
+            return false;
+        }
+        return handler.fill(single.copy(), FluidAction.EXECUTE) == single.getAmount();
+    }
+
     static ResolvedOutput resolve(ItemStack stack) {
         if (ReloadEvents.isInReload() || stack == null || stack.isEmpty() || stack.getCount() != 1) {
             return null;
@@ -110,23 +154,72 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
             if (!isEligibleItem(stack)) {
                 return null;
             }
-            PrimaryMaterial primary = resolvePrimaryMaterial(stack);
-            if (primary == null) {
+            ModuleInstance root = ItemModule.getModules(stack);
+            if (root == null || root.getModule() == ItemModule.empty) {
                 return null;
             }
-            ResolvedFluid fluid = resolveFluid(primary.material());
-            if (fluid == null) {
+            List<ModuleInstance> modules = root.getFlatList();
+            if (modules == null || modules.isEmpty() || modules.size() > MAX_MODULES) {
                 return null;
             }
-            int rawAmount = (int) Math.round((double) fluid.unitAmount() * primary.cost());
-            if (rawAmount <= 0) {
+
+            Map<Fluid, FluidTotal> totals = new LinkedHashMap<>();
+            double totalCost = 0.0;
+            boolean materialBearing = false;
+            for (ModuleInstance instance : modules) {
+                if (instance == null || instance.getModule() == ItemModule.empty) {
+                    continue;
+                }
+                if (AllowedMaterial.property.getData(instance).isEmpty()) {
+                    continue;
+                }
+                double cost = AllowedMaterial.getMaterialCost(instance);
+                if (!(cost > 0.0) || !Double.isFinite(cost)) {
+                    return null;
+                }
+                materialBearing = true;
+                Material material = MaterialProperty.getMaterial(instance);
+                if (material == null || isUnsupportedMaterial(material)) {
+                    return null;
+                }
+                if (!isMetalLike(material)) {
+                    continue;
+                }
+                ResolvedFluid fluid = resolveFluid(material);
+                if (fluid == null) {
+                    return null;
+                }
+                totalCost += cost;
+                if (totalCost > MAX_TOTAL_COST) {
+                    return null;
+                }
+                totals.merge(
+                        fluid.fluid(),
+                        new FluidTotal(fluid.fluid(), fluid.unitAmount(), fluid.temperature(), cost),
+                        FluidTotal::merge
+                );
+            }
+            if (!materialBearing || totals.isEmpty()) {
                 return null;
             }
-            int amount = scaleForDurability(rawAmount, fluid.unitAmount(), stack);
-            if (amount <= 0) {
-                return null;
+
+            List<FluidStack> outputs = new ArrayList<>();
+            int maxTemperature = 0;
+            for (FluidTotal total : totals.values()) {
+                int rawAmount = (int) Math.round((double) total.unitAmount() * total.cost());
+                if (rawAmount <= 0) {
+                    return null;
+                }
+                int amount = scaleForDurability(rawAmount, total.unitAmount(), stack);
+                if (amount <= 0) {
+                    return null;
+                }
+                outputs.add(new FluidStack(total.fluid(), amount));
+                maxTemperature = Math.max(maxTemperature, total.temperature());
             }
-            return new ResolvedOutput(new FluidStack(fluid.fluid(), amount), fluid.temperature());
+            outputs.sort(Comparator.<FluidStack>comparingInt(FluidStack::getAmount).reversed()
+                    .thenComparing(stack2 -> BuiltInRegistries.FLUID.getKey(stack2.getFluid()).toString()));
+            return new ResolvedOutput(List.copyOf(outputs), maxTemperature);
         } catch (RuntimeException exception) {
             return null;
         }
@@ -159,83 +252,20 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
         return true;
     }
 
-    private static PrimaryMaterial resolvePrimaryMaterial(ItemStack stack) {
-        ModuleInstance root = ItemModule.getModules(stack);
-        if (root == null || root.getModule() == ItemModule.empty) {
-            return null;
-        }
-        List<ModuleInstance> modules = root.getFlatList();
-        if (modules == null || modules.isEmpty() || modules.size() > MAX_MODULES) {
-            return null;
-        }
-        List<ModuleInstance> primaryModules = null;
-        for (String primaryTag : PRIMARY_TAGS) {
-            List<ModuleInstance> matches = new ArrayList<>();
-            for (ModuleInstance instance : modules) {
-                if (instance == null || instance.getModule() == ItemModule.empty) {
-                    continue;
-                }
-                List<String> tags = ModuleTagProperty.getTags(instance);
-                if (tags != null && tags.contains(primaryTag)) {
-                    matches.add(instance);
-                }
-            }
-            if (!matches.isEmpty()) {
-                primaryModules = matches;
-                break;
-            }
-        }
-        if (primaryModules == null) {
-            return null;
-        }
-
-        Material material = null;
-        Set<String> materialIds = new HashSet<>();
-        double totalCost = 0.0;
-        for (ModuleInstance instance : primaryModules) {
-            Material moduleMaterial = MaterialProperty.getMaterial(instance);
-            if (moduleMaterial == null || !isSupportedMetal(moduleMaterial)) {
-                return null;
-            }
-            ResourceLocation materialId = moduleMaterial.getID();
-            if (materialId == null) {
-                return null;
-            }
-            materialIds.add(materialId.toString());
-            if (materialIds.size() > 1) {
-                return null;
-            }
-            double cost = AllowedMaterial.getMaterialCost(instance);
-            if (!(cost > 0.0) || !Double.isFinite(cost)) {
-                return null;
-            }
-            totalCost += cost;
-            if (totalCost > MAX_HEAD_COST) {
-                return null;
-            }
-            if (material == null) {
-                material = moduleMaterial;
-            }
-        }
-        if (material == null || totalCost <= 0.0) {
-            return null;
-        }
-        return new PrimaryMaterial(material, totalCost);
-    }
-
-    private static boolean isSupportedMetal(Material material) {
+    private static boolean isUnsupportedMaterial(Material material) {
         if (material instanceof CompositeMaterial || material instanceof ComponentMaterial) {
-            return false;
+            return true;
         }
         ResourceLocation id = material.getID();
         if (id == null) {
-            return false;
+            return true;
         }
         String fullId = id.toString();
-        if (fullId.equals("miapi:none") || fullId.equals("miapi:unknown") || fullId.equals("miapi:empty_material")
-                || fullId.equals("miapi:component_runtime_material") || fullId.equals("miapi:composite_material")) {
-            return false;
-        }
+        return fullId.equals("miapi:none") || fullId.equals("miapi:unknown") || fullId.equals("miapi:empty_material")
+                || fullId.equals("miapi:component_runtime_material") || fullId.equals("miapi:composite_material");
+    }
+
+    private static boolean isMetalLike(Material material) {
         List<String> groups = material.getGroups();
         if (groups != null) {
             for (String group : groups) {
@@ -244,7 +274,7 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
                 }
             }
         }
-        String path = id.getPath();
+        String path = material.getID().getPath();
         return path.equals("metal") || path.startsWith("metal/") || path.contains("/metal/");
     }
 
@@ -381,26 +411,32 @@ public final class MiapiFoundryMeltingRecipe implements IMeltingRecipe {
         if (remaining <= 0) {
             return 0;
         }
-        int unitSize = Math.max(1, unitAmount / 9);
+        int unitSize = Math.min(rawAmount, Math.max(1, unitAmount / 9));
         long scaled = (long) rawAmount * remaining / maxDamage;
         if (scaled <= 0) {
-            return 0;
+            scaled = 1;
         }
         if (scaled <= unitSize) {
-            return Math.max(unitSize, 1);
+            return unitSize;
         }
         if (unitSize > 1) {
             scaled -= scaled % unitSize;
+            if (scaled <= 0) {
+                scaled = unitSize;
+            }
         }
-        return scaled <= 0 ? Math.max(unitSize, 1) : (int) Math.min(scaled, rawAmount);
+        return (int) Math.min(scaled, rawAmount);
     }
 
-    private record PrimaryMaterial(Material material, double cost) {
+    private record FluidTotal(Fluid fluid, int unitAmount, int temperature, double cost) {
+        private FluidTotal merge(FluidTotal other) {
+            return new FluidTotal(fluid, unitAmount, Math.max(temperature, other.temperature), cost + other.cost);
+        }
     }
 
     private record ResolvedFluid(Fluid fluid, int unitAmount, int temperature) {
     }
 
-    record ResolvedOutput(FluidStack fluid, int temperature) {
+    record ResolvedOutput(List<FluidStack> outputs, int temperature) {
     }
 }

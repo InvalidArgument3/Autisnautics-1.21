@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.modernfoundrymiapi.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["MeltingModuleInventoryMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

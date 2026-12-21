@@ -6,7 +6,10 @@ license = "MIT"
 modId = "modernfoundrymiapi"
 version = "1.0.0"
 displayName = "Modern Foundry MIAPI Melting"
-description = "Melts Truly Modular items in the Modern Foundry smeltery into molten metal based on their head material."
+description = "Melts Truly Modular items in the Modern Foundry smeltery into molten metal from all of their material-bearing parts."
+
+[[mixins]]
+config = "modernfoundrymiapi.mixins.json"
 
 [[dependencies.modernfoundrymiapi]]
 modId = "neoforge"
