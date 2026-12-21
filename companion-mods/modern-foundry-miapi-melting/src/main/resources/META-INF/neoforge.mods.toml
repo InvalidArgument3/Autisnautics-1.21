@@ -1,0 +1,37 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "modernfoundrymiapi"
+version = "1.0.0"
+displayName = "Modern Foundry MIAPI Melting"
+description = "Melts Truly Modular items in the Modern Foundry smeltery into molten metal based on their head material."
+
+[[dependencies.modernfoundrymiapi]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.modernfoundrymiapi]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.modernfoundrymiapi]]
+modId = "modernfoundry"
+type = "required"
+versionRange = "[1.21.1-1.6.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.modernfoundrymiapi]]
+modId = "miapi"
+type = "required"
+versionRange = "[2.4.4,)"
+ordering = "AFTER"
+side = "BOTH"
