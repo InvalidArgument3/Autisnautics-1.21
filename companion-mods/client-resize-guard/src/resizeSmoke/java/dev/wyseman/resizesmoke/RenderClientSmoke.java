@@ -15,6 +15,11 @@ public final class RenderClientSmoke {
     private static int portalFrames;
     private static boolean done;
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) throws Exception {
+        if (Boolean.getBoolean("autis.jointSmoke")) {
+            var client=Minecraft.getInstance();
+            if(!done && JointSmoke.done && client.player!=null && client.level!=null && client.getConnection()!=null && ++portalFrames>=60){done=true;LogUtils.getLogger().info("JOINT_CLIENT PASS: connected for 60 frames after round trip; Java {}",System.getProperty("java.version"));}
+            return;
+        }
         if (Boolean.getBoolean("autis.mechanicsSmoke")) {
             var client=Minecraft.getInstance();
             if (!done && MechanicsSmoke.done && client.player!=null && client.level!=null && client.getConnection()!=null

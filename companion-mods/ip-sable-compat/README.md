@@ -64,8 +64,9 @@ Runtime evidence and remaining coverage limits are in
 `patch-ip-metadata.py ORIGINAL.jar OUTPUT.jar` verifies the original core hash
 and changes only `META-INF/neoforge.mods.toml`. It exempts exactly Sable 2.0.6
 and 2.0.7 from the discouraged-version warning and requires this companion.
-All classes and other resources remain byte-identical. Other version warnings,
-including Aeronautics ropes/joints coverage, remain intact.
+All classes and other resources remain byte-identical. Aeronautics/Simulated
+1.3.3 is also exempt after the mechanics and spring/swivel tests below. Warnings
+for other versions remain intact.
 
 ## Mechanics regression
 
@@ -78,8 +79,8 @@ model the normal client's packets. It asserts stale-coordinate routing, release,
 and a connected destination client for 60 frames after the server completes.
 
 These are integration tests of transfer and interaction code, not automated
-keyboard-driven flight through the portal plane. They cover docking joints;
-spring/swivel-bearing arrangements and rotated/scaled portals are not covered.
+keyboard-driven flight through the portal plane. The separate `JointSmoke` fixture adds spring and swivel-bearing coverage.
+Rotated/scaled portals are not covered.
 The client teleport exposed the early fog-context failure and is required in
 addition to the server pass marker. A server-only pass is insufficient.
 
@@ -89,3 +90,17 @@ Require both `MECHANICS_SMOKE PASS` and `MECHANICS_CLIENT PASS`, and no
 `MECHANICS_SMOKE FAIL`, failed packet handling or disconnect. The standalone
 `fogTeleportTest` Gradle task reproduces the original exception and calls the
 actual guard, then checks early and normal round-trip context transitions.
+
+## Spring and swivel-bearing regression
+
+`-Dautis.jointSmoke=true` in a disposable singleplayer world creates a pair of
+spring-linked ships and assembles a swivel bearing with a separate rotor. Before,
+after and on return from the real IP transfer bridge it requires reciprocal
+spring positions/UUIDs, initialized force accumulators on both spring bodies,
+a preserved assembled bearing/rotor/plate and a valid native rotary constraint.
+Fresh destination block entities must resume physics; stale source state cannot
+satisfy that assertion. Both client and server pass markers are required.
+
+Full-pack GPU runs with Sable 2.0.7, Aeronautics 1.3.3 and IP 2.8.17 passed on
+Java 21.0.7 and 25.0.5. No additional runtime fix was required. These are targeted
+unrotated transfer regressions, not proof for every assembly or portal geometry.

@@ -12,6 +12,10 @@ with zipfile.ZipFile(source) as original:
     assert text.count(old) == 1
     text = text.replace(old, 'versionRange="(,2.0.6),(2.0.6,2.0.7),(2.0.7,)"')
     text = text.replace('Ships straddle portals only on Sable 2.0.6. On this version ships cross portals in one step instead.', 'This pack verifies Sable 2.0.6 and 2.0.7 with IP Sable Compatibility. Other versions are unverified.')
+    # Exact pack version, covered by the mechanics and spring/swivel regressions.
+    old_simulated = 'versionRange="(1.3.2,)"'
+    assert text.count(old_simulated) == 1
+    text = text.replace(old_simulated, 'versionRange="(1.3.2,1.3.3),(1.3.3,)"')
     text += '''
 # This pack-local warning exemption requires the tested runtime fixes.
 [[dependencies.ip_aeronautics]]

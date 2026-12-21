@@ -16,9 +16,14 @@ remain connected for 60 frames after the server passes, with no packet-handling
 failure. See `results/mechanics-java*.txt` and the red fog failure excerpt.
 
 The fixture directly drives IP's transfer bridge and portal callbacks; it does
-not simulate keyboard-driven flight through a portal plane. Joint coverage is
-powered docking connectors, not every spring/swivel-bearing arrangement.
-Those broader cases remain unverified, so the Aeronautics warning is retained.
+not simulate keyboard-driven flight through a portal plane. Joint coverage now includes
+powered docking connectors, spring-linked ships and assembled swivel bearings.
+The spring/swivel follow-up passes Java 21.0.7 and 25.0.5; markers are in
+`results/joints-java*.txt`. Both spring bodies resume applying forces and the
+rotor/plate/native constraint survive the round trip. No additional physics fix
+was needed. Exactly Aeronautics 1.3.3 is now exempt from the startup warning;
+other versions remain warned. Arbitrary assemblies and rotated/scaled portals
+are outside these targeted regressions.
 The Sable warning exemption is scoped to 2.0.6/2.0.7 and now requires companion
 1.0.1. The final versioned companion has byte-identical classes/configuration to
 the tested jar; only its mod version metadata changed.
@@ -113,7 +118,7 @@ still identifies the block after transfer.
 The client probe executes background-thread framebuffer resizes with Ixeris
 and Client Resize Guard enabled. Full multiplayer portal traversal with occupied
 ships, ropes, joints and handles is broader than the single-block transfer
-probe; the upstream IP version warning is retained.
+probe; this fixture is not a claim of exhaustive assembly coverage.
 
 ## Walker runtime results
 
