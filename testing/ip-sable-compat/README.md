@@ -1,8 +1,32 @@
-# Sable 2.0.7 compatibility verification
+# Immersive Portals / Sable compatibility verification
+
+## Mechanics and early teleport follow-up
+
+IP Sable Compatibility 1.0.1 fixes a client disconnect exposed by the mechanics
+fixture: a server teleport before the first world-render update left IP's fog
+source dimension null. The guard initializes that source only when absent.
+Both the original standalone exception and the full-client disconnect were
+reproduced before the fix. Focused tests pass on Java 21 and 25.
+
+Full-pack GPU runs on an RTX 2080 Ti with Sable 2.0.7 and Aeronautics 1.3.3 pass
+on Java 21.0.7 and 25.0.5: active rope physics, live powered docking joints,
+physical handle constraints, relocated packet coordinates, a player dimension
+change while holding, Overworld/Nether round trip and release. Both clients
+remain connected for 60 frames after the server passes, with no packet-handling
+failure. See `results/mechanics-java*.txt` and the red fog failure excerpt.
+
+The fixture directly drives IP's transfer bridge and portal callbacks; it does
+not simulate keyboard-driven flight through a portal plane. Joint coverage is
+powered docking connectors, not every spring/swivel-bearing arrangement.
+Those broader cases remain unverified, so the Aeronautics warning is retained.
+The Sable warning exemption is scoped to 2.0.6/2.0.7 and now requires companion
+1.0.1. The final versioned companion has byte-identical classes/configuration to
+the tested jar; only its mod version metadata changed.
+
 
 ## Ship lifecycle fix: Sable 2.0.6 and 2.0.7
 
-`ipsablecompat-1.0.0.jar` is now included in the common overrides. It prevents a
+`ipsablecompat-1.0.1.jar` is now included in the common overrides. It prevents a
 removed ship from running pending split work and enables IP 2.8.17's shared
 physics provider for the audited 2.0.7 backend. It retains support for 2.0.6.
 

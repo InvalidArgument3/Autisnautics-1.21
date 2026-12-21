@@ -15,6 +15,15 @@ public final class RenderClientSmoke {
     private static int portalFrames;
     private static boolean done;
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) throws Exception {
+        if (Boolean.getBoolean("autis.mechanicsSmoke")) {
+            var client=Minecraft.getInstance();
+            if (!done && MechanicsSmoke.done && client.player!=null && client.level!=null && client.getConnection()!=null
+                && client.level.dimension()==net.minecraft.world.level.Level.NETHER && ++portalFrames>=60) {
+                done=true;
+                LogUtils.getLogger().info("MECHANICS_CLIENT PASS: connected in destination for 60 frames after server round trip; Java {}",System.getProperty("java.version"));
+            }
+            return;
+        }
         if (!Boolean.getBoolean("autis.renderSmoke") || done) return;
         var mc=Minecraft.getInstance();
         mc.options.hideGui=true; // The crosshair must not cover the sampled destination pixel.

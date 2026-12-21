@@ -3,7 +3,16 @@
   "minVersion": "0.8",
   "package": "dev.wyseman.ipsablecompat.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["RemovedShipTickMixin", "PhysicsProviderMixin"],
-  "client": ["IrisFramebufferCopyMixin"],
-  "injectors": {"defaultRequire": 1}
+  "mixins": [
+    "RemovedShipTickMixin",
+    "PhysicsProviderMixin"
+  ],
+  "client": [
+    "IrisFramebufferCopyMixin",
+    "EarlyFogTeleportMixin",
+    "FogSwapAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

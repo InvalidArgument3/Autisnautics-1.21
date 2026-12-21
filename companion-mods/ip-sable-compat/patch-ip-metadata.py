@@ -17,7 +17,7 @@ with zipfile.ZipFile(source) as original:
 [[dependencies.ip_aeronautics]]
 modId="ip_sable_compat"
 type="required"
-versionRange="[1.0.0]"
+versionRange="[1.0.1]"
 ordering="NONE"
 side="BOTH"
 '''

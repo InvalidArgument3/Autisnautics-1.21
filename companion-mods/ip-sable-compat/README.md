@@ -28,6 +28,10 @@ that core and those integrations rather than replacing them with a newer fork.
   portal target legally. Preserve framebuffer, texture, pixel-unpack and scissor
   state. These hooks are client-only.
 
+* Initialize the fog context's source dimension when a server teleport arrives
+  before the first world-render update. Without it, the client disconnects with
+  a null-context error even though the server successfully transfers the player.
+
 ## Build and test
 
 ```sh
@@ -62,3 +66,26 @@ and changes only `META-INF/neoforge.mods.toml`. It exempts exactly Sable 2.0.6
 and 2.0.7 from the discouraged-version warning and requires this companion.
 All classes and other resources remain byte-identical. Other version warnings,
 including Aeronautics ropes/joints coverage, remain intact.
+
+## Mechanics regression
+
+`MechanicsSmoke` in the test-only fixture verifies active rope physics, a live
+powered docking-connector joint, and a physical handle constraint during an
+Overworld → Nether → Overworld transfer. It exercises the real IP transfer
+bridge, anchor/joint relocation and handle callbacks, including a player
+changing dimensions while holding a handle. Continuous server grip updates
+model the normal client's packets. It asserts stale-coordinate routing, release,
+and a connected destination client for 60 frames after the server completes.
+
+These are integration tests of transfer and interaction code, not automated
+keyboard-driven flight through the portal plane. They cover docking joints;
+spring/swivel-bearing arrangements and rotated/scaled portals are not covered.
+The client teleport exposed the early fog-context failure and is required in
+addition to the server pass marker. A server-only pass is insufficient.
+
+Run the fixture only in a disposable singleplayer world with
+`-Dautis.mechanicsSmoke=true`. It creates ships and changes the player's dimension.
+Require both `MECHANICS_SMOKE PASS` and `MECHANICS_CLIENT PASS`, and no
+`MECHANICS_SMOKE FAIL`, failed packet handling or disconnect. The standalone
+`fogTeleportTest` Gradle task reproduces the original exception and calls the
+actual guard, then checks early and normal round-trip context transitions.

@@ -1,0 +1,8 @@
+[19:18:42] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE START Java 25.0.5
+[19:18:46] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE ATTACHMENTS PASS minecraft:overworld: , ropes 1 (1 in physics, farthest point 3.8 from the ship)
+[19:18:46] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE HANDLE ROUTING PASS
+[19:18:47] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE ATTACHMENTS PASS minecraft:the_nether: , ropes 1 (1 in physics, farthest point 2.0 from the ship)
+[19:18:47] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE PLAYER CROSSING PASS
+[19:18:52] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE ATTACHMENTS PASS minecraft:overworld: , ropes 1 (1 in physics, farthest point 2.0 from the ship)
+[19:18:52] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE PASS: active rope, live docking joint, physical handle, player crossing, round trip and release; Java 25.0.5
+[19:18:56] [Render thread/INFO] [de.wy.re.RenderClientSmoke/]: MECHANICS_CLIENT PASS: connected in destination for 60 frames after server round trip; Java 25.0.5
