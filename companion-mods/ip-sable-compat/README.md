@@ -54,3 +54,11 @@ shaders and the Iris compatibility renderer, captures 60 portal frames, and
 checks the green destination wall. It also exercises the Ixeris resize guard.
 Runtime evidence and remaining coverage limits are in
 `testing/ip-sable-compat/README.md`.
+
+## Startup warning metadata
+
+`patch-ip-metadata.py ORIGINAL.jar OUTPUT.jar` verifies the original core hash
+and changes only `META-INF/neoforge.mods.toml`. It exempts exactly Sable 2.0.6
+and 2.0.7 from the discouraged-version warning and requires this companion.
+All classes and other resources remain byte-identical. Other version warnings,
+including Aeronautics ropes/joints coverage, remain intact.
