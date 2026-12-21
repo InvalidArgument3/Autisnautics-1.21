@@ -60,7 +60,5 @@ Runtime evidence and remaining coverage limits are in
 `patch-ip-metadata.py ORIGINAL.jar OUTPUT.jar` verifies the original core hash
 and changes only `META-INF/neoforge.mods.toml`. It exempts exactly Sable 2.0.6
 and 2.0.7 from the discouraged-version warning and requires this companion.
-All classes and other resources remain byte-identical. The pack also exempts exactly Aeronautics/Simulated 1.3.3 from the startup
-prompt. This is an acknowledged warning policy, not new validation: ropes,
-complex joints and handles crossing portals remain outside our test coverage.
-Warnings for other Aeronautics versions and other mods remain intact.
+All classes and other resources remain byte-identical. Other version warnings,
+including Aeronautics ropes/joints coverage, remain intact.
