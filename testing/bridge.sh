@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 # Send a JSON command to KubeJS dev_bridge (server or client).
-# Usage: ./testing/bridge.sh <server|client> '{"cmd":"ping"}' [timeout_sec]
+# Usage: ./testing/bridge.sh [--mc-dir PATH] <server|client> '{"cmd":"ping"}' [timeout_sec]
 set -euo pipefail
-TARGET="${1:?usage: bridge.sh <server|client> <json> [timeout_sec]}"
-PAYLOAD="${2:?usage: bridge.sh <server|client> <json> [timeout_sec]}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MC_ROOT="${AUTIS_MC_DIR:-$(dirname "$SCRIPT_DIR")}"
+
+if [[ "${1:-}" == "--mc-dir" ]]; then
+  MC_ROOT="${2:?missing path after --mc-dir}"
+  shift 2
+fi
+
+TARGET="${1:?usage: bridge.sh [--mc-dir PATH] <server|client> <json> [timeout_sec]}"
+PAYLOAD="${2:?usage: bridge.sh [--mc-dir PATH] <server|client> <json> [timeout_sec]}"
 TIMEOUT="${3:-30}"
 if [[ "$TARGET" != "server" && "$TARGET" != "client" ]]; then
   echo "target must be server or client" >&2; exit 2
 fi
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BRIDGE_DIR="$SCRIPT_DIR/bridge"
+BRIDGE_DIR="$MC_ROOT/testing/bridge"
 mkdir -p "$BRIDGE_DIR"
 exec python3 - "$BRIDGE_DIR" "$TARGET" "$PAYLOAD" "$TIMEOUT" <<'PY'
 import json, os, sys, time, uuid
@@ -40,6 +48,6 @@ while time.monotonic() < deadline:
             pass
     time.sleep(0.15)
 
-print(f"Bridge timeout ({timeout:.0f}s) waiting for {target} response", file=sys.stderr)
+print(f"Bridge timeout ({timeout:.0f}s) waiting for {target} response in {bridge_dir}", file=sys.stderr)
 sys.exit(2)
 PY

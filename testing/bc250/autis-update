@@ -1,29 +1,33 @@
 #!/usr/bin/env bash
-# Update the test client instance and dedicated server to a branch, tag, PR or commit.
+# Update the test client directory and dedicated server to a branch, tag, PR or commit.
 #
-# usage: autis-update [REF] [--client] [--server] [--no-build] [--refresh-scripts]
+# usage: autis-update [REF] [--client] [--server] [--no-build] [--no-bridge] [--refresh-scripts]
 #   REF   branch (main), tag (0.1.147), PR number (123 or pull/123/head), full or short commit sha.
 #         Default: main. Default scope: client AND server (always test both at the same ref, the
 #         pack's compatibility check compares their versions).
-#   --no-build  redeploy the last build without fetching/building again
+#   --no-build   redeploy the last build without fetching/building again
+#   --no-bridge  skip installing KubeJS dev_bridge scripts into the test client/server
 #
-# What it does: shallow-fetches REF into ~/autis/src, resolves the Git-LFS companion jars without
+# What it does: shallow-fetches REF into ~/autis/src, resolves Git-LFS companion jars without
 # git-lfs, runs `pakku fetch` + `pakku export` (the same commands CI runs), then rsyncs the result
-# into the Prism instance and the server folder. Saves, options.txt, server world and ops are kept.
+# into ~/autis/client and ~/autis/server. Saves, options.txt, server world and ops are kept.
+# Dev-only KubeJS dev_bridge scripts are installed into the test copies (while remaining excluded
+# from exported player packs via pakku.json).
 set -euo pipefail
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SELF_DIR/lib.sh"
 as_tester 0 "$@"
 load_blade
 
-REF=""; DO_CLIENT=0; DO_SERVER=0; BUILD=1; SCRIPTS=0
+REF=""; DO_CLIENT=0; DO_SERVER=0; BUILD=1; BRIDGE=1; SCRIPTS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --client) DO_CLIENT=1 ;;
     --server) DO_SERVER=1 ;;
     --no-build) BUILD=0 ;;
+    --no-bridge) BRIDGE=0 ;;
     --refresh-scripts) SCRIPTS=1 ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     -*) die "unknown option $1" 2 ;;
     *) [ -z "$REF" ] && REF="$1" || die "only one REF" 2 ;;
   esac; shift
@@ -31,8 +35,8 @@ done
 REF="${REF:-main}"
 [ "$DO_CLIENT$DO_SERVER" = "00" ] && { DO_CLIENT=1; DO_SERVER=1; }
 
-[ -x "$JAVA25" ] || die "harness not set up here: run $BIN_DIR/autis-setup first"
-[ -n "$(client_pids)$(prism_pids)" ] && [ "$DO_CLIENT" = 1 ] && die "a client is running: run autis client-stop first"
+[ -x "$JAVA25" ] || die "harness not set up here: run $BIN_DIR/autis setup first"
+[ -n "$(client_pids)$(pmc_pids)" ] && [ "$DO_CLIENT" = 1 ] && die "a client is running: run autis client-stop first"
 [ -n "$(server_pids)" ] && [ "$DO_SERVER" = 1 ] && die "the server is running: run autis server-stop first"
 
 mkdir -p "$STATE_DIR"
@@ -75,7 +79,6 @@ if [ "$BUILD" = 1 ]; then
   # The repo-pinned pakku.jar is used; Java 21 like CI. Stale build output must not leak in.
   rm -rf "$SRC_DIR/build/serverpack" "$SRC_DIR/build/curseforge" "$SRC_DIR/build/modrinth" \
          "$SRC_DIR/build/.cache/serverpack" "$SRC_DIR/build/.cache/curseforge" "$SRC_DIR/build/.cache/modrinth"
-  # pakku exports the working tree; stamp a dev version so builds are recognisable
   cd "$SRC_DIR"
   say "pakku fetch (downloads ~460 mods the first time; later refs only fetch the difference)"
   /usr/bin/java -Xmx${PAKKU_XMX:-5G} -jar pakku.jar -y fetch 2>&1 | tail -n 15
@@ -111,10 +114,13 @@ if [ "$DO_CLIENT" = 1 ]; then
   rsync -a --delete "$SRC_DIR/mods/" "$MC_DIR/mods/"
   # the pack's own updater would replace this build with the newest release: switch it all off
   rm -f "$MC_DIR"/mods/autis_updater_setup*.jar "$MC_DIR/autis/updater.jar"
-  # Prism instance metadata from the ref (NeoForge component), harness settings on top
-  [ -f "$SRC_DIR/.pakku/prism-overrides/mmc-pack.json" ] && \
-    cp -f "$SRC_DIR/.pakku/prism-overrides/mmc-pack.json" "$INST_DIR/mmc-pack.json"
-  patch_instance_cfg
+  # Install dev-only KubeJS dev_bridge scripts into the test client copy
+  if [ "$BRIDGE" = 1 ]; then
+    [ -f "$SRC_DIR/kubejs/server_scripts/dev_bridge.js" ] && \
+      install -D -m 0644 "$SRC_DIR/kubejs/server_scripts/dev_bridge.js" "$MC_DIR/kubejs/server_scripts/dev_bridge.js"
+    [ -f "$SRC_DIR/kubejs/client_scripts/dev_bridge_client.js" ] && \
+      install -D -m 0644 "$SRC_DIR/kubejs/client_scripts/dev_bridge_client.js" "$MC_DIR/kubejs/client_scripts/dev_bridge_client.js"
+  fi
   patch_options
   say "client: $(ls "$MC_DIR/mods" | wc -l) mod files"
 fi
@@ -139,6 +145,10 @@ if [ "$DO_SERVER" = 1 ]; then
     --exclude=/forge-auto-install.txt --exclude=/server_starter.conf --exclude=/UPDATEFROMGITHUB.sh \
     --exclude=/generate_auto_installation_file.bat --exclude=/README.md --exclude=/autis \
     "$STAGE/" "$SERVER_DIR/"
+  # Install dev-only KubeJS server dev_bridge script into the test dedicated server copy
+  if [ "$BRIDGE" = 1 ] && [ -f "$SRC_DIR/kubejs/server_scripts/dev_bridge.js" ]; then
+    install -D -m 0644 "$SRC_DIR/kubejs/server_scripts/dev_bridge.js" "$SERVER_DIR/kubejs/server_scripts/dev_bridge.js"
+  fi
   # server.properties: first time from the pack, then keep local; test-friendly values always
   [ -f "$SERVER_DIR/server.properties" ] || cp -f "$STAGE/server.properties" "$SERVER_DIR/" 2>/dev/null || touch "$SERVER_DIR/server.properties"
   sp() { if grep -q "^$1=" "$SERVER_DIR/server.properties"; then sed -i "s|^$1=.*|$1=$2|" "$SERVER_DIR/server.properties"; else echo "$1=$2" >> "$SERVER_DIR/server.properties"; fi; }
@@ -160,7 +170,7 @@ fi
 
 # ---- 6. optionally refresh these scripts from the same ref ---------------------
 if [ "$SCRIPTS" = 1 ] && [ -d "$SRC_DIR/testing/bc250" ]; then
-  cp -f "$SRC_DIR"/testing/bc250/* "$BIN_DIR"/ && chmod +x "$BIN_DIR"/autis* && say "scripts refreshed from $SHA"
+  cp -f "$SRC_DIR"/testing/bc250/* "$BIN_DIR"/ && rm -f "$BIN_DIR/autis-netproxy.py" && chmod +x "$BIN_DIR"/autis* && say "scripts refreshed from $SHA"
 fi
 
 jq -n --argjson b "$(cat "$STATE_DIR/build.json")" \

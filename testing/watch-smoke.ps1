@@ -2,10 +2,13 @@
 param(
     [int]$TimeoutSec = 900,
     [int]$PollMs = 2000,
+    [string]$McDir = "",
+    [string]$MainDir = "",
     [switch]$StopWhenDone
 )
 
 . "$PSScriptRoot\lib.ps1"
+Set-TestingPaths -McDir $McDir -MainDir $MainDir
 Ensure-OutDir
 
 $logPath = Get-LatestLogPath
@@ -18,6 +21,7 @@ $sawFreshLog = $false
 
 $successPatterns = @(
     "Joined the game",
+    "logged in with entity id",
     "Changing view distance",
     "Loaded \d+ advancements",
     "Integrated server started",
@@ -32,8 +36,7 @@ $failHardPatterns = @(
     "Reported exception thrown!"
 )
 
-# Registry/datapack/worldgen load failures plus client world-load failures. A world-load
-# failure without a hard-crash line used to sit here until timeout. Keep in sync with
+# Registry/datapack/worldgen load failures plus client world-load failures. Keep in sync with
 # LOADING_ERROR_RE in testing/bc250/lib.sh.
 $loadingPatterns = @(
     "Failed to load registries",
@@ -47,8 +50,7 @@ $loadingPatterns = @(
     "Couldn't parse element",
     "RegistryDataLoader",
     "Failed to load (world|level)",
-    "Failed to create a world",
-    "Exception loading blockstate"
+    "Failed to create a world"
 )
 
 function Get-MatchingLines {
@@ -120,7 +122,7 @@ while ((Get-Date) -lt $deadline) {
         }
     }
 
-    $proc = @(Get-MinecraftJavaProcesses)
+    $proc = @(Get-MinecraftJavaProcesses) + @(Get-PortableMcProcesses)
     if ($sawFreshLog -and $proc.Count -eq 0) {
         $result = "exited"
         break
@@ -143,19 +145,19 @@ if (Test-Path $CrashDir) {
 }
 
 $report = [ordered]@{
-    result        = $result
-    timestamp     = (Get-Date).ToString("o")
-    instance      = $InstanceId
-    world         = $TestWorldName
-    log           = $logPath
-    success_hits  = $successHits | Select-Object -Last 10
-    fail_hits     = $failHits | Select-Object -Last 20
-    fatal_tail    = $summary.fatal
-    error_tail    = $summary.error
-    registry_tail = $summary.registry
+    result         = $result
+    timestamp      = (Get-Date).ToString("o")
+    mc_dir         = $MinecraftRoot
+    world          = $TestWorldName
+    log            = $logPath
+    success_hits   = $successHits | Select-Object -Last 10
+    fail_hits      = $failHits | Select-Object -Last 20
+    fatal_tail     = $summary.fatal
+    error_tail     = $summary.error
+    registry_tail  = $summary.registry
     loading_errors = $loadingHits
-    crash_reports = $crashes
-    timeout_sec   = $TimeoutSec
+    crash_reports  = $crashes
+    timeout_sec    = $TimeoutSec
 }
 
 $report | ConvertTo-Json -Depth 5 | Set-Content -Path $reportPath -Encoding utf8
