@@ -666,6 +666,45 @@ jobs:
             esac
           done
 
+      - name: Stamp the server pack version
+        env:
+          VERSION: ${{ needs.info.outputs.project_version }}
+        run: |
+          python3 - <<'PY'
+          import glob, os, shutil, zipfile
+          version = os.environ["VERSION"].strip()
+          if not version or any(c in version for c in "\r\n"):
+              raise SystemExit("VERSION is missing")
+          payload = (version + "\n").encode("ascii")
+          paths = sorted(glob.glob("build/serverpack/*-serverpack.zip"))
+          if not paths:
+              raise SystemExit("no serverpack zip found")
+          for path in paths:
+              tmp = path + ".tmp"
+              with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+                  names = [item.filename.replace("\\", "/") for item in zin.infolist()]
+                  prefix = "overrides/" if any(name.startswith("overrides/") for name in names) else ""
+                  arc = prefix + ".autis/version.txt"
+                  wrote = False
+                  for item in zin.infolist():
+                      data = zin.read(item.filename)
+                      name = item.filename.replace("\\", "/")
+                      if name == arc:
+                          data = payload
+                          wrote = True
+                      zout.writestr(item, data)
+                  if not wrote:
+                      info = zipfile.ZipInfo(arc)
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      info.external_attr = 0o644 << 16
+                      zout.writestr(info, payload)
+              shutil.move(tmp, path)
+              with zipfile.ZipFile(path) as zf:
+                  if zf.read(arc) != payload:
+                      raise SystemExit(f"{path} {arc} stamp mismatch")
+              print(path, arc, "=", version)
+          PY
+
       - name: Upload server artifact
         uses: actions/upload-artifact@v4.6.2
         with:
@@ -777,6 +816,97 @@ jobs:
           cp .pakku/client-overrides/autis/updater.jar autis-updater.jar
           cp tools/autis-bootstrap.ps1 tools/autis-bootstrap.sh .
 
+      - name: Build delta patch assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.info.outputs.project_version }}
+        run: |
+          set -euo pipefail
+          rm -rf build-patches
+          mkdir -p build-patches
+          CLIENT_ZIP="Autisnautics-1.21-${VERSION}-client.zip"
+          SERVER_ZIP="Autisnautics-1.21-${VERSION}-serverpack.zip"
+          if [ ! -f "$CLIENT_ZIP" ] || [ ! -f "$SERVER_ZIP" ]; then
+            echo "::error::current client or serverpack zip is missing; cannot build delta patches"
+            ls -l
+            exit 1
+          fi
+
+          gh api "repos/${{ github.repository }}/releases?per_page=100" > build-patches/releases.json
+          python3 - <<'PY' > build-patches/prior.tsv
+          import json
+          releases = json.load(open("build-patches/releases.json", encoding="utf-8"))
+          releases.sort(key=lambda r: r.get("created_at") or "", reverse=True)
+          current = __import__("os").environ["VERSION"]
+          found = 0
+          for rel in releases:
+              tag = (rel.get("tag_name") or "").strip()
+              if not tag or tag == current or rel.get("draft"):
+                  continue
+              assets = {a.get("name"): a for a in rel.get("assets") or []}
+              client = next((n for n in assets if n and n.startswith("Autisnautics-1.21-") and n.endswith("-client.zip")), None)
+              if not client:
+                  continue
+              server = f"Autisnautics-1.21-{tag}-serverpack.zip"
+              if server not in assets:
+                  server = next((n for n in assets if n and n.endswith("-serverpack.zip")), "")
+              print(tag, client, server or "-", sep="\t")
+              found += 1
+              if found >= 2:
+                  break
+          PY
+
+          built=0
+          while IFS=$'\t' read -r tag client server; do
+            [ -n "$tag" ] || continue
+            dir="build-patches/$tag"
+            mkdir -p "$dir"
+            if ! curl -fsSL -o "$dir/client.zip" "https://github.com/${{ github.repository }}/releases/download/${tag}/${client}"; then
+              echo "WARN: could not download client zip for ${tag}; skipping its patches"
+              rm -rf "$dir"
+              continue
+            fi
+            base_version="$(python3 - "$dir/client.zip" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              print(zf.read(".autis/version.txt").decode("ascii").strip())
+          PY
+          )" || { echo "WARN: ${tag} client zip has no readable .autis/version.txt; skipping"; rm -rf "$dir"; continue; }
+            if [ -z "$base_version" ] || [ "$base_version" = "$VERSION" ] || ! printf '%s' "$base_version" | grep -Eq '^[A-Za-z0-9._+-]+$'; then
+              echo "WARN: ${tag} has unusable base version '${base_version}'; skipping"
+              rm -rf "$dir"
+              continue
+            fi
+            python3 tools/build_patch.py \
+              --base "$dir/client.zip" \
+              --target "$CLIENT_ZIP" \
+              --out "Autisnautics-1.21-${VERSION}-patch-${base_version}.zip" \
+              --base-version "$base_version" \
+              --target-version "$VERSION" \
+              --kind client
+            built=$((built + 1))
+            # Free the previous client zip before downloading its serverpack.
+            rm -rf "$dir"
+            if [ -n "$server" ] && [ "$server" != "-" ]; then
+              mkdir -p "$dir"
+              if curl -fsSL -o "$dir/serverpack.zip" "https://github.com/${{ github.repository }}/releases/download/${tag}/${server}"; then
+                python3 tools/build_patch.py \
+                  --base "$dir/serverpack.zip" \
+                  --target "$SERVER_ZIP" \
+                  --out "Autisnautics-1.21-${VERSION}-serverpatch-${base_version}.zip" \
+                  --base-version "$base_version" \
+                  --target-version "$VERSION" \
+                  --kind server
+              else
+                echo "WARN: could not download serverpack for ${tag}; skipping its server patch"
+              fi
+            fi
+            rm -rf "$dir"
+          done < build-patches/prior.tsv
+          echo "built ${built} client delta patch asset(s)"
+          ls -l *-patch-*.zip 2>/dev/null || echo "no delta patch assets (no prior release with a client zip)"
+
       - name: Create release
         id: release
         uses: softprops/action-gh-release@v2.3.3
@@ -796,15 +926,20 @@ jobs:
 
             Importing the CurseForge zip into Prism works. Prism downloads the mods during that import.
 
+            Existing installs update through delta patches (`*-patch-<previous>.zip` for the client, `*-serverpatch-<previous>.zip` for servers) when the installed version matches a published previous release. Fresh installs still use the full zips above; the updater falls back to the full zip whenever no matching patch applies.
+
             ${{ steps.format_diff.outputs.text }}
           files: |
             *-curseforge.zip
             *-serverpack.zip
             *-client.zip
             *-prism.zip
+            *-patch-*.zip
+            *-serverpatch-*.zip
             autis-updater.jar
             autis-bootstrap.ps1
             autis-bootstrap.sh
+          fail_on_unmatched_files: false
           draft: true
           prerelease: false
           generate_release_notes: true
