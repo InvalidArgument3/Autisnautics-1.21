@@ -441,7 +441,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5.0.0
         with:
-          lfs: true # custom jars in .pakku/*overrides/mods/ are stored in Git LFS
+          lfs: false # fetch only this commit's LFS objects below, not all history
+
+      - name: Cache Git LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('.pakku/overrides/mods/*.jar', '.pakku/client-overrides/mods/*.jar', '.analoglib/bin/*') }}
+          restore-keys: lfs-
+
+      - name: Fetch Git LFS objects for this commit
+        shell: bash
+        run: |
+          git lfs install --local
+          git lfs pull
 
       - name: Replace strings with version # Replaces the word "DEV" in the file with the version number, two examples of uses in a modpack are commented below, add as needed.
         shell: bash
