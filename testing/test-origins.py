@@ -1,17 +1,36 @@
 #!/usr/bin/env python3
-"""Automated NeoOrigins & pack regression suite via ~/bin/autis-test dev_bridge (#34).
+"""Automated NeoOrigins & pack regression suite via KubeJS dev_bridge (#34).
 
-Run on THEWORKSTATIONTM while Autisnautics 1.21 is loaded in a singleplayer world:
-    python3 testing/test-origins.py
+Run while Autisnautics 1.21 is loaded in a singleplayer world (via portablemc):
+    python3 testing/test-origins.py [--bridge PATH] [--mc-dir PATH]
+Uses AUTIS_BRIDGE_CMD / --bridge if set, else testing/bridge.sh (or ~/bin/autis-test if present).
 Exits 0 if all checks pass, 1 on any failure.
 """
+import argparse
 import json
 import os
 import subprocess
 import sys
 import time
 
-BRIDGE = os.path.expanduser("~/bin/autis-test")
+
+def resolve_bridge(override):
+    if override:
+        return override
+    env_cmd = os.environ.get("AUTIS_BRIDGE_CMD")
+    if env_cmd:
+        return env_cmd
+    local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridge.sh")
+    if os.path.isfile(local):
+        return local
+    legacy = os.path.expanduser("~/bin/autis-test")
+    if os.path.isfile(legacy):
+        return legacy
+    return local
+
+
+BRIDGE = resolve_bridge(None)
+MC_DIR = os.environ.get("AUTIS_MC_DIR")
 ORIGINS = [
     "accursed_one", "alchemist", "angel", "autist", "blobbian",
     "cactoid", "clockwork", "daemon", "duckborn", "haniwa",
@@ -23,8 +42,12 @@ passed = 0
 
 
 def call(side, payload, timeout=45):
+    cmd = [BRIDGE]
+    if MC_DIR and os.path.basename(BRIDGE) == "bridge.sh":
+        cmd.extend(["--mc-dir", MC_DIR])
+    cmd.extend([side, json.dumps(payload), str(timeout)])
     raw = subprocess.check_output(
-        [BRIDGE, side, json.dumps(payload), str(timeout)],
+        cmd,
         text=True,
         stderr=subprocess.STDOUT,
     )
@@ -361,4 +384,12 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Autisnautics NeoOrigins & pack regression suite")
+    parser.add_argument("--bridge", help="Path to bridge command (default: testing/bridge.sh or AUTIS_BRIDGE_CMD)")
+    parser.add_argument("--mc-dir", help="Explicit Minecraft test directory (passed to bridge.sh --mc-dir)")
+    cli_args = parser.parse_args()
+    if cli_args.bridge:
+        BRIDGE = resolve_bridge(cli_args.bridge)
+    if cli_args.mc_dir:
+        MC_DIR = cli_args.mc_dir
     main()

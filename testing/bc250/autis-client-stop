@@ -1,24 +1,37 @@
 #!/usr/bin/env bash
 # Stop the test client cleanly: ask the window to close (saves the world), then TERM, then KILL.
-# Only touches this harness's own Prism and Minecraft JVM, never anything else.
+# Only touches this harness's own portablemc wrapper and Minecraft JVM, never anything else.
 set -euo pipefail
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SELF_DIR/lib.sh"
 as_tester 1 "$@"
 gui_env 2>/dev/null || true
 
-if [ -z "$(client_pids)$(prism_pids)" ]; then stop_netproxy; say "no client running"; exit 0; fi
+if [ -z "$(client_pids)$(pmc_pids)" ]; then
+  rm -f "$STATE_DIR/client.pid"
+  say "no client running"
+  exit 0
+fi
+
 if command -v swaymsg >/dev/null 2>&1 && [ -n "${SWAYSOCK:-}" ]; then
   for p in $(client_pids); do swaymsg "[pid=$p] kill" >/dev/null 2>&1 || true; done
 fi
 for _ in $(seq 1 30); do [ -z "$(client_pids)" ] && break; sleep 1; done
-if [ -n "$(client_pids)" ]; then say "window close did not stop it; TERM"; kill $(client_pids) 2>/dev/null || true
-  for _ in $(seq 1 20); do [ -z "$(client_pids)" ] && break; sleep 1; done; fi
-if [ -n "$(client_pids)" ]; then warn "force kill"; kill -9 $(client_pids) 2>/dev/null || true; fi
-for _ in $(seq 1 10); do [ -z "$(prism_pids)" ] && break; sleep 1; done
-[ -n "$(prism_pids)" ] && kill $(prism_pids) 2>/dev/null || true
+
+if [ -n "$(client_pids)" ]; then
+  say "window close did not stop it; TERM"
+  kill $(client_pids) 2>/dev/null || true
+  for _ in $(seq 1 20); do [ -z "$(client_pids)" ] && break; sleep 1; done
+fi
+if [ -n "$(client_pids)" ]; then
+  warn "force kill"
+  kill -9 $(client_pids) 2>/dev/null || true
+fi
+
+for _ in $(seq 1 10); do [ -z "$(pmc_pids)" ] && break; sleep 1; done
+[ -n "$(pmc_pids)" ] && kill $(pmc_pids) 2>/dev/null || true
 sleep 1
-[ -n "$(prism_pids)" ] && kill -9 $(prism_pids) 2>/dev/null || true
-stop_netproxy
-rm -f "$MC_DIR"/saves/*/session.lock
+[ -n "$(pmc_pids)" ] && kill -9 $(pmc_pids) 2>/dev/null || true
+
+rm -f "$STATE_DIR/client.pid" "$MC_DIR"/saves/*/session.lock
 say "client stopped"

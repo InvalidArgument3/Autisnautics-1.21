@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Send a JSON command to KubeJS dev_bridge on this blade (client, singleplayer server, or dedicated server).
+#
+# usage: autis-bridge <client|server|ds> '<json>' [timeout_sec]
+#   client  -> ~/autis/client/testing/bridge/client_{req,res}.json
+#   server  -> ~/autis/client/testing/bridge/server_{req,res}.json  (integrated singleplayer server)
+#   ds      -> ~/autis/server/testing/bridge/server_{req,res}.json  (headless dedicated server)
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+
+SIDE="${1:?usage: autis bridge <client|server|ds> <json> [timeout_sec]}"
+PAYLOAD="${2:?usage: autis bridge <client|server|ds> <json> [timeout_sec]}"
+TIMEOUT="${3:-30}"
+
+case "$SIDE" in
+  client)
+    BRIDGE_DIR="$MC_DIR/testing/bridge"
+    TARGET="client"
+    ;;
+  server)
+    BRIDGE_DIR="$MC_DIR/testing/bridge"
+    TARGET="server"
+    ;;
+  ds|dedicated)
+    BRIDGE_DIR="$SERVER_DIR/testing/bridge"
+    TARGET="server"
+    ;;
+  *)
+    die "target must be client, server, or ds (got: $SIDE)" 2
+    ;;
+esac
+
+mkdir -p "$BRIDGE_DIR"
+exec python3 - "$BRIDGE_DIR" "$TARGET" "$PAYLOAD" "$TIMEOUT" <<'PY'
+import json, os, sys, time, uuid
+
+bridge_dir, target, payload, timeout = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
+req_path = os.path.join(bridge_dir, f"{target}_req.json")
+res_path = os.path.join(bridge_dir, f"{target}_res.json")
+
+obj = json.loads(payload)
+req_id = uuid.uuid4().hex
+obj["id"] = req_id
+
+tmp_path = req_path + ".tmp"
+with open(tmp_path, "w", encoding="utf-8") as f:
+    json.dump(obj, f, separators=(",", ":"))
+os.replace(tmp_path, req_path)
+
+deadline = time.monotonic() + timeout
+while time.monotonic() < deadline:
+    if os.path.exists(res_path):
+        try:
+            with open(res_path, "r", encoding="utf-8") as f:
+                text = f.read()
+            if req_id in text:
+                print(text.strip())
+                sys.exit(0)
+        except OSError:
+            pass
+    time.sleep(0.15)
+
+print(f"Bridge timeout ({timeout:.0f}s) waiting for {target} response in {bridge_dir}", file=sys.stderr)
+sys.exit(2)
+PY

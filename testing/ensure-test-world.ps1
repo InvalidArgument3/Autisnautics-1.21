@@ -1,14 +1,22 @@
-# Ensure saves/AutisTest exists (clone from New World or any existing save).
-. "$PSScriptRoot\lib.ps1"
+# Ensure saves/<World> exists (clone from New World or any existing save).
+param(
+    [string]$World = "",
+    [string]$McDir = ""
+)
 
-$dest = Join-Path $SavesDir $TestWorldName
-if (Test-Path $dest) {
-    Write-Host "Test world already exists: $TestWorldName"
+. "$PSScriptRoot\lib.ps1"
+Set-TestingPaths -McDir $McDir
+if (-not $World) { $World = $TestWorldName }
+
+$dest = Join-Path $SavesDir $World
+if (Test-Path -LiteralPath $dest) {
+    Remove-Item -LiteralPath (Join-Path $dest "session.lock") -Force -ErrorAction SilentlyContinue
+    Write-Host "Test world already exists: $World"
     exit 0
 }
 
-if (-not (Test-Path $SavesDir)) {
-    throw "No saves folder at $SavesDir - launch the pack once from Prism first."
+if (-not (Test-Path -LiteralPath $SavesDir)) {
+    throw "No saves folder at $SavesDir - seed a disposable world (or run a headless dedicated server once and copy its world into saves\$World)."
 }
 
 $src = $null
@@ -21,10 +29,10 @@ if (Test-Path -LiteralPath $preferred) {
 }
 
 if (-not $src) {
-    throw "No world to clone. Create one manually in Prism once, then re-run."
+    throw "No world to clone in $SavesDir. Copy a disposable world into saves\$World (e.g. from a headless server boot), then re-run."
 }
 
 Write-Host "Cloning '$src' -> '$dest'"
 Copy-Item -LiteralPath $src -Destination $dest -Recurse -Force
 Remove-Item -LiteralPath (Join-Path $dest "session.lock") -Force -ErrorAction SilentlyContinue
-Write-Host "Ready: $TestWorldName"
+Write-Host "Ready: $World"
