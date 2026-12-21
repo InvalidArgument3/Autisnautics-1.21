@@ -121,6 +121,11 @@
         "teamsoffliner": {
             "side": "CLIENT"
         },
+        "sodium-x-accessories-render-fix": {
+            "side": "CLIENT",
+            "update_strategy": "NONE",
+            "redistributable": false
+        },
         "sodium": {
             "update_strategy": "LATEST"
         },

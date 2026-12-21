@@ -82,6 +82,8 @@ Screenshots are saved to `screenshots/<file>` via `net.minecraft.client.Screensh
 |---|---|---|
 | `ping` | — | Returns server tick and online players (`name`, `dim`, `x`, `y`, `z`, `yaw`, `pitch`). |
 | `command` | `command` (string) | Runs a server command silently via `server.runCommandSilent(...)`. |
+| `accessoryEquip` | `item` (item ID), `player` (optional) | Creates and equips one item in the first compatible Accessories slot; reports the slot or `ok: false` if none is available. |
+| `accessoryScreen` | `variant` (`EXPERIMENTAL_V1` or `ORIGINAL`; defaults to `EXPERIMENTAL_V1`), `player` (optional) | Requests the Accessories screen for the player; use client `ping` and a screenshot to confirm it opened and rendered. |
 | `tp` | `dim`, `x`, `y`, `z`, `yaw`, `pitch`, `player` (all optional) | Cross-dimension teleport via `execute in <dim> run tp ...`. |
 | `findView` | `x`, `y`, `z`, `yMin`, `yMax`, `radius` (48), `step` (8), `allowFluid` (false), `apply` (true) | Scans around `(x, y, z)` for an open pocket with the longest unobstructed forward sightline and teleports the player there. Useful for cave/underground dimensions. |
 | `worlds` | — | Returns loaded chunk counts per dimension. |

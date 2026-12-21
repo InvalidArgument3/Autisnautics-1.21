@@ -108,6 +108,25 @@
             }
             return { ok: true, tick: tickCount, players: players }
         }
+        if (cmd === 'accessoryEquip') {
+            p = getTargetPlayer(server, str(req.player))
+            if (!p) return { ok: false, error: 'no player online' }
+            let Capability = Java.loadClass('io.wispforest.accessories.api.AccessoriesCapability')
+            let cap = Capability.get(p)
+            if (!cap) return { ok: false, error: 'accessories capability unavailable' }
+            let stack = Item.of(str(req.item))
+            let slot = cap.attemptToEquipAccessory(stack)
+            return { ok: slot != null, slot: String(slot), item: str(req.item) }
+        }
+        if (cmd === 'accessoryScreen') {
+            p = getTargetPlayer(server, str(req.player))
+            if (!p) return { ok: false, error: 'no player online' }
+            let ScreenOpen = Java.loadClass('io.wispforest.accessories.networking.server.ScreenOpen')
+            let Variant = Java.loadClass('io.wispforest.accessories.menu.AccessoriesMenuVariant')
+            let variant = Variant.valueOf(str(req.variant, 'EXPERIMENTAL_V1'))
+            ScreenOpen.handlePacket(ScreenOpen.of(false, variant), p)
+            return { ok: true, variant: String(variant) }
+        }
         if (cmd === 'command') {
             res = server.runCommandSilent(str(req.command))
             return { ok: true, result: res }
