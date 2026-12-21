@@ -1,0 +1,44 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.neovitaefix'
+base { archivesName = 'neovitaefix' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def findModJar = { String pattern ->
+    for (File dir : [
+        file("${rootDir}/../../mods"),
+        file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods"),
+        new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods")
+    ]) {
+        if (dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
+            if (match != null) return match
+        }
+    }
+    throw new GradleException("Could not find mod jar matching ${pattern}")
+}
+
+def neoVitaeJar = findModJar('neovitae-1\\.21\\.1-.*\\.jar')
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        neovitaefix { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(neoVitaeJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.neovitaefix.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MasterRitualStoneRangesMixin",
+    "TormentNexusOutputMixin",
+    "TormentNexusSuppressionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="neovitaefix"
+version="${file.jarVersion}"
+displayName="Neo Vitae Fix"
+authors="Autisnautics"
+description='''
+Torment Nexus fixes for Neo Vitae: honors the configured scan range on first activation and suppresses or harvests spawners through a linked Ritual Anchor (#389, #388).
+'''
+
+[[mixins]]
+config="neovitaefix.mixins.json"
+
+[[dependencies.neovitaefix]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.neovitaefix]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.neovitaefix]]
+modId="neovitae"
+type="required"
+versionRange="[1.1.55,)"
+ordering="AFTER"
+side="BOTH"
