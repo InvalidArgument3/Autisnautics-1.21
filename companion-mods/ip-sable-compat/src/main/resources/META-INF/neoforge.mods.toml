@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="ip_sable_compat"
-version="1.0.0"
+version="1.0.1"
 displayName="Immersive Portals Sable Compatibility"
 description="Ship lifecycle and shared physics compatibility for the pack's IP Aeronautics build."
 [[mixins]]

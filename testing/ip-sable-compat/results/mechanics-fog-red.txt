@@ -1,0 +1,11 @@
+[19:05:47] [Render thread/ERROR] [minecraft/ClientCommonPacketListenerImpl]: Failed to handle packet net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket@731456ea
+java.lang.NullPointerException: The validated object is null
+	at java.base/java.util.Objects.requireNonNull(Objects.java:360)
+	at MC-BOOTSTRAP/org.apache.commons.lang3@3.14.0/org.apache.commons.lang3.Validate.notNull(Validate.java:1037)
+	at MC-BOOTSTRAP/org.apache.commons.lang3@3.14.0/org.apache.commons.lang3.Validate.notNull(Validate.java:1019)
+	at TRANSFORMER/ip_aeronautics@2.8.17/qouteall.imm_ptl.core.render.context_management.StaticFieldsSwappingManager.updateOuterDimensionAndChangeContext(StaticFieldsSwappingManager.java:150)
+	at TRANSFORMER/ip_aeronautics@2.8.17/qouteall.imm_ptl.core.render.context_management.FogRendererContext.onPlayerTeleport(FogRendererContext.java:112)
+	at TRANSFORMER/ip_aeronautics@2.8.17/qouteall.imm_ptl.core.teleportation.ClientTeleportationManager.changePlayerDimension(ClientTeleportationManager.java:549)
+	at TRANSFORMER/ip_aeronautics@2.8.17/qouteall.imm_ptl.core.teleportation.ClientTeleportationManager.forceTeleportPlayer(ClientTeleportationManager.java:457)
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handler$hop000$ip_aeronautics$onProcessingPositionPacket(ClientPacketListener.java:13698)
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleMovePlayer(ClientPacketListener.java:629)

@@ -1,7 +1,8 @@
 {
-  "ipsablecompat-1.0.0.jar": "37ebe270da13f33fc230ebe82fbc23a4a0cc89cf31afcce673fa883b56099161",
   "bits_n_tracks-3.2.0-alpha.70-sable207.jar": "6e224884bf5c48a14b6aa03615c5459d27f8e1142acd0d0cf61d5f2bbd0c2787",
   "walker-convoys-0.1.1-sable207.jar": "b03a182272438ff46991f6c53ec9096e0bd3925c59c673adb1740bb4047686d1",
   "walker-pistons-0.2.2-sable207.jar": "64050325b8eebac85596e465472932b0e481d10166c83161e5fd4454ca164ca3",
-  "walkersablecompat-1.0.0.jar": "5cd9b270fd04a2315b53fedd1233b2674760aba293e1ceed4e509b2b7ac6767f"
+  "walkersablecompat-1.0.0.jar": "5cd9b270fd04a2315b53fedd1233b2674760aba293e1ceed4e509b2b7ac6767f",
+  "ip_aeronautics-2.8.17.jar": "737c8dcd37be43780277f18212577a61dfb9b8b5c3b8135709257b620cbc8243",
+  "ipsablecompat-1.0.1.jar": "854dd5670c839c8e69a5a5ed97806f9ee25f2e900df95c93f9761b7f1d87cbfc"
 }
