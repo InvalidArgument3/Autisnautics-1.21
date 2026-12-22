@@ -37,6 +37,19 @@
     "create_confectionery:white_chocolate_candy",
     "create_confectionery:white_chocolate_candy_1",
     "create_confectionery:white_chocolate_candy_2",
-    "create_confectionery:white_chocolate_candy_3"
+    "create_confectionery:white_chocolate_candy_3",
+    "alexscaves:block_of_chocolate",
+    "alexscaves:block_of_polished_chocolate",
+    "alexscaves:block_of_chiseled_chocolate",
+    "alexscaves:block_of_frosted_chocolate",
+    "alexscaves:block_of_frosting",
+    "alexscaves:block_of_chocolate_frosting",
+    "alexscaves:block_of_vanilla_frosting",
+    "alexscaves:cake_layer",
+    "alexscaves:gingerbread_block",
+    "alexscaves:frosted_gingerbread_block",
+    "alexscaves:gingerbread_bricks",
+    "alexscaves:frosted_gingerbread_bricks",
+    "alexscaves:gingerbarrel"
   ]
 }

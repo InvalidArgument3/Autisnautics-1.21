@@ -1,0 +1,67 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.1'
+group = 'dev.wyseman.navtablexaerowaypoints'
+base { archivesName = 'navtablexaerowaypoints' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+
+def findModJar = { String pattern ->
+    for (File dir : [prismMods, file("${rootDir}/../../.pakku/overrides/mods"), file("${rootDir}/../../mods")]) {
+        if (dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
+            if (match != null) return match
+        }
+    }
+    throw new GradleException("Could not find mod jar matching ${pattern}")
+}
+
+def sableJar = findModJar('sable-neoforge-1\\.21\\.1-.*\\.jar')
+def aeroBundledJar = findModJar('create-aeronautics-bundled-.*\\.jar')
+def createJar = findModJar('create-1\\.21\\.1-.*\\.jar')
+def xaeroMinimapJar = findModJar('xaerominimap-neoforge-.*\\.jar')
+
+def extractJarJar = { File outerJar, String prefix, String outName ->
+    File out = file("${buildDir}/extracted-deps/${outName}")
+    if (!out.isFile()) {
+        out.parentFile.mkdirs()
+        def zf = new java.util.zip.ZipFile(outerJar)
+        try {
+            def entry = zf.entries().find { it.name.startsWith(prefix) && it.name.endsWith('.jar') }
+            if (entry == null) throw new GradleException("Could not find ${prefix}*.jar inside ${outerJar}")
+            zf.getInputStream(entry).withCloseable { inp ->
+                out.withOutputStream { os -> os << inp }
+            }
+        } finally {
+            zf.close()
+        }
+    }
+    return out
+}
+
+def extractedSimJar = extractJarJar(aeroBundledJar, 'META-INF/jarjar/dev.simulated_team.simulated.simulated-', 'simulated.jar')
+def extractedSableCompanionJar = extractJarJar(sableJar, 'META-INF/jarjar/sable-companion-', 'sable-companion.jar')
+def ponderJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/ponder.jar")
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        navtablexaerowaypoints { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, extractedSableCompanionJar, extractedSimJar, createJar, ponderJar, xaeroMinimapJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

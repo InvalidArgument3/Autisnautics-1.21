@@ -361,19 +361,19 @@
     },
     {
       "name": "minecraft:desert_pyramid",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:igloo",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:jungle_pyramid",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:mansion",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:mineshaft",
@@ -381,10 +381,6 @@
     },
     {
       "name": "minecraft:mineshaft_mesa",
-      "is_disabled": true
-    },
-    {
-      "name": "minecraft:monument",
       "is_disabled": true
     },
     {
@@ -397,7 +393,7 @@
     },
     {
       "name": "minecraft:pillager_outpost",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:ruined_portal",
@@ -424,10 +420,6 @@
       "is_disabled": true
     },
     {
-      "name": "minecraft:shipwreck",
-      "is_disabled": true
-    },
-    {
       "name": "minecraft:shipwreck_beached",
       "is_disabled": true
     },
@@ -441,31 +433,36 @@
     },
     {
       "name": "minecraft:trial_chambers",
-      "is_disabled": true
+      "salt": 94251327,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 32,
+      "separation": 8,
+      "is_disabled": false
     },
     {
       "name": "minecraft:village_desert",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:village_plains",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:village_savanna",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:village_snowy",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:village_taiga",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "modernfoundry:clay_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "modernfoundry:earth_slime_island",
@@ -477,7 +474,7 @@
     },
     {
       "name": "modernfoundry:sky_slime_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "mowziesmobs:frostmaw_spawn",
@@ -569,11 +566,11 @@
     },
     {
       "name": "terralith:fortified_desert_village",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "terralith:fortified_village",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "terralith:glacial_hut",
@@ -581,7 +578,7 @@
     },
     {
       "name": "terralith:igloo",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "terralith:mage_complex",
@@ -945,7 +942,7 @@
     },
     {
       "name": "modernfoundry:overworld_sky_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "modernfoundry:overworld_ocean_island",
@@ -1233,19 +1230,30 @@
     },
     {
       "name": "minecraft:desert_pyramids",
-      "is_disabled": true
+      "salt": 14357617,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 32,
+      "separation": 8,
+      "is_disabled": false
     },
     {
       "name": "minecraft:igloos",
-      "is_disabled": true
+      "salt": 14357618,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 32,
+      "separation": 8,
+      "is_disabled": false
     },
     {
       "name": "minecraft:jungle_temples",
-      "is_disabled": true
-    },
-    {
-      "name": "minecraft:ocean_monuments",
-      "is_disabled": true
+      "salt": 14357619,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 32,
+      "separation": 8,
+      "is_disabled": false
     },
     {
       "name": "minecraft:ocean_ruins",
@@ -1253,11 +1261,12 @@
     },
     {
       "name": "minecraft:pillager_outposts",
-      "is_disabled": true
-    },
-    {
-      "name": "minecraft:shipwrecks",
-      "is_disabled": true
+      "salt": 165745296,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 32,
+      "separation": 8,
+      "is_disabled": false
     },
     {
       "name": "minecraft:swamp_huts",
@@ -1269,15 +1278,25 @@
     },
     {
       "name": "minecraft:trial_chambers",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "minecraft:villages",
-      "is_disabled": true
+      "salt": 10387312,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 34,
+      "separation": 8,
+      "is_disabled": false
     },
     {
       "name": "minecraft:woodland_mansions",
-      "is_disabled": true
+      "salt": 10387319,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 80,
+      "separation": 20,
+      "is_disabled": false
     },
     {
       "name": "modernfoundry:overworld_ocean_island",
@@ -1285,7 +1304,7 @@
     },
     {
       "name": "modernfoundry:overworld_sky_island",
-      "is_disabled": true
+      "is_disabled": false
     },
     {
       "name": "mowziesmobs:frostmaw_spawns",
@@ -1381,11 +1400,21 @@
     },
     {
       "name": "terralith:rare_village",
-      "is_disabled": true
+      "salt": 1798451114,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 46,
+      "separation": 18,
+      "is_disabled": false
     },
     {
       "name": "terralith:regular",
-      "is_disabled": true
+      "salt": 2358902,
+      "frequency": 1.0,
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 27,
+      "separation": 15,
+      "is_disabled": false
     },
     {
       "name": "terralith:rubble",

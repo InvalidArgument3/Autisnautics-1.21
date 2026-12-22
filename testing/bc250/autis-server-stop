@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stop the test server cleanly (console `stop`, saves the world), TERM then KILL as a fallback.
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+if ! tmux has-session -t "$SERVER_TMUX" 2>/dev/null && [ -z "$(server_pids)" ]; then say "server not running"; exit 0; fi
+tmux has-session -t "$SERVER_TMUX" 2>/dev/null && { tmux send-keys -t "$SERVER_TMUX" -l -- "stop"; tmux send-keys -t "$SERVER_TMUX" Enter; }
+for _ in $(seq 1 90); do [ -z "$(server_pids)" ] && break; sleep 1; done
+if [ -n "$(server_pids)" ]; then warn "stop timed out; TERM"; kill $(server_pids) 2>/dev/null || true
+  for _ in $(seq 1 20); do [ -z "$(server_pids)" ] && break; sleep 1; done; fi
+[ -n "$(server_pids)" ] && { warn "force kill"; kill -9 $(server_pids) 2>/dev/null || true; }
+tmux kill-session -t "$SERVER_TMUX" 2>/dev/null || true
+say "server stopped"

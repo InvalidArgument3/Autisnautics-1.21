@@ -1,0 +1,92 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.modernfoundrymiapi'
+base { archivesName = 'modernfoundrymiapi' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def repoOverrides = file("${rootDir}/../../.pakku/overrides/mods")
+def desktopMods = file("${System.getProperty('user.home')}/Desktop/Autisnautics-1.21/mods")
+def localPackMods = file('U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods')
+
+def findJar = { String property, List<File> dirs, String pattern ->
+    if (project.hasProperty(property)) {
+        File explicit = file(project.property(property))
+        if (explicit.isFile()) return explicit
+    }
+    for (File dir : dirs) {
+        if (dir != null && dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) && it.length() > 100_000 }
+            if (match != null) return match
+        }
+    }
+    throw new GradleException("Could not find ${pattern}; pass -${property}=<path> or place the jar in the pack mods folder")
+}
+
+def foundryJar = findJar('foundryJar', [repoOverrides, localPackMods, desktopMods], 'TinkersConstruct-Unofficial-Port-1\\.21\\.1-1\\.6\\.1-NeoForge\\.jar')
+def miapiJar = findJar('miapiJar', [repoOverrides, localPackMods, desktopMods], 'Truly-Modular-miapi-neoforge-2\\.4\\.4-1\\.21\\.1\\.jar')
+def architecturyJar = findJar('architecturyJar', [repoOverrides, localPackMods, desktopMods], 'architectury-13\\.0\\.11-neoforge\\.jar')
+
+// Modern Foundry embeds Hilt as a nested jar; extract it for compile-time access.
+def hiltJar = file("${buildDir}/deps/hilt-1.13.jar")
+if (!hiltJar.isFile()) {
+    hiltJar.parentFile.mkdirs()
+    def zf = new java.util.zip.ZipFile(foundryJar)
+    try {
+        def entry = zf.entries().find { it.name.startsWith('META-INF/jarjar/hilt-') && it.name.endsWith('.jar') }
+        if (entry == null) throw new GradleException("Could not find embedded Hilt jar inside ${foundryJar}")
+        hiltJar.withOutputStream { out -> zf.getInputStream(entry).transferTo(out) }
+    } finally {
+        zf.close()
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        modernfoundrymiapi { sourceSet sourceSets.main }
+    }
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'modernfoundrymiapi'
+        }
+    }
+}
+
+def optionalJar = { List<File> dirs, String pattern ->
+    for (File dir : dirs) {
+        if (dir != null && dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) && it.length() > 100_000 }
+            if (match != null) return match
+        }
+    }
+    return null
+}
+
+dependencies {
+    compileOnly files(foundryJar, hiltJar, miapiJar, architecturyJar)
+    runtimeOnly files(foundryJar, hiltJar, miapiJar, architecturyJar)
+    [
+        'Truly-Modular-arsenal-arsenal-forge-2\\.4\\.2-1\\.21\\.jar',
+        'Truly-Modular-armory-armory-forge-2\\.2\\.2-1\\.21\\.jar',
+        'Truly-Modular-archery-archery-forge-2\\.2\\.2-1\\.21\\.jar'
+    ].each { pattern ->
+        File jar = optionalJar([repoOverrides, localPackMods, desktopMods], pattern)
+        if (jar != null) runtimeOnly files(jar)
+    }
+    if (project.hasProperty('gameTestJars')) {
+        runtimeOnly files(project.property('gameTestJars').split(File.pathSeparator).collect { file(it) })
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

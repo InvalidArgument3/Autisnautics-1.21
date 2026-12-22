@@ -1,0 +1,17 @@
+{
+  "references": 335,
+  "baseline_resolved": 333,
+  "missing_in_new": [],
+  "baseline_unresolved": [
+    [
+      "dev/ryanhcode/sable/api/physics/constraint/ConstraintJointAxis",
+      "ordinal",
+      "()I"
+    ],
+    [
+      "dev/ryanhcode/sable/sublevel/plot/PlotChunkHolder",
+      "getPos",
+      "()Lnet/minecraft/world/level/ChunkPos;"
+    ]
+  ]
+}

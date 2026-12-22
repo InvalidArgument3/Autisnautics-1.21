@@ -1,0 +1,41 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.1'
+group = 'dev.wyseman.combattoggle'
+base { archivesName = 'autisnautics-combat-toggle' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+// Better Combat is compile-only (the pack downloads it through pakku). Override with
+// -PbetterCombatJar=<path> when the jar lives somewhere else.
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def bcCandidates = []
+if (project.hasProperty('betterCombatJar')) bcCandidates << file(project.property('betterCombatJar'))
+bcCandidates << file("${rootDir}/../../mods/bettercombat-neoforge-2.4.0+1.21.1.jar")
+bcCandidates << new File(prismMods, 'bettercombat-neoforge-2.4.0+1.21.1.jar')
+bcCandidates << file('U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods/bettercombat-neoforge-2.4.0+1.21.1.jar')
+def bcJar = bcCandidates.find { it.isFile() && it.length() > 100_000 }
+if (bcJar == null) {
+    throw new GradleException("Could not find bettercombat-neoforge-2.4.0+1.21.1.jar in ${bcCandidates}; pass -PbetterCombatJar=<path>")
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        autisnautics_combat_toggle { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(bcJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

@@ -8,6 +8,10 @@ ServerEvents.tags("item", event => {
     event.add("c:dusts/obsidian", "create:powdered_obsidian")
     event.add("c:dusts", "create:powdered_obsidian")
 
+    // Modern Foundry's obsidian melting recipe uses c:obsidian, while NeoForge's
+    // common tag is c:obsidians. Fill the singular tag so obsidian melts in the smeltery.
+    event.add("c:obsidian", "minecraft:obsidian")
+
     // Fixes copper dupe.
     event.remove("c:storage_blocks/copper", "minecraft:cut_copper");
 
@@ -307,11 +311,6 @@ ServerEvents.tags("item", event => {
     // #35: allow chiseling quark:charcoal_block into chisel charcoal variants
     event.get("chisel:carving/charcoal")
         .add("quark:charcoal_block")
-
-    // 1.21 chapter 2c: coke cakes stand up
-    event.get("create:upright_on_belt")
-        .add("kubejs:coke_cake")
-        .add("kubejs:incomplete_coke_cake")
 
     // 1.21: oredict alexscaves:sulfur_dust
     event.add("c:dusts/sulfur", "alexscaves:sulfur_dust")

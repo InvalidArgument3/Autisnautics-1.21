@@ -106,6 +106,9 @@
 				weekly: 0b
 			}
 			icon: {
+				components: {
+					"psi:components": ["psi:cad_assembly_iron", "psi:cad_core_basic", "psi:cad_socket_basic", "psi:cad_battery_basic", "minecraft:air"]
+				}
 				id: "psi:cad"
 			}
 			id: "3B448BBF4352E4AB"

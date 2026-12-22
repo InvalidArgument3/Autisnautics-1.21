@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# One-time (rerun-safe) setup of the Autisnautics test harness on a BC-250 blade.
+# Installs, under /home/tester/autis (or $AUTIS_HOME): portablemc binary, Java 25 JRE,
+# and client + dedicated-server directories. Does NOT build the pack: run `autis update <ref>`
+# and `autis prime` afterwards. Never installs system packages (no dnf) and never touches Prism.
+#
+# usage: autis-setup [bcN]       (blade name defaults from the hostname: invalbcN -> bcN)
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+mkdir -p "$AUTIS_HOME"/{bin,java,portablemc,client,server,cache,state,out,dl}
+
+BLADE_ARG="${1:-}"
+if [ -n "$BLADE_ARG" ]; then BLADE="$BLADE_ARG"; else BLADE="$(hostname -s | sed 's/^inval//')"; fi
+case "$BLADE" in bc[0-9]*) ;; *) die "cannot work out the blade name from '$BLADE'; pass bcN";; esac
+OFFLINE_NAME="Autis_${BLADE^^}"
+cat > "$STATE_DIR/blade.env" <<ENV
+BLADE=$BLADE
+OFFLINE_NAME=$OFFLINE_NAME
+ENV
+say "blade=$BLADE offline account=$OFFLINE_NAME"
+
+# 1. scripts -> ~/autis/bin
+if [ "$SELF_DIR" != "$BIN_DIR" ]; then
+  cp -f "$SELF_DIR"/* "$BIN_DIR"/
+  rm -f "$BIN_DIR/autis-netproxy.py"
+  say "scripts installed in $BIN_DIR"
+fi
+chmod +x "$BIN_DIR"/autis* "$BIN_DIR"/lfs-fetch.py 2>/dev/null || true
+
+# 2. Java 25 (the pack's patched Cobblemon is Java 25 bytecode; system Java is 21)
+if [ ! -x "$JAVA25" ]; then
+  say "installing Temurin JRE 25 under $AUTIS_HOME/java"
+  rm -rf "$AUTIS_HOME/java/.tmp" && mkdir -p "$AUTIS_HOME/java/.tmp"
+  curl -fsSL -o "$AUTIS_HOME/dl/jre25.tar.gz" \
+    "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jre/hotspot/normal/eclipse"
+  tar xzf "$AUTIS_HOME/dl/jre25.tar.gz" -C "$AUTIS_HOME/java/.tmp"
+  rm -rf "$JAVA25_DIR"
+  mv "$AUTIS_HOME/java/.tmp"/* "$JAVA25_DIR"
+  rm -rf "$AUTIS_HOME/java/.tmp" "$AUTIS_HOME/dl/jre25.tar.gz"
+fi
+"$JAVA25" -version 2>&1 | head -1
+
+# 3. portablemc standalone binary (replaces Prism Launcher + offline-auth proxy)
+NEED_PMC=1
+if [ -x "$PMC_BIN" ]; then
+  CUR_VER=$("$PMC_BIN" --version 2>/dev/null | head -1 | awk '{print $2}' || true)
+  if [ "$CUR_VER" = "$PMC_VERSION" ]; then
+    NEED_PMC=0
+    say "portablemc $PMC_VERSION already installed at $PMC_BIN (reusing)"
+  fi
+fi
+if [ "$NEED_PMC" = 1 ]; then
+  say "installing portablemc $PMC_VERSION in $PMC_DIR"
+  rm -rf "$AUTIS_HOME/dl/pmc" && mkdir -p "$AUTIS_HOME/dl/pmc"
+  curl -fsSL -o "$AUTIS_HOME/dl/pmc.tar.gz" "$PMC_URL"
+  tar xzf "$AUTIS_HOME/dl/pmc.tar.gz" -C "$AUTIS_HOME/dl/pmc"
+  BIN_FOUND=$(find "$AUTIS_HOME/dl/pmc" -type f -name portablemc | head -1 || true)
+  [ -n "$BIN_FOUND" ] || die "portablemc binary not found inside tarball"
+  install -m 0755 "$BIN_FOUND" "$PMC_BIN"
+  rm -rf "$AUTIS_HOME/dl/pmc" "$AUTIS_HOME/dl/pmc.tar.gz"
+fi
+"$PMC_BIN" --version
+
+# 4. Dedicated-server skeleton: the pack, loader and world arrive with `autis update`
+cat > "$SERVER_DIR/user_jvm_args.txt" <<JVM
+-Xms2G
+-Xmx${SERVER_XMX_MB}M
+-XX:+UseG1GC
+-XX:+UnlockExperimentalVMOptions
+-XX:G1NewSizePercent=20
+-XX:G1ReservePercent=20
+-XX:MaxGCPauseMillis=50
+-XX:G1HeapRegionSize=16M
+-Dfile.encoding=UTF-8
+JVM
+[ -f "$SERVER_DIR/eula.txt" ] || printf 'eula=true\n' > "$SERVER_DIR/eula.txt"
+
+if [ -d "$AUTIS_HOME/prism" ]; then
+  say "note: legacy $AUTIS_HOME/prism is no longer used and can be removed when ready"
+fi
+
+say "setup done on $BLADE. Next: $BIN_DIR/autis update main && $BIN_DIR/autis prime"

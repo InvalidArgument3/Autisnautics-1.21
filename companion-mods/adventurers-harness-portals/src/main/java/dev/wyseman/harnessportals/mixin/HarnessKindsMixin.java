@@ -1,6 +1,7 @@
 package dev.wyseman.harnessportals.mixin;
 
 import com.kompot.adventurersharness.harness.HarnessKinds;
+import dev.wyseman.harnessportals.BlazeHarnessItem;
 import dev.wyseman.harnessportals.CopperHarnessItem;
 import dev.wyseman.harnessportals.DiamondWarriorHarnessItem;
 import dev.wyseman.harnessportals.GreatwoodHarnessItem;
@@ -55,7 +56,10 @@ public abstract class HarnessKindsMixin {
 
     @Inject(method = "ranged(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
     private static void harnessPortals$customNoRanged(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem
+        if (stack.getItem() instanceof BlazeHarnessItem) {
+            // the Blaze Burner Harness carries Create potato cannons: ranged mode is built in (see PotatoCannonGuns)
+            cir.setReturnValue(true);
+        } else if (stack.getItem() instanceof CopperHarnessItem
                 || stack.getItem() instanceof GreatwoodHarnessItem
                 || stack.getItem() instanceof PsidustHarnessItem) {
             cir.setReturnValue(false);
@@ -64,7 +68,9 @@ public abstract class HarnessKindsMixin {
 
     @Inject(method = "weaponSlots(Lnet/minecraft/world/item/ItemStack;)I", at = @At("RETURN"), cancellable = true)
     private static void harnessPortals$limitWeaponSlots(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem
+        if (stack.getItem() instanceof BlazeHarnessItem) {
+            cir.setReturnValue(Math.min(BlazeHarnessItem.CANNON_SLOTS, HarnessKinds.arms(stack)));
+        } else if (stack.getItem() instanceof CopperHarnessItem
                 || stack.getItem() instanceof GreatwoodHarnessItem
                 || stack.getItem() instanceof PsidustHarnessItem) {
             cir.setReturnValue(0);
@@ -75,7 +81,9 @@ public abstract class HarnessKindsMixin {
 
     @Inject(method = "ammoColumns(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"), cancellable = true)
     private static void harnessPortals$customNoAmmo(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        if (stack.getItem() instanceof CopperHarnessItem
+        if (stack.getItem() instanceof BlazeHarnessItem) {
+            cir.setReturnValue(BlazeHarnessItem.AMMO_COLUMNS);
+        } else if (stack.getItem() instanceof CopperHarnessItem
                 || stack.getItem() instanceof GreatwoodHarnessItem
                 || stack.getItem() instanceof PsidustHarnessItem) {
             cir.setReturnValue(0);

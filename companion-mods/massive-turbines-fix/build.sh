@@ -6,8 +6,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
 VERSION=1.0.0
 OUT="$REPO/.pakku/overrides/mods/massiveturbinesfix-${VERSION}.jar"
-TURBINES_SHA1=1838d1e1338e5bc30afcb282baa0b5819b43c41f
-TURBINES_URL="https://edge.forgecdn.net/files/9738/559/create_massive_turbines-1.0.1-NeoForge-1.21.1.jar"
+TURBINES_SHA1=19626b29516052dd238f28ac46c6f4322aa3f72e
+TURBINES_URL="https://edge.forgecdn.net/files/9756/0/create_massive_turbines-1.0.2-NeoForge-1.21.1.jar"
 
 LIB="${LIB_DIR:-$ROOT/build/deps}"
 WORK="$ROOT/build/classes-work"
@@ -58,7 +58,7 @@ fetch "$LIB/asm-tree-9.7.1.jar" https://repo1.maven.org/maven2/org/ow2/asm/asm-t
 fetch "$LIB/asm-commons-9.7.1.jar" https://repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar
 fetch "$LIB/art-2.0.3-all.jar" https://maven.neoforged.net/releases/net/neoforged/AutoRenamingTool/2.0.3/AutoRenamingTool-2.0.3-all.jar
 
-TURBINES="$LIB/create_massive_turbines-1.0.1-NeoForge-1.21.1.jar"
+TURBINES="$LIB/create_massive_turbines-1.0.2-NeoForge-1.21.1.jar"
 if [[ ! -f "$TURBINES" ]]; then
   if [[ -f /tmp/cmt/turbines.jar ]]; then
     cp /tmp/cmt/turbines.jar "$TURBINES"
@@ -153,7 +153,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
     toml = jar.read("META-INF/neoforge.mods.toml").decode()
     if 'version = "1.0.0"' not in toml or 'side = "BOTH"' not in toml:
         raise SystemExit("toml version or side is wrong")
-    if 'create_massive_turbines' not in toml or '[1.0.1,1.0.2)' not in toml:
+    if 'create_massive_turbines' not in toml or '[1.0.1,1.0.3)' not in toml:
         raise SystemExit("toml is not pinned to Massive Turbines 1.0.1")
     mixin = json.loads(jar.read("massiveturbinesfix.mixins.json"))
     if mixin.get("server") != ["CasingHelperMixin"] or "client" in mixin or "mixins" in mixin:

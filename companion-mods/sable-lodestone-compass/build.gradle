@@ -1,0 +1,63 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.3'
+group = 'dev.wyseman.sablelodestonecompass'
+base { archivesName = 'sablelodestonecompass' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+
+def findModJar = { String name ->
+    [
+        file("${rootDir}/../../mods/${name}"),
+        file("${rootDir}/../../.pakku/overrides/mods/${name}"),
+        new File(prismMods, name)
+    ].find { it.isFile() }
+}
+
+def sableJar = findModJar('sable-neoforge-1.21.1-2.0.6.jar')
+def aeroBundledJar = findModJar('create-aeronautics-bundled-1.21.1-1.3.2.jar')
+def createJar = findModJar('create-1.21.1-6.0.10.jar')
+def sableCompanionJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/sable-companion.jar")
+def ponderJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/ponder.jar")
+
+if (sableJar == null || aeroBundledJar == null || createJar == null || !sableCompanionJar.isFile() || !ponderJar.isFile()) {
+    throw new GradleException("Missing compile dependencies: sable=${sableJar}, aeroBundled=${aeroBundledJar}, create=${createJar}, sableCompanion=${sableCompanionJar}, ponder=${ponderJar}")
+}
+
+def extractedSimJar = file("${buildDir}/extracted-deps/simulated.jar")
+if (!extractedSimJar.isFile()) {
+    extractedSimJar.parentFile.mkdirs()
+    def zf = new java.util.zip.ZipFile(aeroBundledJar)
+    try {
+        def entry = zf.getEntry('META-INF/jarjar/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.2.jar')
+        if (entry == null) {
+            throw new GradleException("Could not find simulated jar inside ${aeroBundledJar}")
+        }
+        extractedSimJar.withOutputStream { os -> zf.getInputStream(entry).transferTo(os) }
+    } finally {
+        zf.close()
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        sablelodestonecompass { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, sableCompanionJar, extractedSimJar, createJar, ponderJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

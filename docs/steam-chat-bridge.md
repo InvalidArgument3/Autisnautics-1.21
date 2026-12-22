@@ -24,7 +24,7 @@ Two local Node processes on CT109 talking JSON over loopback HTTP (`127.0.0.1`) 
 Requires Node.js 20+ on CT109:
 ```bash
 mkdir -p /opt/steam-chat-bridge /etc/steam-chat-bridge /var/lib/steam-chat-bridge
-cp tools/server/steam-chat-bridge/{package.json,bridge.mjs,auth.mjs} /opt/steam-chat-bridge/
+cp tools/server/steam-chat-bridge/{package.json,package-lock.json,bridge.mjs,steam-connection.mjs,auth.mjs} /opt/steam-chat-bridge/
 cd /opt/steam-chat-bridge && npm install --omit=dev
 chown -R minecraft:minecraft /opt/steam-chat-bridge /var/lib/steam-chat-bridge
 chmod 700 /var/lib/steam-chat-bridge
@@ -66,8 +66,22 @@ No mod jar is built or copied anymore. Remove any leftover
 `systemctl daemon-reload`.
 
 ### 5. Verify
+- `curl -s http://127.0.0.1:25581/health` — `{"ok":true,"steam":{"state":"online","loggedIn":true,"loggedInSince":"...",...}}`. `ok` is always true while the daemon runs; check `steam.loggedIn`.
 - `journalctl -u steam-chat-bridge -f` — should show `logged in as ...`, `active group chat ...`, and `-> MC http://127.0.0.1:25582/steam`.
 - `journalctl -u mc-chat-bridge -f` — should show `steam endpoint listening on http://127.0.0.1:25582/steam`.
 - In Steam Group Chat: type `!players`.
 - Send a Steam message: it appears to players on **both** live and build as `[Steam] who: msg`.
 - Send GLOBAL in-game chat: it appears on the other server and in Steam.
+
+## Reconnect behaviour (`steam-connection.mjs`)
+
+One reconnect path owns the Steam login (steam-user runs with `autoRelogin: false`; one fresh client per attempt, retired when the attempt ends).
+
+- **Login timeout:** no `loggedOn` within 60 s (first login or reconnect) abandons the attempt and goes through the normal backoff.
+- **Backoff:** 10 s doubling to a 5 min cap, with jitter; the counter resets only after a login that lasts 2 min.
+- **`RateLimitExceeded` / `AccountLoginDeniedThrottle`:** wait about 30 min, doubling to a 2 h cap. The deadline is saved in `reconnect-state.json` next to the token file (override: `STEAM_STATE_FILE`), so a service restart does not bypass it.
+- **Fatal auth errors** (invalid/expired/revoked token, disabled/banned account, Steam Guard demanded): no fast retry. The log says `ACTION REQUIRED`. For a bad token run `node auth.mjs --out /var/lib/steam-chat-bridge/refresh_token` again; the daemon notices the changed token file within a minute (no restart). Otherwise it retries every 6 h.
+- **Session replaced elsewhere** (`LoggedInElsewhere`, `LogonSessionReplaced`): waits at least 5 min so two logins do not kick each other.
+- **MC → Steam while logged out:** lines are dropped, not replayed. The log shows one notice per outage and a count (`dropped N MC->Steam message(s)`) on reconnect; `/health` has `steam.droppedWhileLoggedOut`. No message text is logged.
+- Inbound Steam moderation (kept from the live copy): `STEAM_BLOCK_FILE`, `STEAM_INBOUND_LOG`, `STEAM_BLOCK_NAME_REGEX` (see `env.example`).
+

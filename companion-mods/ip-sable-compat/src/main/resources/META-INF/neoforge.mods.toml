@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="ip_sable_compat"
+version="1.0.1"
+displayName="Immersive Portals Sable Compatibility"
+description="Ship lifecycle and shared physics compatibility for the pack's IP Aeronautics build."
+[[mixins]]
+config="ip_sable_compat.mixins.json"
+[[dependencies.ip_sable_compat]]
+modId="sable"
+type="required"
+versionRange="[2.0.6,2.0.7]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.ip_sable_compat]]
+modId="ip_aeronautics"
+type="required"
+versionRange="[2.8.17]"
+ordering="AFTER"
+side="BOTH"

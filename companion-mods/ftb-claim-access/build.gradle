@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.0'
+version = '1.0.1'
 group = 'dev.autisnautics.ftbclaimaccess'
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
@@ -36,7 +36,7 @@ dependencies {
     }
     compileOnly files(
             '../chatplus-fork/libs/ftb-teams-neoforge-2101.1.12.jar',
-            '../chatplus-fork/libs/ftb-library-neoforge-2101.1.39.jar'
+            '../chatplus-fork/libs/ftb-library-neoforge-2101.1.41.jar'
     )
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

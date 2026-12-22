@@ -38,6 +38,10 @@ public final class RiftRepairCommand {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("autisnautics_rift")
+            .then(Commands.literal("link_sky")
+                .requires(src -> src.hasPermission(4))
+                .executes(ctx -> SkyLinkCommand.run(ctx.getSource()))
+            )
             .then(Commands.literal("locate")
                 .executes(ctx -> locate(ctx, false))
                 .then(Commands.literal("floor").executes(ctx -> locate(ctx, false)))
@@ -50,6 +54,15 @@ public final class RiftRepairCommand {
             .then(Commands.literal("unseal")
                 .requires(src -> src.hasPermission(2))
                 .executes(RiftRepairCommand::unsealNearest)
+                .then(Commands.literal("nearest").executes(RiftRepairCommand::unsealNearest))
+                .then(Commands.literal("dimension").executes(RiftRepairCommand::unsealDimension))
+                .then(Commands.literal("all").executes(RiftRepairCommand::unsealAll))
+            )
+            .then(Commands.literal("reseal")
+                .requires(src -> src.hasPermission(2))
+                .executes(RiftRepairCommand::resealNearest)
+                .then(Commands.literal("nearest").executes(RiftRepairCommand::resealNearest))
+                .then(Commands.literal("all").executes(RiftRepairCommand::resealAll))
             )
             .then(Commands.literal("prestige")
                 .executes(RiftRepairCommand::prestigeStatus)
@@ -139,7 +152,7 @@ public final class RiftRepairCommand {
         data.setPrestigeLevelImmediate(lvl);
         int bosses = RiftPrestigeSavedData.bossCountForLevel(lvl);
         ctx.getSource().sendSuccess(() -> Component.literal(
-            "Set Rift Prestige to Tier " + lvl + " (" + bosses + " bosses per room). Loaded boss rooms & The End will respawn."
+            "Set Rift Prestige to Tier " + lvl + " (" + bosses + " bosses per sealed room). Loaded sealed boss rooms & The End will update; opened rifts stay open."
         ), true);
         return 1;
     }
@@ -171,22 +184,83 @@ public final class RiftRepairCommand {
         return 1;
     }
 
+    private static int resealNearest(CommandContext<CommandSourceStack> ctx) {
+        if (!RiftBossPlugs.isActive()) {
+            ctx.getSource().sendFailure(Component.literal("Cataclysm boss plugs are disabled (check config or Cataclysm install)."));
+            return 0;
+        }
+        ServerLevel level = ctx.getSource().getLevel();
+        BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
+        BlockPos center = RiftBossPlugs.resealNearest(level, origin);
+        if (center == null) {
+            ctx.getSource().sendFailure(Component.literal("No Cataclysm boss-plugged floor rift found near your position in " + level.dimension().location() + "."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Resealed rift at (" + center.getX() + ", " + center.getZ() + ") in " + level.dimension().location()
+                + " and scheduled boss dungeon + bedrock seal regeneration."
+        ), true);
+        return 1;
+    }
+
+    private static int resealAll(CommandContext<CommandSourceStack> ctx) {
+        if (!RiftBossPlugs.isActive()) {
+            ctx.getSource().sendFailure(Component.literal("Cataclysm boss plugs are disabled (check config or Cataclysm install)."));
+            return 0;
+        }
+        int count = RiftBossPlugs.resealAllDimensions(ctx.getSource().getServer());
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Resealed " + count + " rift(s) across all dimensions. Boss dungeons & 3-layer seals will regenerate immediately for loaded rifts and lazily as players approach unloaded ones."
+        ), true);
+        return 1;
+    }
+
     private static int unsealNearest(CommandContext<CommandSourceStack> ctx) {
         ServerLevel level = ctx.getSource().getLevel();
-        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
-        if (floor == null || !floor.enabled()) {
-            ctx.getSource().sendFailure(Component.literal("No floor rift configured in " + level.dimension().location()));
-            return 0;
-        }
         BlockPos origin = BlockPos.containing(ctx.getSource().getPosition());
-        BlockPos center = RiftBossPlugs.resolveRiftCenter(level, floor, origin.getX(), origin.getZ());
-        if (center == null) {
-            ctx.getSource().sendFailure(Component.literal("No floor rift found near your position."));
+        RiftBossPlugs.ManualUnsealNearestResult res = RiftBossPlugs.manualUnsealNearest(level, origin);
+        if (res == null) {
+            ctx.getSource().sendFailure(Component.literal("No floor rift found near your position in " + level.dimension().location() + "."));
             return 0;
         }
-        RiftBossPlugs.PlugSpec spec = RiftBossPlugs.specForFace(floor);
-        RiftBossPlugs.unsealAndClear(level, floor, spec, center);
-        ctx.getSource().sendSuccess(() -> Component.literal("Unsealing and clearing rift at (" + center.getX() + ", " + center.getZ() + ")."), true);
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Unsealed and clearing rift at (" + res.center().getX() + ", " + res.center().getZ() + ") in "
+                + level.dimension().location() + " (despawned " + res.bossesDespawned() + " boss"
+                + (res.bossesDespawned() == 1 ? "" : "es") + ")."
+        ), true);
+        return 1;
+    }
+
+    private static int unsealDimension(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        RiftBossPlugs.UnsealResult res = RiftBossPlugs.manualUnsealDimension(level);
+        if (res.riftsUnsealed() == 0) {
+            ctx.getSource().sendFailure(Component.literal("No discovered boss-plugged floor rifts found in " + level.dimension().location() + "."));
+            return 0;
+        }
+        String extra = res.deferredUnloaded() > 0
+            ? " (" + res.deferredUnloaded() + " unloaded rift(s) will despawn bosses & clear automatically when loaded)"
+            : "";
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Unsealed " + res.riftsUnsealed() + " rift(s) in " + level.dimension().location()
+                + ", despawned " + res.bossesDespawned() + " boss(es)" + extra + "."
+        ), true);
+        return 1;
+    }
+
+    private static int unsealAll(CommandContext<CommandSourceStack> ctx) {
+        RiftBossPlugs.UnsealResult res = RiftBossPlugs.manualUnsealAllDimensions(ctx.getSource().getServer());
+        if (res.riftsUnsealed() == 0) {
+            ctx.getSource().sendFailure(Component.literal("No discovered boss-plugged floor rifts found in any dimension."));
+            return 0;
+        }
+        String extra = res.deferredUnloaded() > 0
+            ? " (" + res.deferredUnloaded() + " unloaded rift(s) will despawn bosses & clear automatically when loaded)"
+            : "";
+        ctx.getSource().sendSuccess(() -> Component.literal(
+            "Unsealed " + res.riftsUnsealed() + " rift(s) across all dimensions, despawned "
+                + res.bossesDespawned() + " boss(es)" + extra + "."
+        ), true);
         return 1;
     }
 

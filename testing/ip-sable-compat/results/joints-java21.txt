@@ -1,0 +1,6 @@
+[19:50:17] [Server thread/INFO] [de.wy.re.JointSmoke/]: JOINT_SMOKE START Java 21.0.7
+[19:50:21] [Server thread/INFO] [de.wy.re.JointSmoke/]: JOINT_SMOKE VERIFY PASS minecraft:overworld: spring reciprocal links/forces, assembled swivel/rotor/live constraint
+[19:50:22] [Server thread/INFO] [de.wy.re.JointSmoke/]: JOINT_SMOKE VERIFY PASS minecraft:the_nether: spring reciprocal links/forces, assembled swivel/rotor/live constraint
+[19:50:24] [Server thread/INFO] [de.wy.re.JointSmoke/]: JOINT_SMOKE VERIFY PASS minecraft:overworld: spring reciprocal links/forces, assembled swivel/rotor/live constraint
+[19:50:24] [Server thread/INFO] [de.wy.re.JointSmoke/]: JOINT_SMOKE PASS: spring and swivel-bearing physics round trip; Java 21.0.7
+[19:50:36] [Render thread/INFO] [de.wy.re.RenderClientSmoke/]: JOINT_CLIENT PASS: connected for 60 frames after round trip; Java 21.0.7

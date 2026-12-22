@@ -1,8 +1,15 @@
+# Stop the Autisnautics test client launched by portablemc and restore master volume.
+param(
+    [string]$McDir = "",
+    [string]$MainDir = ""
+)
+
 . "$PSScriptRoot\lib.ps1"
+Set-TestingPaths -McDir $McDir -MainDir $MainDir
 $ok = Stop-MinecraftGame
 
 # Restore master volume if launch-sp.ps1 -Headless muted it
-$volBackup = Join-Path $MinecraftRoot "testing\bridge\prev_master_vol.txt"
+$volBackup = Join-Path $BridgeDir "prev_master_vol.txt"
 $optionsTxt = Join-Path $MinecraftRoot "options.txt"
 if (Test-Path -LiteralPath $volBackup) {
     $prevVol = (Get-Content -LiteralPath $volBackup -Raw).Trim()

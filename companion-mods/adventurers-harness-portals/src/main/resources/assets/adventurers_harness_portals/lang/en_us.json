@@ -7,6 +7,7 @@
   "item.adventurers_harness_portals.psidust_harness": "Psidust Adventurer's Harness",
   "item.adventurers_harness_portals.psimetal_harness": "Psimetal Adventurer's Harness",
   "item.adventurers_harness_portals.psi_warrior_harness": "Ebony-Ivory Psimetal Battle Harness",
+  "item.adventurers_harness_portals.blaze_harness": "Blaze Burner Adventurer's Harness",
   "tooltip.adventurers_harness_portals.copper_arms": "%s copper limbs · Climbing & grapple only",
   "tooltip.adventurers_harness_portals.copper_limits": "No inventory, combat, mining, building, or utility",
   "tooltip.adventurers_harness_portals.greatwood_arms": "%s Greatwood limbs · Mining, building, climbing & grapple (%sx%s, %s reach)",
@@ -30,5 +31,13 @@
   "tooltip.adventurers_harness_portals.daemon_t2_extra": "  +%s Hearts · -%s%% Regen Cooldown · 1.5x Overflow Recovery",
   "tooltip.adventurers_harness_portals.daemon_t3_extra": "  +%s Hearts · +%s%% Melee · -%s%% Regen CD · 2x Overflow Recovery · -%s%% Magic/Explosion Ward",
   "message.adventurers_harness_portals.copper_no_mining_building": "Copper Harness only supports climbing and grapple",
-  "message.adventurers_harness_portals.copper_no_inventory": "Copper Harness has no inventory (right-click with fuel or a Backtank to load)"
+  "message.adventurers_harness_portals.copper_no_inventory": "Copper Harness has no inventory (right-click with fuel or a Backtank to load)",
+  "tooltip.adventurers_harness_portals.blaze_motif": "Brass & blaze-rod limbs · A live blaze caged in a Create burner",
+  "tooltip.adventurers_harness_portals.blaze_kindled": "Kindled (any fuel loaded): Fire & lava immunity",
+  "tooltip.adventurers_harness_portals.blaze_superheated": "Superheated (Blaze Cake or Blaze Roll loaded): +%s Armor · Haste I · ignites hostiles within %s blocks and attackers",
+  "tooltip.adventurers_harness_portals.blaze_cannons": "%s arms (centre + one mirrored pair) each hold a Create Potato Cannon: ranged mode with Create ammo, damage and reload; the other two arms stay utility arms",
+  "tooltip.adventurers_harness_portals.blaze_fuel": "Blaze Cake, Blaze Roll, Blaze Rods & Powder burn 1.5x as long · Superheating burns 4 fuel/s",
+  "tooltip.adventurers_harness_portals.blaze_heat.cold": "Heat: Cold (the blaze sleeps)",
+  "tooltip.adventurers_harness_portals.blaze_heat.kindled": "Heat: Kindled",
+  "tooltip.adventurers_harness_portals.blaze_heat.superheated": "Heat: Superheated"
 }

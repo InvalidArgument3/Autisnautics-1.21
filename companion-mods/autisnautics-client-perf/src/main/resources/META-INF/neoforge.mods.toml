@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "autisnautics_client_perf"
+version = "1.0.10"
+displayName = "Autisnautics Client Perf"
+description = '''
+Zero-visual-loss client-side performance optimizations targeting Render-thread CPU bottlenecks in Sable, Create: Deep Seas, Create: Aeronautics, Particle Rain, and Sable Xaero Maps.
+'''
+
+[[mixins]]
+config = "autisnautics_client_perf.mixins.json"
+
+[[dependencies.autisnautics_client_perf]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.autisnautics_client_perf]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "CLIENT"

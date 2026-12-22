@@ -11,18 +11,25 @@
     "HarnessServerMixin",
     "HarnessMiningMixin",
     "RangedWeaponsMixin",
-    "BacktankTankMixin"
+    "ArmGunsBlazeMixin",
+    "ArmLayoutBlazeMixin",
+    "BacktankTankMixin",
+    "CadAssemblerMenuMixin",
+    "CadAssemblerTileMixin",
+    "ThrowingDaggerSoulSnareMixin",
+    "SpiritusSnareDropMixin",
+    "HarnessMultiplayerConfigMixin"
   ],
   "client": [
     "ArmRendererMixin",
-    "ArmFrameScaleMixin",
-    "ArmMeshMixin",
+    "ArmRendererBlazeMixin",
     "ClimbMotionPreserveSneakMixin",
     "MiningInputMixin",
     "RadialMenuScreenMixin",
     "RegisterClientExtensionsEventMixin",
     "WarriorCoreLayerMixin",
-    "BacktankOnHarnessMixin"
+    "BacktankOnHarnessMixin",
+    "HarnessMultiplayerClientConfigMixin"
   ],
   "injectors": {
     "defaultRequire": 1

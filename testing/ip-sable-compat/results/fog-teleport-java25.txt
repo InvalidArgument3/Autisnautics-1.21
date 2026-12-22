@@ -1,0 +1,1 @@
+FOG_TELEPORT PASS: original failure reproduced; early and ordinary round-trip context transitions; Java 25.0.5

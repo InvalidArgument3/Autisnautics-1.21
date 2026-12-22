@@ -22,6 +22,8 @@
     "ModernFoundryLazyResultNullMixin",
     "NuclearCraftRadiationThrottleMixin",
     "SealedOxygenatorRadiationMixin",
+    "SkyIslandsStructuresMixin",
+    "SkyStructureSearchMixin",
     "ReliquaryMobCharmThrottleMixin",
     "ReliquaryTwilightCloakFastPathMixin",
     "ResultContainerNullStackMixin",
@@ -30,8 +32,6 @@
     "SophisticatedCraftingNullResultMixin",
     "SablePhysicsGuardMixin",
     "SoulElytraCooldownMixin",
-    "TypewriterCuriosFallbackMixin",
-    "TypewriterDummyLevelMixin",
     "UndergardenInfectionDimensionGuardMixin"
   ],
   "client": [
@@ -42,7 +42,6 @@
     "ParticleRainBiomeCacheMixin",
     "ImmPtlClientChunkMapFastPathMixin",
     "PortalRendererRiftGateMixin",
-    "TypewriterHotkeyGuardMixin",
     "ClientChunkCacheEmptyChunkAccessor"
   ],
   "injectors": {

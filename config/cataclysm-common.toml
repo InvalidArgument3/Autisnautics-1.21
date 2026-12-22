@@ -444,7 +444,7 @@
 
 		[mobs.ender_guardian.respawner_config]
 			#Respawner
-			respawner = true
+			respawner = false
 
 		[mobs.ender_guardian.ignore_mobgriefing_config]
 			#Ignore MobGriefing
@@ -562,7 +562,7 @@
 
 		[mobs.netherite_monstrosity.respawner_config]
 			#Respawner
-			respawner = true
+			respawner = false
 
 		[mobs.netherite_monstrosity.ignore_mobgriefing_config]
 			#Ignore MobGriefing
@@ -710,7 +710,7 @@
 
 		[mobs.harbinger.respawner_config]
 			#Respawner
-			respawner = true
+			respawner = false
 
 		[mobs.harbinger.ignore_mobgriefing_config]
 			#Ignore MobGriefing
@@ -908,7 +908,7 @@
 
 		[mobs.ancient_remnant.respawner_config]
 			#Respawner
-			respawner = true
+			respawner = false
 
 		[mobs.ancient_remnant.ignore_mobgriefing_config]
 			#Ignore MobGriefing
@@ -1120,7 +1120,7 @@
 
 		[mobs.scylla.respawner_config]
 			#Respawner
-			respawner = true
+			respawner = false
 
 		[mobs.scylla.nature_heal_config]
 			#Nature Heal

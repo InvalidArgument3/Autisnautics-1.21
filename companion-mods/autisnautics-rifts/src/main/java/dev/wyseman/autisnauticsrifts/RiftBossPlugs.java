@@ -23,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -363,12 +364,45 @@ public final class RiftBossPlugs {
             }
         }
 
-        // 2. Periodically check near players for any sealed rifts whose plug hasn't been planned yet
+        // 2. Periodically check near players for any sealed rifts whose plug hasn't been planned yet,
+        //    and lazily rebuild any resealed boss dungeons once their center chunk is loaded.
         if (tickCounter % 40 == 0) {
             for (ServerLevel level : event.getServer().getAllLevels()) {
+                if (level.players().isEmpty()) continue;
                 RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
                 PlugSpec spec = specForFace(floor);
                 if (spec == null) continue;
+                RiftSealSavedData seals = RiftSealSavedData.get(level);
+
+                for (String key : seals.allClearPending()) {
+                    RiftSealSavedData.PlugRecord rec = seals.getPlaced(key);
+                    if (rec == null) {
+                        seals.clearClearPending(key);
+                        continue;
+                    }
+                    if (!floor.boundary().equals(rec.boundary())) continue;
+                    if (!level.hasChunk(rec.centerX() >> 4, rec.centerZ() >> 4)) continue;
+                    BlockPos recCenter = new BlockPos(rec.centerX(), floor.anchorY(), rec.centerZ());
+                    despawnBossesNear(level, spec, recCenter, rec.box());
+                    unsealAndClear(level, floor, spec, recCenter, true);
+                    seals.clearClearPending(key);
+                }
+
+                for (String key : seals.allRebuildPending()) {
+                    RiftSealSavedData.PlugRecord rec = seals.getPlaced(key);
+                    if (rec == null) {
+                        seals.clearRebuildPending(key);
+                        continue;
+                    }
+                    if (!floor.boundary().equals(rec.boundary())) continue;
+                    if (seals.isNearbyUnsealed(floor.boundary(), rec.centerX(), rec.centerZ())) {
+                        seals.clearRebuildPending(key);
+                        continue;
+                    }
+                    if (!level.hasChunk(rec.centerX() >> 4, rec.centerZ() >> 4)) continue;
+                    rebuildPlugStructure(level, floor, spec, rec);
+                }
+
                 for (ServerPlayer player : level.players()) {
                     BlockPos p = player.blockPosition();
                     BlockPos center = resolveRiftCenter(level, floor, p.getX(), p.getZ());
@@ -376,7 +410,6 @@ public final class RiftBossPlugs {
                     long dx = center.getX() - p.getX();
                     long dz = center.getZ() - p.getZ();
                     if (dx * dx + dz * dz <= 192L * 192L) {
-                        RiftSealSavedData seals = RiftSealSavedData.get(level);
                         if (!seals.isNearbyUnsealed(floor.boundary(), center.getX(), center.getZ())
                             && seals.findNearbyPlaced(floor.boundary(), center.getX(), center.getZ()) == null
                             && !hasPendingPlanNear(level, floor.boundary(), center.getX(), center.getZ())) {
@@ -570,6 +603,115 @@ public final class RiftBossPlugs {
         return placedBox;
     }
 
+    /**
+     * Reseals all boss-plugged rifts across every dimension and queues every discovered
+     * boss dungeon for lazy regeneration once its chunks are loaded.
+     */
+    public static int resealAllDimensions(MinecraftServer server) {
+        if (!isActive()) return 0;
+        CLEAR_QUEUE.clear();
+        CLEAR_ACTIVE.clear();
+        REMEMBERED_ALTARS.clear();
+        WIPE_WATCH.clear();
+
+        int totalResealed = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+            PlugSpec spec = specForFace(floor);
+            if (spec == null) continue;
+            RiftSealSavedData seals = RiftSealSavedData.get(level);
+            totalResealed += seals.resealAll(floor.boundary());
+
+            // Immediately schedule rebuild for any discovered rooms whose center chunk is already loaded
+            for (String key : seals.allRebuildPending()) {
+                RiftSealSavedData.PlugRecord rec = seals.getPlaced(key);
+                if (rec == null || !floor.boundary().equals(rec.boundary())) continue;
+                if (level.hasChunk(rec.centerX() >> 4, rec.centerZ() >> 4)) {
+                    rebuildPlugStructure(level, floor, spec, rec);
+                }
+            }
+        }
+        LOGGER.info("[RiftBossPlugs] Resealed {} rift(s) across all dimensions for dungeon regeneration", totalResealed);
+        return totalResealed;
+    }
+
+    /**
+     * Reseals the nearest floor rift in the given dimension and immediately schedules
+     * regeneration of its Cataclysm boss dungeon + 3-layer bedrock seal.
+     */
+    @Nullable
+    public static BlockPos resealNearest(ServerLevel level, BlockPos origin) {
+        if (!isActive()) return null;
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        PlugSpec spec = specForFace(floor);
+        if (spec == null) return null;
+        BlockPos center = resolveRiftCenter(level, floor, origin.getX(), origin.getZ());
+        if (center == null) return null;
+
+        RiftSealSavedData seals = RiftSealSavedData.get(level);
+        seals.resealNearby(floor.boundary(), center.getX(), center.getZ());
+
+        RiftSealSavedData.PlugRecord rec = seals.findNearbyPlaced(floor.boundary(), center.getX(), center.getZ());
+        if (rec != null) {
+            rebuildPlugStructure(level, floor, spec, rec);
+            return new BlockPos(rec.centerX(), floor.anchorY(), rec.centerZ());
+        } else {
+            placePlugStructure(level, floor, spec, center);
+            return center;
+        }
+    }
+
+    /**
+     * Safely nudges any players inside the old boss room above it, discards stale bosses
+     * of this room's type, clears the old placed record, and schedules a fresh PlaceJob
+     * to rebuild the full Cataclysm boss dungeon + 3-layer bedrock rift seal.
+     */
+    @Nullable
+    public static BoundingBox rebuildPlugStructure(
+        ServerLevel level,
+        RiftBoundary.Face face,
+        PlugSpec spec,
+        RiftSealSavedData.PlugRecord rec
+    ) {
+        if (hasPendingPlanNear(level, face.boundary(), rec.centerX(), rec.centerZ())) {
+            RiftSealSavedData.get(level).clearRebuildPending(rec.key());
+            return rec.box();
+        }
+
+        // Cancel any active clear job for this rift
+        String clearKey = level.dimension().location() + "|" + rec.key();
+        CLEAR_ACTIVE.remove(clearKey);
+        REMEMBERED_ALTARS.remove(clearKey);
+
+        BoundingBox oldBox = rec.box();
+        // Nudge any players inside the regenerating dungeon safely above its roof
+        AABB playerBox = new AABB(
+            oldBox.minX() - 2, oldBox.minY() - 2, oldBox.minZ() - 2,
+            oldBox.maxX() + 3, oldBox.maxY() + 3, oldBox.maxZ() + 3
+        );
+        int safeY = Math.min(oldBox.maxY() + 3, level.getMaxBuildHeight() - 4);
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, playerBox)) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0, false, true));
+            player.teleportTo(level, player.getX(), safeY, player.getZ(), player.getYRot(), player.getXRot());
+            player.sendSystemMessage(Component.literal("The boss dungeon below you is regenerating!").withStyle(ChatFormatting.GOLD));
+        }
+
+        // Discard stale bosses of this room's type so the rebuilt dungeon doesn't double-stack them
+        AABB bossBox = playerBox.inflate(32.0);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, bossBox)) {
+            if (spec.bossEntityId().equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()))) {
+                WIPE_WATCH.remove(e.getUUID());
+                e.discard();
+            }
+        }
+
+        RiftSealSavedData seals = RiftSealSavedData.get(level);
+        seals.removePlaced(rec.key());
+
+        BlockPos center = new BlockPos(rec.centerX(), face.anchorY(), rec.centerZ());
+        return placePlugStructure(level, face, spec, center);
+    }
+
     private static BoundingBox computePiecesBox(StructureStart start) {
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -677,19 +819,48 @@ public final class RiftBossPlugs {
 
         // Deduplicate: cap simultaneous instances of the same rift boss within 160 blocks
         // to the current prestige room limit (1 for kills 0-4, +1 every 5 dragon kills, max 5).
+        // Never cancel EntityJoinLevelEvent here: Cataclysm's Cursed Tombstone treats a failed
+        // addFreshEntity as "try again next tick", spawning a cataclysm:screen_shake entity every
+        // tick and leaving the tombstone looping forever (#351).
         int maxAllowed = RiftPrestigeSavedData.getMaxBossesPerRoom(level.getServer());
-        int existing = 0;
+        List<LivingEntity> existing = new ArrayList<>();
         AABB box = new AABB(boss.blockPosition()).inflate(160.0);
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, box)) {
             if (other == boss || !other.isAlive()) continue;
             if (entityId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
-                existing++;
-                if (existing >= maxAllowed) {
-                    boss.discard();
-                    event.setCanceled(true);
-                    return;
-                }
+                existing.add(other);
             }
+        }
+        if (existing.size() < maxAllowed) {
+            return;
+        }
+
+        if (spec.spawnKind() == SpawnKind.ALTAR_SUMMONED) {
+            // Keep the freshly summoned boss that the altar expects; drop oldest excess bosses
+            // (for example a stale pre-spawned instance left by an older build).
+            existing.sort((a, b) -> Integer.compare(b.tickCount, a.tickCount));
+            int toRemove = Math.min(existing.size(), existing.size() - maxAllowed + 1);
+            for (int i = 0; i < toRemove; i++) {
+                LivingEntity old = existing.get(i);
+                WIPE_WATCH.remove(old.getUUID());
+                old.discard();
+            }
+            return;
+        }
+
+        // Other spawn kinds keep their existing boss(es); let the new entity join so any caller
+        // sees a successful add, then remove the extra on the next server tick.
+        MinecraftServer server = level.getServer();
+        if (server != null) {
+            server.execute(() -> {
+                if (boss.isAlive()) {
+                    WIPE_WATCH.remove(boss.getUUID());
+                    boss.discard();
+                }
+            });
+        } else {
+            WIPE_WATCH.remove(boss.getUUID());
+            boss.discard();
         }
     }
 
@@ -769,7 +940,116 @@ public final class RiftBossPlugs {
         unsealAndClear(level, floor, spec, center);
     }
 
+    public record UnsealResult(int riftsUnsealed, int bossesDespawned, int deferredUnloaded) {}
+
+    public record ManualUnsealNearestResult(BlockPos center, int bossesDespawned) {}
+
+    /**
+     * Despawns any living Cataclysm rift bosses belonging to {@code spec} in or around the rift room.
+     */
+    public static int despawnBossesNear(
+        ServerLevel level,
+        @Nullable PlugSpec spec,
+        BlockPos center,
+        @Nullable BoundingBox structBox
+    ) {
+        if (spec == null) return 0;
+        AABB search = new AABB(
+            center.getX() - 160.0, level.getMinBuildHeight(), center.getZ() - 160.0,
+            center.getX() + 160.0, level.getMaxBuildHeight(), center.getZ() + 160.0
+        );
+        if (structBox != null) {
+            AABB boxAabb = new AABB(
+                structBox.minX() - 48.0, level.getMinBuildHeight(), structBox.minZ() - 48.0,
+                structBox.maxX() + 48.0, level.getMaxBuildHeight(), structBox.maxZ() + 48.0
+            );
+            search = search.minmax(boxAabb);
+        }
+        int despawned = 0;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, search)) {
+            if (spec.bossEntityId().equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()))) {
+                WIPE_WATCH.remove(e.getUUID());
+                e.discard();
+                despawned++;
+            }
+        }
+        return despawned;
+    }
+
+    /**
+     * Manually unseals the nearest floor rift in {@code level}, despawns its boss(es),
+     * cancels any pending rebuild, and immediately carves the rift open.
+     */
+    @Nullable
+    public static ManualUnsealNearestResult manualUnsealNearest(ServerLevel level, BlockPos origin) {
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (floor == null || !floor.enabled()) return null;
+        BlockPos center = resolveRiftCenter(level, floor, origin.getX(), origin.getZ());
+        if (center == null) return null;
+        PlugSpec spec = specForFace(floor);
+        RiftSealSavedData seals = RiftSealSavedData.get(level);
+        RiftSealSavedData.PlugRecord placed = seals.findNearbyPlaced(floor.boundary(), center.getX(), center.getZ());
+        BlockPos canonicalCenter = placed != null ? new BlockPos(placed.centerX(), floor.anchorY(), placed.centerZ()) : center;
+        int despawned = despawnBossesNear(level, spec, canonicalCenter, placed != null ? placed.box() : null);
+        unsealAndClear(level, floor, spec, canonicalCenter, true);
+        return new ManualUnsealNearestResult(canonicalCenter, despawned);
+    }
+
+    /**
+     * Manually unseals every discovered floor rift in {@code level}. Loaded rifts have their
+     * bosses despawned and seals carved immediately; unloaded rifts are marked unsealed and
+     * queued to despawn bosses & clear automatically as soon as their chunks load.
+     */
+    public static UnsealResult manualUnsealDimension(ServerLevel level) {
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (floor == null || !floor.enabled()) {
+            return new UnsealResult(0, 0, 0);
+        }
+        PlugSpec spec = specForFace(floor);
+        RiftSealSavedData seals = RiftSealSavedData.get(level);
+        int unsealedCount = 0;
+        int despawnedCount = 0;
+        int deferredCount = 0;
+
+        for (RiftSealSavedData.PlugRecord rec : new ArrayList<>(seals.allPlaced())) {
+            if (!floor.boundary().equals(rec.boundary())) continue;
+            BlockPos recCenter = new BlockPos(rec.centerX(), floor.anchorY(), rec.centerZ());
+            unsealedCount++;
+            if (level.hasChunk(rec.centerX() >> 4, rec.centerZ() >> 4)) {
+                despawnedCount += despawnBossesNear(level, spec, recCenter, rec.box());
+                unsealAndClear(level, floor, spec, recCenter, true);
+            } else {
+                seals.markUnsealed(rec.key());
+                seals.markClearPending(rec.key());
+                deferredCount++;
+            }
+        }
+        return new UnsealResult(unsealedCount, despawnedCount, deferredCount);
+    }
+
+    /**
+     * Manually unseals every discovered floor rift across all dimensions and despawns their bosses.
+     */
+    public static UnsealResult manualUnsealAllDimensions(MinecraftServer server) {
+        int totalUnsealed = 0;
+        int totalDespawned = 0;
+        int totalDeferred = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            UnsealResult r = manualUnsealDimension(level);
+            totalUnsealed += r.riftsUnsealed();
+            totalDespawned += r.bossesDespawned();
+            totalDeferred += r.deferredUnloaded();
+        }
+        LOGGER.info("[RiftBossPlugs] Manual OP unseal-all: {} rift(s), {} boss(es) despawned, {} deferred until loaded",
+            totalUnsealed, totalDespawned, totalDeferred);
+        return new UnsealResult(totalUnsealed, totalDespawned, totalDeferred);
+    }
+
     public static boolean unsealAndClear(ServerLevel level, RiftBoundary.Face face, @Nullable PlugSpec spec, BlockPos center) {
+        return unsealAndClear(level, face, spec, center, false);
+    }
+
+    public static boolean unsealAndClear(ServerLevel level, RiftBoundary.Face face, @Nullable PlugSpec spec, BlockPos center, boolean immediate) {
         RiftSealSavedData seals = RiftSealSavedData.get(level);
         RiftSealSavedData.PlugRecord placed = seals.findNearbyPlaced(face.boundary(), center.getX(), center.getZ());
         int canonicalX = placed != null ? placed.centerX() : center.getX();
@@ -779,11 +1059,23 @@ public final class RiftBossPlugs {
         String key = RiftSealSavedData.keyOf(face.boundary(), canonicalX, canonicalZ);
         boolean newlyUnsealed = !seals.isNearbyUnsealed(face.boundary(), canonicalX, canonicalZ);
         seals.markUnsealed(key);
+        seals.clearClearPending(key);
 
         String activeKey = level.dimension().location() + "|" + key;
 
-        // Cancel any in-flight PlaceJob near this rift
+        // Cancel any queued plan or in-flight PlaceJob near this rift
         long rSq = (long) RiftSealSavedData.DEDUP_RADIUS * RiftSealSavedData.DEDUP_RADIUS;
+        Iterator<PendingPlace> pit = PLAN_QUEUE.iterator();
+        while (pit.hasNext()) {
+            PendingPlace p = pit.next();
+            if (p.level() == level && face.boundary().equals(p.face().boundary())) {
+                long dx = (long) p.center().getX() - canonicalX;
+                long dz = (long) p.center().getZ() - canonicalZ;
+                if (dx * dx + dz * dz <= rSq) {
+                    pit.remove();
+                }
+            }
+        }
         Iterator<PlaceJob> it = PLACE_JOBS.iterator();
         while (it.hasNext()) {
             PlaceJob j = it.next();
@@ -797,7 +1089,7 @@ public final class RiftBossPlugs {
         }
 
         if (CLEAR_ACTIVE.add(activeKey)) {
-            CLEAR_QUEUE.addLast(new ClearJob(activeKey, level, face, canonicalCenter, placed != null ? placed.box() : null));
+            CLEAR_QUEUE.addLast(new ClearJob(activeKey, level, face, canonicalCenter, placed != null ? placed.box() : null, immediate ? 0 : 80));
         }
 
         if (newlyUnsealed) {
@@ -924,15 +1216,17 @@ public final class RiftBossPlugs {
         final int minCx, maxCx, minCz, maxCz;
         final int minY, maxY;
         int curCx, curCz;
+        int delayTicks;
         int chunksCleared = 0;
         long clearedBlocks = 0;
 
-        ClearJob(String activeKey, ServerLevel level, RiftBoundary.Face face, BlockPos center, @Nullable BoundingBox structBox) {
+        ClearJob(String activeKey, ServerLevel level, RiftBoundary.Face face, BlockPos center, @Nullable BoundingBox structBox, int delayTicks) {
             this.activeKey = activeKey;
             this.level = level;
             this.face = face;
             this.center = center;
             this.structBox = structBox;
+            this.delayTicks = Math.max(0, delayTicks);
             this.density = level.getChunkSource().randomState().router().finalDensity();
 
             int r = RiftConfig.MAX_RIFT_RADIUS.get() + 6;
@@ -947,6 +1241,13 @@ public final class RiftBossPlugs {
         }
 
         boolean step(long deadlineNs) {
+            // Wait 80 ticks (4s) before clearing the arena floor so Cataclysm bosses finish
+            // their 60-tick death animations and drop loot on solid ground instead of falling
+            // through the newly opened dimensional portal mid-death.
+            if (delayTicks > 0) {
+                delayTicks--;
+                return false;
+            }
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             int yLo = Math.max(face.lo(), minY);
             int yHi = Math.min(face.hi(), maxY);

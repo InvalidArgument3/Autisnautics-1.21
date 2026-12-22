@@ -154,6 +154,27 @@
     "create_confectionery:ruby_chocolate_glazed_marshmallow",
     "create_confectionery:soothing_hot_chocolate",
     "create_confectionery:white_chocolate_glazed_berries",
-    "create_confectionery:white_chocolate_glazed_marshmallow"
+    "create_confectionery:white_chocolate_glazed_marshmallow",
+    "alexscaves:frostmint",
+    "alexscaves:lollipop_bunch",
+    "alexscaves:sprinkles",
+    "alexscaves:sundrop",
+    "alexscaves:vanilla_ice_cream",
+    "alexscaves:sundae",
+    "alexscaves:gingerbread_crumbs",
+    "alexscaves:gingerbread_slab",
+    "alexscaves:gingerbread_stairs",
+    "alexscaves:gingerbread_wall",
+    "alexscaves:gingerbread_door",
+    "alexscaves:gingerbread_brick_slab",
+    "alexscaves:gingerbread_brick_stairs",
+    "alexscaves:gingerbread_brick_wall",
+    "alexscaves:frosted_gingerbread_slab",
+    "alexscaves:frosted_gingerbread_stairs",
+    "alexscaves:frosted_gingerbread_wall",
+    "alexscaves:frosted_gingerbread_door",
+    "alexscaves:frosted_gingerbread_brick_slab",
+    "alexscaves:frosted_gingerbread_brick_stairs",
+    "alexscaves:frosted_gingerbread_brick_wall"
   ]
 }

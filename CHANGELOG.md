@@ -1,4 +1,80 @@
 # Changelog
+## [0.1.155]
+- Add the client-only Sodium x Accessories render fix 1.0.0 to restore the Accessories window and preview rendering with Sodium 0.8.15.
+- Upgrade Sable to 2.0.7 with updated Walker addons and the Bits n Tracks collision fix, plus Immersive Portals physics and shader compatibility.
+- Update the bundled AnalogLib yt-dlp to 2026.12.12.
+
+## [0.1.154]
+- Add the client-only Sodium x Accessories render fix 1.0.0 to restore accessory previews and prevent the Sodium 0.8.15 vertex consumer crash.
+- Keep Ixeris enabled and queue framebuffer resize callbacks on the render thread to prevent the Veil resize crash.
+- Hold Sable at 2.0.6 while fixing a Bits n Tracks collision injection incompatible with 2.0.7; keep the current Walker addons.
+
+## [0.1.153]
+- Upgrade Adventurer's Harness to 1.4 and all nine custom harnesses to companion 1.7.0; disable Overdrive in multiplayer while retaining Inject Stimulants.
+- Add a template-free Diamond Warrior to Netherite Warrior Harness upgrade that preserves components and contents.
+- Fix Undergarden mithril generation and add one-time retrogen for loaded chunks.
+- Include the merged mod updates and compatibility fixes; reconcile NeoVitae 1.1.58 and BiomeSpy 1.4.0 across exports.
+- Include the latest merged Autisnautics NPC build from PR #393.
+
+## [0.1.152]
+- **Autisnautics NPC (autisnautics-npc 0.1.0):** updated the bundled NPC mod to the latest build, adding recipe ingredient preparation for blocked recipe steps and labels on bot inventory slots.
+
+## [0.1.151]
+- **Fix: Create World crash from stale CobGyms ancient relic ore features:** removed the remaining CobGyms ancient relic ore references from the Density Ores submarine hull config, Thaumaturge aspect index and rifts biome tag; the pack updater now also deletes the dead `ancient_relic` configured/placed feature and biome modifier files left behind by older installs, so world creation no longer fails with "Failed to load registries".
+
+## [0.1.150]
+- **Stay mounted through portals (#323, portalmountfix 1.0.1):** ridden Cobblemon, Immersive Aircraft and other mounts no longer throw you off when crossing an Immersive Portal.
+- **Rifts 1.5.45 (#351, #352, #353, #354, #357, #358):** opened Cataclysm rifts stay open when the Ender Dragon prestige respawn fires, and OP `/autisnautics_rift unseal nearest|dimension|all` re-seals them and clears their bosses. Prestige rift bosses no longer roll teleport/launch affixes. Cataclysm altar bosses (Maledictus) no longer loop spawning on their tombstone and spam screen shake. Modern Foundry sky slime islands now generate in the Sky Islands instead of the Overworld.
+- **Autisnautics Ship Claims 0.1.0 (#356):** new claim console block you can place on an assembled ship to claim it and protect it with Open Parties and Claims. Craft with a compass, iron ingots and a Create brass casing; empty-hand right-click opens the menu.
+- **Fix: struts crash on girder break (#331/#333/#334, strutsfix 1.0.0):** breaking a strut no longer throws a ConcurrentModificationException in `StrutBlockEntity.tick`.
+- **Fix: boss health overlay disconnect (#339, bossbar-guard 1.0.0):** looking at an Infernal Mobs boss that also owns a boss bar (Iron's Spellbooks FireBoss/Tyros, DeadKing) no longer disconnects the client.
+- **Fix: false magic death message from poison (#350):** Enigmatic Legacy's Poison now leaves you at half a heart without announcing a magic death.
+- **Fix: Sable lodestone compasses (#302, sablelodestonecompass 1.0.3):** compasses track Sable-placed lodestones correctly alongside Quark, and legacy compasses migrate on join.
+- **Fix: Navigation Table waypoint screen double-blur (#321, navtablexaerowaypoints 1.0.1).**
+- **Better Combat toggle 1.0.1 (#362):** integrates boogaloo core best practices - two-handed offhand hiding, weapon range tooltips, combo tracking, and stuck-swing cleanup when toggling between Better Combat and vanilla.
+- **Angel origin (#328/#329):** Alex's Caves candy cavity sweets now count as sugar.
+- **Recipes (#293, #326, #327, #330, #332, #340):** twisted log and sapling get an overworld recipe; obsidian melts in the smeltery; default Create gravel and red sand washing duplicates removed; saguaro cactus can be shaped into vanilla cactus.
+- **Server and config:** Analog Audio's built-in cassette file server is enabled (#322); NeoVitae soul snare no longer targets non-Enemy mobs (adventurers-harness-portals 1.6.4, #338); LLM chat bot per-player cooldown raised to 10 minutes (#324); pack updater supports manual no-argument runs with root auto-discovery (#341); first-join starter items and MOTD are skipped for NPC bots.
+- **Cobbreeding 2.4.1 (#363/#364):** added for Cobblemon breeding.
+
+## [0.1.149]
+- **Sky Islands (#319, autisnauticsrifts 1.5.42)** Fly up through the Overworld ceiling at Y 656 to reach the Sky Islands. Descend through Y 180 to return. The `/skyislands` command has been removed. On existing worlds missing the connection, a server operator can run `autisnautics_rift link_sky` once from the console.
+- **Client memory (#314, autisnautics-client-perf 1.0.9)** Cleaning up scan data and adjusting the EMI cache reduced live Java heap usage by about 350 MiB. Total RAM usage did not drop in tests with the default Java settings.
+
+## [0.1.148]
+- **Sky Islands dimension (#273, #313, autisnauticsrifts):** new dimension `autisnautics:sky_islands` with floating islands and no sea. Villages, trial chambers, pillager outposts, woodland mansions, desert and jungle temples and igloos now generate up there, not in the Overworld. It sits above the Overworld with no barrier, with no lava at the bottom and a single membrane layer. `/skyislands` (op) takes you to an island, `/skyislands leave` brings you back.
+- **Cataclysm bosses no longer leave a respawner block (#312, autisnauticsrifts 1.5.41):** the rift floor now clears 4 seconds after the boss dies, so loot lands on solid ground and the boss cannot loop through the portal.
+- **Radiation (#312):** Creative and Spectator players no longer take NuclearCraft radiation. The radiation overlay and ticking now show without holding a Geiger counter (`radiation_require_counter` is off).
+- **Cobblemon on Sable ships (#282, cobblemonsablecompat 1.0.1):** Pokemon can walk on a ship, ridden Pokemon move freely on one, and the Cobblemon PC works on a ship.
+- **Navigation Table waypoints (#305, navtablexaerowaypoints 1.0.0):** shift-right-click (or empty hand on an empty table) opens a picker with your Xaero's Minimap waypoints or typed X/Y/Z. Server checks reach and the target block.
+- **Fix: Xaero's World Map crash on open (#299, autisnautics-client-perf 1.0.8):** stale OpenGL error 1281 no longer crashes the map. Also guards a LittleTiles null chunk crash.
+- **Client memory (#308):** Cobblemon animations keep less in memory. One Steam Deck run showed about 550 MiB less live heap at spawn.
+- **Blaze Burner Adventurer's Harness (#283, #296, #301):** new late-game harness with real cogwheels, mirrored arms and three potato cannon arms. Arm poses match the base mod.
+- **Fix: Psi CAD Assembler (#315):** part slots only take real parts, so a finished CAD no longer turns into a blank pink/black one. Psi quest icons show an assembled CAD.
+- **Snail origin (#288):** ether disease works again (#271). Snail upsides removed again (#270, #213).
+- **Petroleum (#291):** Create Diesel Generators fuel buckets burn in the portable engine and furnaces (#278). Lubricant can be processed with Create mixing recipes (#264). Gasoline superheats blaze burners (#267). Immersive Petroleum buckets still do not burn in the portable engine.
+- **Fix: Metal Truss pipe works under a pumpjack (#289/#274).** Unused Coke Cake items removed (#290/#269).
+- **Fix: remote typewriter no longer closes on moving ships (#287/#285, typewriterfix 1.0.1).**
+- **Fix: Ars Nouveau magelights no longer render as black boxes in Voxy LODs (#286).**
+- **Fix: client crash when a Gadgets n Gizmos hologram draws More Red wire (#298, renderflushguard 1.0.3).**
+- **KANDELWICK disc (#297):** Water Breathing now also works from a Sophisticated Backpacks or Storage jukebox upgrade. The KubeJS script is a working watchdog for the vanilla jukebox and Sable ships.
+- **Server and config:** Simple Backups keeps 5 backups, cap 200 GB (#303); Steam chat bridge reconnect fixes (#295); LOCAL chat is never forwarded to Steam or Discord (#284); BC-250 test harness added under `testing/bc250` (#292, dev only).
+## [0.1.147]
+- **Rifts reseal and boss dungeons rebuild on the Ender Dragon prestige respawn (autisnauticsrifts 1.5.37, by Wyseman):** when the prestige respawn fires, every Cataclysm boss-plugged rift is resealed and its boss dungeon plus 3-layer bedrock seal is rebuilt, immediately if the chunks are loaded and lazily (also after a restart) when they load. Stale bosses of the room are discarded so they cannot double-stack, and players inside a rebuilding dungeon are lifted above the roof with Slow Falling. New OP commands `/autisnautics_rift reseal nearest|all`. The prestige announcements now mention the reseal. Supersedes #262; verified in-game on THEWORKSTATIONTM (two boss rooms, kill+reseal, `reseal all`, restart with a rebuild pending, `prestige trigger_now`).
+- **Ocean monuments and shipwrecks generate in Deep Sea only (autisnauticsrifts 1.5.35):** Structurify no longer disables `minecraft:ocean_monuments`/`shipwrecks` (and the `monument`/`shipwreck` structures). The sky-island Overworld is an ocean world too (sea level 188) with the same ocean biomes, so biome lists cannot separate the dimensions; the existing Deep Sea mixins now also refuse to start these two structures in any dimension with sea level below 256, so `oceanworld:deepsea` (300) gets them and the Overworld does not. Beached shipwrecks and all Cobblemon/other-mod monuments and coves stay disabled. Verified with a headless server: `/locate structure minecraft:monument` and `minecraft:shipwreck` succeed in deepsea and fail in the Overworld; the 1.5.34 jar finds them in the Overworld.
+- **Client performance companion (#280, autisnautics-client-perf 1.0.3):** client-only mod plus two config defaults cutting the largest Render-thread CPU costs found in client Spark profiles, with no visual change.
+- **Better Combat toggle (#275):** new keybind (Controls -> Combat Toggle, unbound by default) switches between Better Combat and vanilla combat (autisnautics-combat-toggle 1.0.0).
+- **Typewriter remote-use hotkey works on dedicated servers (#214/#272):** new typewriterfix 1.0.0 mod.
+- **Sable Lodestone Compass (#248):** lodestone compasses now track lodestones placed on Sable crafts (sablelodestonecompass 1.0.0).
+- **Sable Leafcutter Anthill support (#252):** ship-bound Leafcutter Anthills work; Citadel ChunkCache cross-space OOM guard kept (citadel-chunkcache-guard).
+- **Psi Adventurer's Harness (#162/#254):** 3-tier harness line with Daemon origin synergy.
+- **Fix: universal tome repair (#261):** no longer throws or gets players kicked by Neruina.
+- **Fix: Angel sugary cakes/pies grant sugar (#229/#257); sugar-rich food findings #217/#218.**
+- **Fix: shulker box wheel scrolling (#233/#256):** large storage GUIs (e.g. manyullyn shulker) scroll over slots again.
+- **Fix: duplicate copper wire cutting recipe removed (#184/#258); Regions Unexplored painted planks recipes added (#215/#260).**
+- **Fix: Dimension Progression quest background and Rift Compass node (#253).**
+- **Server performance:** jukebox water-breathing scan now uses block entities (#242/#259); fewer campsites/mimics, Cobblemon and mobcap entity load (#265); ServerCore vertical activation range enabled (#263).
+- **Config:** FTB Essentials `/back` and `/tpa` disabled (#255); OPAC `maxPlayerClaims` set to 121 (#251); LLM chat bot renamed Warden, `@warden` trigger, new model and knowledge file (#241); MOTD points to the 1.21 repo (#266).
 ## [0.1.146]
 - **Ponyta rideable, both forms (#57):** species-level riding addition (land/horse, middle seat) replaces the malformed PR74 form entry that created a duplicate junk Galar form. Verified in-game (species probe + send-out + mount on THEWORKSTATIONTM).
 ## [0.1.145]

@@ -1,0 +1,7 @@
+Sky Islands biomes  X -256..255  Z -256..255  land 37.0%  chunks 1024/1024
+Bounds: X -256..255, Z -256..255
+minecraft:wooded_badlands: 31288 columns, color #aa5f3c
+minecraft:desert: 28993 columns, color #ebc86e
+terralith:lush_desert: 23258 columns, color #e6b95f
+terralith:bryce_canyon: 13319 columns, color #e1a05a
+terralith:warm_river: 38 columns, color #508ce6

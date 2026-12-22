@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Screenshot the blade's virtual screen. Prints the file path; copy it back with
+#   scp bcN:<path> .     and LOOK at it (a file existing proves nothing).
+# usage: autis-shot [FILE.png]       default ~/autis/out/shot-<time>.png
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 1 "$@"
+mkdir -p "$OUT_DIR"
+OUT="${1:-$OUT_DIR/shot-$(date +%H%M%S).png}"
+gui_env
+grim "$OUT"
+[ -s "$OUT" ] || die "grim produced an empty file"
+echo "$OUT"

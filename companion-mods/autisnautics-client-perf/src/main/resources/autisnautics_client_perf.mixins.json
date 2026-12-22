@@ -1,0 +1,29 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.autisnauticsclientperf.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.wyseman.autisnauticsclientperf.AutisnauticsClientPerfMixinPlugin",
+  "client": [
+    "BoundedBitVolume3iAccessor",
+    "ClientWaterOcclusionContainerMixin",
+    "CompartmentTrackerMixin",
+    "BoatManagerClientMixin",
+    "PropellerAirParticleMixin",
+    "WeatherParticleMixin",
+    "SuspendedParticleMixin",
+    "BaseAshSmokeParticleMixin",
+    "CampfireSmokeParticleMixin",
+    "ParticleSpawnerMixin",
+    "SublevelMapTextureMixin",
+    "AnimationRepositoryMixin",
+    "CobblemonResourceExistsMixin",
+    "PartyOverlayCacheMixin",
+    "XaeroWaypointGlDrainMixin",
+    "LittleTilesNullChunkMixin",
+    "WallSurfaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

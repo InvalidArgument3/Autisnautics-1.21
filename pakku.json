@@ -107,7 +107,7 @@
             "side": "BOTH"
         },
         "sable": {
-            "update_strategy": "LATEST"
+            "update_strategy": "NONE"
         },
         "mcef": {
             "side": "BOTH"
@@ -120,6 +120,11 @@
         },
         "teamsoffliner": {
             "side": "CLIENT"
+        },
+        "sodium-x-accessories-render-fix": {
+            "side": "CLIENT",
+            "update_strategy": "NONE",
+            "redistributable": false
         },
         "sodium": {
             "update_strategy": "LATEST"
@@ -413,6 +418,33 @@
         },
         "chtr": {
             "side": "SERVER"
+        },
+        "cobbreeding": {
+            "side": "BOTH"
+        },
+        "quark": {
+            "update_strategy": "NONE"
+        },
+        "zeta": {
+            "update_strategy": "NONE"
+        },
+        "adventurers-harness": {
+            "update_strategy": "NONE"
+        },
+        "open-parties-and-claims": {
+            "side": "BOTH",
+            "update_strategy": "NONE"
+        },
+        "context-item-models": {
+            "side": "CLIENT"
+        },
+        "neovitae": {
+            "update_strategy": "NONE",
+            "redistributable": true
+        },
+        "biomespy": {
+            "update_strategy": "NONE",
+            "redistributable": true
         }
     },
     "export_server_side_projects_to_client": true

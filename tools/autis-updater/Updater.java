@@ -59,22 +59,27 @@ import javax.swing.border.EmptyBorder;
 /**
  * Autisnautics pack sync.
  *
- * {@code java -jar} is the Prism pre-launch command and is unchanged: it prompts,
- * then downloads the client zip. Loaded as {@code -javaagent}, {@link #premain}
- * runs that same sync on the calling thread and returns, so NeoForge scans mods
- * only after the files are in place. The agent never throws out of {@code premain},
- * and only calls {@code System.exit(1)} if the user cancels launch after an error.
+ * {@code java -jar} runs as the Prism/Modrinth pre-launch command or standalone
+ * when launched manually without arguments (discovering the game directory from
+ * the jar location, working directory, parent folder, or child
+ * {@code minecraft}/{@code .minecraft} folder). Loaded as {@code -javaagent},
+ * {@link #premain} runs that same sync on the calling thread and returns, so
+ * NeoForge scans mods only after the files are in place. The agent never throws
+ * out of {@code premain}, and only calls {@code System.exit(1)} if the user
+ * cancels launch after an error.
  */
 public class Updater {
     static final String REPO = "InvalidArgument3/Autisnautics-1.21";
     static final String RELEASES_LATEST = "https://github.com/InvalidArgument3/Autisnautics-1.21/releases/latest";
     static final String DEFAULT_ASSET = "Autisnautics-1.21-{version}-client.zip";
+    /** Delta patch asset from an exact installed base version. */
+    static final String PATCH_ASSET = "Autisnautics-1.21-{version}-patch-{base}.zip";
     /**
      * Embedded updater generation. Must match {@code Updater-Version} in the
      * manifest and {@code updater-version.txt} in the jar. A release copy
      * older than this, or with no readable version, is never installed.
      */
-    static final int UPDATER_VERSION = 6;
+    static final int UPDATER_VERSION = 9;
     /**
      * Whole agent sync, including applying the zip after the download.
      * A dead connect still fails at the 20s connect timeout. The download
@@ -97,13 +102,34 @@ public class Updater {
      * installer can leave README.txt, updater.log, and java-hook.json beside the
      * updater. The only file under {@code autis/} the sync may replace is
      * {@code autis/updater.jar}, and only when that copy is an acceptable agent.
-     * The sync removes extra {@code mods/*.jar} files and trims
-     * {@code .autis/backups} to two directories. It does not delete other folders.
+     * The sync removes extra {@code mods/*.jar} files, deletes {@link #RETIRED_FILES}
+     * left behind by older packs, and trims {@code .autis/backups} to two
+     * directories. It does not delete other folders.
      */
     static final Set<String> PROTECTED_TOP = Set.of(
             ".autis", "autis", "saves", "logs", "screenshots", "crash-reports",
             "options.txt", "servers.dat", "servers.dat_old", "usercache.json",
             "usernamecache.json", "realms_persistence.json");
+    /** Files older packs shipped that are gone from the pack now; existing installs delete them. */
+    static final List<String> RETIRED_FILES = List.of(
+            "config/cristellib/cobgyms/structure_placement_config.json5",
+            "config/cristellib/cobgyms/structure_toggle_config.json5",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_1.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_2.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_3.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_4.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/neoforge/biome_modifier/ore/ancient_relic_5.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_1.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_2.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_3.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_4.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/configured_feature/ore/ancient_relic_5.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_1.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_2.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_3.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_4.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/autisnautics/worldgen/placed_feature/ore/ancient_relic_5.json",
+            "config/paxi/datapacks/Autisnautics Density Ores/data/cobgyms/worldgen/configured_feature/ancient_relic.json");
     static final CountDownLatch guiExit = new CountDownLatch(1);
     static volatile boolean outcomeLogged = false;
     static volatile boolean updateApplied = false;
@@ -112,6 +138,7 @@ public class Updater {
     static String seenLatest = "unknown";
     static Path activeGameDir;
     static String activeMode = "prelaunch";
+    static boolean manualMode = false;
 
     public static void premain(String agentArgs, Instrumentation instrumentation) {
         agentMode = true;
@@ -133,6 +160,9 @@ public class Updater {
         boolean auto = false;
         boolean allowDev = false;
         boolean force = false;
+        boolean explicitPrelaunch = false;
+        boolean explicitGameDir = false;
+        boolean explicitTimeout = false;
         Path gameDir = null;
         int timeout = 90;
         String asset = DEFAULT_ASSET;
@@ -141,6 +171,9 @@ public class Updater {
                 String opt = args[i];
                 switch (opt) {
                     case "--prelaunch":
+                        mode = "gui";
+                        explicitPrelaunch = true;
+                        break;
                     case "--gui":
                         mode = "gui";
                         break;
@@ -168,9 +201,11 @@ public class Updater {
                         break;
                     case "--game-dir":
                         gameDir = Paths.get(args[++i]);
+                        explicitGameDir = true;
                         break;
                     case "--timeout":
                         timeout = Integer.parseInt(args[++i]);
+                        explicitTimeout = true;
                         break;
                     case "--asset":
                         asset = args[++i];
@@ -192,13 +227,28 @@ public class Updater {
             System.exit(2);
             return;
         }
-        activeMode = "prelaunch";
+        manualMode = mode.equals("gui") && !isPrismEnv() && !explicitPrelaunch && !explicitGameDir;
+        activeMode = manualMode ? "manual" : "prelaunch";
+        if (manualMode && !explicitTimeout) {
+            timeout = 0;
+        }
         gameDir = resolveGameDir(gameDir);
         activeGameDir = gameDir;
         if (gameDir == null) {
-            log("ERROR: cannot locate the game directory (pass --game-dir)");
+            String msg = "Cannot locate the Minecraft/instance directory.\n\n"
+                    + "Place updater.jar in your instance folder, minecraft folder, or minecraft/autis folder "
+                    + "and run it again, or pass --game-dir <path>.";
+            log("ERROR: " + msg.replaceAll("\\s+", " "));
+            if (manualMode) {
+                swingInfo(msg, JOptionPane.ERROR_MESSAGE);
+                System.exit(1);
+                return;
+            }
             exitFor(mode, 1);
             return;
+        }
+        if (verbose || manualMode) {
+            log("using game directory: " + gameDir);
         }
         if (!allowDev && isPackSource(gameDir)) {
             String installedSource = readTrimmed(gameDir.resolve(".autis/version.txt"));
@@ -207,6 +257,10 @@ public class Updater {
             }
             log("pack source detected in " + gameDir + " — not syncing (pass --allow-dev to override)");
             note(gameDir, "skipped-pack-source");
+            if (manualMode) {
+                swingInfo("Pack source detected in:\n" + gameDir + "\n\nNot syncing (pass --allow-dev to override).",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
             exitFor(mode, 0);
             return;
         }
@@ -220,7 +274,7 @@ public class Updater {
         }
         String installed = readTrimmed(dot.resolve("version.txt"));
         seenInstalled = nz(installed);
-        if (noInstalledVersion(installed) && !force) {
+        if (noInstalledVersion(installed) && !force && !manualMode) {
             // A missing file used to look like "update available" on every launch,
             // including a fresh import that simply never received the stamp.
             log("no .autis/version.txt — skipping the update");
@@ -258,10 +312,24 @@ public class Updater {
         seenLatest = latest;
         boolean current = installed != null && compareVersions(latest, installed) <= 0;
         if (current && !force) {
-            if (mode.equals("check")) {
+            try {
+                Path cleanupBackup = dot.resolve("backups").resolve(installed + "-cleanup-" + System.currentTimeMillis() / 1000L);
+                int cleaned = removeRetiredFiles(gameDir, null, cleanupBackup);
+                if (cleaned > 0) {
+                    pruneBackups(dot.resolve("backups"), 2);
+                    log("removed " + cleaned + " retired pack file(s)");
+                }
+            } catch (IOException e) {
+                log("WARN: cannot remove retired pack files: " + e.getMessage());
+            }
+            if (mode.equals("check") || manualMode) {
                 System.out.println("up to date (" + installed + ")");
             }
             note(gameDir, "up-to-date");
+            if (manualMode) {
+                swingInfo("Autisnautics 1.21 is already up to date (" + installed + ").\n\nFolder:\n" + gameDir,
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
             System.exit(0);
             return;
         }
@@ -269,25 +337,29 @@ public class Updater {
         if (chosen == null) {
             log("release " + latest + " is incomplete (no downloadable pack zip yet) — skipping update");
             note(gameDir, "skipped-incomplete-release");
-            if (mode.equals("check")) {
+            if (mode.equals("check") || manualMode) {
                 System.out.println("release " + latest + " incomplete, skipped");
+            }
+            if (manualMode) {
+                swingInfo("Release " + latest + " is still uploading (no downloadable pack zip yet).\nTry again in a few minutes.",
+                        JOptionPane.INFORMATION_MESSAGE);
             }
             System.exit(0);
             return;
         }
-        String url = chosen.url;
-        long size = chosen.size;
+        Asset patch = resolvePatchAsset(latest, installed);
+        long size = patch != null ? patch.size : chosen.size;
         if (mode.equals("check")) {
             System.out.println("update available: " + nz(installed) + " -> " + latest
-                    + " (" + (size > 0 ? human(size) : "size unknown") + ")");
+                    + " (" + (size > 0 ? human(size) : "size unknown")
+                    + (patch != null ? ", patch" : "") + ")");
             note(gameDir, "update-available");
             System.exit(3);
             return;
         }
         if (mode.equals("apply")) {
             try {
-                download(url, dot, size, (a, b) -> { }, t -> { });
-                applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest, (a, b) -> { }, t -> { });
+                downloadAndApply(gameDir, dot, latest, installed, chosen, patch, (a, b) -> { }, t -> { });
                 System.out.println("updated to " + latest);
                 note(gameDir, "updated");
                 System.exit(0);
@@ -299,14 +371,19 @@ public class Updater {
             return;
         }
         if (GraphicsEnvironment.isHeadless()) {
+            if (manualMode) {
+                String hint = noInstalledVersion(installed) ? "--apply --force" : "--apply";
+                System.out.println("update available: " + nz(installed) + " -> " + latest
+                        + " in " + gameDir + " (headless; run with " + hint + " to install)");
+            }
             note(gameDir, "skipped-headless");
             System.exit(0);
             return;
         }
         if (auto) {
-            swingAuto(gameDir, dot, latest, installed, url, size);
+            swingAuto(gameDir, dot, latest, installed, chosen, patch);
         } else {
-            swingPrompt(gameDir, dot, latest, installed, url, size, timeout, fetchChangelog(latest));
+            swingPrompt(gameDir, dot, latest, installed, chosen, patch, timeout, fetchChangelog(latest));
         }
         try {
             guiExit.await();
@@ -400,6 +477,12 @@ public class Updater {
         }
         seenLatest = latest;
         if (installed != null && compareVersions(latest, installed) <= 0) {
+            Path cleanupBackup = dot.resolve("backups").resolve(installed + "-cleanup-" + System.currentTimeMillis() / 1000L);
+            int cleaned = removeRetiredFiles(gameDir, null, cleanupBackup);
+            if (cleaned > 0) {
+                pruneBackups(dot.resolve("backups"), 2);
+                log("removed " + cleaned + " retired pack file(s)");
+            }
             log("up to date (" + installed + ")");
             return "up-to-date";
         }
@@ -408,15 +491,16 @@ public class Updater {
             log("release " + latest + " is incomplete (no downloadable pack zip yet) — skipping update");
             return "skipped-incomplete-release";
         }
-        String url = chosen.url;
-        long size = chosen.size;
+        Asset patch = resolvePatchAsset(latest, installed);
+        long size = patch != null ? patch.size : chosen.size;
         if (agentAbort || Thread.currentThread().isInterrupted()) {
             return "timed-out";
         }
         if (window != null) {
-            window.status("Downloading " + latest + (size > 0 ? " (" + human(size) + ")" : "") + "…");
+            window.status((patch != null ? "Downloading patch " : "Downloading ") + latest
+                    + (size > 0 ? " (" + human(size) + ")" : "") + "…");
         }
-        download(url, dot, size, (done, total) -> {
+        downloadAndApply(gameDir, dot, latest, installed, chosen, patch, (done, total) -> {
             if (window != null) {
                 window.progress(done, total, "download");
             }
@@ -428,18 +512,6 @@ public class Updater {
         if (agentAbort || Thread.currentThread().isInterrupted()) {
             return "timed-out";
         }
-        if (window != null) {
-            window.status("Applying " + latest + "…");
-        }
-        applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest, (done, total) -> {
-            if (window != null) {
-                window.progress(done, total, "files");
-            }
-        }, text -> {
-            if (window != null) {
-                window.status(text);
-            }
-        });
         log("agent: updated to " + latest);
         return "updated";
     }
@@ -570,41 +642,227 @@ public class Updater {
 
     static void usage() {
         System.out.println("autis-updater - Autisnautics pack sync\n"
-                + "  (no args)             prompt, then download the release and apply it\n"
+                + "  (no args)             locate instance/minecraft root and prompt to update\n"
                 + "  --auto                same, without asking\n"
                 + "  --check               exit 0 up to date, 3 update available, 1 error\n"
                 + "  --apply               download and apply, no window\n"
-                + "  --game-dir <path>     instance minecraft/ dir (default: $INST_MC_DIR or cwd)\n"
-                + "  --timeout <sec>       prompt auto-dismiss, 0 = wait (default 90)\n"
+                + "  --game-dir <path>     instance or minecraft/ dir (default: auto-detected from\n"
+                + "                        $INST_MC_DIR, $INST_DIR, jar folder, cwd, or parent)\n"
+                + "  --timeout <sec>       prompt auto-dismiss, 0 = wait (default 90 in prelaunch, 0 manual)\n"
                 + "  --asset <name>        release asset to use (default: Autisnautics-1.21-{version}-client.zip)\n"
                 + "  --force               apply even when versions match\n"
                 + "  --allow-dev           operate on a directory that holds the pack source\n"
                 + "  --verbose             more logging\n");
     }
 
+    static boolean isPrismEnv() {
+        return hasEnv("INST_MC_DIR") || hasEnv("INST_DIR")
+                || hasEnv("INST_ID") || hasEnv("INST_NAME");
+    }
+
+    static boolean hasEnv(String name) {
+        String value = System.getenv(name);
+        return value != null && !value.isBlank();
+    }
+
     static Path resolveGameDir(Path path) {
-        List<Path> candidates = new ArrayList<>();
-        if (path != null) {
-            candidates.add(path);
+        return resolveGameDir(
+                path,
+                System.getenv("INST_MC_DIR"),
+                System.getenv("INST_DIR"),
+                Paths.get("").toAbsolutePath(),
+                runningJarDir());
+    }
+
+    static Path resolveGameDir(Path explicitPath, String instMcDir, String instDir, Path cwd, Path jarDir) {
+        if (explicitPath != null) {
+            Path abs = explicitPath.toAbsolutePath().normalize();
+            if (!Files.isDirectory(abs)) {
+                return null;
+            }
+            List<Path> explicitCandidates = new ArrayList<>();
+            addUnique(explicitCandidates, abs);
+            addChildMinecraftDirs(explicitCandidates, abs);
+            Path found = pickBestGameDir(explicitCandidates);
+            return found != null ? found : abs;
         }
-        String env = System.getenv("INST_MC_DIR");
-        if (env != null && !env.isBlank()) {
-            candidates.add(Paths.get(env));
-        }
-        candidates.add(Paths.get("").toAbsolutePath());
-        for (Path candidate : candidates) {
-            Path abs = candidate.toAbsolutePath().normalize();
-            if (Files.isDirectory(abs.resolve("mods")) || Files.isDirectory(abs.resolve(".autis"))) {
-                return abs;
+        if (instMcDir != null && !instMcDir.isBlank()) {
+            Path mc = Paths.get(instMcDir).toAbsolutePath().normalize();
+            if (Files.isDirectory(mc)) {
+                return mc;
             }
         }
-        for (Path candidate : candidates) {
-            Path abs = candidate.toAbsolutePath().normalize();
-            if (Files.isDirectory(abs)) {
-                return abs;
+        if (instDir != null && !instDir.isBlank()) {
+            Path inst = Paths.get(instDir).toAbsolutePath().normalize();
+            if (Files.isDirectory(inst)) {
+                List<Path> instCandidates = new ArrayList<>();
+                addChildMinecraftDirs(instCandidates, inst);
+                addUnique(instCandidates, inst);
+                Path found = pickBestGameDir(instCandidates);
+                if (found != null) {
+                    return found;
+                }
+                for (String sub : new String[] {"minecraft", ".minecraft"}) {
+                    Path child = inst.resolve(sub);
+                    if (Files.isDirectory(child)) {
+                        return child;
+                    }
+                }
+                return inst;
+            }
+        }
+        List<Path> candidates = new ArrayList<>();
+        addAnchorCandidates(candidates, jarDir);
+        addAnchorCandidates(candidates, cwd);
+        return pickBestGameDir(candidates);
+    }
+
+    static void addAnchorCandidates(List<Path> out, Path anchor) {
+        if (anchor == null) {
+            return;
+        }
+        Path abs = anchor.toAbsolutePath().normalize();
+        if (!Files.isDirectory(abs)) {
+            return;
+        }
+        addUnique(out, abs);
+        addChildMinecraftDirs(out, abs);
+        Path parent = abs.getParent();
+        if (parent != null && Files.isDirectory(parent)) {
+            addUnique(out, parent);
+            if (isPrismInstanceRoot(parent)) {
+                addChildMinecraftDirs(out, parent);
+            }
+        }
+    }
+
+    static void addChildMinecraftDirs(List<Path> out, Path dir) {
+        boolean prismRoot = isPrismInstanceRoot(dir);
+        Path home = userHome();
+        boolean isHome = home != null && dir.equals(home);
+        for (String sub : new String[] {"minecraft", ".minecraft"}) {
+            Path child = dir.resolve(sub);
+            if (!Files.isDirectory(child)) {
+                continue;
+            }
+            if (prismRoot) {
+                addUnique(out, child);
+            } else if (sub.equals("minecraft") && !isHome) {
+                if (hasVersionStamp(child) || isModsGameDir(child) || Files.isDirectory(child.resolve(".autis"))) {
+                    addUnique(out, child);
+                }
+            } else if (sub.equals(".minecraft")) {
+                if (Files.isDirectory(child.resolve(".autis"))
+                        || (!isHome && Files.isDirectory(child.resolve("mods")))) {
+                    addUnique(out, child);
+                }
+            }
+        }
+    }
+
+    static Path pickBestGameDir(List<Path> candidates) {
+        for (Path dir : candidates) {
+            if (hasVersionStamp(dir)) {
+                return dir;
+            }
+        }
+        for (Path dir : candidates) {
+            if (isModsGameDir(dir)) {
+                return dir;
+            }
+        }
+        for (Path dir : candidates) {
+            if (isWeakGameDir(dir)) {
+                return dir;
             }
         }
         return null;
+    }
+
+    static boolean hasVersionStamp(Path dir) {
+        return dir != null && Files.isDirectory(dir)
+                && !isInsidePakkuDir(dir)
+                && Files.isRegularFile(dir.resolve(".autis/version.txt"));
+    }
+
+    static boolean isModsGameDir(Path dir) {
+        return dir != null && Files.isDirectory(dir)
+                && !isInsidePakkuDir(dir)
+                && Files.isDirectory(dir.resolve("mods"));
+    }
+
+    static boolean isWeakGameDir(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return false;
+        }
+        if (isPackSource(dir)) {
+            return true;
+        }
+        if (isInsidePakkuDir(dir)) {
+            return false;
+        }
+        if (Files.isDirectory(dir.resolve(".autis"))
+                || Files.isDirectory(dir.resolve("config"))
+                || Files.isDirectory(dir.resolve("kubejs"))
+                || Files.isDirectory(dir.resolve("saves"))
+                || Files.isRegularFile(dir.resolve("options.txt"))
+                || Files.isRegularFile(dir.resolve("minecraftinstance.json"))
+                || Files.isRegularFile(dir.resolve("profile.json"))) {
+            return true;
+        }
+        Path name = dir.getFileName();
+        return name != null
+                && (name.toString().equals("minecraft") || name.toString().equals(".minecraft"))
+                && isPrismInstanceRoot(dir.getParent());
+    }
+
+    static boolean isPrismInstanceRoot(Path dir) {
+        return dir != null && Files.isDirectory(dir)
+                && (Files.isRegularFile(dir.resolve("instance.cfg"))
+                    || Files.isRegularFile(dir.resolve("mmc-pack.json")));
+    }
+
+    static boolean isInsidePakkuDir(Path dir) {
+        Path cur = dir;
+        for (int i = 0; i < 4 && cur != null; i++) {
+            Path name = cur.getFileName();
+            if (name != null && name.toString().equals(".pakku")) {
+                return true;
+            }
+            cur = cur.getParent();
+        }
+        return false;
+    }
+
+    static void addUnique(List<Path> out, Path path) {
+        if (path != null && !out.contains(path)) {
+            out.add(path);
+        }
+    }
+
+    static Path userHome() {
+        String home = System.getProperty("user.home");
+        if (home == null || home.isBlank()) {
+            return null;
+        }
+        try {
+            return Paths.get(home).toAbsolutePath().normalize();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static Path runningJarDir() {
+        try {
+            var source = Updater.class.getProtectionDomain().getCodeSource();
+            if (source == null || source.getLocation() == null) {
+                return null;
+            }
+            Path loaded = Paths.get(source.getLocation().toURI()).toAbsolutePath().normalize();
+            return Files.isRegularFile(loaded) ? loaded.getParent() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     static String latestTag() throws Exception {
@@ -735,10 +993,101 @@ public class Updater {
         }
     }
 
-    static void download(String url, Path dot, long expected, Progress progress, Status status) throws Exception {
+    /**
+     * Pick a delta patch for the exact installed version, when one was
+     * published with the release. Any failure to find it is ignored and the
+     * caller falls back to the full client zip.
+     */
+    static Asset resolvePatchAsset(String version, String installed) {
+        if (version == null || installed == null) {
+            return null;
+        }
+        String target = version.trim();
+        String base = installed.trim();
+        if (!safeVersionPart(target) || !safeVersionPart(base) || target.equals(base)) {
+            return null;
+        }
+        String name = PATCH_ASSET.replace("{version}", target).replace("{base}", base);
+        String url = "https://github.com/" + REPO + "/releases/download/" + target + "/" + name;
+        long size = headReadyLength(url);
+        if (size > 0) {
+            return new Asset(name, url, size);
+        }
+        return null;
+    }
+
+    static boolean safeVersionPart(String value) {
+        if (value == null || value.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '+' || c == '-';
+            if (!ok) {
+                return false;
+            }
+        }
+        return !value.equals(".") && !value.equals("..");
+    }
+
+    static interface AssetFetcher {
+        void fetch(Asset asset, Path dest) throws Exception;
+    }
+
+    /**
+     * Try the delta patch first when one was offered, then fall back to the
+     * full pack on any failure (missing/corrupt patch, wrong base, etc.).
+     * Returns true when the patch was applied.
+     */
+    static boolean applyWithFallback(Path gameDir, Path dot, String latest, String installed,
+                                     Asset patch, Asset full, Path patchZip, Path fullZip,
+                                     AssetFetcher fetcher, Progress progress, Status status) throws Exception {
+        if (patch != null) {
+            try {
+                Files.deleteIfExists(patchZip);
+                fetcher.fetch(patch, patchZip);
+                status.set("Applying patch " + nz(installed) + " -> " + latest + "…");
+                applyPatch(patchZip, gameDir, dot, latest, installed, progress, status);
+                log("applied delta patch " + patch.name);
+                return true;
+            } catch (InterruptedException e) {
+                throw e;
+            } catch (Exception e) {
+                log("delta patch failed (" + e.getMessage() + "); falling back to full pack");
+                try {
+                    Files.deleteIfExists(patchZip);
+                } catch (IOException ignored) {
+                    // best effort
+                }
+            }
+        }
+        Files.deleteIfExists(fullZip);
+        fetcher.fetch(full, fullZip);
+        status.set("Applying " + latest + "…");
+        applyZip(fullZip, gameDir, dot, latest, progress, status);
+        return false;
+    }
+
+    static void downloadAndApply(Path gameDir, Path dot, String latest, String installed,
+                                 Asset full, Asset patch, Progress progress, Status status) throws Exception {
         Path tmp = dot.resolve("tmp");
         Files.createDirectories(tmp);
-        Path zip = tmp.resolve("pack.zip");
+        AssetFetcher fetcher = new AssetFetcher() {
+            @Override
+            public void fetch(Asset asset, Path dest) throws Exception {
+                downloadTo(asset.url, dest, asset.size, progress, status);
+            }
+        };
+        applyWithFallback(gameDir, dot, latest, installed, patch, full,
+                tmp.resolve("patch.zip"), tmp.resolve("full.zip"), fetcher, progress, status);
+    }
+
+    static void downloadTo(String url, Path zip, long expected, Progress progress, Status status) throws Exception {
+        Path tmp = zip.getParent();
+        if (tmp != null) {
+            Files.createDirectories(tmp);
+        }
         Files.deleteIfExists(zip);
         status.set("Connecting to the download server…");
         progress.tick(0, 0);
@@ -807,6 +1156,339 @@ public class Updater {
         });
     }
 
+    /** Map a zip entry to its instance-relative path, or null when the sync must skip it. */
+    static String packEntryPath(String rawName) {
+        String name = rawName.replace('\\', '/');
+        if (name.startsWith("overrides/")) {
+            name = name.substring("overrides/".length());
+        } else if (name.startsWith(".minecraft/")) {
+            name = name.substring(".minecraft/".length());
+        } else if (ROOT_SKIP.contains(name)) {
+            return null;
+        }
+        if (name.isEmpty()) {
+            return null;
+        }
+        String top = name.contains("/") ? name.substring(0, name.indexOf('/')) : name;
+        boolean updaterJar = name.equals("autis/updater.jar");
+        if ((PROTECTED_TOP.contains(top) && !updaterJar)
+                || name.equals("manifest.json")
+                || name.equals("modlist.html")
+                || name.endsWith(".jar.disabled")) {
+            return null;
+        }
+        return name;
+    }
+
+    /** Validate a manifest/zip path and normalize it to forward slashes. */
+    static String safePatchPath(String raw) throws IOException {
+        if (raw == null || raw.isEmpty()) {
+            throw new IOException("patch path is empty");
+        }
+        String name = raw.replace('\\', '/');
+        if (name.startsWith("/") || name.indexOf('\0') >= 0 || name.indexOf(':') >= 0) {
+            throw new IOException("unsafe patch path: " + raw);
+        }
+        for (String part : name.split("/", -1)) {
+            if (part.isEmpty() || part.equals(".") || part.equals("..")) {
+                throw new IOException("unsafe patch path: " + raw);
+            }
+        }
+        return name;
+    }
+
+    static final class PatchFile {
+        final String path;
+        final String sha1;
+        final long size;
+
+        PatchFile(String path, String sha1, long size) {
+            this.path = path;
+            this.sha1 = sha1;
+            this.size = size;
+        }
+    }
+
+    static final class PatchManifest {
+        String kind;
+        String baseVersion;
+        String targetVersion;
+        final Map<String, PatchFile> files = new HashMap<>();
+        final List<String> deletions = new ArrayList<>();
+    }
+
+    @SuppressWarnings("unchecked")
+    static PatchManifest parsePatchManifest(String json) throws IOException {
+        Object root;
+        try {
+            root = new MiniJson(json).parseValue();
+        } catch (RuntimeException e) {
+            throw new IOException("bad patch manifest: " + e.getMessage());
+        }
+        if (!(root instanceof Map)) {
+            throw new IOException("bad patch manifest: not an object");
+        }
+        Map<String, Object> obj = (Map<String, Object>) root;
+        Object format = obj.get("format");
+        if (!(format instanceof Number) || ((Number) format).intValue() != 1) {
+            throw new IOException("unsupported patch format");
+        }
+        PatchManifest manifest = new PatchManifest();
+        manifest.kind = requireString(obj, "kind");
+        manifest.baseVersion = requireString(obj, "baseVersion");
+        manifest.targetVersion = requireString(obj, "targetVersion");
+        Object filesObj = obj.get("files");
+        if (!(filesObj instanceof List)) {
+            throw new IOException("bad patch manifest: files is not a list");
+        }
+        for (Object item : (List<Object>) filesObj) {
+            if (!(item instanceof Map)) {
+                throw new IOException("bad patch manifest: file entry is not an object");
+            }
+            Map<String, Object> entry = (Map<String, Object>) item;
+            String path = safePatchPath(requireString(entry, "path"));
+            String sha1 = requireString(entry, "sha1").toLowerCase();
+            Object sizeObj = entry.get("size");
+            if (!(sizeObj instanceof Number) || ((Number) sizeObj).longValue() < 0) {
+                throw new IOException("bad patch manifest: bad size for " + path);
+            }
+            if (manifest.files.containsKey(path)) {
+                throw new IOException("duplicate patch file: " + path);
+            }
+            manifest.files.put(path, new PatchFile(path, sha1, ((Number) sizeObj).longValue()));
+        }
+        Object deletionsObj = obj.get("deletions");
+        if (!(deletionsObj instanceof List)) {
+            throw new IOException("bad patch manifest: deletions is not a list");
+        }
+        Set<String> seenDeletions = new HashSet<>();
+        for (Object item : (List<Object>) deletionsObj) {
+            if (!(item instanceof String)) {
+                throw new IOException("bad patch manifest: deletion is not a string");
+            }
+            String path = safePatchPath((String) item);
+            if (!seenDeletions.add(path)) {
+                throw new IOException("duplicate patch deletion: " + path);
+            }
+            manifest.deletions.add(path);
+        }
+        return manifest;
+    }
+
+    static String requireString(Map<String, Object> obj, String key) throws IOException {
+        Object value = obj.get(key);
+        if (!(value instanceof String) || ((String) value).isEmpty()) {
+            throw new IOException("bad patch manifest: missing " + key);
+        }
+        return (String) value;
+    }
+
+    /** Verify the patch structure, extract payload to stage, and check every hash before touching gameDir. */
+    static PatchManifest stagePatch(Path patchZip, Path stage) throws IOException {
+        PatchManifest manifest = null;
+        String stamp = null;
+        Map<String, Boolean> seenPayload = new HashMap<>();
+        try (ZipFile archive = new ZipFile(patchZip.toFile())) {
+            var it = archive.entries();
+            while (it.hasMoreElements()) {
+                ZipEntry entry = it.nextElement();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                String raw = entry.getName().replace('\\', '/');
+                if (raw.equals("patch-manifest.json")) {
+                    if (manifest != null) {
+                        throw new IOException("duplicate patch-manifest.json");
+                    }
+                    try (InputStream in = archive.getInputStream(entry)) {
+                        manifest = parsePatchManifest(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                    }
+                } else if (raw.equals(".autis/version.txt")) {
+                    try (InputStream in = archive.getInputStream(entry)) {
+                        stamp = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                    }
+                } else if (raw.startsWith("files/")) {
+                    String rel = safePatchPath(raw.substring("files/".length()));
+                    if (seenPayload.put(rel, Boolean.TRUE) != null) {
+                        throw new IOException("duplicate patch payload: " + rel);
+                    }
+                    Path dest = stage.resolve(rel).normalize();
+                    if (!dest.startsWith(stage) || dest.equals(stage)) {
+                        throw new IOException("patch entry escapes the stage: " + raw);
+                    }
+                    Files.createDirectories(dest.getParent());
+                    try (InputStream in = archive.getInputStream(entry);
+                         OutputStream out = Files.newOutputStream(dest)) {
+                        in.transferTo(out);
+                    }
+                } else {
+                    throw new IOException("unexpected patch entry: " + raw);
+                }
+            }
+        }
+        if (manifest == null) {
+            throw new IOException("patch has no patch-manifest.json");
+        }
+        if (!"client".equals(manifest.kind)) {
+            throw new IOException("patch kind is not client: " + manifest.kind);
+        }
+        if (stamp == null || !stamp.trim().equals(manifest.targetVersion)) {
+            throw new IOException("patch .autis/version.txt does not match target " + manifest.targetVersion);
+        }
+        for (PatchFile file : manifest.files.values()) {
+            if (!seenPayload.containsKey(file.path)) {
+                throw new IOException("patch is missing payload for " + file.path);
+            }
+            Path staged = stage.resolve(file.path);
+            if (!Files.isRegularFile(staged)) {
+                throw new IOException("patch payload was not staged: " + file.path);
+            }
+            long size = Files.size(staged);
+            if (size != file.size) {
+                throw new IOException("patch size mismatch for " + file.path);
+            }
+            if (!sha1Hex(staged).equalsIgnoreCase(file.sha1)) {
+                throw new IOException("patch hash mismatch for " + file.path);
+            }
+        }
+        if (seenPayload.size() != manifest.files.size()) {
+            throw new IOException("patch has payload entries not listed in its manifest");
+        }
+        return manifest;
+    }
+
+    static void applyPatch(Path patchZip, Path gameDir, Path dot, String version, String expectedBase,
+                           Progress progress, Status status) throws Exception {
+        Path stage = dot.resolve("tmp").resolve("patch-stage");
+        deleteTree(stage);
+        Files.createDirectories(stage);
+        PatchManifest manifest;
+        try {
+            status.set("Verifying patch…");
+            progress.tick(0, 0);
+            manifest = stagePatch(patchZip, stage);
+        } catch (Exception e) {
+            deleteTree(stage);
+            throw e;
+        }
+        if (!manifest.baseVersion.equals(expectedBase == null ? "" : expectedBase.trim())) {
+            deleteTree(stage);
+            throw new IOException("patch base " + manifest.baseVersion + " does not match installed " + nz(expectedBase));
+        }
+        if (!manifest.targetVersion.equals(version)) {
+            deleteTree(stage);
+            throw new IOException("patch target " + manifest.targetVersion + " does not match release " + version);
+        }
+        try {
+            for (String rel : manifest.files.keySet()) {
+                String safe = safePatchPath(rel);
+                String mapped = packEntryPath(safe);
+                if (mapped != null && !mapped.equals(safe)) {
+                    deleteTree(stage);
+                    throw new IOException("patch path not normalized: " + rel);
+                }
+            }
+            stageUpdaterJar(stage.resolve("autis/updater.jar"), gameDir.resolve("autis/updater.jar"));
+            Path backup = dot.resolve("backups").resolve(version + "-" + System.currentTimeMillis() / 1000L);
+            Path conflicts = backup.resolve("conflicts");
+            Files.createDirectories(backup);
+            Map<String, String> applied = loadApplied(dot);
+            Map<String, String> next = new HashMap<>(applied);
+            boolean first = applied.isEmpty();
+            int written = 0;
+            int kept = 0;
+            long tick = 0;
+            long total;
+            try (var count = Files.walk(stage)) {
+                total = Math.max(1, count.filter(Files::isRegularFile).count());
+            }
+            List<Path> staged = new ArrayList<>();
+            try (var walk = Files.walk(stage)) {
+                walk.filter(Files::isRegularFile).forEach(staged::add);
+            }
+            staged.sort(Comparator.comparing(p -> stage.relativize(p).toString().replace('\\', '/')));
+            status.set("Installing patch files…");
+            progress.tick(0, total);
+            for (Path file : staged) {
+                String rel = stage.relativize(file).toString().replace('\\', '/');
+                if (rel.equals("autis/updater.jar")) {
+                    continue;
+                }
+                String mapped = packEntryPath(rel);
+                if (mapped == null) {
+                    tick++;
+                    continue;
+                }
+                if (!mapped.equals(rel)) {
+                    throw new IOException("patch path not normalized: " + rel);
+                }
+                Path dest = gameDir.resolve(rel).normalize();
+                if (!dest.startsWith(gameDir.toAbsolutePath().normalize())) {
+                    throw new IOException("patch path escapes the instance: " + rel);
+                }
+                Files.createDirectories(dest.getParent());
+                String incoming = sha1Hex(file);
+                if (Files.isRegularFile(dest)) {
+                    String have = sha1Hex(dest);
+                    if (have.equalsIgnoreCase(incoming)) {
+                        next.put(rel, incoming);
+                        tick++;
+                        continue;
+                    }
+                    String recorded = applied.get(rel);
+                    boolean localEdit = !first && (recorded == null || !have.equalsIgnoreCase(recorded));
+                    if (localEdit) {
+                        Path conflict = conflicts.resolve(rel);
+                        Files.createDirectories(conflict.getParent());
+                        Files.copy(file, conflict, StandardCopyOption.REPLACE_EXISTING);
+                        kept++;
+                        if (verbose) {
+                            log("kept local " + rel);
+                        }
+                        tick++;
+                        continue;
+                    }
+                    backup(backup, gameDir, dest);
+                }
+                Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+                next.put(rel, incoming);
+                written++;
+                tick++;
+                progress.tick(Math.min(tick, total), total);
+            }
+            for (String rel : manifest.deletions) {
+                String mapped = packEntryPath(rel);
+                if (mapped == null || !mapped.equals(rel) || rel.equals("autis/updater.jar")) {
+                    continue;
+                }
+                Path dest = gameDir.resolve(rel).normalize();
+                if (!dest.startsWith(gameDir.toAbsolutePath().normalize()) || !Files.isRegularFile(dest)) {
+                    continue;
+                }
+                backup(backup, gameDir, dest);
+                Files.deleteIfExists(dest);
+                next.remove(rel);
+                if (verbose) {
+                    log("removed " + rel);
+                }
+            }
+            int retired = removeRetiredFiles(gameDir, stage, backup);
+            Files.writeString(dot.resolve("version.txt"), version + "\n", StandardCharsets.UTF_8);
+            saveApplied(dot, next);
+            deleteTree(stage);
+            Files.deleteIfExists(patchZip);
+            deleteTree(dot.resolve("tmp"));
+            pruneBackups(dot.resolve("backups"), 2);
+            updateApplied = true;
+            log("applied patch " + version + " — " + written + " files written, "
+                    + kept + " local edits kept, " + manifest.deletions.size() + " deletions checked, "
+                    + retired + " retired files removed");
+        } catch (Exception e) {
+            deleteTree(stage);
+            throw e;
+        }
+    }
+
     static void applyZip(Path zip, Path gameDir, Path dot, String version, Progress progress, Status status) throws Exception {
         Path stage = dot.resolve("tmp").resolve("stage");
         deleteTree(stage);
@@ -827,23 +1509,11 @@ public class Updater {
                     status.set("Extracting the pack: " + scanned + " / " + archiveTotal + " entries");
                     progress.tick(scanned, archiveTotal);
                 }
-                String name = entry.getName().replace('\\', '/');
                 if (entry.isDirectory()) {
                     continue;
                 }
-                if (name.startsWith("overrides/")) {
-                    name = name.substring("overrides/".length());
-                } else if (name.startsWith(".minecraft/")) {
-                    name = name.substring(".minecraft/".length());
-                } else if (ROOT_SKIP.contains(name)) {
-                    continue;
-                }
-                String top = name.contains("/") ? name.substring(0, name.indexOf('/')) : name;
-                boolean updaterJar = name.equals("autis/updater.jar");
-                if ((PROTECTED_TOP.contains(top) && !updaterJar)
-                        || name.equals("manifest.json")
-                        || name.equals("modlist.html")
-                        || name.endsWith(".jar.disabled")) {
+                String name = packEntryPath(entry.getName());
+                if (name == null) {
                     continue;
                 }
                 Path dest = stage.resolve(name).normalize();
@@ -970,6 +1640,7 @@ public class Updater {
         }
         status.set("Finishing up…");
         progress.tick(total, total);
+        int retired = removeRetiredFiles(gameDir, stage, backup);
         Files.writeString(dot.resolve("version.txt"), version + "\n", StandardCharsets.UTF_8);
         saveApplied(dot, next);
         deleteTree(stage);
@@ -977,7 +1648,29 @@ public class Updater {
         deleteTree(dot.resolve("tmp"));
         pruneBackups(dot.resolve("backups"), 2);
         updateApplied = true;
-        log("applied " + version + " — " + keepJars.size() + " mods, " + written + " files written, " + kept + " local edits kept");
+        log("applied " + version + " �?" + keepJars.size() + " mods, " + written + " files written, "
+                + kept + " local edits kept, " + retired + " retired files removed");
+    }
+
+    /** Delete files from RETIRED_FILES that this install still has and the pack no longer ships. */
+    static int removeRetiredFiles(Path gameDir, Path stage, Path backup) throws IOException {
+        int removed = 0;
+        for (String rel : RETIRED_FILES) {
+            if (stage != null && Files.isRegularFile(stage.resolve(rel))) {
+                continue;
+            }
+            Path file = gameDir.resolve(rel);
+            if (!Files.isRegularFile(file)) {
+                continue;
+            }
+            backup(backup, gameDir, file);
+            Files.deleteIfExists(file);
+            removed++;
+            if (verbose) {
+                log("removed retired " + rel);
+            }
+        }
+        return removed;
     }
 
     static void stageUpdaterJar(Path staged, Path installed) throws IOException {
@@ -1000,14 +1693,17 @@ public class Updater {
 
     static void replaceSelf(Path pending, Path installed) {
         String os = System.getProperty("os.name", "").toLowerCase();
-        if (!os.contains("win")) {
+        if (!os.contains("win") || !isLoadedJar(installed)) {
             try {
                 Files.move(pending, installed, StandardCopyOption.REPLACE_EXISTING);
                 log("updater jar replaced");
+                return;
             } catch (IOException e) {
-                log("WARN: cannot replace updater jar yet: " + e.getMessage());
+                if (!os.contains("win")) {
+                    log("WARN: cannot replace updater jar yet: " + e.getMessage());
+                    return;
+                }
             }
-            return;
         }
         try {
             String script = "ping -n 3 127.0.0.1 >nul & move /y \"" + pending + "\" \"" + installed + "\"";
@@ -1326,8 +2022,9 @@ public class Updater {
         System.err.println("[autis-updater] " + message);
     }
 
-    static void swingAuto(Path gameDir, Path dot, String latest, String installed, String url, long size) {
+    static void swingAuto(Path gameDir, Path dot, String latest, String installed, Asset full, Asset patch) {
         SwingUtilities.invokeLater(() -> {
+            long size = patch != null ? patch.size : full.size;
             JFrame frame = new JFrame("Autisnautics 1.21 — pack update");
             JPanel panel = new JPanel(new BorderLayout());
             panel.setBorder(new EmptyBorder(16, 18, 14, 18));
@@ -1343,11 +2040,12 @@ public class Updater {
                 }
             });
             frame.setVisible(true);
-            runUpdate(frame, gameDir, dot, latest, installed, url, size);
+            runUpdate(frame, gameDir, dot, latest, installed, full, patch);
         });
     }
 
-    static void swingPrompt(Path gameDir, Path dot, String latest, String installed, String url, long size, int timeout, String changelog) {
+    static void swingPrompt(Path gameDir, Path dot, String latest, String installed, Asset full, Asset patch, int timeout, String changelog) {
+        long size = patch != null ? patch.size : full.size;
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Autisnautics 1.21 — pack update");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -1386,6 +2084,13 @@ public class Updater {
             heading.add(title);
             heading.add(Box.createVerticalStrut(4));
             heading.add(versions);
+            if (manualMode) {
+                JLabel folder = new JLabel("Folder: " + gameDir);
+                folder.setFont(folder.getFont().deriveFont(Font.PLAIN, 11f));
+                folder.setAlignmentX(Component.LEFT_ALIGNMENT);
+                heading.add(Box.createVerticalStrut(2));
+                heading.add(folder);
+            }
             JPanel middle = new JPanel(new BorderLayout(0, 6));
             middle.add(scroll, BorderLayout.CENTER);
             middle.add(hint, BorderLayout.SOUTH);
@@ -1422,7 +2127,7 @@ public class Updater {
                 if (ticker[0] != null) {
                     ticker[0].stop();
                 }
-                runUpdate(frame, gameDir, dot, latest, installed, url, size);
+                runUpdate(frame, gameDir, dot, latest, installed, full, patch);
             });
             later.addActionListener(ev -> {
                 if (ticker[0] != null) {
@@ -1447,7 +2152,8 @@ public class Updater {
         });
     }
 
-    static void runUpdate(JFrame frame, Path gameDir, Path dot, String latest, String installed, String url, long size) {
+    static void runUpdate(JFrame frame, Path gameDir, Path dot, String latest, String installed, Asset full, Asset patch) {
+        long size = patch != null ? patch.size : full.size;
         JPanel panel = new JPanel(new BorderLayout(0, 8));
         panel.setBorder(new EmptyBorder(16, 18, 14, 18));
         JLabel title = new JLabel("Downloading " + latest + "…");
@@ -1467,27 +2173,43 @@ public class Updater {
         frame.repaint();
         new Thread(() -> {
             try {
-                download(url, dot, size, (done, total) -> showBar(bar, done, total),
-                        text -> SwingUtilities.invokeLater(() -> detail.setText(text)));
                 SwingUtilities.invokeLater(() -> {
-                    title.setText("Applying " + latest + "…");
+                    title.setText((patch != null ? "Applying patch " : "Downloading ") + latest + "…");
                     bar.setIndeterminate(true);
                     bar.setString("preparing…");
                     detail.setText("opening the pack");
                 });
-                applyZip(dot.resolve("tmp").resolve("pack.zip"), gameDir, dot, latest,
+                downloadAndApply(gameDir, dot, latest, installed, full, patch,
                         (done, total) -> showBar(bar, done, total),
                         text -> SwingUtilities.invokeLater(() -> detail.setText(text)));
                 SwingUtilities.invokeLater(() -> {
                     bar.setIndeterminate(false);
                     bar.setValue(1000);
                     bar.setString("100%");
-                    title.setText("Updated to " + latest + ". Starting Minecraft…");
+                    title.setText(manualMode
+                            ? "Updated to " + latest + "."
+                            : "Updated to " + latest + ". Starting Minecraft…");
                     detail.setText("replaced files are in .autis/backups");
                     note(gameDir, "updated");
-                    Timer close = new Timer(1200, ev -> frame.dispose());
-                    close.setRepeats(false);
-                    close.start();
+                    String autotest = System.getenv("AUTIS_UPDATER_AUTOTEST");
+                    if (manualMode && (autotest == null || autotest.isBlank())) {
+                        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+                        JButton closeBtn = new JButton("Close");
+                        closeBtn.addActionListener(ev -> frame.dispose());
+                        JPanel south = new JPanel(new BorderLayout(0, 8));
+                        south.add(detail, BorderLayout.CENTER);
+                        JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+                        east.add(closeBtn);
+                        south.add(east, BorderLayout.SOUTH);
+                        panel.add(south, BorderLayout.SOUTH);
+                        frame.pack();
+                        frame.setLocationRelativeTo(null);
+                        closeBtn.requestFocusInWindow();
+                    } else {
+                        Timer close = new Timer(1200, ev -> frame.dispose());
+                        close.setRepeats(false);
+                        close.start();
+                    }
                 });
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> {
@@ -1497,26 +2219,38 @@ public class Updater {
                     title.setText("Update failed");
                     detail.setText("<html><body style='width:400px'>" + escape(e.getMessage())
                             + "<br><br>Installed pack: " + nz(installed) + ".</body></html>");
-                    JButton cancel = new JButton("Cancel");
-                    cancel.addActionListener(ev -> {
-                        abortLaunch = true;
-                        frame.dispose();
-                    });
-                    JButton cont = new JButton("Launch anyway");
-                    cont.addActionListener(ev -> {
-                        abortLaunch = false;
-                        frame.dispose();
-                    });
                     JPanel south = new JPanel(new BorderLayout(0, 8));
                     south.add(detail, BorderLayout.CENTER);
                     JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-                    east.add(cont);
-                    east.add(cancel);
+                    JButton primary;
+                    if (manualMode) {
+                        JButton closeBtn = new JButton("Close");
+                        closeBtn.addActionListener(ev -> {
+                            abortLaunch = true;
+                            frame.dispose();
+                        });
+                        east.add(closeBtn);
+                        primary = closeBtn;
+                    } else {
+                        JButton cancel = new JButton("Cancel");
+                        cancel.addActionListener(ev -> {
+                            abortLaunch = true;
+                            frame.dispose();
+                        });
+                        JButton cont = new JButton("Launch anyway");
+                        cont.addActionListener(ev -> {
+                            abortLaunch = false;
+                            frame.dispose();
+                        });
+                        east.add(cont);
+                        east.add(cancel);
+                        primary = cancel;
+                    }
                     south.add(east, BorderLayout.SOUTH);
                     panel.add(south, BorderLayout.SOUTH);
                     frame.pack();
                     frame.setLocationRelativeTo(null);
-                    cancel.requestFocusInWindow();
+                    primary.requestFocusInWindow();
                     note(gameDir, "error: " + e.getMessage());
                 });
             }
@@ -1530,7 +2264,29 @@ public class Updater {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    /** Shows an error dialog with Cancel and Launch anyway. Returns true if the user cancelled launch. */
+    static void swingInfo(String message, int messageType) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                JOptionPane pane = new JOptionPane(message, messageType, JOptionPane.DEFAULT_OPTION);
+                JDialog dialog = pane.createDialog("Autisnautics 1.21 — updater");
+                String autotest = System.getenv("AUTIS_UPDATER_AUTOTEST");
+                if (autotest != null && !autotest.isBlank()) {
+                    Timer timer = new Timer(400, ev -> dialog.dispose());
+                    timer.setRepeats(false);
+                    timer.start();
+                }
+                dialog.setVisible(true);
+                dialog.dispose();
+            });
+        } catch (Exception ignored) {
+            // headless or a display that is not ready yet
+        }
+    }
+
+    /** Shows an error dialog with Cancel and Launch anyway (or Close in manual mode). Returns true if cancelled. */
     static boolean swingError(String message, int timeout) {
         if (GraphicsEnvironment.isHeadless()) {
             return false;
@@ -1538,12 +2294,18 @@ public class Updater {
         AtomicBoolean cancelled = new AtomicBoolean(false);
         try {
             SwingUtilities.invokeAndWait(() -> {
-                Object[] options = {"Cancel", "Launch anyway"};
+                Object[] options = manualMode ? new Object[] {"Close"} : new Object[] {"Cancel", "Launch anyway"};
+                int optionType = manualMode ? JOptionPane.DEFAULT_OPTION : JOptionPane.YES_NO_OPTION;
                 JOptionPane pane = new JOptionPane(message, JOptionPane.WARNING_MESSAGE,
-                        JOptionPane.YES_NO_OPTION, null, options, options[0]);
+                        optionType, null, options, options[0]);
                 JDialog dialog = pane.createDialog("Autisnautics 1.21 — updater");
                 AtomicBoolean timedOut = new AtomicBoolean(false);
-                if (timeout > 0) {
+                String autotest = System.getenv("AUTIS_UPDATER_AUTOTEST");
+                if (autotest != null && !autotest.isBlank()) {
+                    Timer timer = new Timer(400, ev -> dialog.dispose());
+                    timer.setRepeats(false);
+                    timer.start();
+                } else if (timeout > 0) {
                     Timer timer = new Timer(timeout * 1000, ev -> {
                         timedOut.set(true);
                         dialog.dispose();
@@ -1554,7 +2316,7 @@ public class Updater {
                 dialog.setVisible(true);
                 Object choice = pane.getValue();
                 dialog.dispose();
-                if (!timedOut.get() && !"Launch anyway".equals(choice)) {
+                if (manualMode || (!timedOut.get() && !"Launch anyway".equals(choice))) {
                     cancelled.set(true);
                 }
             });
@@ -1562,6 +2324,197 @@ public class Updater {
             // headless or a display that is not ready yet
         }
         return cancelled.get();
+    }
+
+    /** Minimal JSON reader for patch-manifest.json (objects, arrays, strings, numbers, booleans, null). */
+    static final class MiniJson {
+        final String s;
+        int i;
+
+        MiniJson(String s) {
+            this.s = s;
+        }
+
+        Object parseValue() {
+            skip();
+            if (i >= s.length()) {
+                throw error("unexpected end");
+            }
+            char c = s.charAt(i);
+            if (c == '{') {
+                return parseObject();
+            }
+            if (c == '[') {
+                return parseArray();
+            }
+            if (c == '"') {
+                return parseString();
+            }
+            if (c == 't' && s.startsWith("true", i)) {
+                i += 4;
+                return Boolean.TRUE;
+            }
+            if (c == 'f' && s.startsWith("false", i)) {
+                i += 5;
+                return Boolean.FALSE;
+            }
+            if (c == 'n' && s.startsWith("null", i)) {
+                i += 4;
+                return null;
+            }
+            if (c == '-' || (c >= '0' && c <= '9')) {
+                return parseNumber();
+            }
+            throw error("unexpected character '" + c + "'");
+        }
+
+        Map<String, Object> parseObject() {
+            Map<String, Object> map = new HashMap<>();
+            i++;
+            skip();
+            if (peek('}')) {
+                i++;
+                return map;
+            }
+            while (true) {
+                skip();
+                if (i >= s.length() || s.charAt(i) != '"') {
+                    throw error("expected object key");
+                }
+                String key = parseString();
+                skip();
+                if (i >= s.length() || s.charAt(i) != ':') {
+                    throw error("expected ':'");
+                }
+                i++;
+                map.put(key, parseValue());
+                skip();
+                if (i >= s.length()) {
+                    throw error("unexpected end");
+                }
+                char c = s.charAt(i++);
+                if (c == '}') {
+                    return map;
+                }
+                if (c != ',') {
+                    throw error("expected ',' or '}'");
+                }
+            }
+        }
+
+        List<Object> parseArray() {
+            List<Object> list = new ArrayList<>();
+            i++;
+            skip();
+            if (peek(']')) {
+                i++;
+                return list;
+            }
+            while (true) {
+                list.add(parseValue());
+                skip();
+                if (i >= s.length()) {
+                    throw error("unexpected end");
+                }
+                char c = s.charAt(i++);
+                if (c == ']') {
+                    return list;
+                }
+                if (c != ',') {
+                    throw error("expected ',' or ']'");
+                }
+            }
+        }
+
+        String parseString() {
+            i++;
+            StringBuilder out = new StringBuilder();
+            while (i < s.length()) {
+                char c = s.charAt(i++);
+                if (c == '"') {
+                    return out.toString();
+                }
+                if (c != '\\') {
+                    out.append(c);
+                    continue;
+                }
+                if (i >= s.length()) {
+                    throw error("unexpected end in string");
+                }
+                char e = s.charAt(i++);
+                switch (e) {
+                    case '"': out.append('"'); break;
+                    case '\\': out.append('\\'); break;
+                    case '/': out.append('/'); break;
+                    case 'b': out.append('\b'); break;
+                    case 'f': out.append('\f'); break;
+                    case 'n': out.append('\n'); break;
+                    case 'r': out.append('\r'); break;
+                    case 't': out.append('\t'); break;
+                    case 'u':
+                        if (i + 4 > s.length()) {
+                            throw error("bad unicode escape");
+                        }
+                        out.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
+                        i += 4;
+                        break;
+                    default:
+                        throw error("bad escape");
+                }
+            }
+            throw error("unterminated string");
+        }
+
+        Number parseNumber() {
+            int start = i;
+            if (s.charAt(i) == '-') {
+                i++;
+            }
+            while (i < s.length() && Character.isDigit(s.charAt(i))) {
+                i++;
+            }
+            boolean floating = false;
+            if (i < s.length() && s.charAt(i) == '.') {
+                floating = true;
+                i++;
+                while (i < s.length() && Character.isDigit(s.charAt(i))) {
+                    i++;
+                }
+            }
+            if (i < s.length() && (s.charAt(i) == 'e' || s.charAt(i) == 'E')) {
+                floating = true;
+                i++;
+                if (i < s.length() && (s.charAt(i) == '+' || s.charAt(i) == '-')) {
+                    i++;
+                }
+                while (i < s.length() && Character.isDigit(s.charAt(i))) {
+                    i++;
+                }
+            }
+            String text = s.substring(start, i);
+            if (text.isEmpty() || text.equals("-")) {
+                throw error("bad number");
+            }
+            try {
+                return floating ? (Number) Double.parseDouble(text) : (Number) Long.parseLong(text);
+            } catch (NumberFormatException e) {
+                throw error("bad number " + text);
+            }
+        }
+
+        void skip() {
+            while (i < s.length() && Character.isWhitespace(s.charAt(i))) {
+                i++;
+            }
+        }
+
+        boolean peek(char c) {
+            return i < s.length() && s.charAt(i) == c;
+        }
+
+        IllegalArgumentException error(String message) {
+            return new IllegalArgumentException(message + " at " + i);
+        }
     }
 
     static interface Progress {

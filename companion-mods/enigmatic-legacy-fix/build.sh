@@ -6,8 +6,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
 VERSION=1.0.0
 OUT="$REPO/.pakku/overrides/mods/enigmaticlegacyfix-${VERSION}.jar"
-EL_SHA1=717add3fabab571b88d97eadcfabafe6a27ad1e8
-EL_URL="https://edge.forgecdn.net/files/9141/458/enigmaticlegacyplus-1.21.1-1.1.2.jar"
+EL_SHA1=52be4e4873c205e8d9835fd9fe70e357995c5dd7
+EL_URL="https://edge.forgecdn.net/files/10027/916/enigmaticlegacyplus-1.21.1-1.1.3.jar"
 
 LIB="${LIB_DIR:-$ROOT/build/deps}"
 WORK="$ROOT/build/classes-work"
@@ -51,10 +51,10 @@ fetch "$LIB/asm-tree-9.7.1.jar" https://repo1.maven.org/maven2/org/ow2/asm/asm-t
 fetch "$LIB/loader-4.0.45.jar" https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/4.0.45/loader-4.0.45.jar
 fetch "$LIB/bus-8.0.5.jar" https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar
 
-EL="$LIB/enigmaticlegacyplus-1.21.1-1.1.2.jar"
+EL="$LIB/enigmaticlegacyplus-1.21.1-1.1.3.jar"
 if [[ ! -f "$EL" ]]; then
-  if [[ -f /workspace/mods/enigmaticlegacyplus-1.21.1-1.1.2.jar ]]; then
-    cp /workspace/mods/enigmaticlegacyplus-1.21.1-1.1.2.jar "$EL"
+  if [[ -f /workspace/mods/enigmaticlegacyplus-1.21.1-1.1.3.jar ]]; then
+    cp /workspace/mods/enigmaticlegacyplus-1.21.1-1.1.3.jar "$EL"
   else
     fetch "$EL" "$EL_URL"
   fi
@@ -113,7 +113,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
     toml = jar.read("META-INF/neoforge.mods.toml").decode()
     if 'version = "1.0.0"' not in toml or 'side = "BOTH"' not in toml:
         raise SystemExit("toml version or side is wrong")
-    if 'enigmaticlegacyplus' not in toml or '[1.21.1-1.1.2,1.21.1-1.1.3)' not in toml:
+    if 'enigmaticlegacyplus' not in toml or '[1.21.1-1.1.2,1.21.1-1.1.4)' not in toml:
         raise SystemExit("toml is not pinned to EnigmaticLegacy+ 1.21.1-1.1.2")
     mixin = json.loads(jar.read("enigmaticlegacyfix.mixins.json"))
     if mixin.get("mixins") != ["EnigmaticLegacyCommonSetupMixin"] or "client" in mixin or "server" in mixin:

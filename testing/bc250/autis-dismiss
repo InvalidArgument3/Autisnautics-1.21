@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Click away the "<mod>: Config Reset / outdated config" modals that stack on a fresh title
+# screen (aero_player_tilt and aero_cam_sync ship an old configSchemaVersion). Clicks the
+# right-hand "Ignore" button spot (1280,620 on the 1920x1080 screen); on the title screen that
+# is the gap between two menu buttons, so extra clicks are harmless.
+#   usage: autis dismiss [N=4]      then `autis shot` and LOOK at the result
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 1 "$@"
+N="${1:-4}"
+for _ in $(seq 1 "$N"); do
+  # the first move only focuses the window; the second one is what the click lands on
+  "$SELF_DIR/autis-input" mousemove 1270 610; sleep 0.5
+  "$SELF_DIR/autis-input" mousemove 1280 620; sleep 0.5
+  "$SELF_DIR/autis-input" click 1; sleep 2
+done
+say "clicked Ignore $N times; take a screenshot to check (autis shot)"

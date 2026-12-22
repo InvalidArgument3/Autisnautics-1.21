@@ -362,7 +362,7 @@
 	radiation_hud_position = 225.0
 	radiation_hud_position_cartesian = []
 	radiation_hud_text_outline = false
-	radiation_require_counter = true
+	radiation_require_counter = false
 	radiation_chunk_boundaries = true
 	# Default: 0
 	# Range: 0 ~ 15

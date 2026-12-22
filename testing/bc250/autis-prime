@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Headless one-time (rerun-safe) download of Minecraft 1.21.1, libraries, assets, and the
+# NeoForge client loader via `portablemc start --dry`. No GUI, no xdotool, no Microsoft account.
+#
+# usage: autis-prime [--force] [--loader VERSION]
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 0 "$@"
+load_blade
+
+FORCE=0; LV=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --force) FORCE=1 ;;
+    --loader) LV="$2"; shift ;;
+    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+    *) die "unknown argument $1" 2 ;;
+  esac; shift
+done
+
+[ -x "$PMC_BIN" ] || die "portablemc missing: run autis setup first"
+[ -x "$JAVA25" ]  || die "Java 25 missing: run autis setup first"
+[ -n "$(client_pids)$(pmc_pids)" ] && die "a client is running: run autis client-stop first" 2
+
+LV="${LV:-$(pack_loader_version)}"
+[ -n "$LV" ] || die "cannot determine NeoForge version (pass --loader VERSION or run autis update)"
+
+if [ "$FORCE" = 0 ] && [ -d "$PMC_DIR/assets/objects" ] && [ -d "$PMC_DIR/versions/neoforge-$LV" ]; then
+  say "portablemc already primed for neoforge::$LV in $PMC_DIR (use --force to re-verify)"
+  exit 0
+fi
+
+mkdir -p "$MC_DIR" "$CACHE_DIR/xdg" "$OUT_DIR"
+export XDG_CACHE_HOME="$CACHE_DIR/xdg"
+say "priming neoforge::$LV into $PMC_DIR (headless --dry) ..."
+"$PMC_BIN" --main-dir "$PMC_DIR" start --dry \
+  --mc-dir "$MC_DIR" \
+  --jvm "$JAVA25" \
+  "neoforge::$LV" > >(tee "$OUT_DIR/prime.log") 2>&1
+say "priming complete for neoforge::$LV"

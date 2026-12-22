@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Launch ONE Autisnautics client on the blade's virtual screen via portablemc (offline profile).
+#
+# usage: autis-client-start [--world NAME | --server HOST[:PORT]] [--wait SECONDS]
+#                           [--name PLAYER] [--resolution WxH] [--xmx MB] [--offline] [--dry]
+#   (no target)       boots to the title screen
+#   --world NAME      opens a single-player world from ~/autis/client/saves/ (default: AutisTest,
+#                     created from a server boot by `autis world` when missing)
+#   --server H[:P]    joins a multiplayer server directly (e.g. 127.0.0.1:25565; port defaults to 25565)
+#   --wait N          block up to N seconds until the game is up; exit 0 = ready, 1 = crashed/exited/loading-error,
+#                     3 = timeout. Loading errors (registry/datapack/worldgen failures, world-load failures) fail
+#                     fast and print the offending log lines instead of sitting until timeout.
+#   --name PLAYER     offline player name (default: this blade's Autis_BCn name, e.g. Cam618 for camera captures)
+#   --resolution WxH  window size (default: 1280x720; use 1920x1080 for full-HD camera/video captures)
+#   --xmx MB          client max heap in MB (default: 6144; e.g. 5120 when running alongside a local DS)
+#   --offline         pass --fetch-exclude-all to portablemc (skip manifest/download checks; requires prior prime)
+#   --dry             verify/prepare via portablemc --dry without launching the game window
+# Run it as root over ssh (`ssh bcN /home/tester/autis/bin/autis client-start ...`) or inside bc-gui.
+set -euo pipefail
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SELF_DIR/lib.sh"
+as_tester 1 "$@"
+load_blade
+
+TARGET_KIND=""; TARGET=""; WAIT=0; NAME="$OFFLINE_NAME"
+RES="$CLIENT_RES"; XMX="$CLIENT_XMX_MB"; OFFLINE_ONLY=0; DRY=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --world)      TARGET_KIND=world;  TARGET="$2"; shift ;;
+    --server)     TARGET_KIND=server; TARGET="$2"; shift ;;
+    --wait)       WAIT="$2"; shift ;;
+    --name)       NAME="$2"; shift ;;
+    --resolution) RES="$2"; shift ;;
+    --xmx)        XMX="$2"; shift ;;
+    --offline)    OFFLINE_ONLY=1 ;;
+    --dry)        DRY=1 ;;
+    -h|--help)    sed -n '2,18p' "$0"; exit 0 ;;
+    *) die "unknown argument $1" 2 ;;
+  esac; shift
+done
+
+[ -x "$PMC_BIN" ] || die "portablemc missing: run autis setup"
+[ -x "$JAVA25" ]  || die "Java 25 missing: run autis setup"
+[ -d "$MC_DIR/mods" ] || die "client has no pack yet: run autis update <ref>"
+[ -n "$(client_pids)$(pmc_pids)" ] && die "a client is already running here (one client per blade): autis client-stop first" 2
+
+LV="$(pack_loader_version)"
+[ -n "$LV" ] || die "cannot determine NeoForge version"
+
+if [ "$DRY" = 0 ]; then
+  MEM=$(mem_avail_mb)
+  if [ "$MEM" -lt $((XMX + 1024)) ]; then
+    warn "only ${MEM} MB available; a ${XMX} MB client may be killed. Is the server also running? (consider --xmx 5120 or stopping the server)"
+  fi
+  gui_env
+fi
+
+if [ "$TARGET_KIND" = world ]; then
+  [ -d "$MC_DIR/saves/$TARGET" ] || { say "world '$TARGET' missing; creating it"; "$BIN_DIR/autis-world" "$TARGET"; }
+  rm -f "$MC_DIR/saves/$TARGET/session.lock"
+fi
+
+patch_options
+mkdir -p "$MC_DIR/logs" "$CACHE_DIR/xdg" "$OUT_DIR" "$STATE_DIR"
+export XDG_CACHE_HOME="$CACHE_DIR/xdg"
+
+JVM_ARGS="$(client_jvm_args "$XMX")"
+CMD=(
+  "$PMC_BIN" --main-dir "$PMC_DIR" start
+  --mc-dir "$MC_DIR"
+  --jvm "$JAVA25"
+  "--jvm-arg=$JVM_ARGS"
+  --username "$NAME"
+  --resolution "$RES"
+)
+[ "$OFFLINE_ONLY" = 1 ] && CMD+=(--fetch-exclude-all)
+[ "$DRY" = 1 ] && CMD+=(--dry)
+case "$TARGET_KIND" in
+  world)
+    CMD+=(--join-world "$TARGET")
+    ;;
+  server)
+    if [[ "$TARGET" == *:* ]]; then
+      HOST="${TARGET%:*}"
+      PORT="${TARGET##*:}"
+    else
+      HOST="$TARGET"
+      PORT="25565"
+    fi
+    CMD+=(--join-server "$HOST" --join-server-port "$PORT")
+    ;;
+esac
+CMD+=("neoforge::$LV")
+
+if [ "$DRY" = 1 ]; then
+  say "dry-run: ${CMD[*]}"
+  exec "${CMD[@]}"
+fi
+
+: > "$STATE_DIR/client-launch.stamp"          # lets --wait ignore the previous run's log lines
+LAUNCH_LOG="$OUT_DIR/portablemc-launch.log"
+say "launching: ${CMD[*]}  (DISPLAY=$DISPLAY WAYLAND_DISPLAY=$WAYLAND_DISPLAY)"
+setsid "${CMD[@]}" > "$LAUNCH_LOG" 2>&1 < /dev/null &
+PMC_PID=$!
+echo "$PMC_PID" > "$STATE_DIR/client.pid"
+disown "$PMC_PID" 2>/dev/null || true
+say "started (pid $PMC_PID); launcher log $LAUNCH_LOG, game log $MC_DIR/logs/latest.log"
+[ "$WAIT" -gt 0 ] || exit 0
+
+# ---- wait for readiness ---------------------------------------------------------
+LOG="$MC_DIR/logs/latest.log"
+START_TS=$(date +%s)
+DEADLINE=$(( START_TS + WAIT ))
+READY_RE=""
+if [ -z "$TARGET_KIND" ]; then READY_RE='Finished uploading vanilla shaders'; fi
+CRASH_RE='---- Minecraft Crash Report ----|Fatal errors were detected|Reported exception thrown|Failed to start the minecraft server'
+SEEN=0
+while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+  if [ -f "$LOG" ] && [ "$LOG" -nt "$STATE_DIR/client-launch.stamp" ]; then
+    SEEN=1
+    if grep -qE -e "$CRASH_RE" "$LOG"; then echo "RESULT: crash"; tail -n 30 "$LOG"; exit 1; fi
+    case "$TARGET_KIND" in
+      world|server) grep -qE 'logged in with entity id|[Jj]oined the game' "$LOG" && { sleep 5; echo "RESULT: ok (in world)"; exit 0; } ;;
+      *)            grep -qE "${READY_RE:-NOPE}" "$LOG" && { sleep 15; echo "RESULT: ok (title screen)"; exit 0; } ;;
+    esac
+    if LERROR=$(loading_error_lines "$LOG"); then
+      echo "RESULT: loading-error"
+      printf '%s\n' "$LERROR"
+      exit 1
+    fi
+  fi
+  if [ "$SEEN" = 1 ] && [ -z "$(client_pids)" ] && [ -z "$(pmc_pids)" ]; then
+    echo "RESULT: exited"
+    tail -n 30 "$LOG" 2>/dev/null || true
+    exit 1
+  fi
+  if [ "$SEEN" = 0 ] && [ $(( $(date +%s) - START_TS )) -ge 5 ] && [ -z "$(client_pids)" ] && [ -z "$(pmc_pids)" ]; then
+    echo "RESULT: exited (launcher stopped before game log appeared)"
+    tail -n 30 "$LAUNCH_LOG" 2>/dev/null || true
+    exit 1
+  fi
+  sleep 3
+done
+echo "RESULT: timeout"
+if LERROR=$(loading_error_lines "$LOG"); then
+  echo "loading-error lines found in $LOG:"
+  printf '%s\n' "$LERROR"
+fi
+exit 3

@@ -21,6 +21,15 @@
           "block": "undergarden:shiverstone",
           "predicate_type": "minecraft:block_match"
         }
+      },
+      {
+        "state": {
+          "Name": "irons_spellbooks:mithril_ore"
+        },
+        "target": {
+          "block": "undergarden:dreadrock",
+          "predicate_type": "minecraft:block_match"
+        }
       }
     ]
   }

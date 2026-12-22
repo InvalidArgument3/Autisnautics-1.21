@@ -72,7 +72,7 @@
 	#Per-player cooldown between requests. 0 = no limit.
 	# Default: 15
 	# Range: 0 ~ 600
-	cooldownSeconds = 15
+	cooldownSeconds = 600
 	#Split long replies into several chat lines.
 	splitLongMessages = true
 	#Characters per chat line when splitting.

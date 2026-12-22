@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="client_resize_guard"
+version="1.0.0"
+displayName="Client Resize Guard"
+[[mixins]]
+config="client_resize_guard.mixins.json"
+[[dependencies.client_resize_guard]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+side="CLIENT"
