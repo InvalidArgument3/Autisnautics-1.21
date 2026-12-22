@@ -20,7 +20,8 @@
     "CobblemonResourceExistsMixin",
     "PartyOverlayCacheMixin",
     "XaeroWaypointGlDrainMixin",
-    "LittleTilesNullChunkMixin"
+    "LittleTilesNullChunkMixin",
+    "WallSurfaceMixin"
   ],
   "injectors": {
     "defaultRequire": 0
