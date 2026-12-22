@@ -6,7 +6,9 @@
   "mixins": [
     "WireSyncManagerAccessor",
     "PlayerChunkLoadingMixin",
-    "ImmPtlChunkTrackingMixin"
+    "ImmPtlChunkTrackingMixin",
+    "ImmPtlChunkTrackingAccessor",
+    "ServerTeleportationManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

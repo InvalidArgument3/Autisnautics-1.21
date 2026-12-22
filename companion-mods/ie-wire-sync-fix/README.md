@@ -26,14 +26,27 @@ connection-added path, which does not depend on `Watch`.
    forgets a player's chunks without firing `UnWatch`. IE's static per-UUID
    "already sent" set would keep stale entries and skip wires for the same UUID
    (relog in one JVM, respawn). Clears that set for the player.
-3. `WireSyncManagerAccessor` - static accessor for IE's private set.
+3. `ServerTeleportationManagerMixin` - chunks already seen through a portal are
+   not sent again when the player walks into that dimension, so mixin 1 never
+   runs for them. After IP's `changePlayerDimension`, replays IE's handler for
+   every chunk of the new dimension that the player already has loaded.
+4. `WireSyncManagerAccessor`, `ImmPtlChunkTrackingAccessor` - static accessors
+   for IE's private set and IP's private chunk records.
+
+Mixins 1 and 3 send through `WireReplay`, which first removes the chunk position
+from IE's "already sent" set. IE only sends a chunk's wires when its position is
+new to that set, and the set ignores dimension; IP keeps other dimensions' chunks
+watched, so a nether chunk sharing coordinates with a watched overworld chunk
+would be skipped. A connection the client already holds is rejected and logged by
+IE as "Tried to add a duplicate connection" (harmless).
 
 ## Known limits
 
-- Wires in a dimension the player enters through a portal after its chunks were
-  already loaded via the portal are not replayed on arrival (follow-up).
-- IE's "already sent" set is not keyed by dimension, so identical chunk
-  coordinates in two dimensions can collide (IE limitation, rare).
+- Wires in a dimension the player is only looking into through a portal are not
+  drawn until the player is there (IE's wire packet has no dimension).
+- IE's "already sent" set is not keyed by dimension. Unloading a chunk in one
+  dimension also forgets the same coordinates in the other, which can skip a
+  wire that crosses into that chunk until it is sent again.
 
 ## Build
 

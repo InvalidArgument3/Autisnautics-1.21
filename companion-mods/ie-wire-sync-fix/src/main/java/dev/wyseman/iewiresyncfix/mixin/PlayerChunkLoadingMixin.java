@@ -1,11 +1,10 @@
 package dev.wyseman.iewiresyncfix.mixin;
 
-import blusunrize.immersiveengineering.common.wires.WireSyncManager;
+import dev.wyseman.iewiresyncfix.WireReplay;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,6 +32,6 @@ public abstract class PlayerChunkLoadingMixin {
         if (player.level() != level) {
             return;
         }
-        WireSyncManager.onChunkWatch(new ChunkWatchEvent.Watch(player, chunk, level));
+        WireReplay.send(player, level, chunk);
     }
 }
