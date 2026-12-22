@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All-Rights-Reserved"
+
+[[mods]]
+modId="murllos_beacon"
+version="1.2.7-nf.1"
+displayName="Murllo's Beacons"
+authors="Murllo"
+logoFile="assets/murllos-beacon/icon.png"
+description='''
+Port of Murllo's Beacons 1.2.7 to Minecraft 1.21.1 NeoForge with Iris shader, Voxy, Immersive Portals, and inter-beacon sky-link compatibility.
+'''
+
+[[mixins]]
+config="murllos_beacon.mixins.json"
+
+[[dependencies.murllos_beacon]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.murllos_beacon]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,622 @@
+package com.murllo.beacon.mixin;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import com.murllo.beacon.BeaconRegionData;
+import com.murllo.beacon.BeaconRules;
+import com.murllo.beacon.MurlloBeaconEntityAccess;
+import com.murllo.beacon.api.BeaconHooks;
+import com.murllo.beacon.network.BeaconActivateSoundPayload;
+import com.murllo.beacon.network.SyncBeaconBeamsPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BeaconBeamBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Mixin(BeaconBlockEntity.class)
+public abstract class BeaconBlockEntityMixin extends BlockEntity implements MurlloBeaconEntityAccess {
+    @Shadow
+    List<BeaconBlockEntity.BeaconBeamSection> beamSections;
+    @Shadow
+    private List<BeaconBlockEntity.BeaconBeamSection> checkingBeamSections;
+    @Shadow
+    int levels;
+    @Shadow
+    private int lastCheckY;
+    @Shadow
+    @Nullable
+    Holder<MobEffect> primaryPower;
+    @Shadow
+    @Nullable
+    Holder<MobEffect> secondaryPower;
+
+    @Unique
+    private boolean murllo$activated = false;
+    @Unique
+    private boolean murllo$paused = false;
+    @Unique
+    private int murllo$amplifier = 0;
+    @Unique
+    private int murllo$activeRadius = 0;
+    @Unique
+    private int murllo$ironCount = 0;
+    @Unique
+    private int murllo$goldCount = 0;
+    @Unique
+    private int murllo$emeraldCount = 0;
+    @Unique
+    private int murllo$diamondCount = 0;
+    @Unique
+    private int murllo$netheriteCount = 0;
+    @Unique
+    private int murllo$moddedCount = 0;
+    @Unique
+    private int murllo$snapshotLevels = 0;
+    @Unique
+    private int[] murllo$snapshotBlocks = new int[0];
+
+    @Unique
+    private final ContainerData murllo$extraData = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> murllo$amplifier;
+                case 1 -> murllo$activated ? 1 : 0;
+                case 2 -> murllo$paused ? 1 : 0;
+                case 3 -> murllo$ironCount;
+                case 4 -> murllo$goldCount;
+                case 5 -> murllo$emeraldCount;
+                case 6 -> murllo$diamondCount;
+                case 7 -> murllo$netheriteCount;
+                case 8 -> murllo$moddedCount;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+            switch (index) {
+                case 0 -> murllo$amplifier = value;
+                case 1 -> murllo$activated = value != 0;
+                case 2 -> murllo$paused = value != 0;
+                case 3 -> murllo$ironCount = value;
+                case 4 -> murllo$goldCount = value;
+                case 5 -> murllo$emeraldCount = value;
+                case 6 -> murllo$diamondCount = value;
+                case 7 -> murllo$netheriteCount = value;
+                case 8 -> murllo$moddedCount = value;
+                default -> {}
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return 9;
+        }
+    };
+
+    @Shadow
+    public static void playSound(Level level, BlockPos worldPosition, SoundEvent event) {
+        throw new AssertionError();
+    }
+
+    protected BeaconBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    @Override
+    public ContainerData murllo$getExtraData() {
+        return this.murllo$extraData;
+    }
+
+    @Override
+    public void murllo$scanCurrentPyramid() {
+        if (this.level == null) {
+            return;
+        }
+        PyramidScan scan = murllo$scanPyramid(this.level, this.worldPosition);
+        this.levels = scan.levels();
+        this.murllo$ironCount = scan.iron();
+        this.murllo$goldCount = scan.gold();
+        this.murllo$emeraldCount = scan.emerald();
+        this.murllo$diamondCount = scan.diamond();
+        this.murllo$netheriteCount = scan.netherite();
+        this.murllo$moddedCount = scan.modded();
+    }
+
+    @Override
+    public boolean murllo$isBeamActive() {
+        return this.murllo$activated && this.primaryPower != null;
+    }
+
+    @Override
+    public boolean murllo$tryActivate(ServerLevel serverLevel, Holder<MobEffect> effect, int amplifier, int requiredTier) {
+        if (effect == null || !BeaconRules.isEffectValid(effect, amplifier, BeaconRules.MAX_PYRAMID_LEVELS)) {
+            return false;
+        }
+        PyramidScan scan = murllo$scanPyramid(serverLevel, this.worldPosition);
+        this.levels = scan.levels();
+        this.murllo$ironCount = scan.iron();
+        this.murllo$goldCount = scan.gold();
+        this.murllo$emeraldCount = scan.emerald();
+        this.murllo$diamondCount = scan.diamond();
+        this.murllo$netheriteCount = scan.netherite();
+        this.murllo$moddedCount = scan.modded();
+        if (scan.levels() < requiredTier || scan.levels() <= 0 || !murllo$hasClearSky(serverLevel, this.worldPosition)) {
+            return false;
+        }
+        BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
+        if (regionData.hasNearbyActiveBeacon(serverLevel, this.worldPosition, scan.levels())) {
+            return false;
+        }
+        Holder<MobEffect> oldPower = this.primaryPower;
+        if (oldPower != null && !oldPower.equals(effect)) {
+            regionData.clearRenegaded(this.worldPosition);
+        }
+        this.murllo$snapshotLevels = scan.levels();
+        this.murllo$snapshotBlocks = scan.blocks();
+        this.murllo$activeRadius = scan.radius();
+        this.primaryPower = effect;
+        this.secondaryPower = null;
+        this.murllo$amplifier = amplifier;
+        this.murllo$activated = true;
+        this.murllo$paused = false;
+        List<SyncBeaconBeamsPayload.ColorBand> colorBands = murllo$computeBeamColorBands(serverLevel, this.worldPosition);
+        int beamColor = colorBands.isEmpty() ? -1 : colorBands.get(colorBands.size() - 1).color();
+        regionData.putBeacon(
+            serverLevel,
+            this.worldPosition,
+            this.murllo$activeRadius,
+            BeaconRules.durationTicks(this.murllo$activeRadius),
+            effect,
+            amplifier,
+            beamColor,
+            colorBands,
+            this.murllo$snapshotLevels,
+            false,
+            true
+        );
+        regionData.applyEffectsToPlayers(serverLevel);
+        BeaconRegionData.broadcastSound(serverLevel, this.worldPosition, this.murllo$activeRadius, BeaconActivateSoundPayload.SOUND_ACTIVATE);
+        playSound(serverLevel, this.worldPosition, SoundEvents.BEACON_POWER_SELECT);
+        this.setChanged();
+        serverLevel.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        return true;
+    }
+
+    @Override
+    public boolean murllo$togglePause(ServerLevel serverLevel) {
+        if (!this.murllo$activated || this.primaryPower == null) {
+            return false;
+        }
+        boolean skyBlocked = !murllo$hasClearSky(serverLevel, this.worldPosition);
+        boolean pyramidChanged = !this.murllo$matchesSnapshot(serverLevel, this.worldPosition);
+        if (skyBlocked || pyramidChanged) {
+            this.murllo$deactivate(serverLevel);
+            return false;
+        }
+        BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
+        List<SyncBeaconBeamsPayload.ColorBand> colorBands = murllo$computeBeamColorBands(serverLevel, this.worldPosition);
+        int beamColor = colorBands.isEmpty() ? -1 : colorBands.get(colorBands.size() - 1).color();
+        if (!this.murllo$paused) {
+            this.murllo$paused = true;
+            regionData.putBeacon(
+                serverLevel, this.worldPosition, this.murllo$activeRadius,
+                BeaconRules.durationTicks(this.murllo$activeRadius),
+                this.primaryPower, this.murllo$amplifier, beamColor, colorBands,
+                this.murllo$snapshotLevels, true, false
+            );
+            this.murllo$clearEffectFromPlayers(serverLevel, this.primaryPower, this.murllo$amplifier);
+            regionData.applyEffectsToPlayers(serverLevel);
+            BeaconRegionData.broadcastSound(serverLevel, this.worldPosition, this.murllo$activeRadius, BeaconActivateSoundPayload.SOUND_DEACTIVATE);
+        } else {
+            if (regionData.hasNearbyActiveBeacon(serverLevel, this.worldPosition, this.murllo$snapshotLevels)) {
+                return false;
+            }
+            this.murllo$paused = false;
+            regionData.putBeacon(
+                serverLevel, this.worldPosition, this.murllo$activeRadius,
+                BeaconRules.durationTicks(this.murllo$activeRadius),
+                this.primaryPower, this.murllo$amplifier, beamColor, colorBands,
+                this.murllo$snapshotLevels, false, false
+            );
+            regionData.applyEffectsToPlayers(serverLevel);
+            BeaconRegionData.broadcastSound(serverLevel, this.worldPosition, this.murllo$activeRadius, BeaconActivateSoundPayload.SOUND_ACTIVATE);
+        }
+        this.setChanged();
+        serverLevel.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        return true;
+    }
+
+    @Unique
+    private void murllo$clearEffectFromPlayers(ServerLevel serverLevel, @Nullable Holder<MobEffect> effect, int amplifier) {
+        if (effect == null) return;
+        for (ServerPlayer player : serverLevel.players()) {
+            MobEffectInstance inst = player.getEffect(effect);
+            if (inst != null && inst.isAmbient() && inst.getAmplifier() == amplifier) {
+                player.removeEffect(effect);
+            }
+        }
+    }
+
+    @Unique
+    private void murllo$deactivate(ServerLevel serverLevel) {
+        Holder<MobEffect> oldPower = this.primaryPower;
+        int oldAmplifier = this.murllo$amplifier;
+        this.murllo$activated = false;
+        this.murllo$paused = false;
+        this.primaryPower = null;
+        this.secondaryPower = null;
+        this.murllo$amplifier = 0;
+        this.murllo$activeRadius = 0;
+        this.murllo$snapshotLevels = 0;
+        this.murllo$snapshotBlocks = new int[0];
+        BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
+        regionData.removeBeacon(serverLevel, this.worldPosition);
+        regionData.clearRenegaded(this.worldPosition);
+        this.murllo$clearEffectFromPlayers(serverLevel, oldPower, oldAmplifier);
+        regionData.applyEffectsToPlayers(serverLevel);
+        playSound(serverLevel, this.worldPosition, SoundEvents.BEACON_DEACTIVATE);
+        this.setChanged();
+        serverLevel.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+    }
+
+    @Unique
+    private static boolean murllo$arePyramidChunksLoaded(Level level, BlockPos pos, int levels) {
+        if (levels <= 0) return true;
+        BlockPos.MutableBlockPos corner = new BlockPos.MutableBlockPos();
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        return level.isLoaded(corner.set(x - levels, y, z - levels))
+            && level.isLoaded(corner.set(x + levels, y, z - levels))
+            && level.isLoaded(corner.set(x - levels, y, z + levels))
+            && level.isLoaded(corner.set(x + levels, y, z + levels));
+    }
+
+    @Unique
+    private boolean murllo$matchesSnapshot(Level level, BlockPos pos) {
+        if (this.murllo$snapshotLevels <= 0 || this.murllo$snapshotBlocks.length == 0) return false;
+        if (!murllo$arePyramidChunksLoaded(level, pos, this.murllo$snapshotLevels)) return true;
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        int index = 0;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int step = 1; step <= this.murllo$snapshotLevels; step++) {
+            int ly = y - step;
+            if (ly < level.getMinBuildHeight()) return false;
+            for (int lx = x - step; lx <= x + step; lx++) {
+                for (int lz = z - step; lz <= z + step; lz++) {
+                    if (index >= this.murllo$snapshotBlocks.length) return false;
+                    cursor.set(lx, ly, lz);
+                    if (BeaconRules.getBlockId(level.getBlockState(cursor)) != this.murllo$snapshotBlocks[index]) {
+                        return false;
+                    }
+                    index++;
+                }
+            }
+        }
+        return index == this.murllo$snapshotBlocks.length;
+    }
+
+    @Unique
+    private static boolean murllo$hasClearSky(Level level, BlockPos pos) {
+        Boolean gridResult = BeaconHooks.hasGridLocalClearSky(level, pos);
+        if (gridResult != null) return gridResult;
+        int x = pos.getX();
+        int z = pos.getZ();
+        int maxY = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cy = pos.getY() + 1; cy <= maxY; cy++) {
+            cursor.set(x, cy, z);
+            BlockState state = level.getBlockState(cursor);
+            if (state.getBlock() instanceof BeaconBeamBlock
+                || state.getBeaconColorMultiplier(level, cursor, pos) != null
+                || state.getLightBlock(level, cursor) < 15
+                || state.is(Blocks.BEDROCK)) {
+                continue;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    @Unique
+    private static List<SyncBeaconBeamsPayload.ColorBand> murllo$computeBeamColorBands(Level level, BlockPos pos) {
+        int x = pos.getX();
+        int z = pos.getZ();
+        int maxY = BeaconHooks.getMaxBeamScanY(level, pos);
+        List<SyncBeaconBeamsPayload.ColorBand> bands = new ArrayList<>();
+        bands.add(new SyncBeaconBeamsPayload.ColorBand(0, -1));
+        int color = -1;
+        boolean hasTint = false;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cy = pos.getY() + 1; cy <= maxY; cy++) {
+            cursor.set(x, cy, z);
+            BlockState state = level.getBlockState(cursor);
+            Integer glassColorObj = state.getBeaconColorMultiplier(level, cursor, pos);
+            if (glassColorObj == null) continue;
+            int glassColor = glassColorObj;
+            if (!hasTint) {
+                color = glassColor;
+                hasTint = true;
+            } else {
+                color = FastColor.ARGB32.average(color, glassColor);
+            }
+            int relY = cy - pos.getY();
+            SyncBeaconBeamsPayload.ColorBand last = bands.get(bands.size() - 1);
+            if (last.color() != color) {
+                bands.add(new SyncBeaconBeamsPayload.ColorBand(relY, color));
+            }
+        }
+        return List.copyOf(bands);
+    }
+
+    @Unique
+    private static PyramidScan murllo$scanPyramid(Level level, BlockPos pos) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        int validLevels = 0;
+        int iron = 0, gold = 0, emerald = 0, diamond = 0, netherite = 0, modded = 0;
+        double radius = 0.0;
+        int[] buffer = new int[BeaconRules.MAX_PYRAMID_BLOCKS];
+        int totalCount = 0;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int step = 1; step <= BeaconRules.MAX_PYRAMID_LEVELS; step++) {
+            int ly = y - step;
+            if (ly < level.getMinBuildHeight()) break;
+            int layerSize = (2 * step + 1) * (2 * step + 1);
+            int[] layerIds = new int[layerSize];
+            int layerIdx = 0;
+            int lIron = 0, lGold = 0, lEmerald = 0, lDiamond = 0, lNetherite = 0, lModded = 0;
+            double lRadius = 0.0;
+            boolean layerValid = true;
+            for (int lx = x - step; lx <= x + step && layerValid; lx++) {
+                for (int lz = z - step; lz <= z + step; lz++) {
+                    cursor.set(lx, ly, lz);
+                    if (!level.isLoaded(cursor)) {
+                        layerValid = false;
+                        break;
+                    }
+                    int id = BeaconRules.getBlockId(level.getBlockState(cursor));
+                    if (id == 0) {
+                        layerValid = false;
+                        break;
+                    }
+                    layerIds[layerIdx++] = id;
+                    lRadius += BeaconRules.getBlockWeight(id);
+                    switch (id) {
+                        case BeaconRules.BLOCK_IRON -> lIron++;
+                        case BeaconRules.BLOCK_GOLD -> lGold++;
+                        case BeaconRules.BLOCK_EMERALD -> lEmerald++;
+                        case BeaconRules.BLOCK_DIAMOND -> lDiamond++;
+                        case BeaconRules.BLOCK_NETHERITE -> lNetherite++;
+                        case BeaconRules.BLOCK_MODDED -> lModded++;
+                        default -> {}
+                    }
+                }
+            }
+            if (!layerValid) break;
+            System.arraycopy(layerIds, 0, buffer, totalCount, layerSize);
+            totalCount += layerSize;
+            validLevels = step;
+            iron += lIron;
+            gold += lGold;
+            emerald += lEmerald;
+            diamond += lDiamond;
+            netherite += lNetherite;
+            modded += lModded;
+            radius += lRadius;
+        }
+        int[] exactBlocks = new int[totalCount];
+        System.arraycopy(buffer, 0, exactBlocks, 0, totalCount);
+        int finalRadius = validLevels > 0 ? (int) Math.round(radius + BeaconRules.BASE_RADIUS) : 0;
+        return new PyramidScan(validLevels, iron, gold, emerald, diamond, netherite, modded, finalRadius, exactBlocks);
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    private static void murllo$tick(Level level, BlockPos pos, BlockState selfState, BeaconBlockEntity entity, CallbackInfo ci) {
+        ci.cancel();
+        BeaconBlockEntityMixin self = (BeaconBlockEntityMixin) (Object) entity;
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        BlockPos checkPos;
+        if (self.lastCheckY < y) {
+            checkPos = pos;
+            self.checkingBeamSections = Lists.newArrayList();
+            self.lastCheckY = pos.getY() - 1;
+        } else {
+            checkPos = new BlockPos(x, self.lastCheckY + 1, z);
+        }
+        BeaconBlockEntity.BeaconBeamSection lastBeamSection = self.checkingBeamSections.isEmpty()
+            ? null
+            : self.checkingBeamSections.get(self.checkingBeamSections.size() - 1);
+        int lastSetBlock = BeaconHooks.getMaxBeamScanY(level, pos);
+        for (int i = 0; i < 10 && checkPos.getY() <= lastSetBlock; i++) {
+            BlockState state = level.getBlockState(checkPos);
+            Integer glassColorObj = state.getBeaconColorMultiplier(level, checkPos, pos);
+            if (glassColorObj != null) {
+                int color = glassColorObj;
+                if (self.checkingBeamSections.size() <= 1) {
+                    lastBeamSection = new BeaconBlockEntity.BeaconBeamSection(color);
+                    self.checkingBeamSections.add(lastBeamSection);
+                } else if (lastBeamSection != null) {
+                    if (color == lastBeamSection.getColor()) {
+                        ((BeaconBeamSectionAccessor) lastBeamSection).murllo$increaseHeight();
+                    } else {
+                        lastBeamSection = new BeaconBlockEntity.BeaconBeamSection(
+                            FastColor.ARGB32.average(lastBeamSection.getColor(), color)
+                        );
+                        self.checkingBeamSections.add(lastBeamSection);
+                    }
+                }
+            } else {
+                if (lastBeamSection == null || (state.getLightBlock(level, checkPos) >= 15 && !state.is(Blocks.BEDROCK))) {
+                    self.checkingBeamSections.clear();
+                    self.lastCheckY = lastSetBlock;
+                    break;
+                }
+                ((BeaconBeamSectionAccessor) lastBeamSection).murllo$increaseHeight();
+            }
+            checkPos = checkPos.above();
+            self.lastCheckY++;
+        }
+        if (self.lastCheckY >= lastSetBlock) {
+            self.lastCheckY = level.getMinBuildHeight() - 1;
+            self.beamSections = self.checkingBeamSections;
+        }
+        if (level instanceof ServerLevel serverLevel && self.murllo$activated) {
+            if (serverLevel.getGameTime() % 5L == 0L) {
+                boolean skyBlocked = !murllo$hasClearSky(serverLevel, pos);
+                boolean pyramidChanged = !self.murllo$matchesSnapshot(serverLevel, pos);
+                if (skyBlocked || pyramidChanged) {
+                    self.murllo$deactivate(serverLevel);
+                    return;
+                }
+            }
+            if (serverLevel.getGameTime() % 80L == 0L) {
+                if (self.primaryPower != null) {
+                    List<SyncBeaconBeamsPayload.ColorBand> colorBands = murllo$computeBeamColorBands(serverLevel, pos);
+                    int beamColor = colorBands.isEmpty() ? -1 : colorBands.get(colorBands.size() - 1).color();
+                    BeaconRegionData.get(serverLevel).putBeacon(
+                        serverLevel,
+                        pos,
+                        self.murllo$activeRadius,
+                        BeaconRules.durationTicks(self.murllo$activeRadius),
+                        self.primaryPower,
+                        self.murllo$amplifier,
+                        beamColor,
+                        colorBands,
+                        Math.max(1, self.murllo$snapshotLevels),
+                        self.murllo$paused,
+                        false
+                    );
+                }
+                if (!self.murllo$paused) {
+                    playSound(serverLevel, pos, SoundEvents.BEACON_AMBIENT);
+                }
+            }
+        }
+    }
+
+    @Inject(method = "getBeamSections", at = @At("HEAD"), cancellable = true)
+    private void murllo$hideBeamWhenInactive(CallbackInfoReturnable<List<BeaconBlockEntity.BeaconBeamSection>> cir) {
+        if (!this.murllo$activated) {
+            cir.setReturnValue(ImmutableList.of());
+        }
+    }
+
+    @Inject(method = "createMenu", at = @At("HEAD"))
+    private void murllo$scanOnOpen(int containerId, Inventory inventory, Player player, CallbackInfoReturnable<AbstractContainerMenu> cir) {
+        if (this.level instanceof ServerLevel serverLevel) {
+            if (this.murllo$activated) {
+                boolean skyBlocked = !murllo$hasClearSky(serverLevel, this.worldPosition);
+                boolean pyramidChanged = !this.murllo$matchesSnapshot(serverLevel, this.worldPosition);
+                if (skyBlocked || pyramidChanged) {
+                    this.murllo$deactivate(serverLevel);
+                }
+            }
+            this.murllo$scanCurrentPyramid();
+        }
+    }
+
+    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    private void murllo$saveAdditional(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        tag.putBoolean("murllo_activated", this.murllo$activated);
+        tag.putBoolean("murllo_paused", this.murllo$paused);
+        tag.putInt("murllo_amplifier", this.murllo$amplifier);
+        tag.putInt("murllo_levels", this.levels);
+        tag.putInt("murllo_active_radius", this.murllo$activeRadius);
+        tag.putInt("murllo_iron", this.murllo$ironCount);
+        tag.putInt("murllo_gold", this.murllo$goldCount);
+        tag.putInt("murllo_emerald", this.murllo$emeraldCount);
+        tag.putInt("murllo_diamond", this.murllo$diamondCount);
+        tag.putInt("murllo_netherite", this.murllo$netheriteCount);
+        tag.putInt("murllo_modded", this.murllo$moddedCount);
+        tag.putInt("murllo_snapshot_levels", this.murllo$snapshotLevels);
+        tag.putIntArray("murllo_snapshot_blocks", this.murllo$snapshotBlocks);
+        if (this.primaryPower != null) {
+            this.primaryPower.unwrapKey().ifPresent(key -> tag.putString("murllo_effect", key.location().toString()));
+        }
+    }
+
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void murllo$loadAdditional(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        this.murllo$activated = tag.getBoolean("murllo_activated");
+        this.murllo$paused = this.murllo$activated && tag.getBoolean("murllo_paused");
+        this.murllo$amplifier = tag.getInt("murllo_amplifier");
+        this.levels = tag.getInt("murllo_levels");
+        this.murllo$activeRadius = tag.getInt("murllo_active_radius");
+        this.murllo$ironCount = tag.getInt("murllo_iron");
+        this.murllo$goldCount = tag.getInt("murllo_gold");
+        this.murllo$emeraldCount = tag.getInt("murllo_emerald");
+        this.murllo$diamondCount = tag.getInt("murllo_diamond");
+        this.murllo$netheriteCount = tag.getInt("murllo_netherite");
+        this.murllo$moddedCount = tag.getInt("murllo_modded");
+        this.murllo$snapshotLevels = tag.getInt("murllo_snapshot_levels");
+        this.murllo$snapshotBlocks = tag.contains("murllo_snapshot_blocks") ? tag.getIntArray("murllo_snapshot_blocks") : new int[0];
+        this.secondaryPower = null;
+        if (this.murllo$activated) {
+            this.primaryPower = null;
+            if (tag.contains("murllo_effect")) {
+                ResourceLocation id = ResourceLocation.tryParse(tag.getString("murllo_effect"));
+                if (id != null) {
+                    ResourceKey<MobEffect> key = ResourceKey.create(Registries.MOB_EFFECT, id);
+                    this.primaryPower = BuiltInRegistries.MOB_EFFECT.getHolder(key)
+                        .filter(e -> BeaconRules.findEffectSpec(e) != null)
+                        .orElse(null);
+                }
+            }
+            if (this.murllo$snapshotLevels > 0 && this.murllo$snapshotBlocks.length > 0) {
+                double recalculated = 0.0;
+                for (int id : this.murllo$snapshotBlocks) {
+                    recalculated += BeaconRules.getBlockWeight(id);
+                }
+                this.murllo$activeRadius = (int) Math.round(recalculated + BeaconRules.BASE_RADIUS);
+            }
+        } else {
+            this.primaryPower = null;
+        }
+    }
+
+    @Unique
+    private record PyramidScan(int levels, int iron, int gold, int emerald, int diamond, int netherite, int modded, int radius, int[] blocks) {
+    }
+}

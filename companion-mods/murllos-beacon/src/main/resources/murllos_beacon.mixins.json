@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "package": "com.murllo.beacon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BeaconBeamSectionAccessor",
+    "BeaconBlockEntityMixin",
+    "BeaconMenuMixin",
+    "LivingEntityMixin",
+    "ServerLevelMixin"
+  ],
+  "client": [
+    "client.AbstractClientPlayerMixin",
+    "client.BeaconRendererMixin",
+    "client.BeaconScreenMixin",
+    "client.InventoryScreenMixin",
+    "client.LevelRendererMixin",
+    "client.SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

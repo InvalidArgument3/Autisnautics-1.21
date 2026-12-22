@@ -1,0 +1,141 @@
+package com.murllo.beacon.network;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SyncBeaconBeamsPayload> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("murllos-beacon", "sync_beacon_beams"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncBeaconBeamsPayload> STREAM_CODEC = StreamCodec.of(
+        (buf, payload) -> {
+            buf.writeUtf(payload.dimensionId(), 256);
+            buf.writeVarInt(payload.beams().size());
+            for (BeamEntry entry : payload.beams()) {
+                buf.writeVarInt(entry.pos().getX());
+                buf.writeVarInt(entry.pos().getY());
+                buf.writeVarInt(entry.pos().getZ());
+                buf.writeInt(entry.color());
+                List<ColorBand> bands = entry.colorBands() != null ? entry.colorBands() : List.of();
+                buf.writeVarInt(bands.size());
+                for (ColorBand band : bands) {
+                    buf.writeVarInt(band.startRelY());
+                    buf.writeInt(band.color());
+                }
+                buf.writeLong(entry.ageTicks());
+                buf.writeVarInt(entry.pyramidLevels());
+                buf.writeVarInt(entry.radius());
+                buf.writeBoolean(entry.paused());
+                buf.writeUtf(entry.ownerGridId() != null ? entry.ownerGridId() : "", 128);
+                buf.writeDouble(entry.worldX());
+                buf.writeDouble(entry.worldY());
+                buf.writeDouble(entry.worldZ());
+                buf.writeDouble(entry.upX());
+                buf.writeDouble(entry.upY());
+                buf.writeDouble(entry.upZ());
+            }
+        },
+        buf -> {
+            String dimId = buf.readUtf(256);
+            int count = buf.readVarInt();
+            List<BeamEntry> list = new ArrayList<>(Math.min(count, 4096));
+            for (int i = 0; i < count; i++) {
+                int x = buf.readVarInt();
+                int y = buf.readVarInt();
+                int z = buf.readVarInt();
+                int color = buf.readInt();
+                int bandCount = buf.readVarInt();
+                List<ColorBand> bands = new ArrayList<>(Math.min(bandCount, 512));
+                for (int b = 0; b < bandCount; b++) {
+                    bands.add(new ColorBand(buf.readVarInt(), buf.readInt()));
+                }
+                long ageTicks = buf.readLong();
+                int pyramidLevels = buf.readVarInt();
+                int radius = buf.readVarInt();
+                boolean paused = buf.readBoolean();
+                String ownerGridId = buf.readUtf(128);
+                double wx = buf.readDouble();
+                double wy = buf.readDouble();
+                double wz = buf.readDouble();
+                double ux = buf.readDouble();
+                double uy = buf.readDouble();
+                double uz = buf.readDouble();
+                list.add(new BeamEntry(
+                    new BlockPos(x, y, z),
+                    color,
+                    List.copyOf(bands),
+                    ageTicks,
+                    pyramidLevels,
+                    radius,
+                    paused,
+                    ownerGridId,
+                    wx, wy, wz,
+                    ux, uy, uz
+                ));
+            }
+            return new SyncBeaconBeamsPayload(dimId, List.copyOf(list));
+        }
+    );
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public record ColorBand(int startRelY, int color) {
+        public static final Codec<ColorBand> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.fieldOf("y").forGetter(ColorBand::startRelY),
+            Codec.INT.fieldOf("c").forGetter(ColorBand::color)
+        ).apply(instance, ColorBand::new));
+    }
+
+    public record BeamEntry(
+        BlockPos pos,
+        int color,
+        List<ColorBand> colorBands,
+        long ageTicks,
+        int pyramidLevels,
+        int radius,
+        boolean paused,
+        String ownerGridId,
+        double worldX,
+        double worldY,
+        double worldZ,
+        double upX,
+        double upY,
+        double upZ
+    ) {
+        public Vec3 fallbackWorldBase() {
+            return new Vec3(this.worldX, this.worldY, this.worldZ);
+        }
+
+        public Vec3 fallbackUpVector() {
+            Vec3 v = new Vec3(this.upX, this.upY, this.upZ);
+            return v.lengthSqr() > 1.0E-6 ? v.normalize() : new Vec3(0.0, 1.0, 0.0);
+        }
+
+        public int colorAtHeight(double relHeight) {
+            if (this.colorBands == null || this.colorBands.isEmpty()) {
+                return this.color;
+            }
+            int result = -1;
+            for (ColorBand band : this.colorBands) {
+                if ((double) band.startRelY() <= relHeight) {
+                    result = band.color();
+                } else {
+                    break;
+                }
+            }
+            return result;
+        }
+    }
+}
