@@ -8,45 +8,6 @@
     },
     "projects": [
         {
-            "pakku_id": "mtBlcGLNwgPP4j4l",
-            "type": "MOD",
-            "slug": {
-                "curseforge": "sodium-x-accessories-render-fix"
-            },
-            "name": {
-                "curseforge": "Sodium x Accessories render fix"
-            },
-            "id": {
-                "curseforge": "1878053"
-            },
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "accessories-sodium-fix-1.0.0-1.21.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://edge.forgecdn.net/files/10341/412/accessories-sodium-fix-1.0.0-1.21.1.jar",
-                    "id": "10341412",
-                    "parent_id": "1878053",
-                    "hashes": {
-                        "sha1": "54a6fb369bea7f8b735af970d1561c8f37ff7800",
-                        "md5": "c75b44f44e39ed98ca24abb7b9fe5fd0"
-                    },
-                    "required_dependencies": [],
-                    "size": 5561,
-                    "date_published": "2026-12-15T22:01:17.713Z"
-                }
-            ],
-            "side": "CLIENT",
-            "redistributable": false,
-            "update_strategy": "NONE"
-        },
-        {
             "pakku_id": "xfdfdPe99txKKEYG",
             "type": "MOD",
             "side": "SERVER",
@@ -442,6 +403,7 @@
             "id": {
                 "curseforge": "1780287"
             },
+            "update_strategy": "NONE",
             "redistributable": false,
             "files": [
                 {
@@ -2656,6 +2618,7 @@
                 "curseforge": "1376024",
                 "modrinth": "OieZFwRr"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "curseforge",
@@ -5189,6 +5152,7 @@
         {
             "pakku_id": "BurJEXx3PavZ5aFR",
             "type": "MOD",
+            "side": "CLIENT",
             "slug": {
                 "curseforge": "context-item-models"
             },
@@ -8006,6 +7970,49 @@
             ]
         },
         {
+            "pakku_id": "ay04XacLb77jsbLF",
+            "pakku_links": [
+                "VIr5Nn5rxAAcj0Mf",
+                "F9OUhskWxYr63coj"
+            ],
+            "type": "MOD",
+            "slug": {
+                "curseforge": "create-split-the-atom"
+            },
+            "name": {
+                "curseforge": "Create: Split the Atom"
+            },
+            "id": {
+                "curseforge": "1858816"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "sta-0.7.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10309/927/sta-0.7.1.jar",
+                    "id": "10309927",
+                    "parent_id": "1858816",
+                    "hashes": {
+                        "sha1": "06f9c298b34c38c1b6d8c2efe9427d4a77ca3b1b",
+                        "md5": "39e2ab928ca671e040e75c7c9a3d076f"
+                    },
+                    "required_dependencies": [
+                        "1867567",
+                        "328085"
+                    ],
+                    "size": 12168667,
+                    "date_published": "2026-12-14T18:59:19.030Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "GG5RFrHXzm8NsLAs",
             "type": "MOD",
             "side": "BOTH",
@@ -10644,69 +10651,6 @@
                     ],
                     "size": 1709635,
                     "date_published": "2026-12-07T16:45:31.220Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "wRKQxumbkHFwlEg9",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "curseforge": "open-parties-and-claims",
-                "modrinth": "open-parties-and-claims"
-            },
-            "name": {
-                "curseforge": "Open Parties and Claims",
-                "modrinth": "Open Parties and Claims"
-            },
-            "id": {
-                "curseforge": "636608",
-                "modrinth": "gF3BGWvG"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://cdn.modrinth.com/data/gF3BGWvG/versions/yWmXD7GW/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
-                    "id": "yWmXD7GW",
-                    "parent_id": "gF3BGWvG",
-                    "hashes": {
-                        "sha512": "646fd9796ef2dfd1132e22aacf1a417639233d90fb7eb862a718badfed955d54714c88327b7ddc651f98cd5b7d2a80e8c91233d2232680d4998fdd10ef392ffb",
-                        "sha1": "6075cf36ac8d70bd1fd870e0eb9ac84685388df7"
-                    },
-                    "required_dependencies": [],
-                    "size": 1903256,
-                    "date_published": "2026-10-17T11:52:19.995715Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://edge.forgecdn.net/files/9221/991/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
-                    "id": "9221991",
-                    "parent_id": "636608",
-                    "hashes": {
-                        "sha1": "6075cf36ac8d70bd1fd870e0eb9ac84685388df7",
-                        "md5": "ac0441ce054b0c07cd76515283f7eab4"
-                    },
-                    "required_dependencies": [],
-                    "size": 1903256,
-                    "date_published": "2026-10-17T11:31:08.863Z"
                 }
             ]
         },
@@ -16653,6 +16597,7 @@
                 "curseforge": "1404763",
                 "modrinth": "rvaW4C93"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "modrinth",
@@ -17562,6 +17507,70 @@
                     ],
                     "size": 117108,
                     "date_published": "2026-04-17T13:39:47.233Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "wRKQxumbkHFwlEg9",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "open-parties-and-claims",
+                "modrinth": "open-parties-and-claims"
+            },
+            "name": {
+                "curseforge": "Open Parties and Claims",
+                "modrinth": "Open Parties and Claims"
+            },
+            "id": {
+                "curseforge": "636608",
+                "modrinth": "gF3BGWvG"
+            },
+            "update_strategy": "NONE",
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/gF3BGWvG/versions/yWmXD7GW/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "id": "yWmXD7GW",
+                    "parent_id": "gF3BGWvG",
+                    "hashes": {
+                        "sha512": "646fd9796ef2dfd1132e22aacf1a417639233d90fb7eb862a718badfed955d54714c88327b7ddc651f98cd5b7d2a80e8c91233d2232680d4998fdd10ef392ffb",
+                        "sha1": "6075cf36ac8d70bd1fd870e0eb9ac84685388df7"
+                    },
+                    "required_dependencies": [],
+                    "size": 1903256,
+                    "date_published": "2026-10-17T11:52:19.995715Z"
+                },
+                {
+                    "type": "curseforge",
+                    "file_name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/9221/991/open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
+                    "id": "9221991",
+                    "parent_id": "636608",
+                    "hashes": {
+                        "sha1": "6075cf36ac8d70bd1fd870e0eb9ac84685388df7",
+                        "md5": "ac0441ce054b0c07cd76515283f7eab4"
+                    },
+                    "required_dependencies": [],
+                    "size": 1903256,
+                    "date_published": "2026-10-17T11:31:08.863Z"
                 }
             ]
         },
@@ -19518,6 +19527,42 @@
             ]
         },
         {
+            "pakku_id": "VIr5Nn5rxAAcj0Mf",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "ruminate"
+            },
+            "name": {
+                "curseforge": "Ruminate"
+            },
+            "id": {
+                "curseforge": "1867567"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "ruminate-0.7.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10248/201/ruminate-0.7.1.jar",
+                    "id": "10248201",
+                    "parent_id": "1867567",
+                    "hashes": {
+                        "sha1": "ba0eb992acf8a3314e1248ce1e4dfeac8e42a354",
+                        "md5": "8a8e5853c901020c8869e21d21dbb62f"
+                    },
+                    "required_dependencies": [],
+                    "size": 138355,
+                    "date_published": "2026-12-12T15:28:57.357Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "yWh1sg0iKYHYuYp4",
             "type": "MOD",
             "side": "BOTH",
@@ -19594,6 +19639,7 @@
                 "curseforge": "1312371",
                 "modrinth": "T9PomCSv"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "modrinth",
@@ -20521,6 +20567,45 @@
                     "required_dependencies": [],
                     "size": 1298426,
                     "date_published": "2026-12-08T16:07:15.407Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "mtBlcGLNwgPP4j4l",
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "sodium-x-accessories-render-fix"
+            },
+            "name": {
+                "curseforge": "Sodium x Accessories render fix"
+            },
+            "id": {
+                "curseforge": "1878053"
+            },
+            "update_strategy": "NONE",
+            "redistributable": false,
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "accessories-sodium-fix-1.0.0-1.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/10341/412/accessories-sodium-fix-1.0.0-1.21.1.jar",
+                    "id": "10341412",
+                    "parent_id": "1878053",
+                    "hashes": {
+                        "sha1": "54a6fb369bea7f8b735af970d1561c8f37ff7800",
+                        "md5": "c75b44f44e39ed98ca24abb7b9fe5fd0"
+                    },
+                    "required_dependencies": [],
+                    "size": 5561,
+                    "date_published": "2026-12-15T22:01:17.713Z"
                 }
             ]
         },
