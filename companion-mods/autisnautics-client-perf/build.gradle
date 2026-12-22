@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.9'
+version = '1.0.10'
 group = 'dev.wyseman.autisnauticsclientperf'
 base { archivesName = 'autisnauticsclientperf' }
 
@@ -31,6 +31,7 @@ def particleRainJar = findModJar('particlerain-.*\\.jar')
 def sableXaeroJar = findModJar('sablexaeromaps-.*\\.jar')
 def aeroBundledJar = findModJar('create-aeronautics-bundled-.*\\.jar')
 def cobblemonJar = findModJar('Cobblemon-neoforge-.*\\.jar')
+def touchNMotionJar = findModJar('touch_n_motion_neoforge_.*\\.jar')
 
 // Extract jar-in-jar dependencies needed at compile time
 def extractJarJar = { File outerJar, String prefix, String outName ->
@@ -62,10 +63,17 @@ neoForge {
 }
 
 dependencies {
-    compileOnly files(sableJar, extractedSableCompanionJar, submarineJar, particleRainJar, sableXaeroJar, extractedAeroJar, cobblemonJar)
+    compileOnly files(sableJar, extractedSableCompanionJar, submarineJar, particleRainJar, sableXaeroJar, extractedAeroJar, cobblemonJar, touchNMotionJar)
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.add('-proc:none')
+}
+
+sourceSets { wallRayTest { compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath; runtimeClasspath += output + compileClasspath } }
+tasks.register('wallRayTest', JavaExec) {
+    dependsOn tasks.named('wallRayTestClasses')
+    classpath = sourceSets.wallRayTest.runtimeClasspath
+    mainClass = 'dev.wyseman.autisnauticsclientperf.WallRayTest'
 }
