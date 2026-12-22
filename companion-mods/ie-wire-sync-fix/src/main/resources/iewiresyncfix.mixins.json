@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.iewiresyncfix.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "WireSyncManagerAccessor",
+    "PlayerChunkLoadingMixin",
+    "ImmPtlChunkTrackingMixin",
+    "ImmPtlChunkTrackingAccessor",
+    "ServerTeleportationManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
