@@ -1,0 +1,74 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.1'
+group = 'dev.wyseman.murllosbeaconsable'
+base { archivesName = 'murllos-beacon-sable-compat' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def portablemcMods = file("${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods")
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+
+def findModJar = { List<String> names ->
+    for (String name : names) {
+        def found = [
+            file("${rootDir}/../../mods/${name}"),
+            file("${rootDir}/../../.pakku/overrides/mods/${name}"),
+            new File(portablemcMods, name),
+            new File(prismMods, name)
+        ].find { it.isFile() }
+        if (found != null) return found
+    }
+    return null
+}
+
+def sableJar = findModJar(['sable-neoforge-1.21.1-2.0.7.jar', 'sable-neoforge-1.21.1-2.0.6.jar'])
+def murlloJar = [
+    file("${rootDir}/../murllos-beacon/build/libs/murllos-beacon-1.2.7-nf.2.jar"),
+    file("${rootDir}/../../.pakku/overrides/mods/murllos-beacon-1.2.7-nf.2.jar")
+].find { it.isFile() }
+
+if (sableJar == null || murlloJar == null) {
+    throw new GradleException("Missing compile dependencies: sable=${sableJar}, murllo=${murlloJar}. Build companion-mods/murllos-beacon first.")
+}
+
+def extractedCompanionJar = file("${buildDir}/extracted-deps/sable-companion.jar")
+if (!extractedCompanionJar.isFile()) {
+    extractedCompanionJar.parentFile.mkdirs()
+    def zf = new java.util.zip.ZipFile(sableJar)
+    try {
+        def entry = zf.entries().toList().find { it.name.startsWith('META-INF/jarjar/sable-companion-') && it.name.endsWith('.jar') }
+        if (entry == null) {
+            throw new GradleException("Could not find sable-companion jar inside ${sableJar}")
+        }
+        extractedCompanionJar.withOutputStream { os -> zf.getInputStream(entry).transferTo(os) }
+    } finally {
+        zf.close()
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        murllos_beacon_sable_compat { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, extractedCompanionJar, murlloJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
