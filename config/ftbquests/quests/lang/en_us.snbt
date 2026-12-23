@@ -4146,4 +4146,76 @@ quest.7C31A0611CC62360.quest_desc: [
 		""
 		"The needle updates automatically while carried in your inventory and glows when locked onto a rift."
 	]
+	chapter.6526000000000000.title: "Create: Split the Atom"
+	chapter.6526000000000000.chapter_subtitle: [
+		"Uranium enrichment, realistic fission reactors, and nuclear engineering"
+	]
+	quest.6426000000000000.title: "Split the Atom"
+	quest.6426000000000000.quest_desc: ["Find uranium"]
+	quest.6426010000000000.title: "Now I Am Become Death"
+	quest.6426010000000000.quest_desc: ["Make a Nuclear Bomb. ...the destroyer of worlds"]
+	quest.6426020000000000.title: "Double-O Seven"
+	quest.6426020000000000.quest_desc: ["Defuse an armed Nuclear Bomb with less than 7 seconds left"]
+	quest.6426030000000000.title: "Duck and Cover"
+	quest.6426030000000000.quest_desc: ["Live through the blast wave of a nuclear explosion"]
+	quest.6426040000000000.title: "Some Animals Are More Equal"
+	quest.6426040000000000.quest_desc: ["Make the Large Nuclear Bomb. All animals are equal, but some animals are more equal than others"]
+	quest.6426050000000000.title: "The Radiation Is What Kills You"
+	quest.6426050000000000.quest_desc: ["...and not the blast. Obtain the Sound of Radiation music disc"]
+	quest.6426060000000000.title: "How I Learned to Stop Worrying"
+	quest.6426060000000000.quest_desc: ["Be near a Nuclear Bomb when it is armed. Then love it"]
+	quest.6426070000000000.title: "Brighter Than a Thousand Suns"
+	quest.6426070000000000.quest_desc: ["See the flash of a nuclear explosion and live"]
+	quest.6426080000000000.title: "The Cake Is a Lie"
+	quest.6426080000000000.quest_desc: ["Make Yellowcake. Do not eat it"]
+	quest.6426090000000000.title: "Feed Me, Seymour!"
+	quest.6426090000000000.quest_desc: ["Feed Yellowcake to a Blaze Burner. It only gets one meal"]
+	quest.64260A0000000000.title: "My Precious"
+	quest.64260A0000000000.quest_desc: ["Make a Fuel Rod. One rod to power them all"]
+	quest.64260B0000000000.title: "Is It Still Spinning?"
+	quest.64260B0000000000.quest_desc: ["Build a Centrifuge"]
+	quest.64260C0000000000.title: "Turtle Power"
+	quest.64260C0000000000.quest_desc: ["Seal Nuclear Waste in a drum. Keep it away from the sewers"]
+	quest.64260D0000000000.title: "The Answer Is 42"
+	quest.64260D0000000000.quest_desc: ["Make a measuring instrument. Now find out what the question was"]
+	quest.64260E0000000000.title: "1.21 Gigawatts?!"
+	quest.64260E0000000000.quest_desc: ["Build an Accumulator. Still not enough for a DeLorean"]
+	quest.64260F0000000000.title: "Great Scott!"
+	quest.64260F0000000000.quest_desc: ["Get shocked by a live cable"]
+	quest.6426100000000000.title: "It's Alive!"
+	quest.6426100000000000.quest_desc: ["Build an Electric Generator"]
+	quest.6426110000000000.title: "Man of Steel"
+	quest.6426110000000000.quest_desc: ["Mix a Steel Ingot"]
+	quest.6426120000000000.title: "I Feel the Need for Speed"
+	quest.6426120000000000.quest_desc: ["Make a Turbine Stage"]
+	quest.6426130000000000.title: "Sector 7G"
+	quest.6426130000000000.quest_desc: ["Make a Cooling Tower part"]
+	quest.6426140000000000.title: "The Spice Must Flow"
+	quest.6426140000000000.quest_desc: ["Build an Industrial Pump. Water won't move on its own"]
+	quest.6426150000000000.title: "Under Pressure"
+	quest.6426150000000000.quest_desc: ["Be near a Reinforced Tank when it bursts"]
+	quest.6426160000000000.title: "The Blue Pill"
+	quest.6426160000000000.quest_desc: ["Take Prussian Blue. The story ends, you wake up in your bed"]
+	quest.6426170000000000.title: "Out, Damned Spot!"
+	quest.6426170000000000.quest_desc: ["Scrub yourself with Decontamination Soap"]
+	quest.6426180000000000.title: "Let Them Eat Cake"
+	quest.6426180000000000.quest_desc: ["Hit a player or a mob with Yellowcake from a Potato Cannon"]
+	quest.6426190000000000.title: "Life, Uh, Finds a Way"
+	quest.6426190000000000.quest_desc: ["Recover from radiation sickness"]
+	quest.64261A0000000000.title: "I Don't Feel So Good"
+	quest.64261A0000000000.quest_desc: ["Come down with radiation sickness"]
+	quest.64261B0000000000.title: "Say My Name"
+	quest.64261B0000000000.quest_desc: ["Wear a full Hazmat Suit"]
+	quest.64261C0000000000.title: "Get Out of Here, Stalker"
+	quest.64261C0000000000.quest_desc: ["Get a Geiger Counter or a Dosimeter"]
+	quest.64261D0000000000.title: "Doctor Manhattan"
+	quest.64261D0000000000.quest_desc: ["Be near a reactor when it first lights up. The blue glow is perfectly normal"]
+	quest.64261E0000000000.title: "Failure Is Not an Option"
+	quest.64261E0000000000.quest_desc: ["Bring a reactor in trouble back to a cool, subcritical core"]
+	quest.64261F0000000000.title: "Houston, We Have a Problem"
+	quest.64261F0000000000.quest_desc: ["Be near a reactor when it goes prompt critical, lifts its relief or starts to fail its fuel"]
+	quest.6426200000000000.title: "Not Great, Not Terrible"
+	quest.6426200000000000.quest_desc: ["Be near a reactor when its fuel melts into corium. 3.6 roentgen, tops"]
+	quest.6426210000000000.title: "You Shall Not Pass!"
+	quest.6426210000000000.quest_desc: ["Make a Control Rod"]
 }
