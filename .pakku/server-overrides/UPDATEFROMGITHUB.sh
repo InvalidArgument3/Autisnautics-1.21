@@ -60,7 +60,7 @@ is_never_touch() {
 is_protected_llm() {
   local rel="$1"
   case "$rel" in
-    config/autisnautics_npc*|config/llmchat*|mods/autisnautics_npc*.jar|mods/llmchat*.jar)
+    config/autisnautics_npc*|config/llmchat*)
       return 0
       ;;
   esac
@@ -296,11 +296,7 @@ def is_never_touch(rel):
     return False
 
 def is_protected_llm(rel):
-    if rel.startswith("config/autisnautics_npc") or rel.startswith("config/llmchat"):
-        return True
-    if (rel.startswith("mods/autisnautics_npc") or rel.startswith("mods/llmchat")) and rel.endswith(".jar"):
-        return True
-    return False
+    return rel.startswith("config/autisnautics_npc") or rel.startswith("config/llmchat")
 
 def is_managed(rel):
     top = rel.split("/", 1)[0]
