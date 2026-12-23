@@ -2,6 +2,9 @@ package dev.wyseman.autisnauticsrifts.mixin;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.slf4j.Logger;
@@ -36,6 +39,14 @@ public abstract class SablePhysicsGuardMixin {
     private static final double AUTIS$MIN_Y = -2048.0;
     @Unique
     private static final double AUTIS$MAX_Y = 16384.0;
+    @Unique
+    private static final long AUTIS$RECOVER_COOLDOWN_MS = 5_000L;
+    @Unique
+    private static final Map<Object, Long> AUTIS$LAST_RECOVERY_MS =
+        Collections.synchronizedMap(new WeakHashMap<>());
+    @Unique
+    private static final Map<Object, Long> AUTIS$LAST_CLAMP_LOG_MS =
+        Collections.synchronizedMap(new WeakHashMap<>());
 
     @Unique
     private static boolean autis$reflectionInit = false;
@@ -136,13 +147,6 @@ public abstract class SablePhysicsGuardMixin {
             boolean hugeJump = oldValid && distSq > AUTIS$MAX_STEP_SQ;
 
             if (nonFinite || outOfBounds || hugeJump) {
-                AUTIS$LOGGER.warn(
-                    "[SablePhysicsGuard] Rejected explosive physics step for {} (old=({}, {}, {}), new=({}, {}, {}), jump={} blocks); recovering at last valid pose.",
-                    subLevel,
-                    String.format("%.1f", oldPos.x), String.format("%.1f", oldPos.y), String.format("%.1f", oldPos.z),
-                    String.format("%.1f", newPos.x), String.format("%.1f", newPos.y), String.format("%.1f", newPos.z),
-                    String.format("%.1f", Math.sqrt(distSq))
-                );
                 Object linVel = autis$linearVelField.get(subLevel);
                 if (linVel instanceof Vector3d v) {
                     v.zero();
@@ -151,7 +155,33 @@ public abstract class SablePhysicsGuardMixin {
                 if (angVel instanceof Vector3d v) {
                     v.zero();
                 }
-                autis$recoverSubLevelMethod.invoke(this, subLevel);
+                long now = System.currentTimeMillis();
+                if (nonFinite || hugeJump) {
+                    Long lastRecover = AUTIS$LAST_RECOVERY_MS.get(subLevel);
+                    if (lastRecover == null || now - lastRecover >= AUTIS$RECOVER_COOLDOWN_MS) {
+                        AUTIS$LAST_RECOVERY_MS.put(subLevel, now);
+                        AUTIS$LOGGER.warn(
+                            "[SablePhysicsGuard] Rejected explosive physics step for {} (old=({}, {}, {}), new=({}, {}, {}), jump={} blocks); recovering at last valid pose.",
+                            subLevel,
+                            String.format("%.1f", oldPos.x), String.format("%.1f", oldPos.y), String.format("%.1f", oldPos.z),
+                            String.format("%.1f", newPos.x), String.format("%.1f", newPos.y), String.format("%.1f", newPos.z),
+                            String.format("%.1f", Math.sqrt(distSq))
+                        );
+                        autis$recoverSubLevelMethod.invoke(this, subLevel);
+                    }
+                } else {
+                    Long lastLog = AUTIS$LAST_CLAMP_LOG_MS.get(subLevel);
+                    if (lastLog == null || now - lastLog >= AUTIS$RECOVER_COOLDOWN_MS) {
+                        AUTIS$LAST_CLAMP_LOG_MS.put(subLevel, now);
+                        AUTIS$LOGGER.warn(
+                            "[SablePhysicsGuard] Held out-of-bounds physics step for {} without pipeline recovery (old=({}, {}, {}), new=({}, {}, {}), jump={} blocks).",
+                            subLevel,
+                            String.format("%.1f", oldPos.x), String.format("%.1f", oldPos.y), String.format("%.1f", oldPos.z),
+                            String.format("%.1f", newPos.x), String.format("%.1f", newPos.y), String.format("%.1f", newPos.z),
+                            String.format("%.1f", Math.sqrt(distSq))
+                        );
+                    }
+                }
                 ci.cancel();
             }
         } catch (Throwable t) {
