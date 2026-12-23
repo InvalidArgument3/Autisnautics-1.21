@@ -28,7 +28,9 @@ public final class CobblemonSableCompatMixinPlugin implements IMixinConfigPlugin
         boolean apply = switch (simple) {
             case "OmniPathNodeMakerMixin",
                  "OmniPathNavigationMixin",
-                 "ProximityPCLinkMixin" -> hasMod("sable") && hasMod("cobblemon");
+                 "ProximityPCLinkMixin",
+                 "BerryBlockRendererMixin" -> hasMod("sable") && hasMod("cobblemon");
+            case "HarvesterMovementBehaviourMixin" -> hasMod("create") && hasMod("cobblemon");
             case "EntityControlledMountStickMixin",
                  "ServerGamePacketListenerVehicleMixin" -> hasMod("sable");
             default -> true;
