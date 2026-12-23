@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# This script replaces itself during an update, and bash reads scripts lazily.
+# All work must stay in functions, started by the single "main; exit" line at
+# the end, so the whole file is parsed before anything is copied.
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -11,9 +15,9 @@ GITHUB_REPO="InvalidArgument3/Autisnautics-1.21"
 
 TEMP_DIR="./temp_server_update"
 OVERRIDES_BACKUP="./overrides_backup_$(date +%Y%m%d_%H%M%S)"
-PRESERVE_DIR="./preserved_local_$(date +%Y%m%d_%H%M%S)"
+SELF_NAME="UPDATEFROMGITHUB.sh"
 
-# Files to preserve from local server (never overwrite from update)
+# Local server files. An existing one is never overwritten or removed.
 LOCAL_ONLY_FILES=(
   "server_starter.conf"
   "server.properties"
@@ -30,8 +34,6 @@ FOLDERS_TO_REPLACE=("config" "defaultconfigs" "kubejs" "mods" "resourcepacks" "s
 
 BACKUP_DONE=false
 
-echo -e "${GREEN}Starting server pack update...${NC}"
-
 is_local_only() {
   local rel="$1" f
   for f in "${LOCAL_ONLY_FILES[@]}"; do
@@ -42,60 +44,11 @@ is_local_only() {
   return 1
 }
 
-# Fetch the latest release info
-echo -e "${GREEN}Fetching latest release information...${NC}"
-RELEASE_JSON=$(curl -s "https://api.github.com/repos/${GITHUB_REPO}/releases/latest")
-
-if [ -z "$RELEASE_JSON" ]; then
-  echo -e "${RED}Failed to fetch latest release information!${NC}"
-  exit 1
-fi
-
-# Extract the serverpack filename from the release assets
-SERVER_ZIP=$(echo "$RELEASE_JSON" | grep -oP '"name":\s*"\K[^"]*serverpack[^"]*\.zip' | head -1)
-LATEST_VERSION=$(echo "$RELEASE_JSON" | grep -oP '"tag_name":\s*"\K[^"]*' | head -1)
-if [ -n "$SERVER_ZIP" ] && [ -z "$LATEST_VERSION" ]; then
-  LATEST_VERSION=$(echo "$SERVER_ZIP" | sed -n 's/^Autisnautics-1\.21-\([^/]*\)-serverpack\.zip$/\1/p')
-fi
-
-if [ -z "$SERVER_ZIP" ]; then
-  echo -e "${RED}No serverpack zip file found in the latest release!${NC}"
-  echo -e "${YELLOW}Available assets:${NC}"
-  echo "$RELEASE_JSON" | grep -oP '"name":\s*"\K[^"]*'
-  exit 1
-fi
-
-echo -e "${GREEN}Found server pack: ${SERVER_ZIP}${NC}"
-DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/${SERVER_ZIP}"
-
-# Determine the installed version and a matching server delta patch, if published.
-INSTALLED_VERSION=""
-if [ -f "./.autis/version.txt" ]; then
-  INSTALLED_VERSION=$(tr -d '[:space:]' < "./.autis/version.txt")
-fi
-PATCH_NAME=""
-if [ -n "$INSTALLED_VERSION" ] \
-  && [ -n "$LATEST_VERSION" ] \
-  && [ "$INSTALLED_VERSION" != "$LATEST_VERSION" ] \
-  && printf '%s' "$INSTALLED_VERSION" | grep -Eq '^[A-Za-z0-9._+-]+$' \
-  && printf '%s' "$LATEST_VERSION" | grep -Eq '^[A-Za-z0-9._+-]+$'; then
-  CANDIDATE_PATCH="Autisnautics-1.21-${LATEST_VERSION}-serverpatch-${INSTALLED_VERSION}.zip"
-  if echo "$RELEASE_JSON" | grep -oP '"name":\s*"\K[^"]*' | grep -Fxq "$CANDIDATE_PATCH"; then
-    PATCH_NAME="$CANDIDATE_PATCH"
-  fi
-fi
-
 # Function to cleanup on exit
 cleanup() {
   echo -e "${YELLOW}Cleaning up temporary files...${NC}"
   rm -rf "$TEMP_DIR"
 }
-trap cleanup EXIT
-
-# Create temporary directory
-rm -rf "$TEMP_DIR"
-mkdir -p "$TEMP_DIR"
-
 # Verify and extract a server patch into $TEMP_DIR/patch_stage. Writes deletions
 # to $TEMP_DIR/patch_deletions.txt. Never touches the live server tree.
 stage_server_patch() {
@@ -229,15 +182,51 @@ stage_full_pack() {
   return 0
 }
 
-preserve_and_backup() {
-  # Preserve local-only files before update
-  mkdir -p "$PRESERVE_DIR"
-  for file in "${LOCAL_ONLY_FILES[@]}"; do
-    if [ -f "./$file" ]; then
-      cp "./$file" "$PRESERVE_DIR/$file"
-    fi
-  done
+# Older versions of this script copied stock files over the local ones and then
+# restored them from preserved_local_<timestamp>, which they deleted on success.
+# A leftover directory therefore means such a run was interrupted.
+find_interrupted_runs() {
+  local dir
+  INTERRUPTED_RUNS=()
+  while IFS= read -r dir; do
+    [ -d "$dir" ] && INTERRUPTED_RUNS+=("$dir")
+  done < <(compgen -G './preserved_local_*' | LC_ALL=C sort -r)
+}
 
+# Put back settings lost in an interrupted run, only where the live file is
+# still the untouched stock one. $1 holds the stock files.
+recover_interrupted_settings() {
+  local stock="$1" file dir
+  for file in "${LOCAL_ONLY_FILES[@]}"; do
+    [ -f "$stock/$file" ] && [ -f "./$file" ] || continue
+    if [ -s "./$file" ] && ! cmp -s "$stock/$file" "./$file"; then
+      continue
+    fi
+    for dir in "${INTERRUPTED_RUNS[@]}"; do
+      if [ -s "$dir/$file" ] && ! cmp -s "$stock/$file" "$dir/$file"; then
+        echo -e "${YELLOW}Restoring $file from interrupted update ${dir}${NC}"
+        cp "$dir/$file" "$TEMP_DIR/restore.tmp" && mv -f "$TEMP_DIR/restore.tmp" "./$file" || return 1
+        break
+      fi
+    done
+  done
+}
+
+# Keep the old copies, but under a name that later updates do not act on.
+retire_interrupted_runs() {
+  local dir
+  for dir in "${INTERRUPTED_RUNS[@]}"; do
+    mv "$dir" "./recovered_local_${dir#./preserved_local_}" \
+      && echo -e "${YELLOW}Kept settings from an interrupted update in ./recovered_local_${dir#./preserved_local_}${NC}"
+  done
+}
+
+# Rename into place, so an interrupted run never leaves a truncated updater.
+install_self() {
+  chmod 755 "$1" && mv -f "$1" "./$SELF_NAME"
+}
+
+backup_folders() {
   # Backup existing folders that will be replaced
   local backup_needed=false folder
   for folder in "${FOLDERS_TO_REPLACE[@]}"; do
@@ -290,6 +279,10 @@ apply_server_patch() {
     if is_local_only "$rel"; then
       continue
     fi
+    if [ "$rel" = "$SELF_NAME" ]; then
+      install_self "$file" || return 1
+      continue
+    fi
     mkdir -p "./$(dirname "$rel")" || return 1
     cp -f "$file" "./$rel" || return 1
   done < <(find "$stage" -type f -print0)
@@ -311,17 +304,33 @@ apply_server_patch() {
     done < "$deletions"
   fi
 
-  mkdir -p ./.autis || return 1
-  printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt || return 1
   chmod -R 755 ./config ./defaultconfigs ./kubejs ./mods ./resourcepacks ./shaderpacks 2>/dev/null || true
   chmod +x ./start_server.sh 2>/dev/null || true
-  chmod +x ./UPDATEFROMGITHUB.sh 2>/dev/null || true
+  mkdir -p ./.autis || return 1
+  printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt || return 1
   return 0
 }
 
 apply_full_pack() {
-  local folder
-  # Restore local-only files first so the copy below cannot keep a partial state.
+  local pack="$TEMP_DIR/extracted/overrides" stock="$TEMP_DIR/stock" folder file
+  local stamp_version=false
+
+  # Take local-only files and this script out of the bulk copy.
+  rm -rf "$stock"
+  mkdir -p "$stock" || return 1
+  for file in "${LOCAL_ONLY_FILES[@]}" "$SELF_NAME"; do
+    if [ -f "$pack/$file" ]; then
+      mv "$pack/$file" "$stock/$file" || return 1
+    fi
+  done
+
+  # Without a version stamp, a retry after an interruption uses the full pack
+  # again instead of applying a delta patch to a half-copied server.
+  if [ -f "$pack/.autis/version.txt" ] || [ -f ./.autis/version.txt ]; then
+    stamp_version=true
+  fi
+  rm -f "$pack/.autis/version.txt" ./.autis/version.txt || return 1
+
   # Remove existing folders that need to be replaced
   for folder in "${FOLDERS_TO_REPLACE[@]}"; do
     if [ -d "./$folder" ]; then
@@ -332,79 +341,138 @@ apply_full_pack() {
 
   # Copy new content from overrides directly to server root (including dotfiles)
   echo -e "${GREEN}Copying new content to server root...${NC}"
-  cp -r "$TEMP_DIR/extracted/overrides/." "./" || return 1
+  cp -r "$pack/." "./" || return 1
 
-  # Restore local-only files so custom runtime/server settings survive updates
+  # Install stock settings only where the server has none
   for file in "${LOCAL_ONLY_FILES[@]}"; do
-    if [ -f "$PRESERVE_DIR/$file" ]; then
-      cp "$PRESERVE_DIR/$file" "./$file"
+    if [ -f "$stock/$file" ] && [ ! -e "./$file" ] && [ ! -L "./$file" ]; then
+      cp "$stock/$file" "$TEMP_DIR/stock.tmp" && mv "$TEMP_DIR/stock.tmp" "./$file" || return 1
     fi
   done
+  recover_interrupted_settings "$stock" || return 1
+  if [ -f "$stock/$SELF_NAME" ]; then
+    install_self "$stock/$SELF_NAME" || return 1
+  fi
 
   # Set appropriate permissions
   chmod -R 755 ./config ./defaultconfigs ./kubejs ./mods ./resourcepacks ./shaderpacks 2>/dev/null || true
   chmod +x ./start_server.sh 2>/dev/null || true
-  chmod +x ./UPDATEFROMGITHUB.sh 2>/dev/null || true
-  if [ -f "./.autis/version.txt" ]; then
-    printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt
+  if [ "$stamp_version" = true ]; then
+    mkdir -p ./.autis || return 1
+    printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt || return 1
   fi
+  retire_interrupted_runs
   return 0
 }
 
-PATCH_READY=false
-if [ -n "$PATCH_NAME" ]; then
-  echo -e "${GREEN}Found matching server patch: ${PATCH_NAME}${NC}"
-  PATCH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/${PATCH_NAME}"
-  if curl -fsSL -o "$TEMP_DIR/$PATCH_NAME" "$PATCH_URL"; then
-    if stage_server_patch "$TEMP_DIR/$PATCH_NAME"; then
-      PATCH_READY=true
+main() {
+  echo -e "${GREEN}Starting server pack update...${NC}"
+
+  # Fetch the latest release info
+  echo -e "${GREEN}Fetching latest release information...${NC}"
+  RELEASE_JSON=$(curl -s "https://api.github.com/repos/${GITHUB_REPO}/releases/latest")
+
+  if [ -z "$RELEASE_JSON" ]; then
+    echo -e "${RED}Failed to fetch latest release information!${NC}"
+    exit 1
+  fi
+
+  # Extract the serverpack filename from the release assets
+  SERVER_ZIP=$(echo "$RELEASE_JSON" | grep -oP '"name":\s*"\K[^"]*serverpack[^"]*\.zip' | head -1)
+  LATEST_VERSION=$(echo "$RELEASE_JSON" | grep -oP '"tag_name":\s*"\K[^"]*' | head -1)
+  if [ -n "$SERVER_ZIP" ] && [ -z "$LATEST_VERSION" ]; then
+    LATEST_VERSION=$(echo "$SERVER_ZIP" | sed -n 's/^Autisnautics-1\.21-\([^/]*\)-serverpack\.zip$/\1/p')
+  fi
+
+  if [ -z "$SERVER_ZIP" ]; then
+    echo -e "${RED}No serverpack zip file found in the latest release!${NC}"
+    echo -e "${YELLOW}Available assets:${NC}"
+    echo "$RELEASE_JSON" | grep -oP '"name":\s*"\K[^"]*'
+    exit 1
+  fi
+
+  echo -e "${GREEN}Found server pack: ${SERVER_ZIP}${NC}"
+  DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/${SERVER_ZIP}"
+
+  # Determine the installed version and a matching server delta patch, if published.
+  INSTALLED_VERSION=""
+  if [ -f "./.autis/version.txt" ]; then
+    INSTALLED_VERSION=$(tr -d '[:space:]' < "./.autis/version.txt")
+  fi
+  PATCH_NAME=""
+  find_interrupted_runs
+  if [ -n "$INSTALLED_VERSION" ] \
+    && [ "${#INTERRUPTED_RUNS[@]}" -eq 0 ] \
+    && [ -n "$LATEST_VERSION" ] \
+    && [ "$INSTALLED_VERSION" != "$LATEST_VERSION" ] \
+    && printf '%s' "$INSTALLED_VERSION" | grep -Eq '^[A-Za-z0-9._+-]+$' \
+    && printf '%s' "$LATEST_VERSION" | grep -Eq '^[A-Za-z0-9._+-]+$'; then
+    CANDIDATE_PATCH="Autisnautics-1.21-${LATEST_VERSION}-serverpatch-${INSTALLED_VERSION}.zip"
+    if echo "$RELEASE_JSON" | grep -oP '"name":\s*"\K[^"]*' | grep -Fxq "$CANDIDATE_PATCH"; then
+      PATCH_NAME="$CANDIDATE_PATCH"
+    fi
+  fi
+
+  trap cleanup EXIT
+
+  # Create temporary directory
+  rm -rf "$TEMP_DIR"
+  mkdir -p "$TEMP_DIR"
+
+  PATCH_READY=false
+  if [ -n "$PATCH_NAME" ]; then
+    echo -e "${GREEN}Found matching server patch: ${PATCH_NAME}${NC}"
+    PATCH_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/${PATCH_NAME}"
+    if curl -fsSL -o "$TEMP_DIR/$PATCH_NAME" "$PATCH_URL"; then
+      if stage_server_patch "$TEMP_DIR/$PATCH_NAME"; then
+        PATCH_READY=true
+      else
+        echo -e "${YELLOW}Server patch failed verification; falling back to the full server pack.${NC}"
+        rm -rf "$TEMP_DIR/patch_stage" "$TEMP_DIR/patch_deletions.txt"
+      fi
     else
-      echo -e "${YELLOW}Server patch failed verification; falling back to the full server pack.${NC}"
-      rm -rf "$TEMP_DIR/patch_stage" "$TEMP_DIR/patch_deletions.txt"
+      echo -e "${YELLOW}Could not download server patch; falling back to the full server pack.${NC}"
     fi
+  elif [ "${#INTERRUPTED_RUNS[@]}" -gt 0 ]; then
+    echo -e "${YELLOW}An earlier update was interrupted; using the full server pack.${NC}"
   else
-    echo -e "${YELLOW}Could not download server patch; falling back to the full server pack.${NC}"
+    echo -e "${YELLOW}No matching server patch for installed version '${INSTALLED_VERSION:-unknown}'; using the full server pack.${NC}"
   fi
-else
-  echo -e "${YELLOW}No matching server patch for installed version '${INSTALLED_VERSION:-unknown}'; using the full server pack.${NC}"
-fi
 
-if [ "$PATCH_READY" = true ]; then
-  preserve_and_backup
-  if apply_server_patch; then
-    echo -e "${GREEN}Server pack update completed successfully!${NC}"
-    echo -e "${YELLOW}Backup of previous overrides saved to: ${OVERRIDES_BACKUP}${NC}"
-    if [ -d "$PRESERVE_DIR" ]; then
-      rm -rf "$PRESERVE_DIR"
+  if [ "$PATCH_READY" = true ]; then
+    backup_folders
+    if apply_server_patch; then
+      echo -e "${GREEN}Server pack update completed successfully!${NC}"
+      echo -e "${YELLOW}Backup of previous overrides saved to: ${OVERRIDES_BACKUP}${NC}"
+      exit 0
     fi
-    exit 0
+    echo -e "${YELLOW}Server patch apply failed; falling back to the full server pack.${NC}"
   fi
-  echo -e "${YELLOW}Server patch apply failed; falling back to the full server pack.${NC}"
-fi
 
-if ! stage_full_pack; then
-  exit 1
-fi
-
-if [ "$BACKUP_DONE" != true ]; then
-  preserve_and_backup
-fi
-
-if ! apply_full_pack; then
-  exit 1
-fi
-
-echo -e "${GREEN}Server pack update completed successfully!${NC}"
-echo -e "${YELLOW}Backup of previous overrides saved to: ${OVERRIDES_BACKUP}${NC}"
-
-# Show what was updated
-echo -e "${GREEN}Updated folders in server root:${NC}"
-for folder in "${FOLDERS_TO_REPLACE[@]}"; do
-  if [ -d "./$folder" ]; then
-    echo -e "  ✓ $folder"
+  if ! stage_full_pack; then
+    exit 1
   fi
-done
 
-if [ -d "$PRESERVE_DIR" ]; then
-  rm -rf "$PRESERVE_DIR"
-fi
+  if [ "$BACKUP_DONE" != true ]; then
+    backup_folders
+  fi
+
+  if ! apply_full_pack; then
+    exit 1
+  fi
+
+  echo -e "${GREEN}Server pack update completed successfully!${NC}"
+  echo -e "${YELLOW}Backup of previous overrides saved to: ${OVERRIDES_BACKUP}${NC}"
+
+  # Show what was updated
+  echo -e "${GREEN}Updated folders in server root:${NC}"
+  for folder in "${FOLDERS_TO_REPLACE[@]}"; do
+    if [ -d "./$folder" ]; then
+      echo -e "  ✓ $folder"
+    fi
+  done
+  return 0
+}
+
+# Keep on one line: bash must not read this file again after main starts.
+main "$@"; exit $?
