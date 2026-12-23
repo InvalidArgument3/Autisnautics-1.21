@@ -16,6 +16,14 @@ on:
         description: "Publish a GitHub release for the top CHANGELOG.md version"
         type: boolean
         default: false
+      draft:
+        description: "Create the GitHub release as a draft without publishing it"
+        type: boolean
+        default: false
+      prerelease:
+        description: "Mark the GitHub release as a prerelease"
+        type: boolean
+        default: false
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -941,7 +949,7 @@ jobs:
             autis-bootstrap.sh
           fail_on_unmatched_files: false
           draft: true
-          prerelease: false
+          prerelease: ${{ github.event.inputs.prerelease == 'true' }}
           generate_release_notes: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -949,10 +957,18 @@ jobs:
         id: publish_release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IS_DRAFT: ${{ github.event.inputs.draft == 'true' }}
+          IS_PRERELEASE: ${{ github.event.inputs.prerelease == 'true' }}
         run: |
+          if [ "$IS_DRAFT" = "true" ] || [ "$IS_PRERELEASE" = "true" ]; then
+            MAKE_LATEST=false
+          else
+            MAKE_LATEST=true
+          fi
           url=$(gh api -X PATCH "repos/${{ github.repository }}/releases/${{ steps.release.outputs.id }}" \
-            -F draft=false \
-            -f make_latest=true \
+            -F draft="$IS_DRAFT" \
+            -F prerelease="$IS_PRERELEASE" \
+            -f make_latest="$MAKE_LATEST" \
             --jq .html_url)
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
