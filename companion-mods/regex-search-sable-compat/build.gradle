@@ -1,0 +1,61 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.regexsearchsablecompat'
+base { archivesName = 'regexsearchsablecompat' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def prismModsLinux = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def prismModsWin = file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods")
+def repoOverrides = file("${rootDir}/../../.pakku/overrides/mods")
+def repoMods = file("${rootDir}/../../mods")
+
+def findModJar = { String pattern ->
+    for (File dir : [prismModsWin, prismModsLinux, repoOverrides, repoMods]) {
+        if (dir.isDirectory()) {
+            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
+            if (match != null) return match
+        }
+    }
+    throw new GradleException("Could not find mod jar matching ${pattern}")
+}
+
+def sableJar = findModJar('sable-neoforge-1\\.21\\.1-.*\\.jar')
+def regexSearchJar = findModJar('regex_search-.*\\.jar')
+
+def extractedSableCompanionJar = file("${buildDir}/deps/sable-companion.jar")
+if (!extractedSableCompanionJar.exists()) {
+    extractedSableCompanionJar.parentFile.mkdirs()
+    def zf = new java.util.zip.ZipFile(sableJar)
+    try {
+        def entry = zf.entries().find { it.name.startsWith('META-INF/jarjar/sable-companion-') && it.name.endsWith('.jar') }
+        if (entry == null) throw new GradleException("Could not find sable-companion jar inside ${sableJar}")
+        zf.getInputStream(entry).withCloseable { inp ->
+            extractedSableCompanionJar.withOutputStream { os -> os << inp }
+        }
+    } finally {
+        zf.close()
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        regex_search_sable_compat { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(sableJar, extractedSableCompanionJar, regexSearchJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

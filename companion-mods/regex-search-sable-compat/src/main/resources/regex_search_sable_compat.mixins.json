@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.regexsearchsablecompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SearcherMixin"
+  ],
+  "client": [
+    "HighlightRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
