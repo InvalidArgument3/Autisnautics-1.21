@@ -16,7 +16,8 @@
       "enabled": true,
       "overrideExisting": false,
       "providers": [
-        "mojang"
+        "mojang",
+        "ely.by"
       ]
     }
   },
