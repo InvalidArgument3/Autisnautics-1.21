@@ -1,9 +1,5 @@
 #!/bin/bash
 
-# This script replaces itself during an update, and bash reads scripts lazily.
-# All work must stay in functions, started by the single "main; exit" line at
-# the end, so the whole file is parsed before anything is copied.
-
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -15,9 +11,10 @@ GITHUB_REPO="InvalidArgument3/Autisnautics-1.21"
 
 TEMP_DIR="./temp_server_update"
 OVERRIDES_BACKUP="./overrides_backup_$(date +%Y%m%d_%H%M%S)"
-SELF_NAME="UPDATEFROMGITHUB.sh"
+PRESERVE_DIR="./preserved_local_$(date +%Y%m%d_%H%M%S)"
+STOCK_MANIFEST="./.autis/stock-sha1.txt"
 
-# Local server files. An existing one is never overwritten or removed.
+# Files to preserve from local server (never overwrite from update)
 LOCAL_ONLY_FILES=(
   "server_starter.conf"
   "server.properties"
@@ -29,10 +26,16 @@ LOCAL_ONLY_FILES=(
   "usercache.json"
 )
 
-# Folders backed up before an update
+# Folders backed up before an update and eligible for managed deletions
 FOLDERS_TO_REPLACE=("config" "defaultconfigs" "kubejs" "mods" "resourcepacks" "shaderpacks")
 
 BACKUP_DONE=false
+INSTALLED_VERSION=""
+LATEST_VERSION=""
+SERVER_ZIP=""
+DOWNLOAD_URL=""
+PATCH_NAME=""
+PATCH_READY=false
 
 is_local_only() {
   local rel="$1" f
@@ -44,11 +47,31 @@ is_local_only() {
   return 1
 }
 
-# Function to cleanup on exit
+is_never_touch() {
+  local rel="$1"
+  case "$rel" in
+    .autis/*|autis/*|logs/*|crash-reports/*|backups/*|world|world/*|world_*|world_*/*)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
+is_protected_llm() {
+  local rel="$1"
+  case "$rel" in
+    config/autisnautics_npc*|config/llmchat*|mods/autisnautics_npc*.jar|mods/llmchat*.jar)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
 cleanup() {
   echo -e "${YELLOW}Cleaning up temporary files...${NC}"
   rm -rf "$TEMP_DIR"
 }
+
 # Verify and extract a server patch into $TEMP_DIR/patch_stage. Writes deletions
 # to $TEMP_DIR/patch_deletions.txt. Never touches the live server tree.
 stage_server_patch() {
@@ -182,52 +205,17 @@ stage_full_pack() {
   return 0
 }
 
-# Older versions of this script copied stock files over the local ones and then
-# restored them from preserved_local_<timestamp>, which they deleted on success.
-# A leftover directory therefore means such a run was interrupted.
-find_interrupted_runs() {
-  local dir
-  INTERRUPTED_RUNS=()
-  while IFS= read -r dir; do
-    [ -d "$dir" ] && INTERRUPTED_RUNS+=("$dir")
-  done < <(compgen -G './preserved_local_*' | LC_ALL=C sort -r)
-}
-
-# Put back settings lost in an interrupted run, only where the live file is
-# still the untouched stock one. $1 holds the stock files.
-recover_interrupted_settings() {
-  local stock="$1" file dir
+preserve_and_backup() {
+  # Preserve local-only files before update
+  mkdir -p "$PRESERVE_DIR"
+  local file
   for file in "${LOCAL_ONLY_FILES[@]}"; do
-    [ -f "$stock/$file" ] && [ -f "./$file" ] || continue
-    if [ -s "./$file" ] && ! cmp -s "$stock/$file" "./$file"; then
-      continue
+    if [ -f "./$file" ]; then
+      cp "./$file" "$PRESERVE_DIR/$file"
     fi
-    for dir in "${INTERRUPTED_RUNS[@]}"; do
-      if [ -s "$dir/$file" ] && ! cmp -s "$stock/$file" "$dir/$file"; then
-        echo -e "${YELLOW}Restoring $file from interrupted update ${dir}${NC}"
-        cp "$dir/$file" "$TEMP_DIR/restore.tmp" && mv -f "$TEMP_DIR/restore.tmp" "./$file" || return 1
-        break
-      fi
-    done
   done
-}
 
-# Keep the old copies, but under a name that later updates do not act on.
-retire_interrupted_runs() {
-  local dir
-  for dir in "${INTERRUPTED_RUNS[@]}"; do
-    mv "$dir" "./recovered_local_${dir#./preserved_local_}" \
-      && echo -e "${YELLOW}Kept settings from an interrupted update in ./recovered_local_${dir#./preserved_local_}${NC}"
-  done
-}
-
-# Rename into place, so an interrupted run never leaves a truncated updater.
-install_self() {
-  chmod 755 "$1" && mv -f "$1" "./$SELF_NAME"
-}
-
-backup_folders() {
-  # Backup existing folders that will be replaced
+  # Backup existing folders that will be updated
   local backup_needed=false folder
   for folder in "${FOLDERS_TO_REPLACE[@]}"; do
     if [ -d "./$folder" ]; then
@@ -248,7 +236,8 @@ backup_folders() {
     # Keep only the newest 3 overrides_backup_<timestamp> directories.
     if [ -d "$OVERRIDES_BACKUP" ]; then
       shopt -s nullglob
-      backup_dirs=()
+      local backup_dirs=()
+      local candidate old_backup
       for candidate in ./overrides_backup_*; do
         [ -d "$candidate" ] && backup_dirs+=("$candidate")
       done
@@ -267,101 +256,255 @@ backup_folders() {
   BACKUP_DONE=true
 }
 
+# Apply a staged tree (delta patch or full pack overrides) file-by-file using
+# stock SHA-1 tracking so local customizations are never overwritten or deleted.
+# Usage: apply_tree_with_stock <mode: delta|full> <stage_dir> [deletions_file]
+apply_tree_with_stock() {
+  local mode="$1"
+  local stage_dir="$2"
+  local deletions_file="${3:-}"
+  command -v python3 >/dev/null 2>&1 || {
+    echo -e "${RED}python3 is required for safe stock-tracked updates.${NC}"
+    return 1
+  }
+  local local_only_csv managed_csv
+  local_only_csv=$(IFS=,; echo "${LOCAL_ONLY_FILES[*]}")
+  managed_csv=$(IFS=,; echo "${FOLDERS_TO_REPLACE[*]}")
+  python3 - "$mode" "$stage_dir" "$deletions_file" "." "$STOCK_MANIFEST" "$local_only_csv" "$managed_csv" <<'PY'
+import hashlib, os, shutil, sys, tempfile
+
+mode, stage_dir, deletions_file, target_root, manifest_path, local_only_csv, managed_csv = sys.argv[1:8]
+local_only = {x for x in local_only_csv.split(",") if x}
+managed_folders = {x for x in managed_csv.split(",") if x}
+
+def sha1_file(path):
+    digest = hashlib.sha1()
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def is_never_touch(rel):
+    if rel.startswith(".autis/") or rel.startswith("autis/") or rel.startswith("logs/") \
+            or rel.startswith("crash-reports/") or rel.startswith("backups/"):
+        return True
+    if rel == "world" or rel.startswith("world/") or rel.startswith("world_"):
+        return True
+    return False
+
+def is_protected_llm(rel):
+    if rel.startswith("config/autisnautics_npc") or rel.startswith("config/llmchat"):
+        return True
+    if (rel.startswith("mods/autisnautics_npc") or rel.startswith("mods/llmchat")) and rel.endswith(".jar"):
+        return True
+    return False
+
+def is_managed(rel):
+    top = rel.split("/", 1)[0]
+    return top in managed_folders
+
+def atomic_copy(src, dst):
+    dst_dir = os.path.dirname(dst)
+    os.makedirs(dst_dir, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".autis-tmp-", dir=dst_dir)
+    os.close(fd)
+    try:
+        shutil.copy2(src, tmp_path)
+        os.replace(tmp_path, dst)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+def load_manifest(path):
+    data = {}
+    if not os.path.isfile(path):
+        return data, False
+    with open(path, "r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t", 1)
+            if len(parts) != 2:
+                continue
+            h, rel = parts[0].strip().lower(), parts[1].strip().replace("\\", "/")
+            if h and rel:
+                data[rel] = h
+    return data, True
+
+def save_manifest(path, data):
+    parent = os.path.dirname(path)
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".autis-manifest-", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as out:
+            out.write("# Autisnautics stock file SHA-1 manifest\n")
+            for rel in sorted(data):
+                out.write(f"{data[rel]}\t{rel}\n")
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+stock, had_manifest = load_manifest(manifest_path)
+if not had_manifest:
+    print("No stock manifest found (.autis/stock-sha1.txt); running conservatively: "
+          "only missing files will be added, identical files will be recorded, "
+          "and existing differing files will be preserved.")
+
+stage_files = {}
+for dirpath, dirnames, filenames in os.walk(stage_dir):
+    dirnames.sort()
+    filenames.sort()
+    for name in filenames:
+        full = os.path.join(dirpath, name)
+        rel = os.path.relpath(full, stage_dir).replace(os.sep, "/")
+        stage_files[rel] = full
+
+added = 0
+updated = 0
+preserved = 0
+deleted = 0
+skipped_delete = 0
+
+for rel, src in sorted(stage_files.items()):
+    if is_never_touch(rel):
+        continue
+    dst = os.path.join(target_root, *rel.split("/"))
+    exists = os.path.isfile(dst)
+
+    # Always allow updater self-replacement via atomic rename.
+    if rel == "UPDATEFROMGITHUB.sh":
+        atomic_copy(src, dst)
+        os.chmod(dst, 0o755)
+        updated += 1
+        continue
+
+    if rel in local_only:
+        if not exists:
+            atomic_copy(src, dst)
+            added += 1
+        else:
+            preserved += 1
+        continue
+
+    if is_protected_llm(rel):
+        if not exists:
+            atomic_copy(src, dst)
+            added += 1
+            print(f"added protected LLM file: {rel}")
+        else:
+            preserved += 1
+            print(f"preserved protected LLM file: {rel}")
+        continue
+
+    new_hash = sha1_file(src)
+    if not exists:
+        atomic_copy(src, dst)
+        stock[rel] = new_hash
+        added += 1
+        continue
+
+    cur_hash = sha1_file(dst)
+    if cur_hash == new_hash:
+        # Already identical to incoming release; record as stock.
+        stock[rel] = new_hash
+        continue
+
+    recorded = stock.get(rel)
+    if had_manifest and recorded is not None and cur_hash == recorded:
+        atomic_copy(src, dst)
+        stock[rel] = new_hash
+        updated += 1
+    else:
+        # Customized locally or unknown origin without matching stock hash:
+        # leave untouched and keep old stock hash (or absent) so it stays protected.
+        preserved += 1
+        reason = "customized locally" if recorded is not None else "no recorded stock hash"
+        print(f"preserved local file ({reason}): {rel}")
+
+# Determine deletions
+delete_candidates = []
+if mode == "delta" and deletions_file and os.path.isfile(deletions_file):
+    with open(deletions_file, "r", encoding="utf-8") as handle:
+        for raw in handle:
+            rel = raw.strip().replace("\\", "/")
+            if rel:
+                delete_candidates.append(rel)
+elif mode == "full" and had_manifest:
+    for rel in sorted(stock):
+        if is_managed(rel) and rel not in stage_files:
+            delete_candidates.append(rel)
+
+for rel in delete_candidates:
+    if is_never_touch(rel) or rel in local_only or rel == "UPDATEFROMGITHUB.sh":
+        continue
+    if is_protected_llm(rel):
+        skipped_delete += 1
+        print(f"kept protected LLM file (skipping delete): {rel}")
+        continue
+    dst = os.path.join(target_root, *rel.split("/"))
+    if not os.path.isfile(dst):
+        stock.pop(rel, None)
+        continue
+    recorded = stock.get(rel)
+    if not had_manifest or recorded is None:
+        skipped_delete += 1
+        print(f"kept unknown file (skipping delete): {rel}")
+        continue
+    cur_hash = sha1_file(dst)
+    if cur_hash == recorded:
+        os.unlink(dst)
+        stock.pop(rel, None)
+        deleted += 1
+    else:
+        skipped_delete += 1
+        print(f"kept customized file (skipping delete): {rel}")
+
+save_manifest(manifest_path, stock)
+print(f"Update summary: added={added}, updated={updated}, preserved={preserved}, "
+      f"deleted={deleted}, skipped_delete={skipped_delete}")
+PY
+}
+
 apply_server_patch() {
   local stage="$TEMP_DIR/patch_stage"
   local deletions="$TEMP_DIR/patch_deletions.txt"
   [ -d "$stage" ] || return 1
 
   echo -e "${GREEN}Applying server delta patch ${INSTALLED_VERSION} -> ${LATEST_VERSION}...${NC}"
-  local rel file
-  while IFS= read -r -d '' file; do
-    rel="${file#$stage/}"
-    if is_local_only "$rel"; then
-      continue
-    fi
-    if [ "$rel" = "$SELF_NAME" ]; then
-      install_self "$file" || return 1
-      continue
-    fi
-    mkdir -p "./$(dirname "$rel")" || return 1
-    cp -f "$file" "./$rel" || return 1
-  done < <(find "$stage" -type f -print0)
+  apply_tree_with_stock "delta" "$stage" "$deletions" || return 1
 
-  if [ -f "$deletions" ]; then
-    while IFS= read -r rel || [ -n "$rel" ]; do
-      [ -n "$rel" ] || continue
-      if is_local_only "$rel"; then
-        continue
-      fi
-      case "$rel" in
-        .autis/*|autis/*|logs/*|crash-reports/*|backups/*|world|world/*|world_*|world_*/*)
-          continue
-          ;;
-      esac
-      if [ -f "./$rel" ]; then
-        rm -f "./$rel" || return 1
-      fi
-    done < "$deletions"
-  fi
-
-  chmod -R 755 ./config ./defaultconfigs ./kubejs ./mods ./resourcepacks ./shaderpacks 2>/dev/null || true
-  chmod +x ./start_server.sh 2>/dev/null || true
   mkdir -p ./.autis || return 1
   printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt || return 1
+  chmod -R 755 ./config ./defaultconfigs ./kubejs ./mods ./resourcepacks ./shaderpacks 2>/dev/null || true
+  chmod +x ./start_server.sh 2>/dev/null || true
+  chmod +x ./UPDATEFROMGITHUB.sh 2>/dev/null || true
   return 0
 }
 
 apply_full_pack() {
-  local pack="$TEMP_DIR/extracted/overrides" stock="$TEMP_DIR/stock" folder file
-  local stamp_version=false
+  local stage="$TEMP_DIR/extracted/overrides"
+  [ -d "$stage" ] || return 1
 
-  # Take local-only files and this script out of the bulk copy.
-  rm -rf "$stock"
-  mkdir -p "$stock" || return 1
-  for file in "${LOCAL_ONLY_FILES[@]}" "$SELF_NAME"; do
-    if [ -f "$pack/$file" ]; then
-      mv "$pack/$file" "$stock/$file" || return 1
-    fi
-  done
-
-  # Without a version stamp, a retry after an interruption uses the full pack
-  # again instead of applying a delta patch to a half-copied server.
-  if [ -f "$pack/.autis/version.txt" ] || [ -f ./.autis/version.txt ]; then
-    stamp_version=true
-  fi
-  rm -f "$pack/.autis/version.txt" ./.autis/version.txt || return 1
-
-  # Remove existing folders that need to be replaced
-  for folder in "${FOLDERS_TO_REPLACE[@]}"; do
-    if [ -d "./$folder" ]; then
-      echo -e "${YELLOW}Removing existing $folder folder...${NC}"
-      rm -rf "./$folder"
-    fi
-  done
-
-  # Copy new content from overrides directly to server root (including dotfiles)
-  echo -e "${GREEN}Copying new content to server root...${NC}"
-  cp -r "$pack/." "./" || return 1
-
-  # Install stock settings only where the server has none
-  for file in "${LOCAL_ONLY_FILES[@]}"; do
-    if [ -f "$stock/$file" ] && [ ! -e "./$file" ] && [ ! -L "./$file" ]; then
-      cp "$stock/$file" "$TEMP_DIR/stock.tmp" && mv "$TEMP_DIR/stock.tmp" "./$file" || return 1
-    fi
-  done
-  recover_interrupted_settings "$stock" || return 1
-  if [ -f "$stock/$SELF_NAME" ]; then
-    install_self "$stock/$SELF_NAME" || return 1
-  fi
+  echo -e "${GREEN}Applying full server pack file-by-file (preserving local customizations)...${NC}"
+  apply_tree_with_stock "full" "$stage" "" || return 1
 
   # Set appropriate permissions
   chmod -R 755 ./config ./defaultconfigs ./kubejs ./mods ./resourcepacks ./shaderpacks 2>/dev/null || true
   chmod +x ./start_server.sh 2>/dev/null || true
-  if [ "$stamp_version" = true ]; then
-    mkdir -p ./.autis || return 1
-    printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt || return 1
-  fi
-  retire_interrupted_runs
+  chmod +x ./UPDATEFROMGITHUB.sh 2>/dev/null || true
+  mkdir -p ./.autis || return 1
+  printf '%s\n' "$LATEST_VERSION" > ./.autis/version.txt || return 1
   return 0
 }
 
@@ -400,9 +543,7 @@ main() {
     INSTALLED_VERSION=$(tr -d '[:space:]' < "./.autis/version.txt")
   fi
   PATCH_NAME=""
-  find_interrupted_runs
   if [ -n "$INSTALLED_VERSION" ] \
-    && [ "${#INTERRUPTED_RUNS[@]}" -eq 0 ] \
     && [ -n "$LATEST_VERSION" ] \
     && [ "$INSTALLED_VERSION" != "$LATEST_VERSION" ] \
     && printf '%s' "$INSTALLED_VERSION" | grep -Eq '^[A-Za-z0-9._+-]+$' \
@@ -433,17 +574,18 @@ main() {
     else
       echo -e "${YELLOW}Could not download server patch; falling back to the full server pack.${NC}"
     fi
-  elif [ "${#INTERRUPTED_RUNS[@]}" -gt 0 ]; then
-    echo -e "${YELLOW}An earlier update was interrupted; using the full server pack.${NC}"
   else
     echo -e "${YELLOW}No matching server patch for installed version '${INSTALLED_VERSION:-unknown}'; using the full server pack.${NC}"
   fi
 
   if [ "$PATCH_READY" = true ]; then
-    backup_folders
+    preserve_and_backup
     if apply_server_patch; then
       echo -e "${GREEN}Server pack update completed successfully!${NC}"
       echo -e "${YELLOW}Backup of previous overrides saved to: ${OVERRIDES_BACKUP}${NC}"
+      if [ -d "$PRESERVE_DIR" ]; then
+        rm -rf "$PRESERVE_DIR"
+      fi
       exit 0
     fi
     echo -e "${YELLOW}Server patch apply failed; falling back to the full server pack.${NC}"
@@ -454,7 +596,7 @@ main() {
   fi
 
   if [ "$BACKUP_DONE" != true ]; then
-    backup_folders
+    preserve_and_backup
   fi
 
   if ! apply_full_pack; then
@@ -466,13 +608,16 @@ main() {
 
   # Show what was updated
   echo -e "${GREEN}Updated folders in server root:${NC}"
+  local folder
   for folder in "${FOLDERS_TO_REPLACE[@]}"; do
     if [ -d "./$folder" ]; then
       echo -e "  ✓ $folder"
     fi
   done
-  return 0
+
+  if [ -d "$PRESERVE_DIR" ]; then
+    rm -rf "$PRESERVE_DIR"
+  fi
 }
 
-# Keep on one line: bash must not read this file again after main starts.
-main "$@"; exit $?
+main "$@"
