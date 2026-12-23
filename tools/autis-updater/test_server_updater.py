@@ -185,18 +185,18 @@ class ServerUpdaterTests(unittest.TestCase):
             self.assertEqual(read_file(server, "mods/edited.jar"), b"custom-jar")
             self.assertEqual(read_file(server, "mods/unknown.jar"), b"unknown-jar")
 
-    def test_protected_llm_files_never_overwritten_or_deleted(self):
+    def test_protected_llm_configs_preserved_and_llm_jars_follow_stock_sha1(self):
         with tempfile.TemporaryDirectory() as tmp:
             server = os.path.join(tmp, "server")
             write_file(server, "config/autisnautics_npc/settings.toml", b"npc-local")
             write_file(server, "config/llmchat-server.toml", b"llm-local")
-            write_file(server, "mods/autisnautics_npc-1.0.jar", b"npc-jar-local")
+            write_file(server, "mods/autisnautics_npc-1.0.jar", b"npc-jar-stock")
             write_file(server, "mods/llmchat-1.0.jar", b"llm-jar-local")
             write_manifest(server, {
                 "config/autisnautics_npc/settings.toml": sha1(b"npc-local"),
                 "config/llmchat-server.toml": sha1(b"llm-local"),
-                "mods/autisnautics_npc-1.0.jar": sha1(b"npc-jar-local"),
-                "mods/llmchat-1.0.jar": sha1(b"llm-jar-local"),
+                "mods/autisnautics_npc-1.0.jar": sha1(b"npc-jar-stock"),
+                "mods/llmchat-1.0.jar": sha1(b"llm-jar-stock"),
             })
 
             stage = os.path.join(tmp, "stage")
@@ -210,7 +210,7 @@ class ServerUpdaterTests(unittest.TestCase):
             self.assertEqual(read_file(server, "config/autisnautics_npc/settings.toml"), b"npc-local")
             self.assertEqual(read_file(server, "config/llmchat-server.toml"), b"llm-local")
             self.assertEqual(read_file(server, "config/llmchat-new.toml"), b"llm-new")
-            self.assertEqual(read_file(server, "mods/autisnautics_npc-1.0.jar"), b"npc-jar-local")
+            self.assertEqual(read_file(server, "mods/autisnautics_npc-1.0.jar"), b"npc-jar-upstream")
             self.assertEqual(read_file(server, "mods/llmchat-1.0.jar"), b"llm-jar-local")
 
     def test_missing_manifest_is_conservative_and_records_identical(self):

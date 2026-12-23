@@ -18,7 +18,7 @@ To run the Server Pack:
 - **Untouched stock files** (matching the recorded SHA-1) are updated and their new SHA-1 is recorded.
 - **Locally customized files** (differing from the recorded SHA-1, or unknown when no manifest exists yet) are left untouched and kept protected on future updates.
 - **Deletions** only remove a file if it exists and matches the recorded stock SHA-1; customized or unknown files are never deleted.
-- **Protected server-managed LLM files** (`config/autisnautics_npc*`, `config/llmchat*`, `mods/autisnautics_npc*.jar`, `mods/llmchat*.jar`) are never overwritten or deleted once they exist.
+- **Protected server-managed LLM configs** (`config/autisnautics_npc*`, `config/llmchat*`) are never overwritten or deleted once they exist. LLM mod jars (`mods/autisnautics_npc*.jar`, `mods/llmchat*.jar`) update normally under the stock SHA-1 rules above.
 - **Local-only root files** (`server_starter.conf`, `server.properties`, `eula.txt`, `ops.json`, `whitelist.json`, `banned-ips.json`, `banned-players.json`, `usercache.json`) and runtime folders (`.autis/*`, `autis/*`, `logs/*`, `crash-reports/*`, `backups/*`, `world*`) are never overwritten or deleted.
 - `UPDATEFROMGITHUB.sh` itself is replaced atomically during updates.
 
