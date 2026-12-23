@@ -13,7 +13,8 @@
     "HarvesterMovementBehaviourMixin"
   ],
   "client": [
-    "BerryBlockRendererMixin"
+    "BerryBlockRendererMixin",
+    "MountedCameraRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0
