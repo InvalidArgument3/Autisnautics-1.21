@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#autisnautics:infernalcross_biomes",
-  "features": "sta:pegmatite_deposit",
-  "step": "underground_ores"
-}
