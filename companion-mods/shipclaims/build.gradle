@@ -1,0 +1,125 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.21.1-0.2.0'
+group = 'net.autisnautics.shipclaims'
+base {
+    archivesName = 'shipclaims'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        shipclaims {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets {
+    test {
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+def findLocalJar = { String propName, String globPrefix ->
+    def prop = providers.gradleProperty(propName)
+    if (prop.isPresent()) {
+        def f = file(prop.get())
+        if (!f.isFile()) {
+            throw new GradleException("Provided -P${propName}=${f} does not exist")
+        }
+        return f
+    }
+    def searchDirs = [
+        file("${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods"),
+        file("${rootDir}/../../.pakku/overrides/mods"),
+        file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+    ]
+    for (def dir : searchDirs) {
+        if (dir.isDirectory()) {
+            def match = dir.listFiles()?.find { it.isFile() && it.name.startsWith(globPrefix) && it.name.endsWith('.jar') && it.length() > 10_000 }
+            if (match != null) return match
+        }
+    }
+    return null
+}
+
+def sableJarFile = findLocalJar('sableJar', 'sable-neoforge-')
+if (sableJarFile == null) {
+    throw new GradleException('Could not locate sable-neoforge-*.jar; pass -PsableJar=/path/to/sable.jar')
+}
+def extractedCompanion = file("${rootDir}/.gradle/deps/sable-companion.jar")
+if (!extractedCompanion.isFile() || extractedCompanion.lastModified() < sableJarFile.lastModified()) {
+    extractedCompanion.parentFile.mkdirs()
+    def zip = new java.util.zip.ZipFile(sableJarFile)
+    try {
+        def entry = zip.entries().toList().find { it.name.startsWith('META-INF/jarjar/sable-companion') && it.name.endsWith('.jar') }
+        if (entry == null) {
+            throw new GradleException("Could not find META-INF/jarjar/sable-companion*.jar inside ${sableJarFile}")
+        }
+        zip.getInputStream(entry).withCloseable { input ->
+            extractedCompanion.withOutputStream { out -> out << input }
+        }
+    } finally {
+        zip.close()
+    }
+}
+
+def opacJarFile = findLocalJar('opacJar', 'open-parties-and-claims-')
+def ftbTeamsJarFile = findLocalJar('ftbTeamsJar', 'ftb-teams-neoforge-')
+def ftbTeamsRepoJar = file("${rootDir}/../chatplus-fork/libs/ftb-teams-neoforge-2101.1.12.jar")
+
+dependencies {
+    compileOnly files(sableJarFile, extractedCompanion)
+    if (opacJarFile != null) {
+        compileOnly files(opacJarFile)
+    } else {
+        compileOnly('maven.modrinth:open-parties-and-claims:yWmXD7GW') { transitive = false }
+    }
+    if (ftbTeamsJarFile != null) {
+        compileOnly files(ftbTeamsJarFile)
+    } else if (ftbTeamsRepoJar.isFile() && ftbTeamsRepoJar.length() > 10_000) {
+        compileOnly files(ftbTeamsRepoJar)
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    if (opacJarFile != null) {
+        testImplementation files(opacJarFile)
+    } else {
+        testImplementation('maven.modrinth:open-parties-and-claims:yWmXD7GW') { transitive = false }
+    }
+    testImplementation files(sableJarFile, extractedCompanion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

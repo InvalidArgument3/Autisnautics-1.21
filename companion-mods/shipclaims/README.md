@@ -1,19 +1,29 @@
-# Autisnautics Ship Claims 0.1.1
+# Autisnautics Ship Claims 0.2.0
 
-Test build for Minecraft 1.21.1, NeoForge 21.1.265, Create 6.0.10, Aeronautics bundled 1.3.2, Sable 2.0.6 and Open Parties and Claims 0.33.0-0.34.x (0.34.1 verified by compile). Install the jar on the server and each client. Use a disposable world first. Leave OPAC claims and protection enabled. This build targets individual ownership and anchorBasedClaiming=false.
+Minecraft 1.21.1, NeoForge 21.1.265, Sable 2.0.6-2.0.7, Open Parties and Claims 0.33.0-0.34.x, with FTB Teams + OPAC party/ally integration.
 
-Craft with a compass in the center, iron ingots above, left and right, and a Create brass casing below. Or use `/give @s shipclaims:console`. Place on an assembled ship. Empty-hand right-click opens the menu. Left-click the shield to claim. Private admits the owner and operators, Allies also admits the owner's OPAC party and allied parties, Public admits all players. Only the owner or an operator can manage or normally break the console. Alliance buttons change the owner's entire OPAC party when used by its leader. OPAC controls automation, including kinetic breakers.
+## What changed in 0.2.0
 
-Both shipclaims-server.toml settings default to false. Enable allow_plot_chunk_force_load for OPAC forceload flags, subject to OPAC limits and pause settings. Enable allow_physics_force_load as well for a Sable ticket. This ticket can keep simulation running even if OPAC pauses loading. Check server performance. Unclaim before disassembly, dimension transfer, or removing this addon.
+- **Separate ship claim quota (fixes `CLAIM_LIMIT_REACHED`):** Claimed ships now register their Sable plot chunks under a dedicated per-owner virtual OPAC claim identity rather than consuming the player's 121-chunk OPAC land quota or tripping OPAC's 5-chunk `maxClaimDistance` cap. Each player gets their own configurable ship limit (`max_claimed_ships_per_player = 5` by default in `shipclaims-server.toml`, `0` = unlimited). Legacy 0.1.1 player-owned plot chunks migrate automatically and release land quota back to the owner.
+- **Custom Contraption Claim Console GUI:** Replaced the 27-slot vanilla chest menu with a real brass-and-slate NeoForge screen synced over custom C2S/S2C network payloads, with tabs for **Overview**, **Access & Trust** (Private / Team & Allies / Public + per-ship trusted players with online quick-add), **Chunk Loading** (OPAC plot loading & Sable physics ticket), and **OPAC Parties** (shown when owning an OPAC party), plus custom ship naming and live status feedback.
+- **FTB Teams + OPAC party support:** `Team & Allies` mode now checks OPAC's `PlayerPartySystemManager` and FTB Teams directly (matching the pack's `primaryPartySystem = "ftb_teams"`), in addition to OPAC built-in parties.
+- **Expanded ship-tool protection:** Protects claimed ships against unauthorized `create:wrench`, `create:super_glue`, and `create_aeronautics_toolgun:*` interactions in addition to full OPAC block/entity/automation protection.
+- **Remote slot management commands:** `/shipclaims list`, `/shipclaims unclaim <id|name>`, and `/shipclaims unclaimall` let players inspect and release ship slots even for unloaded ships in other dimensions.
 
-## Acceptance checks before deployment
+## Server config (`shipclaims-server.toml`)
 
-1. Connect two non-operator accounts. Try placing a second console and a ground console. Both should fail. Claim a ship spanning multiple plot chunks. Verify the OPAC count and the spyglass button.
-2. From the second account try breaking, placing, opening containers, a wrench, a glue selection crossing the hull, and a mechanical drill from outside. Verify protection while moving and after crossing claimed ground. Confirm ground ownership never changes.
-3. Test party membership, alliance removal and all three access settings. Verify menu buttons cannot be taken. Check OPAC exceptions and fake player behavior.
-4. Exhaust the claim quota and test a new claim, then expand an existing ship. Initial failure should roll back. Existing ships can have uncovered extensions. Check chat and the spyglass. The console polls every 20 ticks and after reload. Claims can lapse during this interval. Unloaded plots release their OPAC chunks. Reacquisition can fail if quota was consumed elsewhere.
-5. With both settings enabled, test each toggle, leave the area, disconnect, restart, and check a moving contraption. Break the console and check for remaining claims and tickets. Test splitting and reassembly separately. A new ship UUID may require replacing the console.
+- `max_claimed_ships_per_player` (default `5`, `0` = unlimited)
+- `max_chunks_per_ship` (default `256`, `0` = unlimited)
+- `ops_bypass_ship_limit` (default `true`)
+- `allow_plot_chunk_force_load` (default `false`)
+- `allow_physics_force_load` (default `false`)
+- `max_forceloaded_ships_per_player` (default `1`, `0` = unlimited)
 
 ## Build and test
 
-Extract the source into a shipclaims folder at the Prism instance root. Run `bash build.sh test` from there. Uses Prism's Java 21, local mod jars and a populated NeoForm Gradle cache matching this pack. Test.java verifies saved state serialization only. No server test has been performed.
+```bash
+cd companion-mods/shipclaims
+JAVA_HOME=/path/to/java21 ./gradlew test build
+```
+
+You can override local dependency paths with `-PsableJar=...`, `-PopacJar=...`, and `-PftbTeamsJar=...`.

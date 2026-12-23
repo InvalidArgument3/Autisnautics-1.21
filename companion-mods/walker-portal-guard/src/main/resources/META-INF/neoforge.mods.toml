@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="walkerportalguard"
+version="1.0.0"
+displayName="Walker Portal Guard"
+description='''
+Prevents Let it Walk! from crashing the server with Sable constraint validation errors when a walker crosses a dimensional boundary or when sub-level plots change.
+'''
+
+[[mixins]]
+config="walkerportalguard.mixins.json"
+
+[[dependencies.walkerportalguard]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.walkerportalguard]]
+modId="let_it_walk"
+type="required"
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.walkerportalguard]]
+modId="sable"
+type="required"
+versionRange="[2.0,)"
+ordering="AFTER"
+side="BOTH"

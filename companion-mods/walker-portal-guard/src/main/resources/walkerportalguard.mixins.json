@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "dev.wyseman.walkerportalguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "BuiltLegDriverMixin",
+    "WalkerCargoMixin",
+    "WalkerGrabMixin",
+    "WalkerRemnantsMixin",
+    "WalkerCoreBlockEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
