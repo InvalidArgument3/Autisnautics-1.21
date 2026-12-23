@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.0'
+version = '1.0.1'
 group = 'dev.wyseman.littletilescompat'
 base { archivesName = 'littletilescompat' }
 
@@ -11,19 +11,26 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+def portableMods = file("${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods")
 def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
-def littleTilesJar = [
-    file("${rootDir}/../../mods/LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar"),
-    new File(prismMods, 'LittleTiles_BETA_v1.6.0-pre242_mc1.21.1.jar')
-].find { it.isFile() }
-def creativeCoreJar = [
-    file("${rootDir}/../../mods/CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar"),
-    new File(prismMods, 'CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar')
-].find { it.isFile() }
-def createJar = [
-    file("${rootDir}/../../mods/create-1.21.1-6.0.10.jar"),
-    new File(prismMods, 'create-1.21.1-6.0.10.jar')
-].find { it.isFile() }
+def searchDirs = [
+    file("${rootDir}/../../.pakku/overrides/mods"),
+    file("${rootDir}/../../mods"),
+    portableMods,
+    prismMods
+]
+def findMod = { String prefix ->
+    for (File d : searchDirs) {
+        if (d.isDirectory()) {
+            def hit = d.listFiles()?.find { it.isFile() && it.name.startsWith(prefix) && it.name.endsWith('.jar') }
+            if (hit != null) return hit
+        }
+    }
+    return null
+}
+def littleTilesJar = findMod('LittleTiles_BETA_')
+def creativeCoreJar = findMod('CreativeCore_NEOFORGE_')
+def createJar = findMod('create-1.21.1-')
 def ponderJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/ponder.jar")
 
 if (littleTilesJar == null || creativeCoreJar == null || createJar == null || !ponderJar.isFile()) {
