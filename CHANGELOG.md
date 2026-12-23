@@ -1,4 +1,11 @@
 # Changelog
+## [0.1.156]
+- Add Create: Split the Atom 0.7.1 and Ruminate 0.7.1, move deposits to Infernal Cross with unification and a primer quest chapter, and remove broken `sta` biome modifiers blocking world creation.
+- Update `autisnautics-npc` to 0.2.2 (includes `dailyTokenBudget=0`).
+- Add `skin-signature-bypass` companion mod for offline launchers and add `ely.by` fallback to SkinRestorer `autoFetch.providers`.
+- Fix portal teleport disconnects, Touch 'n Motion wall rays near Sable ships, Poke Balls landing in claims, hoppers collecting items on Sable ships, saved IE wire sync under Immersive Portals, Neo Vitae & Create berry harvesting, Carry On pasture pickups, Command Staff recipe, Truly Modular smelting in Modern Foundry, and Blobbian quest reward guard.
+- Disable Infernal Mobs Sticky modifier, add CI delta patch release assets and updater patch apply, and stop downloading full LFS history in Build Project.
+
 ## [0.1.155]
 - Add the client-only Sodium x Accessories render fix 1.0.0 to restore the Accessories window and preview rendering with Sodium 0.8.15.
 - Upgrade Sable to 2.0.7 with updated Walker addons and the Bits n Tracks collision fix, plus Immersive Portals physics and shader compatibility.
