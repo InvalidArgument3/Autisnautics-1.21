@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "sta:deposit_enabled",
+      "ore": "uranium"
+    }
+  ],
+  "type": "neoforge:add_features",
+  "biomes": "#autisnautics:infernalcross_biomes",
+  "features": "sta:uranium_deposit",
+  "step": "underground_ores"
+}
