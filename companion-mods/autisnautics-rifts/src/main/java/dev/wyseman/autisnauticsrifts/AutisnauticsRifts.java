@@ -59,6 +59,7 @@ public class AutisnauticsRifts {
         NeoForge.EVENT_BUS.addListener(CobblemonDepthScaling::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(RiftRepairCommand::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(RiftStackConfig::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(SkyBoundarySafetyNet::onServerTick);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
