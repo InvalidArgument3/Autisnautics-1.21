@@ -9,7 +9,11 @@
     "OmniPathNavigationMixin",
     "ProximityPCLinkMixin",
     "EntityControlledMountStickMixin",
-    "ServerGamePacketListenerVehicleMixin"
+    "ServerGamePacketListenerVehicleMixin",
+    "HarvesterMovementBehaviourMixin"
+  ],
+  "client": [
+    "BerryBlockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0
