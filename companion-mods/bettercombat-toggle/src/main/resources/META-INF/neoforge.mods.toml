@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="autisnautics_combat_toggle"
-version="1.0.1"
+version="1.0.2"
 displayName="Autisnautics Combat Toggle"
 description='''
 Adds an unbound-by-default keybind that switches the local player between Better Combat and vanilla combat.
