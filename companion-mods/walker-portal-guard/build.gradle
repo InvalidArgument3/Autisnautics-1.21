@@ -1,0 +1,72 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.walkerportalguard'
+base { archivesName = 'walkerportalguard' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def portableMods = file("${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods")
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+
+def letItWalkJar = [
+    file("${rootDir}/../../.pakku/overrides/mods/let_it_walk-1.0.0.jar"),
+    file("${rootDir}/../../mods/let_it_walk-1.0.0.jar"),
+    new File(portableMods, 'let_it_walk-1.0.0.jar'),
+    new File(prismMods, 'let_it_walk-1.0.0.jar')
+].find { it.isFile() }
+
+def sableJar = [
+    file("${rootDir}/../../.pakku/overrides/mods/sable-neoforge-1.21.1-2.0.7.jar"),
+    file("${rootDir}/../../mods/sable-neoforge-1.21.1-2.0.7.jar"),
+    new File(portableMods, 'sable-neoforge-1.21.1-2.0.7.jar'),
+    new File(prismMods, 'sable-neoforge-1.21.1-2.0.7.jar')
+].find { it.isFile() }
+
+def sableCompanionJar = [
+    file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/sable-companion.jar"),
+    file("${buildDir}/extracted/sable-companion.jar")
+].find { it.isFile() }
+
+if (sableCompanionJar == null && sableJar != null) {
+    def extractedDir = file("${buildDir}/extracted")
+    extractedDir.mkdirs()
+    def outJar = new File(extractedDir, 'sable-companion.jar')
+    def zf = new java.util.zip.ZipFile(sableJar)
+    try {
+        def entry = zf.entries().toList().find { it.name.contains('sable-companion') && it.name.endsWith('.jar') }
+        if (entry != null) {
+            zf.getInputStream(entry).withCloseable { ins ->
+                outJar.withOutputStream { outs -> outs << ins }
+            }
+            sableCompanionJar = outJar
+        }
+    } finally {
+        zf.close()
+    }
+}
+
+if (letItWalkJar == null || sableJar == null || sableCompanionJar == null) {
+    throw new GradleException("Missing compile dependencies: letItWalk=${letItWalkJar}, sable=${sableJar}, sableCompanion=${sableCompanionJar}")
+}
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        walkerportalguard { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(letItWalkJar, sableJar, sableCompanionJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
