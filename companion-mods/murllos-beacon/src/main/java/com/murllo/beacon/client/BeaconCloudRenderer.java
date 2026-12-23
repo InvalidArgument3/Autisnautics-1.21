@@ -6,11 +6,11 @@ import com.murllo.beacon.BeaconBeamKinematics;
 import com.murllo.beacon.BeaconRules;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.FrustumIntersection;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -121,6 +121,74 @@ public final class BeaconCloudRenderer {
         double maxRenderDist,
         float depthFar
     ) {
+        double dx = worldBase.x - camX;
+        double baseDy = worldBase.y - camY;
+        double dz = worldBase.z - camZ;
+        renderCloudsOpaque(
+            bufferSource.getBuffer(BeaconRenderTypes.OPAQUE), BeaconFrustum.NONE, beam,
+            dx, baseDy, dz, elapsedTicks, deathElapsedTicks, worldTimeSec, maxRenderDist, depthFar
+        );
+        if (BeaconClientConfig.get().coloredCloudGlowBoost) {
+            renderCloudsGlow(
+                bufferSource.getBuffer(BeaconRenderTypes.TRANSLUCENT), BeaconFrustum.NONE, beam,
+                dx, baseDy, dz, elapsedTicks, deathElapsedTicks, worldTimeSec, maxRenderDist, depthFar
+            );
+        }
+    }
+
+    /** Batched Pass 1: emits all opaque cloud layers directly into the shared opaque buffer. */
+    public static void renderCloudsOpaque(
+        VertexConsumer opaqueBuffer,
+        BeaconFrustum frustum,
+        SyncBeaconBeamsPayload.BeamEntry beam,
+        double dx,
+        double baseDy,
+        double dz,
+        double elapsedTicks,
+        double deathElapsedTicks,
+        double worldTimeSec,
+        double maxRenderDist,
+        float depthFar
+    ) {
+        renderCloudsPass(opaqueBuffer, frustum, beam, dx, baseDy, dz, elapsedTicks, deathElapsedTicks,
+            worldTimeSec, maxRenderDist, depthFar, false);
+    }
+
+    /** Batched Pass 2: emits translucent cloud glow sheaths directly into the shared translucent buffer. */
+    public static void renderCloudsGlow(
+        VertexConsumer translucentBuffer,
+        BeaconFrustum frustum,
+        SyncBeaconBeamsPayload.BeamEntry beam,
+        double dx,
+        double baseDy,
+        double dz,
+        double elapsedTicks,
+        double deathElapsedTicks,
+        double worldTimeSec,
+        double maxRenderDist,
+        float depthFar
+    ) {
+        if (!BeaconClientConfig.get().coloredCloudGlowBoost) {
+            return;
+        }
+        renderCloudsPass(translucentBuffer, frustum, beam, dx, baseDy, dz, elapsedTicks, deathElapsedTicks,
+            worldTimeSec, maxRenderDist, depthFar, true);
+    }
+
+    private static void renderCloudsPass(
+        VertexConsumer buffer,
+        BeaconFrustum frustum,
+        SyncBeaconBeamsPayload.BeamEntry beam,
+        double dx,
+        double baseDy,
+        double dz,
+        double elapsedTicks,
+        double deathElapsedTicks,
+        double worldTimeSec,
+        double maxRenderDist,
+        float depthFar,
+        boolean glowPass
+    ) {
         int levels = Math.max(0, Math.min(MAX_LAYERS, beam.pyramidLevels()));
         if (levels <= 0) {
             return;
@@ -131,17 +199,16 @@ public final class BeaconCloudRenderer {
             return;
         }
         double elapsedSec = Double.isInfinite(elapsedTicks) ? Double.POSITIVE_INFINITY : elapsedTicks / 20.0;
-        double minHeight = computeMinHeight(beam.radius());
-        double firstAppearSec = BeaconBeamKinematics.secondsAtHeight(minHeight) + CLOUD_APPEAR_DELAY_SEC;
-        if (elapsedSec <= firstAppearSec) {
-            return;
+        if (!Double.isInfinite(elapsedSec)) {
+            double minHeight = computeMinHeight(beam.radius());
+            double firstAppearSec = BeaconBeamKinematics.secondsAtHeight(minHeight) + CLOUD_APPEAR_DELAY_SEC;
+            if (elapsedSec <= firstAppearSec) {
+                return;
+            }
         }
 
         LayerSpec[] allLayers = getOrCreateLayers(beam.pos(), beam.radius());
         LayerColorState[] colorStates = getOrCreateColorStates(beam.pos());
-        double dx = worldBase.x - camX;
-        double baseDy = worldBase.y - camY;
-        double dz = worldBase.z - camZ;
         double horizDist = Math.hypot(dx, dz);
         double dProj = Math.min((double) depthFar * 0.45, Math.max(64.0, maxRenderDist));
         double dMax = Math.max(dProj + 16.0, (double) depthFar * 0.72);
@@ -150,53 +217,57 @@ public final class BeaconCloudRenderer {
 
         BeaconClientConfig cfg = BeaconClientConfig.get();
         boolean coloredClouds = cfg.coloredCloudsEnabled;
-        boolean glowBoostEnabled = cfg.coloredCloudGlowBoost;
         float lum = (float) cfg.getCloudLuminance();
         double q = dying ? Math.max(0.0, Math.min(1.0, deathSec / DISSIPATE_DURATION_SEC)) : 0.0;
         double driftCurve = dying ? Math.pow(q, 1.3) : 0.0;
         double deathWorldTime = worldTimeSec - deathSec;
         double angularDecayTime = dying ? 20.0 * Math.log(1.0 + deathSec / 20.0) : 0.0;
-
-        PoseStack.Pose pose = poseStack.last();
-        RenderType opaqueType = RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, false);
-        // Use translucent beaconBeam instead of RenderType.eyes so Complementary's gbuffers_spidereyes.glsl
-        // cannot tint or break the glow boost pass.
-        RenderType glowType = RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true);
+        double driftFactorMax = dying ? 1.0 + 3.0 * driftCurve : 1.0;
 
         for (int i = 0; i < levels; i++) {
             LayerSpec layer = allLayers[i];
-            if (elapsedSec <= layer.arriveSeconds()) {
+            if (!Double.isInfinite(elapsedSec) && elapsedSec <= layer.arriveSeconds()) {
                 continue;
             }
-            double p = Double.isInfinite(elapsedSec)
-                ? 1.0
-                : Math.max(0.0, Math.min(1.0, (elapsedSec - layer.arriveSeconds()) / layer.growDuration()));
-            double smooth = p * p * (3.0 - 2.0 * p);
-            double baseSizeGrow = Math.pow(smooth, 1.35);
-            if (baseSizeGrow <= 0.005) {
-                continue;
+            double baseSizeGrow;
+            double baseExpand;
+            if (Double.isInfinite(elapsedSec)) {
+                baseSizeGrow = 1.0;
+                baseExpand = 1.0;
+            } else {
+                double p = Math.max(0.0, Math.min(1.0, (elapsedSec - layer.arriveSeconds()) / layer.growDuration()));
+                double smooth = p * p * (3.0 - 2.0 * p);
+                baseSizeGrow = Math.pow(smooth, 1.35);
+                if (baseSizeGrow <= 0.005) {
+                    continue;
+                }
+                baseExpand = 0.25 + 0.75 * smooth;
             }
-            double baseExpand = 0.25 + 0.75 * smooth;
-            int desiredColor = coloredClouds ? beam.colorAtHeight(layer.relHeight()) : -1;
+
             LayerColorState colorState = colorStates[i];
-            if (!colorState.initialized) {
-                colorState.prevColor = desiredColor;
-                colorState.targetColor = desiredColor;
-                colorState.changeTimeSec = -1.0E9;
-                colorState.initialized = true;
-            } else if (colorState.targetColor != desiredColor) {
-                if (worldTimeSec < colorState.changeTimeSec) {
+            if (!glowPass) {
+                int desiredColor = coloredClouds ? beam.colorAtHeight(layer.relHeight()) : -1;
+                if (!colorState.initialized) {
                     colorState.prevColor = desiredColor;
                     colorState.targetColor = desiredColor;
                     colorState.changeTimeSec = -1.0E9;
-                } else {
-                    colorState.prevColor = colorState.targetColor;
-                    colorState.targetColor = desiredColor;
-                    colorState.changeTimeSec = worldTimeSec;
+                    colorState.initialized = true;
+                } else if (colorState.targetColor != desiredColor) {
+                    if (worldTimeSec < colorState.changeTimeSec) {
+                        colorState.prevColor = desiredColor;
+                        colorState.targetColor = desiredColor;
+                        colorState.changeTimeSec = -1.0E9;
+                    } else {
+                        colorState.prevColor = colorState.targetColor;
+                        colorState.targetColor = desiredColor;
+                        colorState.changeTimeSec = worldTimeSec;
+                    }
+                } else if (worldTimeSec < colorState.changeTimeSec) {
+                    colorState.prevColor = desiredColor;
+                    colorState.changeTimeSec = -1.0E9;
                 }
-            } else if (worldTimeSec < colorState.changeTimeSec) {
-                colorState.prevColor = desiredColor;
-                colorState.changeTimeSec = -1.0E9;
+            } else if (!colorState.initialized) {
+                continue;
             }
 
             double colorElapsed = worldTimeSec - colorState.changeTimeSec;
@@ -204,12 +275,56 @@ public final class BeaconCloudRenderer {
                 && colorElapsed >= 0.0
                 && colorElapsed < (COLOR_WAVE_SPREAD_SEC + COLOR_BLEND_DURATION_SEC);
 
-            float rawPrevR = (float) ((colorState.prevColor >> 16) & 0xFF) / 255.0f;
-            float rawPrevG = (float) ((colorState.prevColor >> 8) & 0xFF) / 255.0f;
-            float rawPrevB = (float) (colorState.prevColor & 0xFF) / 255.0f;
-            float rawTargR = (float) ((colorState.targetColor >> 16) & 0xFF) / 255.0f;
-            float rawTargG = (float) ((colorState.targetColor >> 8) & 0xFF) / 255.0f;
-            float rawTargB = (float) (colorState.targetColor & 0xFF) / 255.0f;
+            if (glowPass && isPureWhite(colorState.targetColor)
+                && (!colorTransitioning || isPureWhite(colorState.prevColor))) {
+                continue;
+            }
+
+            double liftY = dying ? layer.thickness() * 0.45 * q : 0.0;
+            double dy = baseDy + layer.relHeight() + liftY;
+            double layerDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            double scaledOuter = layer.outerRadius() * baseExpand * driftFactorMax;
+            double layerHalfY = layer.thickness() * (0.85 * baseExpand + 0.6 * baseSizeGrow);
+            double layerBoundR = Math.hypot(scaledOuter, layerHalfY) + layer.thickness() * baseSizeGrow;
+
+            boolean useUnifiedBeamScale = !dying && distantBeam && (layerDist + scaledOuter) * beamScale <= (double) depthFar * 0.85;
+            boolean useTrueScale = !distantBeam && layerDist + scaledOuter <= (double) depthFar * 0.85;
+
+            int layerVis;
+            if (layerDist <= layerBoundR) {
+                layerVis = FrustumIntersection.INTERSECT;
+            } else {
+                double centerScale;
+                double maxProjScale;
+                if (useUnifiedBeamScale) {
+                    centerScale = beamScale;
+                    maxProjScale = beamScale;
+                } else if (useTrueScale) {
+                    centerScale = 1.0;
+                    maxProjScale = 1.0;
+                } else {
+                    centerScale = computeShellScale(layerDist, layerBoundR * 0.15, dProj, dMax, depthFar);
+                    double nearDist = Math.max(1.0, layerDist - layerBoundR);
+                    maxProjScale = computeShellScale(nearDist, 0.0, dProj, dMax, depthFar);
+                }
+                double projCenterX = dx * centerScale;
+                double projCenterY = dy * centerScale;
+                double projCenterZ = dz * centerScale;
+                // Conservative radius accounting for radial shell compression difference across the layer.
+                double projRadius = layerBoundR * maxProjScale + Math.abs(maxProjScale - centerScale) * layerDist + 4.0;
+                layerVis = frustum.intersectSphere(projCenterX, projCenterY, projCenterZ, projRadius);
+                if (layerVis == FrustumIntersection.OUTSIDE) {
+                    continue;
+                }
+            }
+            boolean cullClusters = layerVis == FrustumIntersection.INTERSECT;
+
+            float rawPrevR = (float) ((colorState.prevColor >> 16) & 0xFF) * (1.0f / 255.0f);
+            float rawPrevG = (float) ((colorState.prevColor >> 8) & 0xFF) * (1.0f / 255.0f);
+            float rawPrevB = (float) (colorState.prevColor & 0xFF) * (1.0f / 255.0f);
+            float rawTargR = (float) ((colorState.targetColor >> 16) & 0xFF) * (1.0f / 255.0f);
+            float rawTargG = (float) ((colorState.targetColor >> 8) & 0xFF) * (1.0f / 255.0f);
+            float rawTargB = (float) (colorState.targetColor & 0xFF) * (1.0f / 255.0f);
             float prevR = rawPrevR * lum;
             float prevG = rawPrevG * lum;
             float prevB = rawPrevB * lum;
@@ -217,59 +332,53 @@ public final class BeaconCloudRenderer {
             float targG = rawTargG * lum;
             float targB = rawTargB * lum;
 
-            int staticTop = packColor(targR * SHADE_TOP, targG * SHADE_TOP, targB * SHADE_TOP, 255);
-            int staticNs = packColor(targR * SHADE_NS, targG * SHADE_NS, targB * SHADE_NS, 255);
-            int staticEw = packColor(targR * SHADE_EW, targG * SHADE_EW, targB * SHADE_EW, 255);
-            int staticBot = packColor(targR * SHADE_BOTTOM, targG * SHADE_BOTTOM, targB * SHADE_BOTTOM, 255);
+            int staticTop, staticBot, staticNs, staticEw;
+            if (glowPass) {
+                float staticAddScale = computeAdditiveScale(rawTargR, rawTargG, rawTargB);
+                int staticAddColor = packColor(
+                    Math.min(1.0f, targR * (1.0f + staticAddScale)),
+                    Math.min(1.0f, targG * (1.0f + staticAddScale)),
+                    Math.min(1.0f, targB * (1.0f + staticAddScale)),
+                    Math.max(24, Math.round(110.0f * staticAddScale))
+                );
+                staticTop = staticAddColor;
+                staticBot = staticAddColor;
+                staticNs = staticAddColor;
+                staticEw = staticAddColor;
+            } else {
+                staticTop = packColor(targR * SHADE_TOP, targG * SHADE_TOP, targB * SHADE_TOP, 255);
+                staticNs = packColor(targR * SHADE_NS, targG * SHADE_NS, targB * SHADE_NS, 255);
+                staticEw = packColor(targR * SHADE_EW, targG * SHADE_EW, targB * SHADE_EW, 255);
+                staticBot = packColor(targR * SHADE_BOTTOM, targG * SHADE_BOTTOM, targB * SHADE_BOTTOM, 255);
+            }
 
-            boolean needsGlowPass = glowBoostEnabled
-                && (!isPureWhite(colorState.targetColor) || (colorTransitioning && !isPureWhite(colorState.prevColor)));
-            float staticAddScale = computeAdditiveScale(rawTargR, rawTargG, rawTargB);
-            int staticAddColor = packColor(
-                Math.min(1.0f, targR * (1.0f + staticAddScale)),
-                Math.min(1.0f, targG * (1.0f + staticAddScale)),
-                Math.min(1.0f, targB * (1.0f + staticAddScale)),
-                Math.max(24, Math.round(110.0f * staticAddScale))
-            );
-
-            double dy = baseDy + layer.relHeight();
-            double layerDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            double scaledOuter = layer.outerRadius() * baseExpand * (dying ? 1.0 + 3.0 * driftCurve : 1.0);
-            boolean useUnifiedBeamScale = !dying && distantBeam && (layerDist + scaledOuter) * beamScale <= (double) depthFar * 0.85;
-            boolean useTrueScale = !distantBeam && layerDist + scaledOuter <= (double) depthFar * 0.85;
             double layerRadius = Math.max(1.0, layer.orbitRadius());
-            double liftY = dying ? layer.thickness() * 0.45 * q : 0.0;
-
             renderLayerPass(
-                pose, bufferSource.getBuffer(opaqueType), layer.clusters(),
-                dx, dy, dz, layerRadius, baseExpand, baseSizeGrow, liftY,
+                buffer, frustum, cullClusters, layer.clusters(),
+                dx, dy, dz, layerRadius, baseExpand, baseSizeGrow,
                 dProj, dMax, depthFar, useUnifiedBeamScale, useTrueScale, beamScale,
                 dying, q, driftCurve, deathWorldTime, angularDecayTime, worldTimeSec,
                 colorTransitioning, colorElapsed,
                 rawPrevR, rawPrevG, rawPrevB, rawTargR, rawTargG, rawTargB,
                 prevR, prevG, prevB, targR, targG, targB,
-                staticTop, staticBot, staticNs, staticEw, false
+                staticTop, staticBot, staticNs, staticEw, glowPass
             );
-
-            if (needsGlowPass) {
-                renderLayerPass(
-                    pose, bufferSource.getBuffer(glowType), layer.clusters(),
-                    dx, dy, dz, layerRadius, baseExpand, baseSizeGrow, liftY,
-                    dProj, dMax, depthFar, useUnifiedBeamScale, useTrueScale, beamScale,
-                    dying, q, driftCurve, deathWorldTime, angularDecayTime, worldTimeSec,
-                    colorTransitioning, colorElapsed,
-                    rawPrevR, rawPrevG, rawPrevB, rawTargR, rawTargG, rawTargB,
-                    prevR, prevG, prevB, targR, targG, targB,
-                    staticAddColor, staticAddColor, staticAddColor, staticAddColor, true
-                );
-            }
         }
     }
 
+    private static double computeShellScale(double dist, double rad, double dProj, double dMax, double depthFar) {
+        double dRender = dist <= dProj
+            ? dist
+            : dProj + (dMax - dProj) * ((dist - dProj) / (dist - dProj + SHELL_K));
+        double shellScale = dRender / Math.max(1.0, dist);
+        double maxSafeScale = depthFar * 0.88 / Math.max(1.0, dist + rad);
+        return Math.min(shellScale, maxSafeScale);
+    }
+
     private static void renderLayerPass(
-        PoseStack.Pose pose, VertexConsumer buffer, CloudCluster[] clusters,
+        VertexConsumer buffer, BeaconFrustum frustum, boolean cullClusters, CloudCluster[] clusters,
         double dx, double finalDy, double dz, double finalLayerRadius, double finalExpand,
-        double finalSizeGrow, double finalLiftY, double finalDProj, double finalDMax,
+        double finalSizeGrow, double finalDProj, double finalDMax,
         double finalDepthFar, boolean finalUnified, boolean finalTrue, double finalBeamScale,
         boolean finalDying, double finalQ, double finalDriftCurve, double finalDeathWorldTime,
         double finalAngularDecayTime, double worldTimeSec, boolean finalColorTransitioning,
@@ -278,7 +387,44 @@ public final class BeaconCloudRenderer {
         float targR, float targG, float targB, int staticTop, int staticBot, int staticNs,
         int staticEw, boolean glowPass
     ) {
-        for (CloudCluster cluster : clusters) {
+        double orbitTime = finalDying ? (finalDeathWorldTime + finalAngularDecayTime) : worldTimeSec;
+        float glowPad = glowPass ? 1.06f : 1.0f;
+        double safeFarLimit = finalDepthFar * 0.85;
+
+        for (int ci = 0; ci < clusters.length; ci++) {
+            CloudCluster cluster = clusters[ci];
+            double angle = cluster.initialAngle() + cluster.angularSpeed() * orbitTime;
+            double driftFactor = finalDying ? 1.0 + (cluster.driftMultiplier() - 1.0) * finalDriftCurve : 1.0;
+            double r = cluster.orbitRadius() * finalExpand * driftFactor;
+            float angF = (float) angle;
+            float cos = Mth.cos(angF);
+            float sin = Mth.sin(angF);
+            double cx = dx + r * cos;
+            double cy = finalDy + cluster.yOffset() * finalExpand;
+            double cz = dz + r * sin;
+            double cRad = cluster.boundRadius() * finalSizeGrow;
+
+            double scale;
+            if (finalUnified) {
+                scale = finalBeamScale;
+            } else if (finalTrue) {
+                scale = 1.0;
+            } else {
+                double cDist = Math.sqrt(cx * cx + cy * cy + cz * cz);
+                if (cDist <= finalDProj && cDist + cRad <= safeFarLimit) {
+                    scale = 1.0;
+                } else {
+                    scale = computeShellScale(cDist, cRad, finalDProj, finalDMax, finalDepthFar);
+                }
+            }
+
+            float projCx = (float) (cx * scale);
+            float projCy = (float) (cy * scale);
+            float projCz = (float) (cz * scale);
+            if (cullClusters && !frustum.testSphere(projCx, projCy, projCz, cRad * scale * 1.15 + 1.0)) {
+                continue;
+            }
+
             int cTop = staticTop;
             int cBot = staticBot;
             int cNs = staticNs;
@@ -314,58 +460,26 @@ public final class BeaconCloudRenderer {
                 }
             }
 
-            double angle = finalDying
-                ? cluster.initialAngle() + cluster.angularSpeed() * (finalDeathWorldTime + finalAngularDecayTime)
-                : cluster.initialAngle() + cluster.angularSpeed() * worldTimeSec;
-            double driftFactor = finalDying ? 1.0 + (cluster.driftMultiplier() - 1.0) * finalDriftCurve : 1.0;
-            double r = cluster.orbitRadius() * finalExpand * driftFactor;
-            double cosD = Math.cos(angle);
-            double sinD = Math.sin(angle);
-            double cx = dx + r * cosD;
-            double cy = finalDy + cluster.yOffset() * finalExpand + finalLiftY;
-            double cz = dz + r * sinD;
-            double cDist = Math.sqrt(cx * cx + cy * cy + cz * cz);
-            double cRad = cluster.boundRadius() * finalSizeGrow;
-
-            double scale;
-            if (finalUnified) {
-                scale = finalBeamScale;
-            } else if (finalTrue || (cDist <= finalDProj && cDist + cRad <= finalDepthFar * 0.85)) {
-                scale = 1.0;
-            } else {
-                double dRender = cDist <= finalDProj
-                    ? cDist
-                    : finalDProj + (finalDMax - finalDProj) * ((cDist - finalDProj) / (cDist - finalDProj + SHELL_K));
-                double shellScale = dRender / Math.max(1.0, cDist);
-                double maxSafeScale = finalDepthFar * 0.88 / Math.max(1.0, cDist + cRad);
-                scale = Math.min(shellScale, maxSafeScale);
-            }
-
-            float projCx = (float) (cx * scale);
-            float projCy = (float) (cy * scale);
-            float projCz = (float) (cz * scale);
-            float cos = (float) cosD;
-            float sin = (float) sinD;
-            float glowPad = glowPass ? 1.06f : 1.0f;
             CloudPart[] parts = cluster.parts();
+            float baseScaleF = (float) (finalSizeGrow * scale);
             for (int pi = 0; pi < parts.length; pi++) {
-                double horizEvap = 1.0;
-                double vertEvap = 1.0;
+                float horizScale = baseScaleF;
+                float vertScale = baseScaleF;
                 if (finalDying) {
                     double startQ = pi == 0 ? 0.08 : 0.0;
                     double endQ = pi == 0 ? 1.0 - cluster.evapOffset() : 0.76 - cluster.evapOffset() * 0.8;
                     double localQ = Math.max(0.0, Math.min(1.0, (finalQ - startQ) / Math.max(0.1, endQ - startQ)));
                     if (localQ >= 1.0) continue;
                     double remain = 1.0 - localQ * localQ * (3.0 - 2.0 * localQ);
-                    horizEvap = Math.pow(remain, 0.85);
-                    vertEvap = Math.pow(remain, 1.55);
+                    double horizEvap = Math.pow(remain, 0.85);
+                    double vertEvap = Math.pow(remain, 1.55);
                     if (horizEvap <= 0.01 || vertEvap <= 0.01) continue;
+                    horizScale = (float) (finalSizeGrow * horizEvap * scale);
+                    vertScale = (float) (finalSizeGrow * vertEvap * scale);
                 }
-                float horizScale = (float) (finalSizeGrow * horizEvap * scale);
-                float vertScale = (float) (finalSizeGrow * vertEvap * scale);
                 CloudPart part = parts[pi];
                 emitRotatedBox(
-                    pose, buffer, projCx, projCy, projCz, cos, sin,
+                    buffer, projCx, projCy, projCz, cos, sin,
                     part.radialOff() * horizScale, part.yOff() * vertScale, part.tangOff() * horizScale,
                     part.halfRadial() * horizScale * glowPad, part.halfY() * vertScale * glowPad, part.halfTang() * horizScale * glowPad,
                     cTop, cBot, cNs, cEw
@@ -375,7 +489,7 @@ public final class BeaconCloudRenderer {
     }
 
     private static void emitRotatedBox(
-        PoseStack.Pose pose, VertexConsumer buffer,
+        VertexConsumer buffer,
         float cx, float cy, float cz, float cos, float sin,
         float uCenter, float vCenter, float wCenter,
         float hu, float hv, float hw,
@@ -387,58 +501,50 @@ public final class BeaconCloudRenderer {
         float v1 = vCenter + hv;
         float w0 = wCenter - hw;
         float w1 = wCenter + hw;
-        float x00 = cx + u0 * cos - w0 * sin;
-        float z00 = cz + u0 * sin + w0 * cos;
-        float x01 = cx + u0 * cos - w1 * sin;
-        float z01 = cz + u0 * sin + w1 * cos;
-        float x10 = cx + u1 * cos - w0 * sin;
-        float z10 = cz + u1 * sin + w0 * cos;
-        float x11 = cx + u1 * cos - w1 * sin;
-        float z11 = cz + u1 * sin + w1 * cos;
+        float u0c = u0 * cos, u0s = u0 * sin;
+        float u1c = u1 * cos, u1s = u1 * sin;
+        float w0s = w0 * sin, w0c = w0 * cos;
+        float w1s = w1 * sin, w1c = w1 * cos;
+        float x00 = cx + u0c - w0s;
+        float z00 = cz + u0s + w0c;
+        float x01 = cx + u0c - w1s;
+        float z01 = cz + u0s + w1c;
+        float x10 = cx + u1c - w0s;
+        float z10 = cz + u1s + w0c;
+        float x11 = cx + u1c - w1s;
+        float z11 = cz + u1s + w1c;
         float y0 = cy + v0;
         float y1 = cy + v1;
         if (y1 < 0.0f) {
-            addQuad(pose, buffer, cTop, x00, y1, z00, x01, y1, z01, x11, y1, z11, x10, y1, z10, 0.0f, 1.0f, 0.0f);
+            addQuad(buffer, cTop, x00, y1, z00, x01, y1, z01, x11, y1, z11, x10, y1, z10, 0.0f, 1.0f, 0.0f);
         }
         if (y0 > 0.0f) {
-            addQuad(pose, buffer, cBot, x01, y0, z01, x00, y0, z00, x10, y0, z10, x11, y0, z11, 0.0f, -1.0f, 0.0f);
+            addQuad(buffer, cBot, x01, y0, z01, x00, y0, z00, x10, y0, z10, x11, y0, z11, 0.0f, -1.0f, 0.0f);
         }
         if (-x01 * sin + z01 * cos < 0.0f) {
-            addQuad(pose, buffer, cNs, x01, y1, z01, x01, y0, z01, x11, y0, z11, x11, y1, z11, -sin, 0.0f, cos);
+            addQuad(buffer, cNs, x01, y1, z01, x01, y0, z01, x11, y0, z11, x11, y1, z11, -sin, 0.0f, cos);
         }
         if (x00 * sin - z00 * cos < 0.0f) {
-            addQuad(pose, buffer, cNs, x10, y1, z10, x10, y0, z10, x00, y0, z00, x00, y1, z00, sin, 0.0f, -cos);
+            addQuad(buffer, cNs, x10, y1, z10, x10, y0, z10, x00, y0, z00, x00, y1, z00, sin, 0.0f, -cos);
         }
         if (x10 * cos + z10 * sin < 0.0f) {
-            addQuad(pose, buffer, cEw, x11, y1, z11, x11, y0, z11, x10, y0, z10, x10, y1, z10, cos, 0.0f, sin);
+            addQuad(buffer, cEw, x11, y1, z11, x11, y0, z11, x10, y0, z10, x10, y1, z10, cos, 0.0f, sin);
         }
         if (-x00 * cos - z00 * sin < 0.0f) {
-            addQuad(pose, buffer, cEw, x00, y1, z00, x00, y0, z00, x01, y0, z01, x01, y1, z01, -cos, 0.0f, -sin);
+            addQuad(buffer, cEw, x00, y1, z00, x00, y0, z00, x01, y0, z01, x01, y1, z01, -cos, 0.0f, -sin);
         }
     }
 
     private static void addQuad(
-        PoseStack.Pose pose, VertexConsumer buffer, int color,
+        VertexConsumer buffer, int color,
         float x0, float y0, float z0, float x1, float y1, float z1,
         float x2, float y2, float z2, float x3, float y3, float z3,
         float nx, float ny, float nz
     ) {
-        addVertex(pose, buffer, color, x0, y0, z0, nx, ny, nz);
-        addVertex(pose, buffer, color, x1, y1, z1, nx, ny, nz);
-        addVertex(pose, buffer, color, x2, y2, z2, nx, ny, nz);
-        addVertex(pose, buffer, color, x3, y3, z3, nx, ny, nz);
-    }
-
-    private static void addVertex(
-        PoseStack.Pose pose, VertexConsumer buffer, int color,
-        float x, float y, float z, float nx, float ny, float nz
-    ) {
-        buffer.addVertex(pose, x, y, z)
-            .setColor(color)
-            .setUv(0.5f, 0.5f)
-            .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(0xF000F0)
-            .setNormal(pose, nx, ny, nz);
+        buffer.addVertex(x0, y0, z0, color, 0.5f, 0.5f, OverlayTexture.NO_OVERLAY, 0xF000F0, nx, ny, nz);
+        buffer.addVertex(x1, y1, z1, color, 0.5f, 0.5f, OverlayTexture.NO_OVERLAY, 0xF000F0, nx, ny, nz);
+        buffer.addVertex(x2, y2, z2, color, 0.5f, 0.5f, OverlayTexture.NO_OVERLAY, 0xF000F0, nx, ny, nz);
+        buffer.addVertex(x3, y3, z3, color, 0.5f, 0.5f, OverlayTexture.NO_OVERLAY, 0xF000F0, nx, ny, nz);
     }
 
     private static int packColor(float r, float g, float b, int alpha) {

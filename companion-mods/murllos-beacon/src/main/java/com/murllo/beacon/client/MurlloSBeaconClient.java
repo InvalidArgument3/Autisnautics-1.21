@@ -1,6 +1,9 @@
 package com.murllo.beacon.client;
 
 import com.murllo.beacon.network.BeaconActivateSoundPayload;
+import com.murllo.beacon.network.BeaconWarpSurgePayload;
+import com.murllo.beacon.network.BeaconWarpTargetsPayload;
+import com.murllo.beacon.network.OpenBeaconStylePayload;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -23,6 +26,18 @@ public final class MurlloSBeaconClient {
 
     public static void handleSyncBeams(SyncBeaconBeamsPayload payload) {
         ClientBeaconBeams.update(payload.dimensionId(), payload.beams());
+    }
+
+    public static void handleOpenBeaconStyle(OpenBeaconStylePayload payload) {
+        ClientBeaconBeams.setOpenedBeacon(payload.pos(), payload.style());
+    }
+
+    public static void handleWarpTargets(BeaconWarpTargetsPayload payload) {
+        ClientBeaconBeams.setWarpTargets(payload);
+    }
+
+    public static void handleWarpSurge(BeaconWarpSurgePayload payload) {
+        BeaconWarpBoltRenderer.spawn(payload);
     }
 
     public static void handleActivateSound(BeaconActivateSoundPayload payload) {

@@ -148,6 +148,7 @@ public final class SableBeaconAdapter implements BeaconHooks.GridAdapter {
                 || state.getBlock() instanceof BeaconBeamBlock
                 || state.getBeaconColorMultiplier(level, cursor, beaconPos) != null
                 || state.getLightBlock(level, cursor) < 15
+                || state.is(Blocks.TINTED_GLASS)
                 || state.is(Blocks.BEDROCK)) {
                 continue;
             }

@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="murllos_beacon_sable_compat"
-version="1.0.0"
+version="1.0.1"
 displayName="Murllo's Beacon - Sable Compat"
 authors="Autisnautics"
 description='''Enables Murllo's Beacons on moving and rotating Sable SubLevel grids: grid-local sky checks (ignoring external terrain/roofs), world-space effect application for players on grids and in the surrounding world, live beam and cloud transforms, and live inter-beacon visual sky-arc links.'''

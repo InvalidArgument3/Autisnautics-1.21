@@ -1,10 +1,15 @@
 package com.murllo.beacon.mixin;
 
+import com.murllo.beacon.BeaconRegionData;
 import com.murllo.beacon.BeaconRules;
+import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.MurlloBeaconEntityAccess;
 import com.murllo.beacon.MurlloBeaconMenuAccess;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffect;
@@ -41,7 +46,11 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
     @Final
     private ContainerLevelAccess access;
     @Unique
+    private static final int MURLLO_SLOT_X_OFFSET = 13;
+    @Unique
     private ContainerData murllo$extraData;
+    @Unique
+    private boolean murllo$slotsActive = true;
 
     protected BeaconMenuMixin(@Nullable MenuType<?> menuType, int containerId) {
         super(menuType, containerId);
@@ -64,7 +73,7 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
             }
         };
         this.beacon = customContainer;
-        Slot customSlot = new Slot(customContainer, 0, 136, 110) {
+        Slot customSlot = new Slot(customContainer, 0, 136 + MURLLO_SLOT_X_OFFSET, 110) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return BeaconRules.isAnyPaymentCurrency(itemStack);
@@ -74,9 +83,27 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
             public int getMaxStackSize() {
                 return 64;
             }
+
+            @Override
+            public boolean isActive() {
+                return murllo$slotsActive;
+            }
         };
         customSlot.index = 0;
         this.slots.set(0, customSlot);
+
+        // Shift and gate player inventory + hotbar slots cleanly so visual customization tabs hide them without closing the container.
+        for (int idx = 1; idx < this.slots.size(); idx++) {
+            Slot orig = this.slots.get(idx);
+            Slot gated = new Slot(orig.container, orig.getContainerSlot(), orig.x + MURLLO_SLOT_X_OFFSET, orig.y) {
+                @Override
+                public boolean isActive() {
+                    return murllo$slotsActive;
+                }
+            };
+            gated.index = idx;
+            this.slots.set(idx, gated);
+        }
         ContainerData[] resolved = new ContainerData[]{null};
         access.execute((level, pos) -> {
             BlockEntity be = level.getBlockEntity(pos);
@@ -188,6 +215,68 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
             this.broadcastChanges();
         }
         return toggled[0];
+    }
+
+    @Override
+    public boolean murllo$updateVisualStyle(BeaconVisualStyle style, boolean replayIgnition) {
+        boolean[] updated = new boolean[]{false};
+        this.access.execute((level, pos) -> {
+            if (level instanceof ServerLevel serverLevel
+                && serverLevel.getBlockEntity(pos) instanceof MurlloBeaconEntityAccess beaconEntity) {
+                updated[0] = beaconEntity.murllo$setVisualStyle(serverLevel, style, replayIgnition);
+            }
+        });
+        return updated[0];
+    }
+
+    @Override
+    public void murllo$renameBeacon(ServerPlayer player, String name) {
+        this.access.execute((level, pos) -> {
+            if (level instanceof ServerLevel serverLevel
+                && serverLevel.getBlockEntity(pos) instanceof MurlloBeaconEntityAccess beaconEntity) {
+                beaconEntity.murllo$setWaypointName(serverLevel, name);
+                if (player.connection != null) {
+                    PacketDistributor.sendToPlayer(
+                        player,
+                        BeaconRegionData.get(serverLevel).createWarpTargetsPayload(
+                            serverLevel, pos, beaconEntity.murllo$getWaypointName(), player
+                        )
+                    );
+                }
+            }
+        });
+    }
+
+    @Override
+    public boolean murllo$warpToBeacon(ServerPlayer player, BlockPos targetPos) {
+        boolean[] started = new boolean[]{false};
+        this.access.execute((level, pos) -> {
+            if (level instanceof ServerLevel serverLevel) {
+                started[0] = BeaconRegionData.get(serverLevel).beginWarp(serverLevel, player, pos, targetPos);
+            }
+        });
+        return started[0];
+    }
+
+    @Override
+    public void murllo$sendWarpTargets(ServerPlayer player) {
+        if (player == null || player.connection == null) return;
+        this.access.execute((level, pos) -> {
+            if (level instanceof ServerLevel serverLevel
+                && serverLevel.getBlockEntity(pos) instanceof MurlloBeaconEntityAccess beaconEntity) {
+                PacketDistributor.sendToPlayer(
+                    player,
+                    BeaconRegionData.get(serverLevel).createWarpTargetsPayload(
+                        serverLevel, pos, beaconEntity.murllo$getWaypointName(), player
+                    )
+                );
+            }
+        });
+    }
+
+    @Override
+    public void murllo$setSlotsActive(boolean active) {
+        this.murllo$slotsActive = active;
     }
 
     @Override public int murllo$getAmplifier() { return this.murllo$extraData.get(0); }

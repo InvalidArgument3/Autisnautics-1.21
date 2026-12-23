@@ -125,20 +125,20 @@ public class BeaconSettingsScreen extends Screen {
 
         this.cloudBloomSlider = this.addRenderableWidget(new CloudBloomSlider(rightBtnX, firstBtnY + (btnH + btnGap) * 3, btnW, btnH, this.config));
 
-        // Advanced row: Inter-Beacon Links toggle + Reset to Defaults side-by-side
-        int advHalfW = (this.totalW - pad * 2 - gap) / 2;
-        this.addRenderableWidget(Button.builder(this.getLinksToggleLabel(), button -> {
-            this.config.interBeaconLinksEnabled = !this.config.interBeaconLinksEnabled;
-            this.config.save();
-            button.setMessage(this.getLinksToggleLabel());
-        }).bounds(this.advCardX + pad, this.advCardY + advHeaderH, advHalfW, btnH)
-            .tooltip(Tooltip.create(Component.literal("Draws luminous sky-arc links connecting active beacons within combined reach (including moving Sable grids)."))).build());
-
-        this.addRenderableWidget(Button.builder(Component.literal("Reset to Defaults"), button -> {
+        int third = (this.totalW - 2 * pad - 2 * btnGap) / 3;
+        int y = this.advCardY + advHeaderH;
+        int x = this.advCardX + pad;
+        this.addRenderableWidget(Button.builder(Component.literal("Local Effects"), button ->
+            this.minecraft.setScreen(new BeaconEffectsScreen(this, BeaconEffectsScreen.Page.LOCAL)))
+            .bounds(x, y, third, btnH).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Sky Effects"), button ->
+            this.minecraft.setScreen(new BeaconEffectsScreen(this, BeaconEffectsScreen.Page.SKY)))
+            .bounds(x + third + btnGap, y, third, btnH).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Reset All"), button -> {
             this.config.resetToDefaults();
             this.rebuildWidgets();
-        }).bounds(this.advCardX + pad + advHalfW + gap, this.advCardY + advHeaderH, this.totalW - pad * 2 - advHalfW - gap, btnH)
-            .tooltip(Tooltip.create(Component.literal("Restores all visual settings to their default values."))).build());
+        }).bounds(x + 2 * (third + btnGap), y, third, btnH)
+            .tooltip(Tooltip.create(Component.literal("Restores all visual settings to their defaults."))).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Done"), button -> {
             this.config.save();
@@ -208,10 +208,6 @@ public class BeaconSettingsScreen extends Screen {
 
     private Component getPausedPulseToggleLabel() {
         return Component.literal("Paused Beam Pulse: " + (this.config.pausedPulseEnabled ? "ON" : "OFF"));
-    }
-
-    private Component getLinksToggleLabel() {
-        return Component.literal("Beacon Links: " + (this.config.interBeaconLinksEnabled ? "ON" : "OFF"));
     }
 
     @Override

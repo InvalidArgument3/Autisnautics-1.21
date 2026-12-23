@@ -1,12 +1,13 @@
 package com.murllo.beacon.compat;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 
 public final class IrisCompat {
-    private static boolean initialized;
-    private static Field shadowActiveField;
-    private static Method isPackInUseQuickMethod;
+    private static volatile boolean initialized;
+    private static MethodHandle shadowActiveGetter;
+    private static MethodHandle isPackInUseQuickHandle;
 
     private IrisCompat() {
     }
@@ -19,17 +20,20 @@ public final class IrisCompat {
             if (initialized) {
                 return;
             }
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             try {
                 Class<?> shadowRenderer = Class.forName("net.irisshaders.iris.shadows.ShadowRenderer");
-                shadowActiveField = shadowRenderer.getField("ACTIVE");
+                shadowActiveGetter = lookup.unreflectGetter(shadowRenderer.getField("ACTIVE"))
+                    .asType(MethodType.methodType(boolean.class));
             } catch (Throwable ignored) {
-                shadowActiveField = null;
+                shadowActiveGetter = null;
             }
             try {
                 Class<?> irisClass = Class.forName("net.irisshaders.iris.Iris");
-                isPackInUseQuickMethod = irisClass.getMethod("isPackInUseQuick");
+                isPackInUseQuickHandle = lookup.unreflect(irisClass.getMethod("isPackInUseQuick"))
+                    .asType(MethodType.methodType(boolean.class));
             } catch (Throwable ignored) {
-                isPackInUseQuickMethod = null;
+                isPackInUseQuickHandle = null;
             }
             initialized = true;
         }
@@ -39,11 +43,12 @@ public final class IrisCompat {
         if (!initialized) {
             init();
         }
-        if (shadowActiveField == null) {
+        MethodHandle h = shadowActiveGetter;
+        if (h == null) {
             return false;
         }
         try {
-            return shadowActiveField.getBoolean(null);
+            return (boolean) h.invokeExact();
         } catch (Throwable ignored) {
             return false;
         }
@@ -53,11 +58,12 @@ public final class IrisCompat {
         if (!initialized) {
             init();
         }
-        if (isPackInUseQuickMethod == null) {
+        MethodHandle h = isPackInUseQuickHandle;
+        if (h == null) {
             return false;
         }
         try {
-            return Boolean.TRUE.equals(isPackInUseQuickMethod.invoke(null));
+            return (boolean) h.invokeExact();
         } catch (Throwable ignored) {
             return false;
         }

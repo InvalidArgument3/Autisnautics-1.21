@@ -1,14 +1,16 @@
 package com.murllo.beacon.mixin.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.murllo.beacon.BeaconBeamKinematics;
 import com.murllo.beacon.api.BeaconHooks;
-import com.murllo.beacon.client.BeaconBeamRenderHelper;
 import com.murllo.beacon.client.BeaconClientConfig;
 import com.murllo.beacon.client.BeaconCloudRenderer;
+import com.murllo.beacon.client.BeaconEffects;
+import com.murllo.beacon.client.BeaconFrustum;
 import com.murllo.beacon.client.BeaconLinkRenderer;
+import com.murllo.beacon.client.BeaconPowerRenderer;
+import com.murllo.beacon.client.BeaconRenderTypes;
+import com.murllo.beacon.client.BeaconWarpBoltRenderer;
 import com.murllo.beacon.client.ClientBeaconBeams;
 import com.murllo.beacon.compat.IrisCompat;
 import com.murllo.beacon.compat.VoxyCompat;
@@ -23,13 +25,12 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderBuffers;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Final;
@@ -44,6 +45,9 @@ import java.util.List;
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
+    @Unique
+    private static final float MURLLO_DEG_TO_RAD = (float) (Math.PI / 180.0);
+
     @Shadow
     @Final
     private Minecraft minecraft;
@@ -55,6 +59,102 @@ public abstract class LevelRendererMixin {
     @Shadow
     @Final
     private RenderBuffers renderBuffers;
+
+    @Unique
+    private final BeaconFrustum murllo$frustum = new BeaconFrustum();
+    @Unique
+    private final Quaternionf murllo$tiltQuat = new Quaternionf();
+    @Unique
+    private final Matrix3f murllo$tiltMat = new Matrix3f();
+
+    // Reusable per-frame primitive columns for active + dying beams (zero per-frame heap churn).
+    @Unique
+    private SyncBeaconBeamsPayload.BeamEntry[] murllo$entries = new SyncBeaconBeamsPayload.BeamEntry[32];
+    @Unique
+    private BeaconEffects[] murllo$beamFx = new BeaconEffects[32];
+    @Unique
+    private double[] murllo$dx = new double[32];
+    @Unique
+    private double[] murllo$dy = new double[32];
+    @Unique
+    private double[] murllo$dz = new double[32];
+    @Unique
+    private double[] murllo$upX = new double[32];
+    @Unique
+    private double[] murllo$upY = new double[32];
+    @Unique
+    private double[] murllo$upZ = new double[32];
+    @Unique
+    private boolean[] murllo$tilted = new boolean[32];
+    @Unique
+    private double[] murllo$horizDist = new double[32];
+    @Unique
+    private double[] murllo$distSq = new double[32];
+    @Unique
+    private double[] murllo$elapsedTicks = new double[32];
+    @Unique
+    private double[] murllo$deathTicks = new double[32];
+    @Unique
+    private float[] murllo$visAlpha = new float[32];
+    @Unique
+    private boolean[] murllo$localRendered = new boolean[32];
+    @Unique
+    private boolean[] murllo$pulseActive = new boolean[32];
+    @Unique
+    private double[] murllo$minBeamH = new double[32];
+    @Unique
+    private double[] murllo$maxBeamH = new double[32];
+    @Unique
+    private double[] murllo$mainStartS = new double[32];
+    @Unique
+    private double[] murllo$mainEndS = new double[32];
+    @Unique
+    private double[] murllo$contStartS = new double[32];
+    @Unique
+    private double[] murllo$refStartS = new double[32];
+    @Unique
+    private double[] murllo$baseScale = new double[32];
+    @Unique
+    private float[] murllo$radiusScale = new float[32];
+    @Unique
+    private double[] murllo$baseRealRadiusScale = new double[32];
+    @Unique
+    private boolean[] murllo$hasBeamGeometry = new boolean[32];
+    @Unique
+    private int[] murllo$effectOrder = new int[32];
+
+    @Unique
+    private void murllo$ensureCapacity(int needed) {
+        if (this.murllo$entries.length >= needed) return;
+        int cap = Math.max(needed, this.murllo$entries.length * 2);
+        this.murllo$entries = new SyncBeaconBeamsPayload.BeamEntry[cap];
+        this.murllo$beamFx = new BeaconEffects[cap];
+        this.murllo$dx = new double[cap];
+        this.murllo$dy = new double[cap];
+        this.murllo$dz = new double[cap];
+        this.murllo$upX = new double[cap];
+        this.murllo$upY = new double[cap];
+        this.murllo$upZ = new double[cap];
+        this.murllo$tilted = new boolean[cap];
+        this.murllo$horizDist = new double[cap];
+        this.murllo$distSq = new double[cap];
+        this.murllo$elapsedTicks = new double[cap];
+        this.murllo$deathTicks = new double[cap];
+        this.murllo$visAlpha = new float[cap];
+        this.murllo$localRendered = new boolean[cap];
+        this.murllo$pulseActive = new boolean[cap];
+        this.murllo$minBeamH = new double[cap];
+        this.murllo$maxBeamH = new double[cap];
+        this.murllo$mainStartS = new double[cap];
+        this.murllo$mainEndS = new double[cap];
+        this.murllo$contStartS = new double[cap];
+        this.murllo$refStartS = new double[cap];
+        this.murllo$baseScale = new double[cap];
+        this.murllo$radiusScale = new float[cap];
+        this.murllo$baseRealRadiusScale = new double[cap];
+        this.murllo$hasBeamGeometry = new boolean[cap];
+        this.murllo$effectOrder = new int[cap];
+    }
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void murllo$beginFrame(
@@ -89,17 +189,25 @@ public abstract class LevelRendererMixin {
         }
         List<SyncBeaconBeamsPayload.BeamEntry> beams = ClientBeaconBeams.getBeamsFor(activeLevel);
         List<ClientBeaconBeams.DyingBeam> dyingBeams = ClientBeaconBeams.getDyingBeamsFor(activeLevel);
-        if (beams.isEmpty() && dyingBeams.isEmpty()) {
+        int activeCount = beams.size();
+        int dyingCount = dyingBeams.size();
+        int totalCount = activeCount + dyingCount;
+        boolean hasWarpSurges = BeaconWarpBoltRenderer.hasActiveFor(activeLevel);
+        if (totalCount == 0 && !hasWarpSurges) {
             return;
         }
 
+        if (totalCount > 0) {
+            this.murllo$ensureCapacity(totalCount);
+        }
+        this.murllo$frustum.update(frustumMatrix, projectionMatrix);
+
         BeaconClientConfig config = BeaconClientConfig.get();
+        BeaconEffects fx = config.effects;
         boolean longRangeEnabled = config.isLongRangeEnabled();
         boolean cloudsEnabled = config.orbitingCloudsEnabled;
-        boolean linksEnabled = config.interBeaconLinksEnabled && beams.size() >= 2;
-        if (!longRangeEnabled && !cloudsEnabled && !linksEnabled && dyingBeams.isEmpty()) {
-            return;
-        }
+        boolean cloudGlowEnabled = cloudsEnabled && config.coloredCloudGlowBoost;
+        boolean linksEnabled = config.interBeaconLinksEnabled && activeCount >= 2;
 
         float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
         Vec3 cameraPos = camera.getPosition();
@@ -142,256 +250,368 @@ public abstract class LevelRendererMixin {
         double localUpperCut = Math.min(384.0, Math.max(192.0, (double) depthFar * 0.5));
         boolean pulseEnabled = config.pausedPulseEnabled;
         double pulsePeriod = config.pausedPulseIntervalSeconds;
+        double nightFactor = BeaconPowerRenderer.nightFactor(activeLevel.getDayTime());
 
-        PoseStack poseStack = new PoseStack();
+        float spinRad = (animationTime * 2.25f - 45.0f) * MURLLO_DEG_TO_RAD;
+        float spinCos = Mth.cos(spinRad);
+        float spinSin = Mth.sin(spinRad);
+        float scroll = -animationTime;
+        float texVOff = Mth.frac(scroll * 0.2f - (float) Mth.floor(scroll * 0.1f));
+
+        // Resolve transforms and per-beam visibility/spans ONCE per frame (shared by beams, clouds, links, effects).
+        int effectCount = 0;
+        for (int idx = 0; idx < totalCount; idx++) {
+            boolean dying = idx >= activeCount;
+            SyncBeaconBeamsPayload.BeamEntry beam;
+            double elapsedTicks;
+            double deathTicks;
+            boolean localRendered;
+            if (!dying) {
+                beam = beams.get(idx);
+                double rawElapsed = ClientBeaconBeams.getElapsedTicks(activeLevel, beam.pos(), partialTicks);
+                elapsedTicks = Double.isInfinite(rawElapsed) ? rawElapsed : Math.max(0.0, rawElapsed);
+                deathTicks = -1.0;
+                localRendered = ClientBeaconBeams.wasRenderedThisFrame(activeLevel, beam.pos());
+            } else {
+                ClientBeaconBeams.DyingBeam db = dyingBeams.get(idx - activeCount);
+                beam = db.entry();
+                elapsedTicks = db.ageAtDeathTicks();
+                deathTicks = Math.max(0.0, (double) (gameTime - db.deathStartTick()) + (double) partialTicks);
+                localRendered = false;
+            }
+
+            BeaconHooks.ClientBeaconTransform tx = ClientBeaconBeams.resolveTransform(activeLevel, beam.pos(), beam, partialTicks);
+            Vec3 worldBase = tx.worldBase();
+            Vec3 upVec = tx.upVector();
+            double ux = 0.0, uy = 1.0, uz = 0.0;
+            double upLenSq = upVec.lengthSqr();
+            if (upLenSq > 1.0e-6) {
+                double inv = 1.0 / Math.sqrt(upLenSq);
+                ux = upVec.x * inv;
+                uy = upVec.y * inv;
+                uz = upVec.z * inv;
+            }
+            double dx = worldBase.x - camX;
+            double dy = worldBase.y - camY;
+            double dz = worldBase.z - camZ;
+            double horizDist = Math.hypot(dx, dz);
+            float visAlpha = ClientBeaconBeams.getVisibilityAlpha(horizDist, loadedRadius, beam.radius());
+
+            this.murllo$entries[idx] = beam;
+            this.murllo$beamFx[idx] = ClientBeaconBeams.resolveEffects(activeLevel, beam, fx);
+            this.murllo$dx[idx] = dx;
+            this.murllo$dy[idx] = dy;
+            this.murllo$dz[idx] = dz;
+            this.murllo$upX[idx] = ux;
+            this.murllo$upY[idx] = uy;
+            this.murllo$upZ[idx] = uz;
+            this.murllo$tilted[idx] = uy < 0.9999;
+            this.murllo$horizDist[idx] = horizDist;
+            this.murllo$distSq[idx] = dx * dx + dy * dy + dz * dz;
+            this.murllo$elapsedTicks[idx] = elapsedTicks;
+            this.murllo$deathTicks[idx] = deathTicks;
+            this.murllo$visAlpha[idx] = visAlpha;
+            this.murllo$localRendered[idx] = localRendered;
+            this.murllo$pulseActive[idx] = !dying && pulseEnabled && beam.paused();
+
+            if (!dying && !beam.paused() && (longRangeEnabled || horizDist <= loadedRadius)
+                && visAlpha >= 0.005f && this.murllo$distSq[idx] < 4096.0 * 4096.0) {
+                this.murllo$effectOrder[effectCount++] = idx;
+            }
+
+            murllo$prepareBeamGeometry(
+                idx, beam, dying, elapsedTicks, deathTicks, localRendered,
+                longRangeEnabled, effectiveFar, loadedRadius, maxRenderDist, verticalSpan,
+                scoping, thicknessDivisor, localUpperCut
+            );
+        }
+
+        int preparedLinks = linksEnabled
+            ? BeaconLinkRenderer.prepareLinks(
+                this.murllo$frustum, this.murllo$beamFx, beams,
+                this.murllo$dx, this.murllo$dy, this.murllo$dz,
+                this.murllo$upX, this.murllo$upY, this.murllo$upZ,
+                this.murllo$horizDist, this.murllo$visAlpha, this.murllo$elapsedTicks,
+                effectiveFar, worldTimeSec
+            )
+            : 0;
+
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
 
-        for (SyncBeaconBeamsPayload.BeamEntry beam : beams) {
-            double rawElapsed = ClientBeaconBeams.getElapsedTicks(activeLevel, beam.pos(), partialTicks);
-            double elapsedTicks = Double.isInfinite(rawElapsed) ? rawElapsed : Math.max(0.0, rawElapsed);
-            boolean localRendered = ClientBeaconBeams.wasRenderedThisFrame(activeLevel, beam.pos());
-            BeaconHooks.ClientBeaconTransform tx = ClientBeaconBeams.resolveTransform(activeLevel, beam.pos(), beam, partialTicks);
-            murllo$renderEntry(
-                poseStack, bufferSource, beam, tx, elapsedTicks, -1.0, localRendered,
-                longRangeEnabled, cloudsEnabled, pulseEnabled && beam.paused(), pulsePeriod,
-                camX, camY, camZ, effectiveFar, loadedRadius, maxRenderDist, verticalSpan,
-                partialTicks, gameTime, animationTime, worldTimeSec, scoping, thicknessDivisor, localUpperCut
+        // ===== PASS 1: ALL OPAQUE BEACON GEOMETRY (1 batch, 0 quad sorts) =====
+        if (totalCount > 0) {
+            VertexConsumer opaqueBuf = bufferSource.getBuffer(BeaconRenderTypes.OPAQUE);
+            for (int idx = 0; idx < totalCount; idx++) {
+                if (this.murllo$hasBeamGeometry[idx] && this.murllo$visAlpha[idx] >= 0.995f) {
+                    murllo$emitBeamPass(idx, opaqueBuf, false, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+                }
+                if (cloudsEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().effectsLimit() == 0) {
+                    BeaconCloudRenderer.renderCloudsOpaque(
+                        opaqueBuf, this.murllo$frustum, this.murllo$entries[idx],
+                        this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
+                        this.murllo$elapsedTicks[idx], this.murllo$deathTicks[idx],
+                        worldTimeSec, maxRenderDist, effectiveFar
+                    );
+                }
+            }
+            if (preparedLinks > 0) {
+                BeaconLinkRenderer.renderPreparedOpaque(opaqueBuf);
+            }
+            bufferSource.endBatch(BeaconRenderTypes.OPAQUE);
+        }
+
+        // ===== PASS 2: ALL TRANSLUCENT BEACON GEOMETRY (1 batch, 0 quad sorts) =====
+        VertexConsumer translucentBuf = bufferSource.getBuffer(BeaconRenderTypes.TRANSLUCENT);
+        for (int idx = 0; idx < totalCount; idx++) {
+            if (this.murllo$hasBeamGeometry[idx]) {
+                if (this.murllo$visAlpha[idx] < 0.995f) {
+                    murllo$emitBeamPass(idx, translucentBuf, false, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+                }
+                murllo$emitBeamPass(idx, translucentBuf, true, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+            }
+            if (cloudGlowEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().effectsLimit() == 0) {
+                BeaconCloudRenderer.renderCloudsGlow(
+                    translucentBuf, this.murllo$frustum, this.murllo$entries[idx],
+                    this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
+                    this.murllo$elapsedTicks[idx], this.murllo$deathTicks[idx],
+                    worldTimeSec, maxRenderDist, effectiveFar
+                );
+            }
+        }
+        if (preparedLinks > 0) {
+            BeaconLinkRenderer.renderPreparedTranslucent(translucentBuf);
+        }
+
+        // Order effect beacons far-to-near so multi-beacon translucent layers overlap cleanly without quad sorting.
+        for (int k = 1; k < effectCount; k++) {
+            int key = this.murllo$effectOrder[k];
+            double keyDist = this.murllo$distSq[key];
+            int m = k - 1;
+            while (m >= 0 && this.murllo$distSq[this.murllo$effectOrder[m]] < keyDist) {
+                this.murllo$effectOrder[m + 1] = this.murllo$effectOrder[m];
+                m--;
+            }
+            this.murllo$effectOrder[m + 1] = key;
+        }
+        for (int k = 0; k < effectCount; k++) {
+            int idx = this.murllo$effectOrder[k];
+            BeaconPowerRenderer.renderBatched(
+                translucentBuf, this.murllo$frustum, this.murllo$beamFx[idx], this.murllo$entries[idx],
+                this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
+                this.murllo$upX[idx], this.murllo$upY[idx], this.murllo$upZ[idx],
+                this.murllo$elapsedTicks[idx], worldTimeSec, maxRenderDist,
+                this.murllo$visAlpha[idx], nightFactor
+            );
+        }
+        if (hasWarpSurges) {
+            BeaconWarpBoltRenderer.renderBatched(
+                translucentBuf, this.murllo$frustum, activeLevel,
+                camX, camY, camZ, effectiveFar, partialTicks, worldTimeSec
             );
         }
 
-        for (ClientBeaconBeams.DyingBeam dying : dyingBeams) {
-            double deathElapsedTicks = Math.max(0.0, (double) (gameTime - dying.deathStartTick()) + (double) partialTicks);
-            BeaconHooks.ClientBeaconTransform tx = ClientBeaconBeams.resolveTransform(activeLevel, dying.entry().pos(), dying.entry(), partialTicks);
-            murllo$renderEntry(
-                poseStack, bufferSource, dying.entry(), tx, dying.ageAtDeathTicks(), deathElapsedTicks, false,
-                longRangeEnabled, cloudsEnabled, false, pulsePeriod,
-                camX, camY, camZ, effectiveFar, loadedRadius, maxRenderDist, verticalSpan,
-                partialTicks, gameTime, animationTime, worldTimeSec, scoping, thicknessDivisor, localUpperCut
-            );
-        }
-
-        if (linksEnabled) {
-            BeaconLinkRenderer.renderLinks(
-                poseStack, bufferSource, activeLevel, beams,
-                camX, camY, camZ, loadedRadius, effectiveFar, partialTicks, worldTimeSec
-            );
-        }
-
-        // Flush opaque beacon-beam geometry first, then translucent glow/link layers while still
-        // inside Iris's BLOCK_ENTITIES rendering phase (after Voxy opaque LODs).
-        bufferSource.endBatch(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, false));
-        bufferSource.endBatch(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
+        // Flush translucent beacon batch while still inside Iris's BLOCK_ENTITIES phase.
+        bufferSource.endBatch(BeaconRenderTypes.TRANSLUCENT);
     }
 
     @Unique
-    private static void murllo$renderEntry(
-        PoseStack poseStack, MultiBufferSource bufferSource,
-        SyncBeaconBeamsPayload.BeamEntry beam, BeaconHooks.ClientBeaconTransform tx,
+    private void murllo$prepareBeamGeometry(
+        int idx, SyncBeaconBeamsPayload.BeamEntry beam, boolean dying,
         double elapsedTicks, double deathElapsedTicks, boolean localRendered,
-        boolean longRangeEnabled, boolean cloudsEnabled, boolean pulseActive, double pulsePeriod,
-        double camX, double camY, double camZ, float effectiveFar, int loadedRadius,
-        double maxRenderDist, int verticalSpan, float partialTicks, long gameTime,
-        float animationTime, double worldTimeSec, boolean scoping, double thicknessDivisor, double localUpperCut
+        boolean longRangeEnabled, float effectiveFar, int loadedRadius,
+        double maxRenderDist, int verticalSpan, boolean scoping,
+        double thicknessDivisor, double localUpperCut
     ) {
-        boolean dying = deathElapsedTicks >= 0.0;
+        this.murllo$hasBeamGeometry[idx] = false;
+        this.murllo$mainStartS[idx] = 0.0;
+        this.murllo$mainEndS[idx] = 0.0;
+
+        if (!(longRangeEnabled || dying)) return;
+        float visibilityAlpha = this.murllo$visAlpha[idx];
+        if (visibilityAlpha <= 0.005f) return;
+
         double minBeamHeight = dying ? BeaconBeamKinematics.dissipateBottomHeightAtTicks(deathElapsedTicks) : 0.0;
+        if (Double.isInfinite(minBeamHeight)) return;
         double maxBeamHeight = Double.isInfinite(elapsedTicks)
             ? Double.POSITIVE_INFINITY
             : BeaconBeamKinematics.heightAtTicks(dying ? elapsedTicks + deathElapsedTicks : elapsedTicks);
+        maxBeamHeight = beam.optics().clipBeam(maxBeamHeight);
+        if (maxBeamHeight <= minBeamHeight) return;
 
-        Vec3 worldBase = tx.worldBase();
-        Vec3 up = tx.upVector().lengthSqr() > 1.0E-6 ? tx.upVector().normalize() : new Vec3(0.0, 1.0, 0.0);
-        boolean isTilted = up.y < 0.9999;
+        this.murllo$minBeamH[idx] = minBeamHeight;
+        this.murllo$maxBeamH[idx] = maxBeamHeight;
 
-        double dx = worldBase.x - camX;
-        double dy = worldBase.y - camY;
-        double dz = worldBase.z - camZ;
-        double horizDist = Math.hypot(dx, dz);
+        double dx = this.murllo$dx[idx], dy = this.murllo$dy[idx], dz = this.murllo$dz[idx];
+        double ux = this.murllo$upX[idx], uy = this.murllo$upY[idx], uz = this.murllo$upZ[idx];
+        double horizDist = this.murllo$horizDist[idx];
+        double camAlongBeam = (-dx) * ux + (-dy) * uy + (-dz) * uz;
 
-        if ((longRangeEnabled || dying) && !Double.isInfinite(minBeamHeight) && maxBeamHeight > minBeamHeight) {
-            float visibilityAlpha = ClientBeaconBeams.getVisibilityAlpha(horizDist, loadedRadius, beam.radius());
-            if (visibilityAlpha > 0.005f) {
-                double camAlongBeam = (-dx) * up.x + (-dy) * up.y + (-dz) * up.z;
-                if (!dying && localRendered) {
-                    int cutAboveBeacon = Math.max(16, (int) Math.ceil(camAlongBeam + localUpperCut));
-                    double baseRealRadiusScale = scoping ? 1.0 : Math.max(1.0, horizDist / 96.0);
-                    murllo$renderTelescopicContinuation(
-                        poseStack, bufferSource, dx, dy, dz, up, isTilted,
-                        (double) cutAboveBeacon, (double) cutAboveBeacon, maxBeamHeight,
-                        beam.color(), animationTime, effectiveFar, baseRealRadiusScale,
-                        visibilityAlpha, pulseActive, worldTimeSec, pulsePeriod
-                    );
-                } else if (!localRendered) {
-                    double baseScale;
-                    double renderDist;
-                    double mainStartS;
-                    double mainEndS;
-                    double continuationStartS;
-                    double refStartS;
-                    double bottomAlongCam = minBeamHeight - camAlongBeam;
-                    double topAlongCam = Double.isInfinite(maxBeamHeight) ? Double.POSITIVE_INFINITY : maxBeamHeight - camAlongBeam;
+        if (!dying && localRendered) {
+            int cutAboveBeacon = Math.max(16, (int) Math.ceil(camAlongBeam + localUpperCut));
+            this.murllo$contStartS[idx] = cutAboveBeacon;
+            this.murllo$refStartS[idx] = cutAboveBeacon;
+            this.murllo$baseRealRadiusScale[idx] = scoping ? 1.0 : Math.max(1.0, horizDist / 96.0);
+            this.murllo$hasBeamGeometry[idx] = true;
+            return;
+        }
+        if (localRendered) return;
 
-                    if (horizDist > maxRenderDist) {
-                        baseScale = maxRenderDist / horizDist;
-                        renderDist = maxRenderDist;
-                        double projBottom = bottomAlongCam * baseScale;
-                        double projCap = Math.min((double) verticalSpan, (double) effectiveFar * 0.5);
-                        refStartS = camAlongBeam + projCap / baseScale;
-                        if (Double.isInfinite(topAlongCam)) {
-                            if (projBottom >= projCap) {
-                                mainStartS = 0.0;
-                                mainEndS = 0.0;
-                                continuationStartS = minBeamHeight;
-                            } else {
-                                mainStartS = camAlongBeam + Math.max(projBottom, (double) (-verticalSpan)) / baseScale;
-                                mainEndS = refStartS;
-                                continuationStartS = refStartS;
-                            }
-                        } else {
-                            double projTop = topAlongCam * baseScale;
-                            double clippedBottom = Math.max(projBottom, (double) (-verticalSpan));
-                            double clippedTop = Math.min(projTop, projCap);
-                            if (clippedTop <= clippedBottom) {
-                                mainStartS = 0.0;
-                                mainEndS = 0.0;
-                                continuationStartS = Math.max(minBeamHeight, refStartS);
-                            } else {
-                                mainStartS = camAlongBeam + clippedBottom / baseScale;
-                                mainEndS = camAlongBeam + clippedTop / baseScale;
-                                continuationStartS = mainEndS;
-                            }
-                        }
-                    } else {
-                        baseScale = 1.0;
-                        renderDist = horizDist;
-                        double capAlongCam = localUpperCut;
-                        refStartS = camAlongBeam + capAlongCam;
-                        if (Double.isInfinite(topAlongCam)) {
-                            if (bottomAlongCam >= capAlongCam) {
-                                mainStartS = 0.0;
-                                mainEndS = 0.0;
-                                continuationStartS = minBeamHeight;
-                            } else {
-                                double shift = 0.0;
-                                if (-bottomAlongCam - (double) verticalSpan > 0.0) {
-                                    shift = Math.floor((-bottomAlongCam - (double) verticalSpan) / 128.0) * 128.0;
-                                }
-                                mainStartS = minBeamHeight + shift;
-                                mainEndS = refStartS;
-                                continuationStartS = refStartS;
-                            }
-                        } else {
-                            double clippedBottom = Math.max(bottomAlongCam, (double) (-verticalSpan));
-                            double clippedTop = Math.min(topAlongCam, capAlongCam);
-                            if (clippedTop <= clippedBottom) {
-                                mainStartS = 0.0;
-                                mainEndS = 0.0;
-                                continuationStartS = Math.max(minBeamHeight, refStartS);
-                            } else {
-                                mainStartS = camAlongBeam + clippedBottom;
-                                mainEndS = camAlongBeam + clippedTop;
-                                continuationStartS = mainEndS;
-                            }
-                        }
+        double baseScale;
+        double renderDist;
+        double mainStartS;
+        double mainEndS;
+        double continuationStartS;
+        double refStartS;
+        double bottomAlongCam = minBeamHeight - camAlongBeam;
+        double topAlongCam = Double.isInfinite(maxBeamHeight) ? Double.POSITIVE_INFINITY : maxBeamHeight - camAlongBeam;
+
+        if (horizDist > maxRenderDist) {
+            baseScale = maxRenderDist / horizDist;
+            renderDist = maxRenderDist;
+            double projBottom = bottomAlongCam * baseScale;
+            double projCap = Math.min((double) verticalSpan, (double) effectiveFar * 0.5);
+            refStartS = camAlongBeam + projCap / baseScale;
+            if (Double.isInfinite(topAlongCam)) {
+                if (projBottom >= projCap) {
+                    mainStartS = 0.0;
+                    mainEndS = 0.0;
+                    continuationStartS = minBeamHeight;
+                } else {
+                    mainStartS = camAlongBeam + Math.max(projBottom, (double) (-verticalSpan)) / baseScale;
+                    mainEndS = refStartS;
+                    continuationStartS = refStartS;
+                }
+            } else {
+                double projTop = topAlongCam * baseScale;
+                double clippedBottom = Math.max(projBottom, (double) (-verticalSpan));
+                double clippedTop = Math.min(projTop, projCap);
+                if (clippedTop <= clippedBottom) {
+                    mainStartS = 0.0;
+                    mainEndS = 0.0;
+                    continuationStartS = Math.max(minBeamHeight, refStartS);
+                } else {
+                    mainStartS = camAlongBeam + clippedBottom / baseScale;
+                    mainEndS = camAlongBeam + clippedTop / baseScale;
+                    continuationStartS = mainEndS;
+                }
+            }
+        } else {
+            baseScale = 1.0;
+            renderDist = horizDist;
+            double capAlongCam = localUpperCut;
+            refStartS = camAlongBeam + capAlongCam;
+            if (Double.isInfinite(topAlongCam)) {
+                if (bottomAlongCam >= capAlongCam) {
+                    mainStartS = 0.0;
+                    mainEndS = 0.0;
+                    continuationStartS = minBeamHeight;
+                } else {
+                    double shift = 0.0;
+                    if (-bottomAlongCam - (double) verticalSpan > 0.0) {
+                        shift = Math.floor((-bottomAlongCam - (double) verticalSpan) / 128.0) * 128.0;
                     }
-
-                    double deathProgress = dying ? Math.max(0.0, Math.min(1.0, deathElapsedTicks / 20.0 / 12.0)) : 0.0;
-                    double dyingRadiusFactor = 1.0;
-                    if (dying && deathProgress > 0.9) {
-                        double tail = (deathProgress - 0.9) / 0.1;
-                        dyingRadiusFactor = 1.0 - tail * tail * (3.0 - 2.0 * tail);
-                    }
-                    if (dyingRadiusFactor > 0.015) {
-                        float baseScaleDist = dying && horizDist <= (double) loadedRadius
-                            ? (scoping ? 1.0f : Math.max(1.0f, (float) (horizDist / 96.0)))
-                            : Math.max(1.0f, (float) (renderDist / thicknessDivisor));
-                        float radiusScale = (float) ((double) baseScaleDist * dyingRadiusFactor);
-                        Quaternionf rot = isTilted
-                            ? new Quaternionf().rotationTo(0.0f, 1.0f, 0.0f, (float) up.x, (float) up.y, (float) up.z)
-                            : null;
-
-                        if (mainEndS > mainStartS) {
-                            List<double[]> spans = pulseActive
-                                ? BeaconBeamKinematics.getVisibleIntervals(mainStartS, mainEndS, worldTimeSec, pulsePeriod)
-                                : List.of(new double[]{mainStartS, mainEndS});
-                            for (double[] span : spans) {
-                                double projLen = (span[1] - span[0]) * baseScale;
-                                if (projLen <= 0.01) continue;
-                                double px = (dx + up.x * span[0]) * baseScale;
-                                double py = (dy + up.y * span[0]) * baseScale;
-                                double pz = (dz + up.z * span[0]) * baseScale;
-                                int segHeight = Math.max(1, (int) Math.ceil(projLen));
-                                float scaleY = (float) (projLen / (double) segHeight);
-                                poseStack.pushPose();
-                                poseStack.translate(px, py, pz);
-                                if (rot != null) {
-                                    poseStack.mulPose(rot);
-                                }
-                                poseStack.translate(-0.5, 0.0, -0.5);
-                                if (Math.abs(scaleY - 1.0f) > 1.0E-4f) {
-                                    poseStack.scale(1.0f, scaleY, 1.0f);
-                                }
-                                BeaconBeamRenderHelper.renderBeaconBeam(
-                                    poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION, partialTicks, 1.0f,
-                                    gameTime, 0, segHeight, beam.color(), 0.2f * radiusScale, 0.25f * radiusScale, visibilityAlpha
-                                );
-                                poseStack.popPose();
-                            }
-                        }
-
-                        double baseRealRadiusScale = (double) radiusScale / baseScale;
-                        murllo$renderTelescopicContinuation(
-                            poseStack, bufferSource, dx, dy, dz, up, isTilted,
-                            continuationStartS, refStartS, maxBeamHeight,
-                            beam.color(), animationTime, effectiveFar, baseRealRadiusScale,
-                            visibilityAlpha, pulseActive, worldTimeSec, pulsePeriod
-                        );
-                    }
+                    mainStartS = minBeamHeight + shift;
+                    mainEndS = refStartS;
+                    continuationStartS = refStartS;
+                }
+            } else {
+                double clippedBottom = Math.max(bottomAlongCam, (double) (-verticalSpan));
+                double clippedTop = Math.min(topAlongCam, capAlongCam);
+                if (clippedTop <= clippedBottom) {
+                    mainStartS = 0.0;
+                    mainEndS = 0.0;
+                    continuationStartS = Math.max(minBeamHeight, refStartS);
+                } else {
+                    mainStartS = camAlongBeam + clippedBottom;
+                    mainEndS = camAlongBeam + clippedTop;
+                    continuationStartS = mainEndS;
                 }
             }
         }
 
-        if (cloudsEnabled) {
-            BeaconCloudRenderer.renderClouds(
-                poseStack, bufferSource, beam, worldBase,
-                camX, camY, camZ, elapsedTicks, deathElapsedTicks,
-                worldTimeSec, maxRenderDist, effectiveFar
-            );
+        double deathProgress = dying ? Math.max(0.0, Math.min(1.0, deathElapsedTicks / 20.0 / 12.0)) : 0.0;
+        double dyingRadiusFactor = 1.0;
+        if (dying && deathProgress > 0.9) {
+            double tail = (deathProgress - 0.9) / 0.1;
+            dyingRadiusFactor = 1.0 - tail * tail * (3.0 - 2.0 * tail);
         }
+        if (dyingRadiusFactor <= 0.015) return;
+
+        float baseScaleDist = dying && horizDist <= (double) loadedRadius
+            ? (scoping ? 1.0f : Math.max(1.0f, (float) (horizDist / 96.0)))
+            : Math.max(1.0f, (float) (renderDist / thicknessDivisor));
+        float radiusScale = (float) ((double) baseScaleDist * dyingRadiusFactor);
+
+        this.murllo$mainStartS[idx] = mainStartS;
+        this.murllo$mainEndS[idx] = mainEndS;
+        this.murllo$contStartS[idx] = continuationStartS;
+        this.murllo$refStartS[idx] = refStartS;
+        this.murllo$baseScale[idx] = baseScale;
+        this.murllo$radiusScale[idx] = radiusScale;
+        this.murllo$baseRealRadiusScale[idx] = (double) radiusScale / baseScale;
+        this.murllo$hasBeamGeometry[idx] = true;
     }
 
     @Unique
-    private static void murllo$renderTelescopicContinuation(
-        PoseStack poseStack, MultiBufferSource bufferSource,
-        double dx, double dy, double dz, Vec3 up, boolean isTilted,
-        double startS, double refStartS, double maxBeamHeight,
-        int color, float animationTime, float effectiveFar, double baseRealRadiusScale,
-        float alpha, boolean pulseActive, double worldTimeSec, double pulsePeriod
+    private void murllo$emitBeamPass(
+        int idx, VertexConsumer buf, boolean glowPass, float effectiveFar,
+        float texVOff, float spinCos, float spinSin, double worldTimeSec, double pulsePeriod
     ) {
-        if (alpha <= 0.005f) {
-            return;
+        SyncBeaconBeamsPayload.BeamEntry beam = this.murllo$entries[idx];
+        double dx = this.murllo$dx[idx], dy = this.murllo$dy[idx], dz = this.murllo$dz[idx];
+        double ux = this.murllo$upX[idx], uy = this.murllo$upY[idx], uz = this.murllo$upZ[idx];
+        boolean isTilted = this.murllo$tilted[idx];
+        float alpha = this.murllo$visAlpha[idx];
+        boolean pulseActive = this.murllo$pulseActive[idx];
+        int opaqueColor = FastColor.ARGB32.opaque(beam.color());
+        int color = glowPass
+            ? FastColor.ARGB32.color(Math.max(1, Math.round(32.0f * alpha)), opaqueColor)
+            : (alpha < 0.995f ? FastColor.ARGB32.color(Math.max(1, Math.round(255.0f * alpha)), opaqueColor) : opaqueColor);
+
+        Matrix3f tiltMat = null;
+        if (isTilted) {
+            this.murllo$tiltQuat.rotationTo(0.0f, 1.0f, 0.0f, (float) ux, (float) uy, (float) uz);
+            tiltMat = this.murllo$tiltMat.set(this.murllo$tiltQuat);
         }
-        double baseDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        // 1. Main distant/dying beam span.
+        double mainStart = this.murllo$mainStartS[idx];
+        double mainEnd = this.murllo$mainEndS[idx];
+        if (mainEnd > mainStart) {
+            double baseScale = this.murllo$baseScale[idx];
+            float rad = (glowPass ? 0.25f : 0.2f) * this.murllo$radiusScale[idx];
+            if (pulseActive) {
+                List<double[]> spans = BeaconBeamKinematics.getVisibleIntervals(mainStart, mainEnd, worldTimeSec, pulsePeriod);
+                for (int i = 0; i < spans.size(); i++) {
+                    double[] span = spans.get(i);
+                    murllo$emitMainBeamSpan(buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
+                        span[0], span[1], baseScale, rad, texVOff, spinCos, spinSin);
+                }
+            } else {
+                murllo$emitMainBeamSpan(buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
+                    mainStart, mainEnd, baseScale, rad, texVOff, spinCos, spinSin);
+            }
+        }
+
+        // 2. Telescopic upper continuation segments.
+        double baseDist = Math.sqrt(this.murllo$distSq[idx]);
         double maxCeiling = Math.max(1.0E7, baseDist * 2000.0);
+        double maxBeamHeight = this.murllo$maxBeamH[idx];
         double limitS = Double.isInfinite(maxBeamHeight) ? maxCeiling : Math.min(maxBeamHeight, maxCeiling);
-        double sA = Math.max(1.0, startS);
-        if (limitS <= sA) {
-            return;
-        }
-        double refX = dx + up.x * Math.max(1.0, refStartS);
-        double refY = dy + up.y * Math.max(1.0, refStartS);
-        double refZ = dz + up.z * Math.max(1.0, refStartS);
+        double sA = Math.max(1.0, this.murllo$contStartS[idx]);
+        if (limitS <= sA) return;
+
+        double refS = Math.max(1.0, this.murllo$refStartS[idx]);
+        double refX = dx + ux * refS;
+        double refY = dy + uy * refS;
+        double refZ = dz + uz * refS;
         double distAtRef = Math.max(1.0, Math.sqrt(refX * refX + refY * refY + refZ * refZ));
         double nearCap = (double) effectiveFar * 0.72;
-
-        Quaternionf rot = isTilted
-            ? new Quaternionf().rotationTo(0.0f, 1.0f, 0.0f, (float) up.x, (float) up.y, (float) up.z)
-            : null;
-
-        float scroll = -animationTime;
-        float texVOff = Mth.frac(scroll * 0.2f - (float) Mth.floor(scroll * 0.1f));
-        float vSolidAccum = -1.0f + texVOff;
-        float vGlowAccum = -1.0f + texVOff;
+        double farCap = (double) effectiveFar * 0.78;
+        double baseRealRadiusScale = this.murllo$baseRealRadiusScale[idx];
+        float vAccum = -1.0f + texVOff;
+        float radiusCoeff = glowPass ? 0.25f : 0.2f;
+        float uvScaleCoeff = glowPass ? 0.25f : 0.5f;
 
         double stepLen = Math.max(64.0, sA);
         for (int seg = 0; seg < 18 && sA < limitS; seg++) {
@@ -399,130 +619,160 @@ public abstract class LevelRendererMixin {
             if (sB <= sA) break;
             stepLen *= 2.4;
 
-            List<double[]> subSpans = pulseActive
-                ? BeaconBeamKinematics.getVisibleIntervals(sA, sB, worldTimeSec, pulsePeriod)
-                : List.of(new double[]{sA, sB});
-
-            for (double[] span : subSpans) {
-                double spanA = span[0];
-                double spanB = span[1];
-                if (spanB <= spanA) continue;
-                double ax = dx + up.x * spanA;
-                double ay = dy + up.y * spanA;
-                double az = dz + up.z * spanA;
-                double bx = dx + up.x * spanB;
-                double by = dy + up.y * spanB;
-                double bz = dz + up.z * spanB;
-
-                double distA = Math.sqrt(ax * ax + ay * ay + az * az);
-                double distB = Math.sqrt(bx * bx + by * by + bz * bz);
-                double segScale = Math.min(1.0, Math.min(nearCap / Math.max(1.0, distA), (double) effectiveFar * 0.78 / Math.max(1.0, distB)));
-
-                double projX = ax * segScale;
-                double projY = ay * segScale;
-                double projZ = az * segScale;
-                float projHeight = (float) ((spanB - spanA) * segScale);
-                if (projHeight <= 0.01f) continue;
-
-                double realScaleA = baseRealRadiusScale * (distA / distAtRef);
-                double realScaleB = baseRealRadiusScale * (distB / distAtRef);
-                float solidBot = (float) (0.2 * realScaleA * segScale);
-                float solidTop = (float) (0.2 * realScaleB * segScale);
-                float glowBot = (float) (0.25 * realScaleA * segScale);
-                float glowTop = (float) (0.25 * realScaleB * segScale);
-                float solidAvg = 0.5f * (solidBot + solidTop);
-                float glowAvg = 0.5f * (glowBot + glowTop);
-
-                float vSolidBot = vSolidAccum;
-                float vSolidTop = vSolidBot + projHeight * (0.5f / Math.max(0.001f, solidAvg));
-                float vGlowBot = vGlowAccum;
-                float vGlowTop = vGlowBot + projHeight * (0.25f / Math.max(0.001f, glowAvg));
-
-                murllo$renderTaperedBeamSegment(
-                    poseStack, bufferSource, projX, projY, projZ, rot, projHeight, animationTime,
-                    color, solidBot, solidTop, glowBot, glowTop, vSolidBot, vSolidTop, vGlowBot, vGlowTop, alpha
+            if (pulseActive) {
+                List<double[]> subSpans = BeaconBeamKinematics.getVisibleIntervals(sA, sB, worldTimeSec, pulsePeriod);
+                for (int i = 0; i < subSpans.size(); i++) {
+                    double[] span = subSpans.get(i);
+                    vAccum = murllo$emitTelescopicSpan(
+                        buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
+                        span[0], span[1], nearCap, farCap, distAtRef, baseRealRadiusScale,
+                        radiusCoeff, uvScaleCoeff, vAccum, spinCos, spinSin
+                    );
+                }
+            } else {
+                vAccum = murllo$emitTelescopicSpan(
+                    buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
+                    sA, sB, nearCap, farCap, distAtRef, baseRealRadiusScale,
+                    radiusCoeff, uvScaleCoeff, vAccum, spinCos, spinSin
                 );
-                vSolidAccum = vSolidTop;
-                vGlowAccum = vGlowTop;
             }
             sA = sB;
         }
     }
 
     @Unique
-    private static void murllo$renderTaperedBeamSegment(
-        PoseStack poseStack, MultiBufferSource bufferSource,
-        double x, double y, double z, @Nullable Quaternionf rot,
-        float height, float animationTime, int color,
-        float solidBot, float solidTop, float glowBot, float glowTop,
-        float vSolidBot, float vSolidTop, float vGlowBot, float vGlowTop, float alpha
+    private void murllo$emitMainBeamSpan(
+        VertexConsumer buf, boolean glowPass, int color,
+        double dx, double dy, double dz, double ux, double uy, double uz, @Nullable Matrix3f tiltMat,
+        double s0, double s1, double baseScale, float rad, float texVOff, float spinCos, float spinSin
     ) {
-        poseStack.pushPose();
-        poseStack.translate(x, y, z);
-        if (rot != null) {
-            poseStack.mulPose(rot);
+        double projLen = (s1 - s0) * baseScale;
+        if (projLen <= 0.01) return;
+        double px = (dx + ux * s0) * baseScale;
+        double py = (dy + uy * s0) * baseScale;
+        double pz = (dz + uz * s0) * baseScale;
+        double topX = px + ux * projLen;
+        double topY = py + uy * projLen;
+        double topZ = pz + uz * projLen;
+        if (!this.murllo$frustum.testSegment(px, py, pz, topX, topY, topZ, rad * 1.6 + 1.0)) {
+            return;
         }
-        int opaqueColor = FastColor.ARGB32.opaque(color);
-        boolean coreTranslucent = alpha < 0.995f;
-        int coreColor = coreTranslucent ? FastColor.ARGB32.color(Math.max(1, Math.round(255.0f * alpha)), opaqueColor) : opaqueColor;
 
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(animationTime * 2.25f - 45.0f));
-        VertexConsumer coreBuf = bufferSource.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, coreTranslucent));
-        murllo$renderTaperedPart(
-            poseStack.last(), coreBuf, coreColor, height,
-            0.0f, solidBot, solidBot, 0.0f, -solidBot, 0.0f, 0.0f, -solidBot,
-            0.0f, solidTop, solidTop, 0.0f, -solidTop, 0.0f, 0.0f, -solidTop,
-            vSolidTop, vSolidBot
-        );
-        poseStack.popPose();
-
-        int glowColor = FastColor.ARGB32.color(Math.max(1, Math.round(32.0f * alpha)), opaqueColor);
-        VertexConsumer glowBuf = bufferSource.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
-        murllo$renderTaperedPart(
-            poseStack.last(), glowBuf, glowColor, height,
-            -glowBot, -glowBot, glowBot, -glowBot, -glowBot, glowBot, glowBot, glowBot,
-            -glowTop, -glowTop, glowTop, -glowTop, -glowTop, glowTop, glowTop, glowTop,
-            vGlowTop, vGlowBot
-        );
-        poseStack.popPose();
+        int segHeight = Math.max(1, (int) Math.ceil(projLen));
+        float vBot = -1.0f + texVOff;
+        float vTop = glowPass
+            ? ((float) segHeight + vBot)
+            : ((float) segHeight * (0.5f / rad) + vBot);
+        murllo$emitPrism(buf, glowPass, color, (float) px, (float) py, (float) pz, tiltMat,
+            (float) projLen, rad, rad, vTop, vBot, spinCos, spinSin);
     }
 
     @Unique
-    private static void murllo$renderTaperedPart(
-        PoseStack.Pose pose, VertexConsumer buffer, int color, float height,
-        float bWnx, float bWnz, float bEnx, float bEnz, float bWsx, float bWsz, float bEsx, float bEsz,
-        float tWnx, float tWnz, float tEnx, float tEnz, float tWsx, float tWsz, float tEsx, float tEsz,
-        float vTop, float vBot
+    private float murllo$emitTelescopicSpan(
+        VertexConsumer buf, boolean glowPass, int color,
+        double dx, double dy, double dz, double ux, double uy, double uz, @Nullable Matrix3f tiltMat,
+        double spanA, double spanB, double nearCap, double farCap, double distAtRef,
+        double baseRealRadiusScale, float radiusCoeff, float uvScaleCoeff,
+        float vAccum, float spinCos, float spinSin
     ) {
-        murllo$renderTaperedQuad(pose, buffer, color, height, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
-        murllo$renderTaperedQuad(pose, buffer, color, height, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
-        murllo$renderTaperedQuad(pose, buffer, color, height, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
-        murllo$renderTaperedQuad(pose, buffer, color, height, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
+        if (spanB <= spanA) return vAccum;
+        double ax = dx + ux * spanA;
+        double ay = dy + uy * spanA;
+        double az = dz + uz * spanA;
+        double bx = dx + ux * spanB;
+        double by = dy + uy * spanB;
+        double bz = dz + uz * spanB;
+
+        double distA = Math.sqrt(ax * ax + ay * ay + az * az);
+        double distB = Math.sqrt(bx * bx + by * by + bz * bz);
+        double segScale = Math.min(1.0, Math.min(nearCap / Math.max(1.0, distA), farCap / Math.max(1.0, distB)));
+
+        double projX = ax * segScale;
+        double projY = ay * segScale;
+        double projZ = az * segScale;
+        float projHeight = (float) ((spanB - spanA) * segScale);
+        if (projHeight <= 0.01f) return vAccum;
+
+        double realScaleA = baseRealRadiusScale * (distA / distAtRef);
+        double realScaleB = baseRealRadiusScale * (distB / distAtRef);
+        float radBot = (float) (radiusCoeff * realScaleA * segScale);
+        float radTop = (float) (radiusCoeff * realScaleB * segScale);
+        float radAvg = 0.5f * (radBot + radTop);
+        float vBot = vAccum;
+        float vTop = vBot + projHeight * (uvScaleCoeff / Math.max(0.001f, radAvg));
+
+        double topX = projX + ux * projHeight;
+        double topY = projY + uy * projHeight;
+        double topZ = projZ + uz * projHeight;
+        if (this.murllo$frustum.testSegment(projX, projY, projZ, topX, topY, topZ, Math.max(radBot, radTop) * 1.6 + 1.0)) {
+            murllo$emitPrism(buf, glowPass, color, (float) projX, (float) projY, (float) projZ, tiltMat,
+                projHeight, radBot, radTop, vTop, vBot, spinCos, spinSin);
+        }
+        return vTop;
     }
 
     @Unique
-    private static void murllo$renderTaperedQuad(
-        PoseStack.Pose pose, VertexConsumer buffer, int color, float height,
+    private static void murllo$emitPrism(
+        VertexConsumer buf, boolean glowPass, int color,
+        float ox, float oy, float oz, @Nullable Matrix3f tiltMat,
+        float height, float botR, float topR, float vTop, float vBot,
+        float spinCos, float spinSin
+    ) {
+        float bWnx, bWnz, bEnx, bEnz, bWsx, bWsz, bEsx, bEsz;
+        float tWnx, tWnz, tEnx, tEnz, tWsx, tWsz, tEsx, tEsz;
+        if (glowPass) {
+            bWnx = -botR; bWnz = -botR; bEnx = botR; bEnz = -botR; bWsx = -botR; bWsz = botR; bEsx = botR; bEsz = botR;
+            tWnx = -topR; tWnz = -topR; tEnx = topR; tEnz = -topR; tWsx = -topR; tWsz = topR; tEsx = topR; tEsz = topR;
+        } else {
+            float bsc = botR * spinCos, bss = botR * spinSin;
+            float tsc = topR * spinCos, tss = topR * spinSin;
+            bWnx = bss; bWnz = bsc; bEnx = bsc; bEnz = -bss; bWsx = -bsc; bWsz = bss; bEsx = -bss; bEsz = -bsc;
+            tWnx = tss; tWnz = tsc; tEnx = tsc; tEnz = -tss; tWsx = -tsc; tWsz = tss; tEsx = -tss; tEsz = -tsc;
+        }
+
+        if (tiltMat == null) {
+            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
+            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
+            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
+            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
+        } else {
+            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
+            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
+            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
+            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
+        }
+    }
+
+    @Unique
+    private static void murllo$emitVerticalQuad(
+        VertexConsumer buf, int color, float ox, float oy, float oz, float height,
         float bX1, float bZ1, float bX2, float bZ2, float tX1, float tZ1, float tX2, float tZ2,
         float vTop, float vBot
     ) {
-        murllo$addBeamVertex(pose, buffer, color, tX1, height, tZ1, 1.0f, vTop);
-        murllo$addBeamVertex(pose, buffer, color, bX1, 0.0f, bZ1, 1.0f, vBot);
-        murllo$addBeamVertex(pose, buffer, color, bX2, 0.0f, bZ2, 0.0f, vBot);
-        murllo$addBeamVertex(pose, buffer, color, tX2, height, tZ2, 0.0f, vTop);
+        float yTop = oy + height;
+        buf.addVertex(ox + tX1, yTop, oz + tZ1, color, 1.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(ox + bX1, oy, oz + bZ1, color, 1.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(ox + bX2, oy, oz + bZ2, color, 0.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(ox + tX2, yTop, oz + tZ2, color, 0.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
     }
 
     @Unique
-    private static void murllo$addBeamVertex(
-        PoseStack.Pose pose, VertexConsumer buffer, int color,
-        float x, float y, float z, float u, float v
+    private static void murllo$emitTiltedQuad(
+        VertexConsumer buf, int color, float ox, float oy, float oz, Matrix3f m, float height,
+        float bX1, float bZ1, float bX2, float bZ2, float tX1, float tZ1, float tX2, float tZ2,
+        float vTop, float vBot
     ) {
-        buffer.addVertex(pose, x, y, z)
-            .setColor(color)
-            .setUv(u, v)
-            .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(0xF000F0)
-            .setNormal(pose, 0.0f, 1.0f, 0.0f);
+        float m00 = m.m00(), m01 = m.m01(), m02 = m.m02();
+        float m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
+        float m20 = m.m20(), m21 = m.m21(), m22 = m.m22();
+        float hyX = m10 * height, hyY = m11 * height, hyZ = m12 * height;
+        buf.addVertex(ox + m00 * tX1 + hyX + m20 * tZ1, oy + m01 * tX1 + hyY + m21 * tZ1, oz + m02 * tX1 + hyZ + m22 * tZ1,
+            color, 1.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
+        buf.addVertex(ox + m00 * bX1 + m20 * bZ1, oy + m01 * bX1 + m21 * bZ1, oz + m02 * bX1 + m22 * bZ1,
+            color, 1.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
+        buf.addVertex(ox + m00 * bX2 + m20 * bZ2, oy + m01 * bX2 + m21 * bZ2, oz + m02 * bX2 + m22 * bZ2,
+            color, 0.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
+        buf.addVertex(ox + m00 * tX2 + hyX + m20 * tZ2, oy + m01 * tX2 + hyY + m21 * tZ2, oz + m02 * tX2 + hyZ + m22 * tZ2,
+            color, 0.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
     }
 }

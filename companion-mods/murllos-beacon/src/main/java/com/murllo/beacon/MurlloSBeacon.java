@@ -3,9 +3,15 @@ package com.murllo.beacon;
 import com.murllo.beacon.client.MurlloSBeaconClient;
 import com.murllo.beacon.network.ActivateBeaconPayload;
 import com.murllo.beacon.network.BeaconActivateSoundPayload;
+import com.murllo.beacon.network.BeaconWarpSurgePayload;
+import com.murllo.beacon.network.BeaconWarpTargetsPayload;
+import com.murllo.beacon.network.OpenBeaconStylePayload;
+import com.murllo.beacon.network.RenameBeaconPayload;
 import com.murllo.beacon.network.RenegadeBeaconEffectPayload;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
 import com.murllo.beacon.network.TogglePauseBeaconPayload;
+import com.murllo.beacon.network.UpdateBeaconVisualStylePayload;
+import com.murllo.beacon.network.WarpToBeaconPayload;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,7 +54,10 @@ public class MurlloSBeacon {
             ActivateBeaconPayload.STREAM_CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player().containerMenu instanceof MurlloBeaconMenuAccess menu) {
-                    menu.murllo$activateBeacon(payload.effectId(), payload.amplifier());
+                    if (menu.murllo$activateBeacon(payload.effectId(), payload.amplifier())
+                        && context.player() instanceof ServerPlayer player) {
+                        menu.murllo$sendWarpTargets(player);
+                    }
                 }
             })
         );
@@ -57,7 +66,9 @@ public class MurlloSBeacon {
             TogglePauseBeaconPayload.STREAM_CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player().containerMenu instanceof MurlloBeaconMenuAccess menu) {
-                    menu.murllo$togglePause();
+                    if (menu.murllo$togglePause() && context.player() instanceof ServerPlayer player) {
+                        menu.murllo$sendWarpTargets(player);
+                    }
                 }
             })
         );
@@ -74,12 +85,73 @@ public class MurlloSBeacon {
                 }
             })
         );
-        registrar.playToClient(
+        registrar.playToServer(
+            UpdateBeaconVisualStylePayload.TYPE,
+            UpdateBeaconVisualStylePayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof MurlloBeaconMenuAccess menu) {
+                    if (menu.murllo$updateVisualStyle(payload.style(), payload.replayIgnition())) {
+                        menu.murllo$sendWarpTargets(player);
+                    }
+                }
+            })
+        );
+        registrar.playToServer(
+            RenameBeaconPayload.TYPE,
+            RenameBeaconPayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof MurlloBeaconMenuAccess menu) {
+                    menu.murllo$renameBeacon(player, payload.name());
+                }
+            })
+        );
+        registrar.playToServer(
+            WarpToBeaconPayload.TYPE,
+            WarpToBeaconPayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof MurlloBeaconMenuAccess menu) {
+                    if (menu.murllo$warpToBeacon(player, payload.targetPos())) {
+                        player.closeContainer();
+                    }
+                }
+            })
+        );
+        registrar.versioned("3").playToClient(
             SyncBeaconBeamsPayload.TYPE,
             SyncBeaconBeamsPayload.STREAM_CODEC,
             (payload, context) -> {
                 if (FMLEnvironment.dist == Dist.CLIENT) {
                     context.enqueueWork(() -> MurlloSBeaconClient.handleSyncBeams(payload));
+                }
+            }
+        );
+        registrar.playToClient(
+            OpenBeaconStylePayload.TYPE,
+            OpenBeaconStylePayload.STREAM_CODEC,
+            (payload, context) -> {
+                if (FMLEnvironment.dist == Dist.CLIENT) {
+                    context.enqueueWork(() -> MurlloSBeaconClient.handleOpenBeaconStyle(payload));
+                }
+            }
+        );
+        registrar.playToClient(
+            BeaconWarpTargetsPayload.TYPE,
+            BeaconWarpTargetsPayload.STREAM_CODEC,
+            (payload, context) -> {
+                if (FMLEnvironment.dist == Dist.CLIENT) {
+                    context.enqueueWork(() -> MurlloSBeaconClient.handleWarpTargets(payload));
+                }
+            }
+        );
+        registrar.playToClient(
+            BeaconWarpSurgePayload.TYPE,
+            BeaconWarpSurgePayload.STREAM_CODEC,
+            (payload, context) -> {
+                if (FMLEnvironment.dist == Dist.CLIENT) {
+                    context.enqueueWork(() -> MurlloSBeaconClient.handleWarpSurge(payload));
                 }
             }
         );

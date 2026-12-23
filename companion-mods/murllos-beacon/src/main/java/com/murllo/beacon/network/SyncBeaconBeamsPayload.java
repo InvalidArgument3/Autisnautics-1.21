@@ -1,5 +1,7 @@
 package com.murllo.beacon.network;
 
+import com.murllo.beacon.BeaconOptics;
+import com.murllo.beacon.BeaconVisualStyle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -31,6 +33,9 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                     buf.writeVarInt(band.startRelY());
                     buf.writeInt(band.color());
                 }
+                buf.writeVarInt(entry.optics().effectsLimit());
+                buf.writeVarInt(entry.optics().beamLimit());
+                buf.writeInt(entry.optics().baseColor());
                 buf.writeLong(entry.ageTicks());
                 buf.writeVarInt(entry.pyramidLevels());
                 buf.writeVarInt(entry.radius());
@@ -42,6 +47,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 buf.writeDouble(entry.upX());
                 buf.writeDouble(entry.upY());
                 buf.writeDouble(entry.upZ());
+                BeaconVisualStyle.encode(buf, entry.visualStyle());
             }
         },
         buf -> {
@@ -58,6 +64,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 for (int b = 0; b < bandCount; b++) {
                     bands.add(new ColorBand(buf.readVarInt(), buf.readInt()));
                 }
+                BeaconOptics optics = new BeaconOptics(buf.readVarInt(), buf.readVarInt(), buf.readInt());
                 long ageTicks = buf.readLong();
                 int pyramidLevels = buf.readVarInt();
                 int radius = buf.readVarInt();
@@ -69,17 +76,19 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 double ux = buf.readDouble();
                 double uy = buf.readDouble();
                 double uz = buf.readDouble();
+                BeaconVisualStyle style = BeaconVisualStyle.decode(buf);
                 list.add(new BeamEntry(
                     new BlockPos(x, y, z),
                     color,
-                    List.copyOf(bands),
+                    List.copyOf(bands), optics,
                     ageTicks,
                     pyramidLevels,
                     radius,
                     paused,
                     ownerGridId,
                     wx, wy, wz,
-                    ux, uy, uz
+                    ux, uy, uz,
+                    style
                 ));
             }
             return new SyncBeaconBeamsPayload(dimId, List.copyOf(list));
@@ -102,6 +111,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
         BlockPos pos,
         int color,
         List<ColorBand> colorBands,
+        BeaconOptics optics,
         long ageTicks,
         int pyramidLevels,
         int radius,
@@ -112,8 +122,21 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
         double worldZ,
         double upX,
         double upY,
-        double upZ
+        double upZ,
+        BeaconVisualStyle visualStyle
     ) {
+        public BeamEntry {
+            if (visualStyle == null) visualStyle = BeaconVisualStyle.DEFAULT;
+        }
+
+        public BeamEntry(
+            BlockPos pos, int color, List<ColorBand> colorBands, BeaconOptics optics,
+            long ageTicks, int pyramidLevels, int radius, boolean paused, String ownerGridId,
+            double worldX, double worldY, double worldZ, double upX, double upY, double upZ
+        ) {
+            this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
+                worldX, worldY, worldZ, upX, upY, upZ, BeaconVisualStyle.DEFAULT);
+        }
         public Vec3 fallbackWorldBase() {
             return new Vec3(this.worldX, this.worldY, this.worldZ);
         }
@@ -124,11 +147,18 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
         }
 
         public int colorAtHeight(double relHeight) {
-            if (this.colorBands == null || this.colorBands.isEmpty()) {
+            List<ColorBand> bands = this.colorBands;
+            if (bands == null || bands.isEmpty()) {
                 return this.color;
             }
+            int size = bands.size();
+            if (size == 1) {
+                ColorBand only = bands.get(0);
+                return (double) only.startRelY() <= relHeight ? only.color() : -1;
+            }
             int result = -1;
-            for (ColorBand band : this.colorBands) {
+            for (int i = 0; i < size; i++) {
+                ColorBand band = bands.get(i);
                 if ((double) band.startRelY() <= relHeight) {
                     result = band.color();
                 } else {

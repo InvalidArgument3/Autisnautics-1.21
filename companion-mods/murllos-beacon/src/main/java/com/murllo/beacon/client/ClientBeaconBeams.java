@@ -1,11 +1,15 @@
 package com.murllo.beacon.client;
 
 import com.murllo.beacon.BeaconBeamKinematics;
+import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.api.BeaconHooks;
+import com.murllo.beacon.network.BeaconWarpTargetsPayload;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,6 +22,21 @@ import java.util.Set;
 public final class ClientBeaconBeams {
     private static final double FADE_BAND_BLOCKS = 50.0;
     private static final Map<String, DimensionState> BY_DIM = new HashMap<>();
+    @Nullable
+    private static ResourceKey<Level> lastDimKey;
+    @Nullable
+    private static DimensionState lastDimState;
+
+    // Currently opened beacon UI style sync & client-side Copy/Paste clipboard.
+    @Nullable
+    private static BlockPos openedBeaconPos;
+    private static BeaconVisualStyle openedBeaconStyle = BeaconVisualStyle.DEFAULT;
+    private static int openedBeaconSeq = 0;
+    @Nullable
+    private static BeaconVisualStyle clipboardStyle;
+    @Nullable
+    private static BeaconWarpTargetsPayload warpTargets;
+    private static int warpTargetsSeq = 0;
 
     private ClientBeaconBeams() {
     }
@@ -26,8 +45,22 @@ public final class ClientBeaconBeams {
         return level.dimension().location().toString();
     }
 
+    @Nullable
+    private static DimensionState getState(ClientLevel level) {
+        ResourceKey<Level> dim = level.dimension();
+        if (dim == lastDimKey) {
+            return lastDimState;
+        }
+        DimensionState state = BY_DIM.get(dim.location().toString());
+        lastDimKey = dim;
+        lastDimState = state;
+        return state;
+    }
+
     public static void update(String dimensionId, List<SyncBeaconBeamsPayload.BeamEntry> beams) {
         DimensionState state = BY_DIM.computeIfAbsent(dimensionId, k -> new DimensionState());
+        lastDimKey = null;
+        lastDimState = null;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level != null && dimKey(mc.level).equals(dimensionId) ? mc.level : null;
         List<SyncBeaconBeamsPayload.BeamEntry> previousBeams = state.syncedBeams;
@@ -37,7 +70,9 @@ public final class ClientBeaconBeams {
             Set<BlockPos> incomingPositions = new HashSet<>(beams.size());
             for (SyncBeaconBeamsPayload.BeamEntry beam : beams) {
                 incomingPositions.add(beam.pos());
-                state.dyingBeams.remove(beam.pos());
+                if (state.dyingBeams.remove(beam.pos()) != null) {
+                    state.dyingDirty = true;
+                }
             }
             long now = level.getGameTime();
             for (SyncBeaconBeamsPayload.BeamEntry prev : previousBeams) {
@@ -50,16 +85,21 @@ public final class ClientBeaconBeams {
                         : Math.max(0.0, now - prevLaunch.startTick));
                 state.dyingBeams.put(prev.pos(), new DyingBeam(prev, now, ageAtDeath));
             }
+            state.dyingDirty = true;
         }
 
         state.syncedBeams = List.copyOf(beams);
         Map<BlockPos, TrackedLaunch> nextLaunches = new HashMap<>();
         Map<BlockPos, SyncBeaconBeamsPayload.BeamEntry> nextByPos = new HashMap<>();
+        Map<BlockPos, BeaconEffects> nextEffects = new HashMap<>();
         Set<BlockPos> nextPaused = new HashSet<>();
 
         for (SyncBeaconBeamsPayload.BeamEntry beam : state.syncedBeams) {
             BlockPos pos = beam.pos();
             nextByPos.put(pos, beam);
+            if (beam.visualStyle() != null && beam.visualStyle().customized()) {
+                nextEffects.put(pos, BeaconEffects.fromStyle(beam.visualStyle()));
+            }
             if (beam.paused()) nextPaused.add(pos);
             if (beam.ageTicks() >= BeaconBeamKinematics.ANIMATION_COMPLETE_TICKS) {
                 nextLaunches.put(pos, new TrackedLaunch(Long.MIN_VALUE, beam.ageTicks(), true));
@@ -81,53 +121,143 @@ public final class ClientBeaconBeams {
 
         state.launches = nextLaunches;
         state.byPos = nextByPos;
+        state.resolvedEffects = nextEffects;
         state.pausedPositions = nextPaused;
+    }
+
+    public static void setOpenedBeacon(BlockPos pos, BeaconVisualStyle style) {
+        openedBeaconPos = pos != null ? pos.immutable() : null;
+        openedBeaconStyle = style != null ? style.validated() : BeaconVisualStyle.DEFAULT;
+        openedBeaconSeq++;
+    }
+
+    @Nullable
+    public static BlockPos getOpenedBeaconPos() {
+        return openedBeaconPos;
+    }
+
+    public static BeaconVisualStyle getOpenedBeaconStyle() {
+        return openedBeaconStyle;
+    }
+
+    public static int getOpenedBeaconSeq() {
+        return openedBeaconSeq;
+    }
+
+    @Nullable
+    public static BeaconVisualStyle getClipboardStyle() {
+        return clipboardStyle;
+    }
+
+    public static void setClipboardStyle(@Nullable BeaconVisualStyle style) {
+        clipboardStyle = style != null ? style.validated() : null;
+    }
+
+    public static void setWarpTargets(@Nullable BeaconWarpTargetsPayload payload) {
+        warpTargets = payload;
+        warpTargetsSeq++;
+    }
+
+    @Nullable
+    public static BeaconWarpTargetsPayload getWarpTargets() {
+        return warpTargets;
+    }
+
+    public static int getWarpTargetsSeq() {
+        return warpTargetsSeq;
+    }
+
+    /** Immediately previews edits made in the beacon UI before the server round-trip completes. */
+    public static void applyOptimisticStyle(@Nullable ClientLevel level, @Nullable BlockPos pos,
+                                            BeaconVisualStyle style, boolean replayIgnition) {
+        BeaconVisualStyle validated = style != null ? style.validated() : BeaconVisualStyle.DEFAULT;
+        openedBeaconStyle = validated;
+        if (level == null || pos == null) return;
+        DimensionState state = getState(level);
+        if (state == null) return;
+        BlockPos key = pos.immutable();
+        if (validated.customized()) {
+            state.resolvedEffects.put(key, BeaconEffects.fromStyle(validated));
+        } else {
+            state.resolvedEffects.remove(key);
+        }
+        if (replayIgnition) {
+            state.launches.put(key, new TrackedLaunch(level.getGameTime(), 0L, true));
+        }
+    }
+
+    public static BeaconEffects resolveEffects(ClientLevel level, SyncBeaconBeamsPayload.BeamEntry beam, BeaconEffects globalFallback) {
+        DimensionState state = getState(level);
+        if (state != null && !state.resolvedEffects.isEmpty()) {
+            BeaconEffects custom = state.resolvedEffects.get(beam.pos());
+            if (custom != null) {
+                return custom;
+            }
+        }
+        return globalFallback;
     }
 
     public static void clear() {
         BY_DIM.clear();
+        lastDimKey = null;
+        lastDimState = null;
+        openedBeaconPos = null;
+        openedBeaconStyle = BeaconVisualStyle.DEFAULT;
+        warpTargets = null;
         BeaconCloudRenderer.clearCache();
+        BeaconWarpBoltRenderer.clear();
     }
 
     public static void beginFrame(ClientLevel level) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         if (state != null) state.renderedLocalThisFrame.clear();
     }
 
     public static void markRenderedThisFrame(ClientLevel level, BlockPos pos) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         if (state != null) state.renderedLocalThisFrame.add(pos);
     }
 
     public static boolean wasRenderedThisFrame(ClientLevel level, BlockPos pos) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         return state != null && state.renderedLocalThisFrame.contains(pos);
     }
 
     @Nullable
     public static SyncBeaconBeamsPayload.BeamEntry getEntry(ClientLevel level, BlockPos pos) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         return state != null ? state.byPos.get(pos) : null;
     }
 
     public static boolean isPaused(ClientLevel level, BlockPos pos) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         return state != null && state.pausedPositions.contains(pos);
     }
 
     public static List<SyncBeaconBeamsPayload.BeamEntry> getBeamsFor(ClientLevel level) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         return state == null ? List.of() : state.syncedBeams;
     }
 
     public static List<DyingBeam> getDyingBeamsFor(ClientLevel level) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         if (state == null || state.dyingBeams.isEmpty()) return List.of();
         long now = level.getGameTime();
-        state.dyingBeams.values().removeIf(
+        if (state.dyingBeams.values().removeIf(
             d -> now < d.deathStartTick() || now - d.deathStartTick() >= BeaconBeamKinematics.CLOUD_DISSIPATE_TICKS
-        );
-        return state.dyingBeams.isEmpty() ? List.of() : List.copyOf(state.dyingBeams.values());
+        )) {
+            state.dyingDirty = true;
+        }
+        if (state.dyingBeams.isEmpty()) {
+            state.dyingSnapshot = List.of();
+            state.dyingDirty = false;
+            return List.of();
+        }
+        if (state.dyingDirty) {
+            state.dyingSnapshot = List.copyOf(state.dyingBeams.values());
+            state.dyingDirty = false;
+        }
+        return state.dyingSnapshot;
     }
 
     public static BeaconHooks.ClientBeaconTransform resolveTransform(
@@ -148,7 +278,7 @@ public final class ClientBeaconBeams {
 
     public static float getVisibilityAlpha(ClientLevel level, BlockPos pos, double horizDist, double vanillaViewDist) {
         int radius = 0;
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         if (state != null) {
             SyncBeaconBeamsPayload.BeamEntry active = state.byPos.get(pos);
             if (active != null) {
@@ -176,7 +306,7 @@ public final class ClientBeaconBeams {
     }
 
     public static double getElapsedTicks(ClientLevel level, BlockPos pos, float partialTicks) {
-        DimensionState state = BY_DIM.get(dimKey(level));
+        DimensionState state = getState(level);
         if (state == null) return Double.POSITIVE_INFINITY;
         TrackedLaunch launch = state.launches.get(pos);
         if (launch == null) return Double.POSITIVE_INFINITY;
@@ -202,9 +332,12 @@ public final class ClientBeaconBeams {
     private static final class DimensionState {
         List<SyncBeaconBeamsPayload.BeamEntry> syncedBeams = List.of();
         Map<BlockPos, SyncBeaconBeamsPayload.BeamEntry> byPos = new HashMap<>();
+        Map<BlockPos, BeaconEffects> resolvedEffects = new HashMap<>();
         Map<BlockPos, TrackedLaunch> launches = new HashMap<>();
         Set<BlockPos> pausedPositions = new HashSet<>();
         final Map<BlockPos, DyingBeam> dyingBeams = new HashMap<>();
+        List<DyingBeam> dyingSnapshot = List.of();
+        boolean dyingDirty = false;
         final Set<BlockPos> renderedLocalThisFrame = new HashSet<>();
     }
 

@@ -25,6 +25,7 @@ public final class BeaconClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("murllos-beacon-client.json");
 
+    public BeaconEffects effects = new BeaconEffects();
     public LaserVisibility laserVisibility = DEFAULT_LASER_VISIBILITY;
     public boolean orbitingCloudsEnabled = DEFAULT_ORBITING_CLOUDS;
     public boolean coloredCloudsEnabled = DEFAULT_COLORED_CLOUDS;
@@ -54,6 +55,10 @@ public final class BeaconClientConfig {
                 String json = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
                 BeaconClientConfig parsed = GSON.fromJson(json, BeaconClientConfig.class);
                 if (parsed != null) {
+                    if (parsed.effects != null) {
+                        parsed.effects.validate();
+                        cfg.effects = parsed.effects;
+                    }
                     if (parsed.laserVisibility != null) {
                         cfg.laserVisibility = parsed.laserVisibility;
                     }
@@ -87,6 +92,7 @@ public final class BeaconClientConfig {
     }
 
     public void resetToDefaults() {
+        this.effects = new BeaconEffects();
         this.laserVisibility = DEFAULT_LASER_VISIBILITY;
         this.orbitingCloudsEnabled = DEFAULT_ORBITING_CLOUDS;
         this.coloredCloudsEnabled = DEFAULT_COLORED_CLOUDS;
@@ -100,6 +106,7 @@ public final class BeaconClientConfig {
     }
 
     public void save() {
+        this.effects.validate();
         if (this.laserVisibility == null) {
             this.laserVisibility = DEFAULT_LASER_VISIBILITY;
         }

@@ -15,4 +15,12 @@ public interface MurlloBeaconEntityAccess {
     void murllo$scanCurrentPyramid();
 
     boolean murllo$isBeamActive();
+
+    BeaconVisualStyle murllo$getVisualStyle();
+
+    boolean murllo$setVisualStyle(ServerLevel level, BeaconVisualStyle style, boolean replayIgnition);
+
+    String murllo$getWaypointName();
+
+    void murllo$setWaypointName(ServerLevel level, String name);
 }

@@ -1,11 +1,23 @@
 package com.murllo.beacon;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public interface MurlloBeaconMenuAccess {
     boolean murllo$activateBeacon(int effectId, int amplifier);
 
     boolean murllo$togglePause();
+
+    boolean murllo$updateVisualStyle(BeaconVisualStyle style, boolean replayIgnition);
+
+    void murllo$renameBeacon(ServerPlayer player, String name);
+
+    boolean murllo$warpToBeacon(ServerPlayer player, BlockPos targetPos);
+
+    void murllo$sendWarpTargets(ServerPlayer player);
+
+    void murllo$setSlotsActive(boolean active);
 
     int murllo$getAmplifier();
 

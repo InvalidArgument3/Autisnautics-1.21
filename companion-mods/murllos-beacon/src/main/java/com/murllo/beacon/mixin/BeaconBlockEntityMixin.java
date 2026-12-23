@@ -2,12 +2,16 @@ package com.murllo.beacon.mixin;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.murllo.beacon.BeaconOptics;
 import com.murllo.beacon.BeaconRegionData;
 import com.murllo.beacon.BeaconRules;
+import com.murllo.beacon.BeaconVisualStyle;
+import com.murllo.beacon.BeaconWarpRules;
 import com.murllo.beacon.MurlloBeaconEntityAccess;
 import com.murllo.beacon.api.BeaconHooks;
 import com.murllo.beacon.network.BeaconActivateSoundPayload;
-import com.murllo.beacon.network.SyncBeaconBeamsPayload;
+import com.murllo.beacon.network.OpenBeaconStylePayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -44,7 +48,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(BeaconBlockEntity.class)
@@ -88,6 +91,10 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     private int murllo$snapshotLevels = 0;
     @Unique
     private int[] murllo$snapshotBlocks = new int[0];
+    @Unique
+    private BeaconVisualStyle murllo$visualStyle = BeaconVisualStyle.DEFAULT;
+    @Unique
+    private String murllo$waypointName = "";
 
     @Unique
     private final ContainerData murllo$extraData = new ContainerData() {
@@ -164,6 +171,44 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     }
 
     @Override
+    public BeaconVisualStyle murllo$getVisualStyle() {
+        return this.murllo$visualStyle != null ? this.murllo$visualStyle : BeaconVisualStyle.DEFAULT;
+    }
+
+    @Override
+    public boolean murllo$setVisualStyle(ServerLevel serverLevel, BeaconVisualStyle style, boolean replayIgnition) {
+        BeaconVisualStyle validated = style != null ? style.validated() : BeaconVisualStyle.DEFAULT;
+        boolean changed = !validated.equals(this.murllo$visualStyle);
+        this.murllo$visualStyle = validated;
+        if (changed) {
+            this.setChanged();
+            serverLevel.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        }
+        if (this.murllo$activated && this.primaryPower != null) {
+            BeaconRegionData.get(serverLevel).updateVisualStyle(serverLevel, this.worldPosition, validated, replayIgnition);
+        }
+        return true;
+    }
+
+    @Override
+    public String murllo$getWaypointName() {
+        return this.murllo$waypointName != null ? this.murllo$waypointName : "";
+    }
+
+    @Override
+    public void murllo$setWaypointName(ServerLevel serverLevel, String name) {
+        String clean = BeaconWarpRules.sanitizeName(name);
+        if (!clean.equals(this.murllo$waypointName)) {
+            this.murllo$waypointName = clean;
+            this.setChanged();
+            serverLevel.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+        }
+        if (this.murllo$activated && this.primaryPower != null) {
+            BeaconRegionData.get(serverLevel).updateWaypointName(serverLevel, this.worldPosition, clean);
+        }
+    }
+
+    @Override
     public boolean murllo$tryActivate(ServerLevel serverLevel, Holder<MobEffect> effect, int amplifier, int requiredTier) {
         if (effect == null || !BeaconRules.isEffectValid(effect, amplifier, BeaconRules.MAX_PYRAMID_LEVELS)) {
             return false;
@@ -195,8 +240,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.murllo$amplifier = amplifier;
         this.murllo$activated = true;
         this.murllo$paused = false;
-        List<SyncBeaconBeamsPayload.ColorBand> colorBands = murllo$computeBeamColorBands(serverLevel, this.worldPosition);
-        int beamColor = colorBands.isEmpty() ? -1 : colorBands.get(colorBands.size() - 1).color();
+        BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition);
         regionData.putBeacon(
             serverLevel,
             this.worldPosition,
@@ -204,11 +248,12 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             BeaconRules.durationTicks(this.murllo$activeRadius),
             effect,
             amplifier,
-            beamColor,
-            colorBands,
+            column,
             this.murllo$snapshotLevels,
             false,
-            true
+            true,
+            this.murllo$getVisualStyle(),
+            this.murllo$getWaypointName()
         );
         regionData.applyEffectsToPlayers(serverLevel);
         BeaconRegionData.broadcastSound(serverLevel, this.worldPosition, this.murllo$activeRadius, BeaconActivateSoundPayload.SOUND_ACTIVATE);
@@ -230,15 +275,14 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             return false;
         }
         BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
-        List<SyncBeaconBeamsPayload.ColorBand> colorBands = murllo$computeBeamColorBands(serverLevel, this.worldPosition);
-        int beamColor = colorBands.isEmpty() ? -1 : colorBands.get(colorBands.size() - 1).color();
+        BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition);
         if (!this.murllo$paused) {
             this.murllo$paused = true;
             regionData.putBeacon(
                 serverLevel, this.worldPosition, this.murllo$activeRadius,
                 BeaconRules.durationTicks(this.murllo$activeRadius),
-                this.primaryPower, this.murllo$amplifier, beamColor, colorBands,
-                this.murllo$snapshotLevels, true, false
+                this.primaryPower, this.murllo$amplifier, column,
+                this.murllo$snapshotLevels, true, false, this.murllo$getVisualStyle(), this.murllo$getWaypointName()
             );
             this.murllo$clearEffectFromPlayers(serverLevel, this.primaryPower, this.murllo$amplifier);
             regionData.applyEffectsToPlayers(serverLevel);
@@ -251,8 +295,8 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             regionData.putBeacon(
                 serverLevel, this.worldPosition, this.murllo$activeRadius,
                 BeaconRules.durationTicks(this.murllo$activeRadius),
-                this.primaryPower, this.murllo$amplifier, beamColor, colorBands,
-                this.murllo$snapshotLevels, false, false
+                this.primaryPower, this.murllo$amplifier, column,
+                this.murllo$snapshotLevels, false, false, this.murllo$getVisualStyle(), this.murllo$getWaypointName()
             );
             regionData.applyEffectsToPlayers(serverLevel);
             BeaconRegionData.broadcastSound(serverLevel, this.worldPosition, this.murllo$activeRadius, BeaconActivateSoundPayload.SOUND_ACTIVATE);
@@ -345,7 +389,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         for (int cy = pos.getY() + 1; cy <= maxY; cy++) {
             cursor.set(x, cy, z);
             BlockState state = level.getBlockState(cursor);
-            if (state.getBlock() instanceof BeaconBeamBlock
+            if (state.is(Blocks.TINTED_GLASS) || state.getBlock() instanceof BeaconBeamBlock
                 || state.getBeaconColorMultiplier(level, cursor, pos) != null
                 || state.getLightBlock(level, cursor) < 15
                 || state.is(Blocks.BEDROCK)) {
@@ -354,37 +398,6 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             return false;
         }
         return true;
-    }
-
-    @Unique
-    private static List<SyncBeaconBeamsPayload.ColorBand> murllo$computeBeamColorBands(Level level, BlockPos pos) {
-        int x = pos.getX();
-        int z = pos.getZ();
-        int maxY = BeaconHooks.getMaxBeamScanY(level, pos);
-        List<SyncBeaconBeamsPayload.ColorBand> bands = new ArrayList<>();
-        bands.add(new SyncBeaconBeamsPayload.ColorBand(0, -1));
-        int color = -1;
-        boolean hasTint = false;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int cy = pos.getY() + 1; cy <= maxY; cy++) {
-            cursor.set(x, cy, z);
-            BlockState state = level.getBlockState(cursor);
-            Integer glassColorObj = state.getBeaconColorMultiplier(level, cursor, pos);
-            if (glassColorObj == null) continue;
-            int glassColor = glassColorObj;
-            if (!hasTint) {
-                color = glassColor;
-                hasTint = true;
-            } else {
-                color = FastColor.ARGB32.average(color, glassColor);
-            }
-            int relY = cy - pos.getY();
-            SyncBeaconBeamsPayload.ColorBand last = bands.get(bands.size() - 1);
-            if (last.color() != color) {
-                bands.add(new SyncBeaconBeamsPayload.ColorBand(relY, color));
-            }
-        }
-        return List.copyOf(bands);
     }
 
     @Unique
@@ -488,7 +501,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                     }
                 }
             } else {
-                if (lastBeamSection == null || (state.getLightBlock(level, checkPos) >= 15 && !state.is(Blocks.BEDROCK))) {
+                if (lastBeamSection == null || (state.getLightBlock(level, checkPos) >= 15 && !state.is(Blocks.TINTED_GLASS) && !state.is(Blocks.BEDROCK))) {
                     self.checkingBeamSections.clear();
                     self.lastCheckY = lastSetBlock;
                     break;
@@ -511,10 +524,9 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                     return;
                 }
             }
-            if (serverLevel.getGameTime() % 80L == 0L) {
+            if (serverLevel.getGameTime() % 10L == 0L) {
                 if (self.primaryPower != null) {
-                    List<SyncBeaconBeamsPayload.ColorBand> colorBands = murllo$computeBeamColorBands(serverLevel, pos);
-                    int beamColor = colorBands.isEmpty() ? -1 : colorBands.get(colorBands.size() - 1).color();
+                    BeaconOptics.Column column = BeaconOptics.scan(serverLevel, pos);
                     BeaconRegionData.get(serverLevel).putBeacon(
                         serverLevel,
                         pos,
@@ -522,14 +534,15 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                         BeaconRules.durationTicks(self.murllo$activeRadius),
                         self.primaryPower,
                         self.murllo$amplifier,
-                        beamColor,
-                        colorBands,
+                        column,
                         Math.max(1, self.murllo$snapshotLevels),
                         self.murllo$paused,
-                        false
+                        false,
+                        self.murllo$getVisualStyle(),
+                        self.murllo$getWaypointName()
                     );
                 }
-                if (!self.murllo$paused) {
+                if (!self.murllo$paused && serverLevel.getGameTime() % 80L == 0L) {
                     playSound(serverLevel, pos, SoundEvents.BEACON_AMBIENT);
                 }
             }
@@ -554,6 +567,18 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 }
             }
             this.murllo$scanCurrentPyramid();
+            if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
+                BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
+                regionData.markDiscovered(serverLevel, this.worldPosition, serverPlayer, false);
+                PacketDistributor.sendToPlayer(
+                    serverPlayer,
+                    new OpenBeaconStylePayload(this.worldPosition.immutable(), this.murllo$getVisualStyle())
+                );
+                PacketDistributor.sendToPlayer(
+                    serverPlayer,
+                    regionData.createWarpTargetsPayload(serverLevel, this.worldPosition, this.murllo$getWaypointName(), serverPlayer)
+                );
+            }
         }
     }
 
@@ -575,6 +600,12 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         if (this.primaryPower != null) {
             this.primaryPower.unwrapKey().ifPresent(key -> tag.putString("murllo_effect", key.location().toString()));
         }
+        if (this.murllo$visualStyle != null && this.murllo$visualStyle.customized()) {
+            tag.put("murllo_visual_style", this.murllo$visualStyle.toTag());
+        }
+        if (this.murllo$waypointName != null && !this.murllo$waypointName.isEmpty()) {
+            tag.putString("murllo_waypoint_name", this.murllo$waypointName);
+        }
     }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
@@ -592,6 +623,12 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.murllo$moddedCount = tag.getInt("murllo_modded");
         this.murllo$snapshotLevels = tag.getInt("murllo_snapshot_levels");
         this.murllo$snapshotBlocks = tag.contains("murllo_snapshot_blocks") ? tag.getIntArray("murllo_snapshot_blocks") : new int[0];
+        this.murllo$visualStyle = tag.contains("murllo_visual_style")
+            ? BeaconVisualStyle.fromTag(tag.getCompound("murllo_visual_style"))
+            : BeaconVisualStyle.DEFAULT;
+        this.murllo$waypointName = tag.contains("murllo_waypoint_name")
+            ? BeaconWarpRules.sanitizeName(tag.getString("murllo_waypoint_name"))
+            : "";
         this.secondaryPower = null;
         if (this.murllo$activated) {
             this.primaryPower = null;

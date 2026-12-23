@@ -2,7 +2,9 @@ package com.murllo.beacon.mixin.client;
 
 import com.murllo.beacon.BeaconRules;
 import com.murllo.beacon.MurlloBeaconMenuAccess;
+import com.murllo.beacon.client.BeaconEffects;
 import com.murllo.beacon.client.BeaconGuiWidgets;
+import com.murllo.beacon.client.BeaconVisualPanel;
 import com.murllo.beacon.network.ActivateBeaconPayload;
 import com.murllo.beacon.network.TogglePauseBeaconPayload;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,6 +21,7 @@ import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,6 +38,8 @@ import java.util.Locale;
 public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMenu> {
     @Unique
     private static final ResourceLocation MURLLO_BEACON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/beacon.png");
+    @Unique
+    private static final int MURLLO_X_SHIFT = 13;
 
     @Shadow
     @Final
@@ -66,6 +71,8 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
     @Unique
     private BeaconGuiWidgets.PauseToggleButton murllo$pauseButton;
     @Unique
+    private final BeaconVisualPanel murllo$visualPanel = new BeaconVisualPanel();
+    @Unique
     @Nullable
     private List<Component> murllo$pendingTooltip;
 
@@ -78,8 +85,20 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         this.murllo$flashTicks = 20;
     }
 
+    @Inject(method = "init", at = @At("HEAD"))
+    private void murllo$sizeScreen(CallbackInfo ci) {
+        this.imageWidth = BeaconVisualPanel.PANEL_WIDTH;
+        this.imageHeight = BeaconVisualPanel.PANEL_HEIGHT;
+    }
+
     @Inject(method = "init", at = @At("TAIL"))
     private void murllo$init(CallbackInfo ci) {
+        // Reserve top margin for the 18px tab bar even at high GUI scales (e.g. 1280x720 @ scale 3 = 240px tall).
+        int minTop = BeaconVisualPanel.TAB_HEIGHT + 2;
+        if (this.topPos < minTop) {
+            this.topPos = Math.max(BeaconVisualPanel.TAB_HEIGHT, Math.min(minTop, this.height - this.imageHeight));
+        }
+
         for (Object obj : this.beaconButtons) {
             if (obj instanceof AbstractWidget widget) {
                 widget.visible = false;
@@ -90,13 +109,17 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         this.murllo$effectDrawerButtons.clear();
         this.murllo$amplifierDrawerButtons.clear();
 
-        this.addRenderableWidget(new BeaconGuiWidgets.CloseCornerButton(this.leftPos + 211, this.topPos + 5, () -> {
+        int xo = this.leftPos;
+        int yo = this.topPos;
+
+        this.addRenderableWidget(new BeaconGuiWidgets.CloseCornerButton(xo + this.imageWidth - 17, yo + 5, () -> {
+            this.murllo$visualPanel.flushPendingCommit();
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.closeContainer();
             }
         }));
 
-        this.murllo$effectSelector = this.addRenderableWidget(new BeaconGuiWidgets.EffectSelectorButton(this.leftPos + 116, this.topPos + 22, () -> {
+        this.murllo$effectSelector = this.addRenderableWidget(new BeaconGuiWidgets.EffectSelectorButton(xo + 116 + MURLLO_X_SHIFT, yo + 22, () -> {
             this.murllo$effectDrawerOpen = !this.murllo$effectDrawerOpen;
             if (this.murllo$effectDrawerOpen) {
                 this.murllo$amplifierDrawerOpen = false;
@@ -104,7 +127,7 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             this.murllo$updateWidgets();
         }));
 
-        this.murllo$amplifierSelector = this.addRenderableWidget(new BeaconGuiWidgets.AmplifierSelectorButton(this.leftPos + 172, this.topPos + 22, () -> {
+        this.murllo$amplifierSelector = this.addRenderableWidget(new BeaconGuiWidgets.AmplifierSelectorButton(xo + 172 + MURLLO_X_SHIFT, yo + 22, () -> {
             this.murllo$amplifierDrawerOpen = !this.murllo$amplifierDrawerOpen;
             if (this.murllo$amplifierDrawerOpen) {
                 this.murllo$effectDrawerOpen = false;
@@ -116,8 +139,8 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             BeaconRules.EffectSpec spec = BeaconRules.EFFECTS.get(i);
             int col = i % 5;
             int row = i / 5;
-            int bx = this.leftPos + 98 + col * 24;
-            int by = this.topPos + 47 + row * 24;
+            int bx = xo + 98 + MURLLO_X_SHIFT + col * 24;
+            int by = yo + 47 + row * 24;
             BeaconGuiWidgets.EffectDrawerButton btn = this.addRenderableWidget(new BeaconGuiWidgets.EffectDrawerButton(bx, by, spec, () -> {
                 this.murllo$selectedEffect = spec.effect();
                 this.murllo$selectedAmplifier = 0;
@@ -133,8 +156,8 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             int finalAmp = amp;
             int col = amp % 5;
             int row = amp / 5;
-            int bx = this.leftPos + 98 + col * 24;
-            int by = this.topPos + 47 + row * 24;
+            int bx = xo + 98 + MURLLO_X_SHIFT + col * 24;
+            int by = yo + 47 + row * 24;
             BeaconGuiWidgets.AmplifierDrawerButton btn = this.addRenderableWidget(new BeaconGuiWidgets.AmplifierDrawerButton(bx, by, finalAmp, () -> {
                 this.murllo$selectedAmplifier = finalAmp;
                 this.murllo$syncedInitial = true;
@@ -145,8 +168,9 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         }
 
         this.murllo$confirmButton = this.addRenderableWidget(new BeaconGuiWidgets.ActionSpriteButton(
-            this.leftPos + 164, this.topPos + 107, BeaconGuiWidgets.CONFIRM_SPRITE, CommonComponents.GUI_DONE, () -> {
+            xo + 164 + MURLLO_X_SHIFT, yo + 107, BeaconGuiWidgets.CONFIRM_SPRITE, CommonComponents.GUI_DONE, () -> {
                 if (this.murllo$selectedEffect != null && this.minecraft != null && this.minecraft.player != null) {
+                    this.murllo$visualPanel.flushPendingCommit();
                     int effectId = BeaconMenu.encodeEffect(this.murllo$selectedEffect);
                     PacketDistributor.sendToServer(new ActivateBeaconPayload(effectId, this.murllo$selectedAmplifier));
                     this.minecraft.player.closeContainer();
@@ -155,10 +179,22 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         ));
 
         this.murllo$pauseButton = this.addRenderableWidget(new BeaconGuiWidgets.PauseToggleButton(
-            this.leftPos + 190, this.topPos + 107,
+            xo + 190 + MURLLO_X_SHIFT, yo + 107,
             () -> PacketDistributor.sendToServer(new TogglePauseBeaconPayload())
         ));
 
+        this.murllo$visualPanel.syncFromOpenedBeaconIfNeeded();
+        this.murllo$rebuildVisualWidgets();
+    }
+
+    @Unique
+    private void murllo$rebuildVisualWidgets() {
+        this.murllo$visualPanel.buildWidgets(
+            this.leftPos, this.topPos,
+            this::addRenderableWidget,
+            this::murllo$rebuildVisualWidgets,
+            this::removeWidget
+        );
         this.murllo$updateWidgets();
     }
 
@@ -167,6 +203,10 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         if (this.murllo$flashTicks > 0) {
             this.murllo$flashTicks--;
         }
+        if (this.murllo$visualPanel.syncFromOpenedBeaconIfNeeded()) {
+            this.murllo$rebuildVisualWidgets();
+        }
+        this.murllo$visualPanel.tick();
         if (!this.murllo$syncedInitial && this.menu instanceof MurlloBeaconMenuAccess access
             && access.murllo$isActivated() && this.menu.getPrimaryEffect() != null) {
             this.murllo$selectedEffect = this.menu.getPrimaryEffect();
@@ -176,13 +216,116 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         this.murllo$updateWidgets();
     }
 
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.murllo$visualPanel.activeTab() != BeaconVisualPanel.Tab.POWER) {
+            for (var child : this.children()) {
+                if (child.mouseClicked(mouseX, mouseY, button)) {
+                    if (!(child instanceof net.minecraft.client.gui.components.EditBox)) {
+                        this.murllo$visualPanel.unfocusTextInput();
+                    }
+                    this.setFocused(child);
+                    if (button == 0) {
+                        this.setDragging(true);
+                    }
+                    return true;
+                }
+            }
+            this.murllo$visualPanel.unfocusTextInput();
+            this.setFocused(null);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.murllo$visualPanel.isTextInputFocused()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                this.murllo$visualPanel.submitRename();
+                return true;
+            }
+            this.murllo$visualPanel.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (this.murllo$visualPanel.charTyped(codePoint, modifiers)) {
+            return true;
+        }
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.murllo$visualPanel.mouseScrolled(scrollY, this::murllo$rebuildVisualWidgets)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (this.getFocused() != null && this.isDragging() && button == 0) {
+            if (this.getFocused().mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
+                return true;
+            }
+        }
+        if (this.murllo$visualPanel.activeTab() != BeaconVisualPanel.Tab.POWER) {
+            return false;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (this.murllo$visualPanel.activeTab() != BeaconVisualPanel.Tab.POWER) {
+            this.setDragging(false);
+            if (this.getFocused() != null) {
+                this.getFocused().mouseReleased(mouseX, mouseY, button);
+            }
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public void removed() {
+        this.murllo$visualPanel.flushPendingCommit();
+        if (this.menu instanceof MurlloBeaconMenuAccess access) {
+            access.murllo$setSlotsActive(true);
+        }
+        super.removed();
+    }
+
     @Unique
     private void murllo$updateWidgets() {
         if (this.murllo$effectSelector == null) {
             return;
         }
+        boolean powerTab = this.murllo$visualPanel.activeTab() == BeaconVisualPanel.Tab.POWER;
+        if (this.menu instanceof MurlloBeaconMenuAccess access) {
+            access.murllo$setSlotsActive(powerTab);
+        }
+        if (!powerTab) {
+            this.murllo$effectSelector.visible = false;
+            this.murllo$amplifierSelector.visible = false;
+            for (BeaconGuiWidgets.EffectDrawerButton btn : this.murllo$effectDrawerButtons) btn.visible = false;
+            for (BeaconGuiWidgets.AmplifierDrawerButton btn : this.murllo$amplifierDrawerButtons) btn.visible = false;
+            this.murllo$confirmButton.visible = false;
+            this.murllo$pauseButton.visible = false;
+            return;
+        }
+
         int levels = this.menu.getLevels();
         BeaconRules.EffectSpec spec = BeaconRules.findEffectSpec(this.murllo$selectedEffect);
+        this.murllo$effectSelector.visible = true;
         this.murllo$effectSelector.sync(this.murllo$selectedEffect, this.murllo$effectDrawerOpen);
         this.murllo$amplifierSelector.sync(this.murllo$selectedAmplifier, this.murllo$amplifierDrawerOpen, spec != null);
         for (BeaconGuiWidgets.EffectDrawerButton btn : this.murllo$effectDrawerButtons) {
@@ -203,19 +346,24 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
                     && BeaconRules.hasValidPayment(requiredTier, access.murllo$getPaymentStack());
             }
         }
+        this.murllo$confirmButton.visible = true;
         this.murllo$confirmButton.active = canConfirm;
+        this.murllo$pauseButton.visible = true;
         this.murllo$pauseButton.sync(activated, paused);
     }
 
     @Inject(method = "renderLabels", at = @At("HEAD"), cancellable = true)
     private void murllo$renderLabels(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
         ci.cancel();
-        graphics.drawCenteredString(this.font, "Pyramid", 48, 9, -12566464);
-        graphics.drawCenteredString(this.font, "Effect", 127, 9, -12566464);
+        if (this.murllo$visualPanel.activeTab() != BeaconVisualPanel.Tab.POWER) {
+            return;
+        }
+        graphics.drawCenteredString(this.font, "Pyramid", 48 + MURLLO_X_SHIFT, 9, 0xFFD9E3F5);
+        graphics.drawCenteredString(this.font, "Effect", 127 + MURLLO_X_SHIFT, 9, 0xFFD9E3F5);
         if (this.murllo$selectedEffect != null) {
-            graphics.drawCenteredString(this.font, "Level", 183, 9, -12566464);
+            graphics.drawCenteredString(this.font, "Level", 183 + MURLLO_X_SHIFT, 9, 0xFFD9E3F5);
         } else {
-            graphics.drawCenteredString(this.font, "Select an effect", 70, 114, -11184811);
+            graphics.drawCenteredString(this.font, "Select an effect", 70 + MURLLO_X_SHIFT, 114, 0xFF8C9AB3);
         }
     }
 
@@ -223,19 +371,52 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
     private void murllo$renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY, CallbackInfo ci) {
         ci.cancel();
         this.murllo$pendingTooltip = null;
-        int xo = (this.width - this.imageWidth) / 2;
-        int yo = (this.height - this.imageHeight) / 2;
-        graphics.blit(MURLLO_BEACON_LOCATION, xo, yo, 0, 0, this.imageWidth, this.imageHeight);
-        graphics.fill(xo + 7, yo + 7, xo + 223, yo + 102, -3750202);
-        graphics.fill(xo + 10, yo + 106, xo + 131, yo + 130, -3750202);
-        murllo$drawRecessedBox(graphics, xo + 10, yo + 20, 76, 76, -14802402);
-        this.murllo$drawPyramid(graphics, xo + 48, yo + 20);
-        murllo$drawRecessedBox(graphics, xo + 92, yo + 20, 130, 76, -5263441);
-        if (this.murllo$effectDrawerOpen || (this.murllo$amplifierDrawerOpen && this.murllo$selectedEffect != null)) {
-            murllo$drawRecessedBox(graphics, xo + 95, yo + 45, 124, 50, -9408400);
+        int xo = this.leftPos;
+        int yo = this.topPos;
+        int w = this.imageWidth;
+        int h = this.imageHeight;
+        BeaconVisualPanel.Tab tab = this.murllo$visualPanel.activeTab();
+
+        // Upgraded dark obsidian-slate panel frame shared across all 6 tabs.
+        graphics.fill(xo, yo, xo + w, yo + h, 0xEC101724);
+        graphics.renderOutline(xo, yo, w, h, 0xFF2B3A54);
+        graphics.renderOutline(xo + 1, yo + 1, w - 2, h - 2, 0xFF1A2538);
+        graphics.fill(xo + 2, yo + 1, xo + w - 2, yo + 2, tab.accent);
+
+        if (tab != BeaconVisualPanel.Tab.POWER) {
+            this.murllo$visualPanel.renderVisualTabDecorations(graphics, this.font, xo, yo);
+            return;
         }
-        this.murllo$drawCostsAndTooltip(graphics, xo, yo, mouseX, mouseY);
-        if (mouseX >= xo + 10 && mouseX <= xo + 86 && mouseY >= yo + 20 && mouseY <= yo + 96) {
+
+        // Power tab interior cards.
+        murllo$drawDarkCard(graphics, xo + 10 + MURLLO_X_SHIFT, yo + 20, 76, 76, 0xFF0A101B);
+        this.murllo$drawPyramid(graphics, xo + 48 + MURLLO_X_SHIFT, yo + 20);
+        murllo$drawDarkCard(graphics, xo + 92 + MURLLO_X_SHIFT, yo + 20, 130, 76, 0xFF151E2E);
+        if (this.murllo$effectDrawerOpen || (this.murllo$amplifierDrawerOpen && this.murllo$selectedEffect != null)) {
+            murllo$drawDarkCard(graphics, xo + 95 + MURLLO_X_SHIFT, yo + 45, 124, 50, 0xFF0E1624);
+        }
+
+        // Cost tray & payment slot.
+        murllo$drawDarkCard(graphics, xo + 10 + MURLLO_X_SHIFT, yo + 106, 122, 24, 0xFF141D2C);
+        graphics.blit(MURLLO_BEACON_LOCATION, xo + 135 + MURLLO_X_SHIFT, yo + 109, 135, 109, 18, 18);
+
+        // Player inventory + hotbar slot grid blitted cleanly from vanilla beacon texture.
+        graphics.fill(xo + 10, yo + 133, xo + w - 10, yo + 134, 0x554B6584);
+        graphics.blit(MURLLO_BEACON_LOCATION, xo + 35 + MURLLO_X_SHIFT, yo + 136, 35, 136, 162, 76);
+
+        // Compact Custom FX indicator in the left margin beside the inventory grid (x = xo + 5..44 < 48).
+        if (this.murllo$visualPanel.isCustomized()) {
+            int px = xo + 5;
+            int py = yo + 140;
+            graphics.fill(px, py, px + 39, py + 22, 0xCC132336);
+            graphics.renderOutline(px, py, 39, 22, 0xFF4BE8D8);
+            graphics.drawCenteredString(this.font, "Custom", px + 20, py + 3, 0xFF4BE8D8);
+            graphics.drawCenteredString(this.font, "Visuals", px + 20, py + 12, 0xFFB8D4EC);
+        }
+
+        this.murllo$drawCostsAndTooltip(graphics, xo + MURLLO_X_SHIFT, yo, mouseX, mouseY);
+        if (mouseX >= xo + 10 + MURLLO_X_SHIFT && mouseX <= xo + 86 + MURLLO_X_SHIFT
+            && mouseY >= yo + 20 && mouseY <= yo + 96) {
             this.murllo$pendingTooltip = this.murllo$buildPyramidTooltip();
         }
     }
@@ -249,12 +430,12 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
     }
 
     @Unique
-    private static void murllo$drawRecessedBox(GuiGraphics graphics, int x, int y, int w, int h, int fillColor) {
+    private static void murllo$drawDarkCard(GuiGraphics graphics, int x, int y, int w, int h, int fillColor) {
         graphics.fill(x, y, x + w, y + h, fillColor);
-        graphics.fill(x, y, x + w, y + 1, -13158601);
-        graphics.fill(x, y, x + 1, y + h, -13158601);
-        graphics.fill(x, y + h - 1, x + w, y + h, -1);
-        graphics.fill(x + w - 1, y, x + w, y + h, -1);
+        graphics.fill(x, y, x + w, y + 1, 0xFF0A0F18);
+        graphics.fill(x, y, x + 1, y + h, 0xFF0A0F18);
+        graphics.fill(x, y + h - 1, x + w, y + h, 0xFF2E3F5B);
+        graphics.fill(x + w - 1, y, x + w, y + h, 0xFF2E3F5B);
     }
 
     @Unique
@@ -262,7 +443,11 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
         int levels = this.menu.getLevels();
         boolean running = this.menu instanceof MurlloBeaconMenuAccess access && access.murllo$isActivated() && !access.murllo$isPaused();
         boolean flashRed = this.murllo$flashTicks > 0 && (this.murllo$flashTicks / 3) % 2 == 1;
-        int beamOuter = flashRed ? -3399134 : (running ? -8718868 : -10855846);
+        BeaconEffects fx = this.murllo$visualPanel.workingEffects();
+        int customBeam = this.murllo$visualPanel.isCustomized() && fx.funnelColor == BeaconEffects.Tint.CUSTOM
+            ? (0xFF000000 | (fx.funnelRgb & 0xFFFFFF))
+            : -8718868;
+        int beamOuter = flashRed ? -3399134 : (running ? customBeam : -10855846);
         int beamInner = flashRed ? -39322 : (running ? -1 : -7697782);
         graphics.fill(cx - 2, boxTop + 3, cx + 2, boxTop + 17, beamOuter);
         graphics.fill(cx - 1, boxTop + 3, cx + 1, boxTop + 17, beamInner);
