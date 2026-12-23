@@ -1,0 +1,28 @@
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "skinsignaturebypass"
+version = "1.0.0"
+displayName = "Skin Signature Bypass"
+authors = "Autisnautics"
+description = '''Allows offline/cracked clients without a Mojang Services public key to accept unsigned or unverifiable player skin texture properties. Client only.'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "skinsignaturebypass.mixins.json"
+
+[[dependencies.skinsignaturebypass]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.skinsignaturebypass]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,21.2)"
+ordering = "NONE"
+side = "CLIENT"
