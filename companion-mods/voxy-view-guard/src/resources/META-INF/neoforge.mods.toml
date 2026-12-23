@@ -1,0 +1,42 @@
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "voxyviewguard"
+version = "1.0.0"
+displayName = "Voxy View Guard"
+authors = "Autisnautics"
+description = '''Disables Voxy rendering while Gadgets and Gizmos ViewSceneRenderer is capturing, fixing IllegalStateException: Cannot have multiple renderers when wearing glasses. Client only.'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "voxyviewguard.mixins.json"
+
+[[dependencies.voxyviewguard]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.voxyviewguard]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.voxyviewguard]]
+modId = "voxy"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.voxyviewguard]]
+modId = "gadgetsngizmos"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"
