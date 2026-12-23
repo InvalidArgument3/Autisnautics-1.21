@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="regex_search_sable_compat"
+version="1.0.0"
+displayName="Regex Search Sable Compat"
+description="Enables Regex Search to find and highlight containers on Sable sub-levels."
+
+[[mixins]]
+config="regex_search_sable_compat.mixins.json"
+
+[[dependencies.regex_search_sable_compat]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.regex_search_sable_compat]]
+modId="sable"
+type="required"
+versionRange="[2.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.regex_search_sable_compat]]
+modId="regex_search"
+type="required"
+versionRange="[1.4,)"
+ordering="AFTER"
+side="BOTH"
