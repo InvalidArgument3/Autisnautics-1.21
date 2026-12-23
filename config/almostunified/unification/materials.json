@@ -24,9 +24,10 @@
     
     "magistuarmory",
     "createbigcannons", 
-    "stellaris"
+    "stellaris",
+    "sta"
   ],
-  "priority_overrides": {"c:ores/lithium":"nuclearcraftneohaul", "c:ores/uranium":"nuclearcraftneohaul", "c:dusts/ender_pearl":"ae2", "c:dusts/ender":"ae2", "c:nuggets/steel": "createbigcannons"},
+  "priority_overrides": {"c:ores/lithium":"nuclearcraftneohaul", "c:ores/uranium":"nuclearcraftneohaul", "c:raw_materials/uranium":"nuclearcraftneohaul", "c:dusts/ender_pearl":"ae2", "c:dusts/ender":"ae2", "c:nuggets/steel": "createbigcannons"},
   "stone_variants": [
     "stone",
     "nether",
