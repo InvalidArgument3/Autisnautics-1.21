@@ -7,25 +7,25 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Offline/cracked launchers do not fetch Mojang's ServicesKeySet, so
- * YggdrasilMinecraftSessionService.unpackTextures tags valid textures
- * properties as SignatureState.INVALID. SkinManager$1.lambda$load$0
- * checks that state, logs a warning, and drops/ignores invalid textures.
- * Treating INVALID as UNSIGNED lets offline clients render player skins
- * without falsifying cryptographic SIGNED status.
+ * Offline/cracked launchers do not fetch Mojang's ServicesKeySet, so authlib
+ * marks valid textures properties as SignatureState.INVALID.
+ * SkinManager.lambda$registerTextures$1 sets PlayerSkin.secure to
+ * (signatureState() == SIGNED), and PlayerInfo shows the default skin for
+ * other players when secure is false. Only SIGNED passes that check, so
+ * INVALID is reported as SIGNED here; UNSIGNED would still be rejected.
  */
-@Mixin(targets = "net.minecraft.client.resources.SkinManager$1", remap = false)
+@Mixin(targets = "net.minecraft.client.resources.SkinManager", remap = false)
 public class SkinManagerCacheMixin {
     @Redirect(
-        method = "lambda$load$0",
+        method = "lambda$registerTextures$1",
         at = @At(
             value = "INVOKE",
             target = "Lcom/mojang/authlib/minecraft/MinecraftProfileTextures;signatureState()Lcom/mojang/authlib/SignatureState;"
         ),
         remap = false
     )
-    private static SignatureState skinsignaturebypass$allowInvalidSignature(MinecraftProfileTextures textures) {
+    private static SignatureState skinsignaturebypass$treatInvalidAsSigned(MinecraftProfileTextures textures) {
         SignatureState state = textures.signatureState();
-        return state == SignatureState.INVALID ? SignatureState.UNSIGNED : state;
+        return state == SignatureState.INVALID ? SignatureState.SIGNED : state;
     }
 }

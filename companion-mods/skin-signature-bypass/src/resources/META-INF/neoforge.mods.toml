@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "skinsignaturebypass"
-version = "1.0.0"
+version = "1.0.1"
 displayName = "Skin Signature Bypass"
 authors = "Autisnautics"
 description = '''Allows offline/cracked clients without a Mojang Services public key to accept unsigned or unverifiable player skin texture properties. Client only.'''

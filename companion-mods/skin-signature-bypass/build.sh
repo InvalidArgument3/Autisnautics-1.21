@@ -39,9 +39,15 @@ fi
 
 NAMED="$LIB/client-1.21.1-mojmap.jar"
 JAVAP="C:/Program Files/Zulu/zulu-21/bin/javap"
-if ! "$JAVAP" -c -p -classpath "$(cygpath -w "$NAMED");$(cygpath -w "$LIB/authlib-6.0.54.jar")" 'net.minecraft.client.resources.SkinManager$1' \
-  | grep -qF 'com/mojang/authlib/minecraft/MinecraftProfileTextures.signatureState:()Lcom/mojang/authlib/SignatureState;'; then
-  echo "SkinManager$1 no longer calls MinecraftProfileTextures.signatureState()" >&2
+# The call must be inside the lambda the mixin targets, exactly once.
+SKIN_MANAGER="$("$JAVAP" -c -p -classpath "$(cygpath -w "$NAMED");$(cygpath -w "$LIB/authlib-6.0.54.jar")" net.minecraft.client.resources.SkinManager)"
+CALLS="$(awk '
+  /^  [^ ].*\(.*\).*;/ { inside = index($0, " static ") && index($0, " lambda$registerTextures$1(") }
+  inside && index($0, "com/mojang/authlib/minecraft/MinecraftProfileTextures.signatureState:()Lcom/mojang/authlib/SignatureState;") { n++ }
+  END { print n + 0 }
+' <<< "$SKIN_MANAGER")"
+if [[ "$CALLS" != 1 ]]; then
+  echo "expected 1 signatureState() call in static SkinManager.lambda\$registerTextures\$1, found $CALLS" >&2
   exit 1
 fi
 
@@ -54,7 +60,7 @@ find "$ROOT/src/dev" -name '*.java' > "$ROOT/build/sources.raw"
 while IFS= read -r f; do cygpath -w "$f" >> "$ROOT/build/sources.list"; done < "$ROOT/build/sources.raw"
 "C:/Program Files/Zulu/zulu-21/bin/javac" --release 21 -proc:none -cp "$CP" -d "$(cygpath -w "$WORK")" @"$(cygpath -w "$ROOT/build/sources.list")"
 
-OUT="$ROOT/../../.pakku/client-overrides/mods/skinsignaturebypass-1.0.0.jar"
+OUT="$ROOT/../../.pakku/client-overrides/mods/skinsignaturebypass-1.0.1.jar"
 python3 - "$(cygpath -w "$WORK")" "$(cygpath -w "$ROOT/src/resources")" "$(cygpath -w "$OUT")" <<'PY'
 import json, pathlib, sys, zipfile
 classes, resources, out = sys.argv[1:4]
@@ -85,7 +91,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         if any(name.startswith(banned) for name in names):
             raise SystemExit(f"dependency leaked: {banned}")
     toml = jar.read("META-INF/neoforge.mods.toml").decode()
-    if 'version = "1.0.0"' not in toml or 'side = "CLIENT"' not in toml:
+    if 'version = "1.0.1"' not in toml or 'side = "CLIENT"' not in toml:
         raise SystemExit("toml version or client side is wrong")
     mixin = json.loads(jar.read("skinsignaturebypass.mixins.json"))
     if mixin.get("client") != ["SkinManagerCacheMixin"] or "mixins" in mixin or "server" in mixin:
