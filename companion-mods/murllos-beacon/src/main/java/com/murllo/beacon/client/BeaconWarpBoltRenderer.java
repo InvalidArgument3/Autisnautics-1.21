@@ -125,11 +125,11 @@ public final class BeaconWarpBoltRenderer {
                 }
 
                 emitSurgeGeometry(
-                    BUFFER_SINK, frustum,
+                    BUFFER_SINK, frustum, p.mode(),
                     fromBase.x - camX, fromBase.y - camY, fromBase.z - camZ,
-                    fromUp.x, fromUp.y, fromUp.z,
+                    fromUp.x, fromUp.y, fromUp.z, p.fromRiftHeight(),
                     toBase.x - camX, toBase.y - camY, toBase.z - camZ,
-                    toUp.x, toUp.y, toUp.z,
+                    toUp.x, toUp.y, toUp.z, p.toRiftHeight(),
                     p.colorRgb(), effectiveFar, elapsed, surge.seed
                 );
             }
@@ -139,8 +139,8 @@ public final class BeaconWarpBoltRenderer {
     }
 
     /**
-     * Pure camera-relative geometry generator for a warp lightning surge.
-     * Package-private so unit tests can validate finite quads across all 3 animation phases headlessly.
+     * Pure camera-relative geometry generator for a sky-bridge warp lightning surge.
+     * Package-private so unit tests can validate finite quads across all animation phases headlessly.
      */
     static void emitSurgeGeometry(
         BeaconEffectMesh.Sink sink,
@@ -149,6 +149,29 @@ public final class BeaconWarpBoltRenderer {
         double rawFromUpX, double rawFromUpY, double rawFromUpZ,
         double toX, double toY, double toZ,
         double rawToUpX, double rawToUpY, double rawToUpZ,
+        int baseRgb,
+        float effectiveFar,
+        double elapsedSec,
+        int seed
+    ) {
+        emitSurgeGeometry(
+            sink, frustum, BeaconWarpSurgePayload.MODE_BRIDGE,
+            fromX, fromY, fromZ, rawFromUpX, rawFromUpY, rawFromUpZ, BeaconBridgeRules.ANCHOR_UP_OFFSET,
+            toX, toY, toZ, rawToUpX, rawToUpY, rawToUpZ, BeaconBridgeRules.ANCHOR_UP_OFFSET,
+            baseRgb, effectiveFar, elapsedSec, seed
+        );
+    }
+
+    static void emitSurgeGeometry(
+        BeaconEffectMesh.Sink sink,
+        BeaconFrustum frustum,
+        int mode,
+        double fromX, double fromY, double fromZ,
+        double rawFromUpX, double rawFromUpY, double rawFromUpZ,
+        double fromRiftHeight,
+        double toX, double toY, double toZ,
+        double rawToUpX, double rawToUpY, double rawToUpZ,
+        double toRiftHeight,
         int baseRgb,
         float effectiveFar,
         double elapsedSec,
@@ -167,14 +190,29 @@ public final class BeaconWarpBoltRenderer {
         double tUy = tUpLen > 1.0e-6 ? rawToUpY / tUpLen : 1.0;
         double tUz = tUpLen > 1.0e-6 ? rawToUpZ / tUpLen : 0.0;
 
+        double dProj = Math.max(48.0, (double) effectiveFar * 0.64);
+        double dMax = Math.max(dProj + 16.0, (double) effectiveFar * 0.84);
+
+        // Crisp electric palette: white-hot core + tinted electric-cyan/violet plasma aura.
+        int electricRgb = blendElectricTint(baseRgb);
+        int coreRgb = mixTowardWhite(electricRgb, 0.78f);
+        int frameStep = (int) Math.floor(elapsedSec * 20.0); // 20 Hz crisp lightning re-jaggedness
+
+        if (mode != BeaconWarpSurgePayload.MODE_BRIDGE) {
+            emitDimensionalRiftSurge(
+                sink, frustum, mode,
+                fromX, fromY, fromZ, fUx, fUy, fUz, Math.max(64.0, fromRiftHeight),
+                toX, toY, toZ, tUx, tUy, tUz, Math.max(64.0, toRiftHeight),
+                dProj, dMax, coreRgb, electricRgb, elapsedSec, frameStep, seed
+            );
+            return;
+        }
+
         double spanX = toX - fromX;
         double spanY = toY - fromY;
         double spanZ = toZ - fromZ;
         double worldDist = Math.sqrt(spanX * spanX + spanY * spanY + spanZ * spanZ);
         if (worldDist < 1.0) return;
-
-        double dProj = Math.max(48.0, (double) effectiveFar * 0.64);
-        double dMax = Math.max(dProj + 16.0, (double) effectiveFar * 0.84);
 
         // Compute sky-bridge Bezier control points matching BeaconLinkRenderer verbatim.
         double anchor = BeaconBridgeRules.ANCHOR_UP_OFFSET;
@@ -198,11 +236,6 @@ public final class BeaconWarpBoltRenderer {
         double p2x = p3x + tUx * (archHeight * 0.78) - dxSpan * 0.18;
         double p2y = p3y + tUy * (archHeight * 0.78) - dySpan * 0.18;
         double p2z = p3z + tUz * (archHeight * 0.78) - dzSpan * 0.18;
-
-        // Crisp electric palette: white-hot core + tinted electric-cyan plasma aura.
-        int electricRgb = blendElectricTint(baseRgb);
-        int coreRgb = mixTowardWhite(electricRgb, 0.78f);
-        int frameStep = (int) Math.floor(elapsedSec * 20.0); // 20 Hz crisp lightning re-jaggedness
 
         // ===== PHASE 1: DEPARTURE SHAFT ASCENT & GROUND CHARGE (0.00s .. 0.48s) =====
         if (elapsedSec < 0.48) {
@@ -296,6 +329,120 @@ public final class BeaconWarpBoltRenderer {
                         tUx, tUy, tUz, dProj, dMax,
                         coreRgb, electricRgb, impactT, seed
                     );
+                }
+            }
+        }
+    }
+
+    private static void emitDimensionalRiftSurge(
+        BeaconEffectMesh.Sink sink, BeaconFrustum frustum, int mode,
+        double fromX, double fromY, double fromZ, double fUx, double fUy, double fUz, double fromRiftH,
+        double toX, double toY, double toZ, double tUx, double tUy, double tUz, double toRiftH,
+        double dProj, double dMax,
+        int coreRgb, int electricRgb, double elapsedSec, int frameStep, int seed
+    ) {
+        // Departure surge: shoots straight up the origin shaft into the overhead End-Portal rift.
+        if (mode == BeaconWarpSurgePayload.MODE_RIFT_DEPART || mode == BeaconWarpSurgePayload.MODE_RIFT_BOTH) {
+            if (elapsedSec < 1.25) {
+                double climbU = clamp01(elapsedSec / 0.24);
+                double fade = elapsedSec < 0.45 ? 1.0 : clamp01(1.0 - (elapsedSec - 0.45) / 0.80);
+                float flicker = 0.70f + 0.30f * hash01(seed * 97 + frameStep * 13);
+                float alpha = (float) (fade * flicker);
+                if (alpha > 0.02f) {
+                    emitShaftLightning(
+                        sink, frustum,
+                        fromX, fromY + 0.5, fromZ, fUx, fUy, fUz,
+                        0.0, fromRiftH * climbU,
+                        dProj, dMax, coreRgb, electricRgb, alpha,
+                        seed * 31 + frameStep, 3
+                    );
+                }
+                if (elapsedSec < 0.42) {
+                    double rp = elapsedSec / 0.42;
+                    double ease = 1.0 - (1.0 - rp) * (1.0 - rp);
+                    emitHorizontalRing(
+                        sink, frustum,
+                        fromX + fUx * 0.75, fromY + fUy * 0.75, fromZ + fUz * 0.75,
+                        fUx, fUy, fUz, 0.65 + 6.2 * ease, 0.28 + 0.32 * (1.0 - rp),
+                        dProj, dMax, coreRgb, electricRgb, (float) Math.pow(1.0 - rp, 1.45)
+                    );
+                }
+                // Overhead Rift flash ring as the bolt plunges into the End-Portal void!
+                if (elapsedSec >= 0.18 && elapsedSec < 1.10) {
+                    double rp = clamp01((elapsedSec - 0.18) / 0.92);
+                    double ease = 1.0 - (1.0 - rp) * (1.0 - rp);
+                    emitHorizontalRing(
+                        sink, frustum,
+                        fromX + fUx * (fromRiftH - 0.3), fromY + fUy * (fromRiftH - 0.3), fromZ + fUz * (fromRiftH - 0.3),
+                        fUx, fUy, fUz, 3.0 + 18.0 * ease, 0.55 + 0.65 * (1.0 - rp),
+                        dProj, dMax, coreRgb, electricRgb, (float) Math.pow(1.0 - rp, 1.35)
+                    );
+                }
+            }
+        }
+
+        // Arrival strike: slams down out of the destination End-Portal rift into the ground with shockwaves.
+        if (mode == BeaconWarpSurgePayload.MODE_RIFT_ARRIVE || mode == BeaconWarpSurgePayload.MODE_RIFT_BOTH) {
+            double startOffset = mode == BeaconWarpSurgePayload.MODE_RIFT_ARRIVE ? 0.0 : 0.49;
+            double localT = elapsedSec - startOffset;
+            if (localT >= 0.0) {
+                if (localT < 1.15) {
+                    double dropU = clamp01(localT / 0.10);
+                    double fade = localT < 0.35 ? 1.0 : clamp01(1.0 - (localT - 0.35) / 0.80);
+                    float flicker = 0.68f + 0.32f * hash01(seed * 131 + frameStep * 17);
+                    float alpha = (float) (fade * flicker);
+                    if (alpha > 0.02f) {
+                        double bottomH = toRiftH * (1.0 - dropU);
+                        emitShaftLightning(
+                            sink, frustum,
+                            toX, toY + 0.4, toZ, tUx, tUy, tUz,
+                            bottomH, toRiftH,
+                            dProj, dMax, coreRgb, electricRgb, alpha,
+                            seed * 53 + frameStep + 700, 3
+                        );
+                    }
+                    // Rift eruption ring at the destination portal mouth.
+                    if (localT < 0.85) {
+                        double rp = localT / 0.85;
+                        double ease = 1.0 - (1.0 - rp) * (1.0 - rp);
+                        emitHorizontalRing(
+                            sink, frustum,
+                            toX + tUx * (toRiftH - 0.3), toY + tUy * (toRiftH - 0.3), toZ + tUz * (toRiftH - 0.3),
+                            tUx, tUy, tUz, 2.5 + 16.0 * ease, 0.45 + 0.55 * (1.0 - rp),
+                            dProj, dMax, coreRgb, electricRgb, (float) Math.pow(1.0 - rp, 1.3)
+                        );
+                    }
+                }
+                double impactT = localT - 0.06;
+                if (impactT >= 0.0 && impactT < 1.15) {
+                    double rp1 = clamp01(impactT / 0.72);
+                    if (rp1 < 1.0) {
+                        double ease = 1.0 - (1.0 - rp1) * (1.0 - rp1) * (1.0 - rp1);
+                        emitHorizontalRing(
+                            sink, frustum,
+                            toX + tUx * 0.65, toY + tUy * 0.65, toZ + tUz * 0.65,
+                            tUx, tUy, tUz, 0.7 + 7.8 * ease, 0.34 + 0.42 * (1.0 - rp1),
+                            dProj, dMax, coreRgb, electricRgb, (float) Math.pow(1.0 - rp1, 1.35)
+                        );
+                    }
+                    double rp2 = clamp01((impactT - 0.07) / 0.58);
+                    if (impactT >= 0.07 && rp2 < 1.0) {
+                        double ease = 1.0 - (1.0 - rp2) * (1.0 - rp2);
+                        emitHorizontalRing(
+                            sink, frustum,
+                            toX + tUx * 1.4, toY + tUy * 1.4, toZ + tUz * 1.4,
+                            tUx, tUy, tUz, 0.5 + 5.2 * ease, 0.22 + 0.28 * (1.0 - rp2),
+                            dProj, dMax, coreRgb, electricRgb, (float) Math.pow(1.0 - rp2, 1.4) * 0.88f
+                        );
+                    }
+                    if (impactT < 0.85) {
+                        emitImpactSparks(
+                            sink, frustum,
+                            toX + tUx * 0.9, toY + tUy * 0.9, toZ + tUz * 0.9,
+                            tUx, tUy, tUz, dProj, dMax,
+                            coreRgb, electricRgb, impactT, seed
+                        );
+                    }
                 }
             }
         }

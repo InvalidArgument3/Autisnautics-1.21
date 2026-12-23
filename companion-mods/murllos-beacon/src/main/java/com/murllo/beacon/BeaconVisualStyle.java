@@ -5,6 +5,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Per-beacon visual customization persisted on each {@code BeaconBlockEntity} and
  * {@code BeaconRegionData} entry and synced to all clients. When {@link #customized()}
@@ -30,6 +33,8 @@ public record BeaconVisualStyle(
     int shape,
     int funnelColor,
     int funnelRgb,
+    boolean funnelPerLevelColors,
+    List<Integer> funnelLevelRgb,
     boolean vortex,
     boolean spiral,
     boolean vortexByLevel,
@@ -64,6 +69,8 @@ public record BeaconVisualStyle(
     boolean matchingLinks,
     boolean useCombinedReach
 ) {
+    public static final int FUNNEL_LEVEL_COUNT = 10;
+
     public static final int SHAPE_CIRCLE = 0;
     public static final int SHAPE_TRIANGLE = 1;
     public static final int SHAPE_SQUARE = 2;
@@ -91,11 +98,17 @@ public record BeaconVisualStyle(
     public static final int DEFAULT_IGNITION_RGB = 0x55FFFF;
     public static final int DEFAULT_AURORA_RGB = 0x55FFCF;
 
+    public static final List<Integer> DEFAULT_FUNNEL_LEVEL_RGB = List.of(
+        0x55FFFF, 0x39B8FF, 0x4B6BFF, 0x7962F5, 0xB455FF,
+        0xE855F5, 0xFF5C9E, 0xFF7B29, 0xFFCE38, 0x48FF91
+    );
+
     public static final BeaconVisualStyle DEFAULT = new BeaconVisualStyle(
         false,
         true, true, true, true, true,
         true, true, SHAPE_SQUARE, TINT_BEAM, DEFAULT_IGNITION_RGB,
         true, true, true, true, true, SHAPE_CIRCLE, TINT_BEAM, DEFAULT_FUNNEL_RGB,
+        false, DEFAULT_FUNNEL_LEVEL_RGB,
         true, true, true, TINT_BLOCK, DEFAULT_VORTEX_RGB, 600, 1.0, 1.0, 0.4,
         true, true, true, true, true, true, TINT_BEAM, DEFAULT_DEBRIS_RGB, 200, 22.0, 0.3, 0.55,
         true, true, true, true, true, AURORA_DEFAULT, DEFAULT_AURORA_RGB, 0.5,
@@ -112,6 +125,37 @@ public record BeaconVisualStyle(
         BeaconVisualStyle::decode
     );
 
+    /** Backward-compatible 52-argument constructor without per-level funnel colors. */
+    public BeaconVisualStyle(
+        boolean customized,
+        boolean nozzle, boolean pressureRings, boolean pyramidGlint, boolean plates, boolean containment,
+        boolean ignition, boolean sparks, int ignitionShape, int ignitionColor, int ignitionRgb,
+        boolean funnel, boolean rotate, boolean resonance, boolean contractions, boolean funnelLongRange,
+        int shape, int funnelColor, int funnelRgb,
+        boolean vortex, boolean spiral, boolean vortexByLevel, int vortexColor, int vortexRgb,
+        int particles, double vortexSpeed, double particleSize, double curve,
+        boolean debris, boolean capture, boolean tilt, boolean debrisLongRange, boolean countByLevel, boolean radiusByLevel,
+        int debrisColor, int debrisRgb, int cubes, double radius, double cubeSize, double orbitSpeed,
+        boolean skyWave, boolean halo, boolean aurora, boolean nightOnly, boolean scaleByLevel,
+        int auroraColor, int auroraRgb, double transparency,
+        boolean clouds, boolean bridges, boolean matchingLinks, boolean useCombinedReach
+    ) {
+        this(
+            customized,
+            nozzle, pressureRings, pyramidGlint, plates, containment,
+            ignition, sparks, ignitionShape, ignitionColor, ignitionRgb,
+            funnel, rotate, resonance, contractions, funnelLongRange,
+            shape, funnelColor, funnelRgb, false, DEFAULT_FUNNEL_LEVEL_RGB,
+            vortex, spiral, vortexByLevel, vortexColor, vortexRgb,
+            particles, vortexSpeed, particleSize, curve,
+            debris, capture, tilt, debrisLongRange, countByLevel, radiusByLevel,
+            debrisColor, debrisRgb, cubes, radius, cubeSize, orbitSpeed,
+            skyWave, halo, aurora, nightOnly, scaleByLevel,
+            auroraColor, auroraRgb, transparency,
+            clouds, bridges, matchingLinks, useCombinedReach
+        );
+    }
+
     public BeaconVisualStyle {
         ignitionShape = clampEnum(ignitionShape, SHAPE_COUNT, SHAPE_SQUARE);
         ignitionColor = clampEnum(ignitionColor, TINT_COUNT, TINT_BEAM);
@@ -119,6 +163,7 @@ public record BeaconVisualStyle(
         shape = clampEnum(shape, SHAPE_COUNT, SHAPE_CIRCLE);
         funnelColor = clampEnum(funnelColor, TINT_COUNT, TINT_BEAM);
         funnelRgb &= 0xFFFFFF;
+        funnelLevelRgb = normalizeFunnelLevels(funnelLevelRgb, funnelPerLevelColors);
         vortexColor = clampEnum(vortexColor, TINT_COUNT, TINT_BLOCK);
         vortexRgb &= 0xFFFFFF;
         particles = Math.clamp(particles, 10, 600);
@@ -134,6 +179,30 @@ public record BeaconVisualStyle(
         auroraColor = clampEnum(auroraColor, AURORA_COUNT, AURORA_DEFAULT);
         auroraRgb &= 0xFFFFFF;
         transparency = limit(transparency, 0.0, 1.0, 0.5);
+    }
+
+    private static List<Integer> normalizeFunnelLevels(List<Integer> raw, boolean enabled) {
+        if (!enabled || raw == null || raw.isEmpty()) {
+            return DEFAULT_FUNNEL_LEVEL_RGB;
+        }
+        List<Integer> normalized = new ArrayList<>(FUNNEL_LEVEL_COUNT);
+        for (int i = 0; i < FUNNEL_LEVEL_COUNT; i++) {
+            int val = i < raw.size() && raw.get(i) != null ? raw.get(i) : DEFAULT_FUNNEL_LEVEL_RGB.get(i);
+            normalized.add(val & 0xFFFFFF);
+        }
+        return List.copyOf(normalized);
+    }
+
+    public static List<Integer> listFromArray(int[] arr) {
+        if (arr == null || arr.length == 0) {
+            return DEFAULT_FUNNEL_LEVEL_RGB;
+        }
+        List<Integer> list = new ArrayList<>(FUNNEL_LEVEL_COUNT);
+        for (int i = 0; i < FUNNEL_LEVEL_COUNT; i++) {
+            int val = i < arr.length ? arr[i] : DEFAULT_FUNNEL_LEVEL_RGB.get(i);
+            list.add(val & 0xFFFFFF);
+        }
+        return List.copyOf(list);
     }
 
     public BeaconVisualStyle validated() {
@@ -172,6 +241,7 @@ public record BeaconVisualStyle(
         if (this.bridges) f |= 1 << 27;
         if (this.matchingLinks) f |= 1 << 28;
         if (this.useCombinedReach) f |= 1 << 29;
+        if (this.funnelPerLevelColors) f |= 1 << 30;
         return f;
     }
 
@@ -189,6 +259,13 @@ public record BeaconVisualStyle(
         tag.putByte("shape", (byte) v.shape);
         tag.putByte("fun_col", (byte) v.funnelColor);
         tag.putInt("fun_rgb", v.funnelRgb);
+        if (v.funnelPerLevelColors) {
+            int[] arr = new int[FUNNEL_LEVEL_COUNT];
+            for (int i = 0; i < FUNNEL_LEVEL_COUNT; i++) {
+                arr[i] = v.funnelLevelRgb.get(i) & 0xFFFFFF;
+            }
+            tag.putIntArray("fun_lvl_rgb", arr);
+        }
         tag.putByte("vor_col", (byte) v.vortexColor);
         tag.putInt("vor_rgb", v.vortexRgb);
         tag.putShort("particles", (short) v.particles);
@@ -212,6 +289,10 @@ public record BeaconVisualStyle(
             return DEFAULT;
         }
         int f = tag.contains("flags") ? tag.getInt("flags") : DEFAULT.packFlags();
+        boolean perLvl = bit(f, 30);
+        List<Integer> lvlCols = perLvl && tag.contains("fun_lvl_rgb")
+            ? listFromArray(tag.getIntArray("fun_lvl_rgb"))
+            : DEFAULT_FUNNEL_LEVEL_RGB;
         return new BeaconVisualStyle(
             true,
             bit(f, 0), bit(f, 1), bit(f, 2), bit(f, 3), bit(f, 4),
@@ -223,6 +304,7 @@ public record BeaconVisualStyle(
             tag.contains("shape") ? tag.getByte("shape") & 0xFF : SHAPE_CIRCLE,
             tag.contains("fun_col") ? tag.getByte("fun_col") & 0xFF : TINT_BEAM,
             tag.contains("fun_rgb") ? tag.getInt("fun_rgb") : DEFAULT_FUNNEL_RGB,
+            perLvl, lvlCols,
             bit(f, 12), bit(f, 13), bit(f, 14),
             tag.contains("vor_col") ? tag.getByte("vor_col") & 0xFF : TINT_BLOCK,
             tag.contains("vor_rgb") ? tag.getInt("vor_rgb") : DEFAULT_VORTEX_RGB,
@@ -258,6 +340,11 @@ public record BeaconVisualStyle(
         buf.writeByte(v.shape);
         buf.writeByte(v.funnelColor);
         buf.writeInt(v.funnelRgb);
+        if (v.funnelPerLevelColors) {
+            for (int i = 0; i < FUNNEL_LEVEL_COUNT; i++) {
+                buf.writeInt(v.funnelLevelRgb.get(i) & 0xFFFFFF);
+            }
+        }
         buf.writeByte(v.vortexColor);
         buf.writeInt(v.vortexRgb);
         buf.writeVarInt(v.particles);
@@ -280,12 +367,21 @@ public record BeaconVisualStyle(
             return DEFAULT;
         }
         int f = buf.readInt();
+        boolean perLvl = bit(f, 30);
         int ignShape = buf.readUnsignedByte();
         int ignCol = buf.readUnsignedByte();
         int ignRgb = buf.readInt();
         int shape = buf.readUnsignedByte();
         int funCol = buf.readUnsignedByte();
         int funRgb = buf.readInt();
+        List<Integer> lvlCols = DEFAULT_FUNNEL_LEVEL_RGB;
+        if (perLvl) {
+            List<Integer> read = new ArrayList<>(FUNNEL_LEVEL_COUNT);
+            for (int i = 0; i < FUNNEL_LEVEL_COUNT; i++) {
+                read.add(buf.readInt() & 0xFFFFFF);
+            }
+            lvlCols = List.copyOf(read);
+        }
         int vorCol = buf.readUnsignedByte();
         int vorRgb = buf.readInt();
         int particles = buf.readVarInt();
@@ -305,7 +401,7 @@ public record BeaconVisualStyle(
             true,
             bit(f, 0), bit(f, 1), bit(f, 2), bit(f, 3), bit(f, 4),
             bit(f, 5), bit(f, 6), ignShape, ignCol, ignRgb,
-            bit(f, 7), bit(f, 8), bit(f, 9), bit(f, 10), bit(f, 11), shape, funCol, funRgb,
+            bit(f, 7), bit(f, 8), bit(f, 9), bit(f, 10), bit(f, 11), shape, funCol, funRgb, perLvl, lvlCols,
             bit(f, 12), bit(f, 13), bit(f, 14), vorCol, vorRgb, particles, vorSpd, partSz, curve,
             bit(f, 15), bit(f, 16), bit(f, 17), bit(f, 18), bit(f, 19), bit(f, 20), debCol, debRgb, cubes, radius, cubeSz, orbSpd,
             bit(f, 21), bit(f, 22), bit(f, 23), bit(f, 24), bit(f, 25), aurCol, aurRgb, transp,

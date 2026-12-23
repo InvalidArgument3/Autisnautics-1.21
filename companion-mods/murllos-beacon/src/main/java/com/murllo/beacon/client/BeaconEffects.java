@@ -23,6 +23,8 @@ public final class BeaconEffects {
     public Shape shape = Shape.CIRCLE;
     public Tint funnelColor = Tint.BEAM;
     public int funnelRgb = BeaconVisualStyle.DEFAULT_FUNNEL_RGB;
+    public boolean funnelPerLevelColors = false;
+    public int[] funnelLevelRgb = defaultFunnelLevelRgb();
 
     public boolean vortex = true, spiral = true, vortexByLevel = true;
     public Tint vortexColor = Tint.BLOCK;
@@ -68,6 +70,11 @@ public final class BeaconEffects {
         fx.shape = Shape.values()[v.shape()];
         fx.funnelColor = Tint.values()[v.funnelColor()];
         fx.funnelRgb = v.funnelRgb();
+        fx.funnelPerLevelColors = v.funnelPerLevelColors();
+        fx.funnelLevelRgb = defaultFunnelLevelRgb();
+        for (int i = 0; i < BeaconVisualStyle.FUNNEL_LEVEL_COUNT; i++) {
+            fx.funnelLevelRgb[i] = v.funnelLevelRgb().get(i) & 0xFFFFFF;
+        }
         fx.vortex = v.vortex();
         fx.spiral = v.spiral();
         fx.vortexByLevel = v.vortexByLevel();
@@ -116,6 +123,7 @@ public final class BeaconEffects {
             this.ignition, this.sparks, this.ignitionShape.ordinal(), this.ignitionColor.ordinal(), this.ignitionRgb,
             this.funnel, this.rotate, this.resonance, this.contractions, this.funnelLongRange,
             this.shape.ordinal(), this.funnelColor.ordinal(), this.funnelRgb,
+            this.funnelPerLevelColors, BeaconVisualStyle.listFromArray(this.funnelLevelRgb),
             this.vortex, this.spiral, this.vortexByLevel, this.vortexColor.ordinal(), this.vortexRgb,
             this.particles, this.vortexSpeed, this.particleSize, this.curve,
             this.debris, this.capture, this.tilt, this.debrisLongRange, this.countByLevel, this.radiusByLevel,
@@ -140,6 +148,16 @@ public final class BeaconEffects {
         if (auroraColor == null) auroraColor = AuroraColor.DEFAULT;
         ignitionRgb &= 0xffffff;
         funnelRgb &= 0xffffff;
+        if (funnelLevelRgb == null || funnelLevelRgb.length != BeaconVisualStyle.FUNNEL_LEVEL_COUNT) {
+            int[] normalized = defaultFunnelLevelRgb();
+            if (funnelLevelRgb != null) {
+                System.arraycopy(funnelLevelRgb, 0, normalized, 0, Math.min(funnelLevelRgb.length, normalized.length));
+            }
+            funnelLevelRgb = normalized;
+        }
+        for (int i = 0; i < funnelLevelRgb.length; i++) {
+            funnelLevelRgb[i] &= 0xffffff;
+        }
         vortexRgb &= 0xffffff;
         debrisRgb &= 0xffffff;
         auroraRgb &= 0xffffff;
@@ -152,6 +170,14 @@ public final class BeaconEffects {
         cubeSize = limit(cubeSize, 0.05, 0.65, 0.3);
         orbitSpeed = limit(orbitSpeed, 0, 2, 0.55);
         transparency = limit(transparency, 0, 1, 0.5);
+    }
+
+    public static int[] defaultFunnelLevelRgb() {
+        int[] arr = new int[BeaconVisualStyle.FUNNEL_LEVEL_COUNT];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = BeaconVisualStyle.DEFAULT_FUNNEL_LEVEL_RGB.get(i) & 0xFFFFFF;
+        }
+        return arr;
     }
 
     private static double limit(double v, double lo, double hi, double fallback) {

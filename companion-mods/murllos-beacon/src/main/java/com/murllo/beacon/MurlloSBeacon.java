@@ -1,5 +1,6 @@
 package com.murllo.beacon;
 
+import com.murllo.beacon.api.BeaconHooks;
 import com.murllo.beacon.client.MurlloSBeaconClient;
 import com.murllo.beacon.network.ActivateBeaconPayload;
 import com.murllo.beacon.network.BeaconActivateSoundPayload;
@@ -10,9 +11,12 @@ import com.murllo.beacon.network.RenameBeaconPayload;
 import com.murllo.beacon.network.RenegadeBeaconEffectPayload;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
 import com.murllo.beacon.network.TogglePauseBeaconPayload;
+import com.murllo.beacon.network.UnlockDimensionalRiftPayload;
 import com.murllo.beacon.network.UpdateBeaconVisualStylePayload;
 import com.murllo.beacon.network.WarpToBeaconPayload;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
@@ -39,6 +43,12 @@ public class MurlloSBeacon {
     public MurlloSBeacon(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::registerPayloads);
         BeaconAutoPlacer.register();
+        BeaconHooks.registerGridUnloadListener((level, gridId) -> {
+            BeaconRegionData data = BeaconRegionData.get(level);
+            if (data.snapshotGridPoses(level, gridId)) {
+                data.syncToAll(level);
+            }
+        });
         NeoForge.EVENT_BUS.addListener(this::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(this::onEntityJoinLevel);
         if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -54,9 +64,18 @@ public class MurlloSBeacon {
             ActivateBeaconPayload.STREAM_CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player().containerMenu instanceof MurlloBeaconMenuAccess menu) {
-                    if (menu.murllo$activateBeacon(payload.effectId(), payload.amplifier())
-                        && context.player() instanceof ServerPlayer player) {
-                        menu.murllo$sendWarpTargets(player);
+                    if (menu.murllo$activateBeacon(payload.effectId(), payload.amplifier())) {
+                        if (context.player() instanceof ServerPlayer player) {
+                            menu.murllo$sendWarpTargets(player);
+                        }
+                    } else if (context.player() instanceof ServerPlayer player) {
+                        player.displayClientMessage(
+                            Component.literal(menu.murllo$isDimensionalUnlocked()
+                                ? "Beacon needs at least 64 blocks of open space above it (and no conflicting nearby beacon)"
+                                : "Beacon needs clear sky — or unlock Dimensional Rift (1 Eye of Ender) in the Warp tab for 64+ block caverns!")
+                                .withStyle(ChatFormatting.YELLOW),
+                            true
+                        );
                     }
                 }
             })
@@ -113,13 +132,23 @@ public class MurlloSBeacon {
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer player
                     && player.containerMenu instanceof MurlloBeaconMenuAccess menu) {
-                    if (menu.murllo$warpToBeacon(player, payload.targetPos())) {
+                    if (menu.murllo$warpToBeacon(player, payload.targetDimensionId(), payload.targetPos())) {
                         player.closeContainer();
                     }
                 }
             })
         );
-        registrar.versioned("3").playToClient(
+        registrar.playToServer(
+            UnlockDimensionalRiftPayload.TYPE,
+            UnlockDimensionalRiftPayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu instanceof MurlloBeaconMenuAccess menu) {
+                    menu.murllo$unlockDimensionalRift(player);
+                }
+            })
+        );
+        registrar.versioned("4").playToClient(
             SyncBeaconBeamsPayload.TYPE,
             SyncBeaconBeamsPayload.STREAM_CODEC,
             (payload, context) -> {

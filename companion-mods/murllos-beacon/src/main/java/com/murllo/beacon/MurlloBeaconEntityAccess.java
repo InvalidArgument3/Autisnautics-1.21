@@ -23,4 +23,8 @@ public interface MurlloBeaconEntityAccess {
     String murllo$getWaypointName();
 
     void murllo$setWaypointName(ServerLevel level, String name);
+
+    boolean murllo$isDimensionalUnlocked();
+
+    boolean murllo$unlockDimensionalRift(ServerLevel level);
 }

@@ -5,10 +5,15 @@ import com.murllo.beacon.BeaconRules;
 import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.MurlloBeaconEntityAccess;
 import com.murllo.beacon.MurlloBeaconMenuAccess;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -111,7 +116,7 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
                 resolved[0] = beaconEntity.murllo$getExtraData();
             }
         });
-        this.murllo$extraData = resolved[0] != null ? resolved[0] : new SimpleContainerData(9);
+        this.murllo$extraData = resolved[0] != null ? resolved[0] : new SimpleContainerData(10);
         this.addDataSlots(this.murllo$extraData);
     }
 
@@ -239,7 +244,8 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
                     PacketDistributor.sendToPlayer(
                         player,
                         BeaconRegionData.get(serverLevel).createWarpTargetsPayload(
-                            serverLevel, pos, beaconEntity.murllo$getWaypointName(), player
+                            serverLevel, pos, beaconEntity.murllo$getWaypointName(),
+                            beaconEntity.murllo$isDimensionalUnlocked(), player.getUUID()
                         )
                     );
                 }
@@ -248,14 +254,64 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
     }
 
     @Override
-    public boolean murllo$warpToBeacon(ServerPlayer player, BlockPos targetPos) {
+    public boolean murllo$warpToBeacon(ServerPlayer player, String targetDimensionId, BlockPos targetPos) {
         boolean[] started = new boolean[]{false};
         this.access.execute((level, pos) -> {
             if (level instanceof ServerLevel serverLevel) {
-                started[0] = BeaconRegionData.get(serverLevel).beginWarp(serverLevel, player, pos, targetPos);
+                started[0] = BeaconRegionData.get(serverLevel).beginWarp(serverLevel, player, pos, targetDimensionId, targetPos);
             }
         });
         return started[0];
+    }
+
+    @Override
+    public boolean murllo$unlockDimensionalRift(ServerPlayer player) {
+        boolean[] unlocked = new boolean[]{false};
+        this.access.execute((level, pos) -> {
+            if (!(level instanceof ServerLevel serverLevel)
+                || !(serverLevel.getBlockEntity(pos) instanceof MurlloBeaconEntityAccess beaconEntity)) {
+                return;
+            }
+            if (beaconEntity.murllo$isDimensionalUnlocked()) {
+                return;
+            }
+            boolean creative = player.getAbilities().instabuild;
+            if (!creative && !murllo$consumeEnderEye(player)) {
+                player.displayClientMessage(
+                    Component.literal("Requires 1 Eye of Ender to unlock the Dimensional Rift").withStyle(ChatFormatting.RED),
+                    true
+                );
+                return;
+            }
+            if (beaconEntity.murllo$unlockDimensionalRift(serverLevel)) {
+                unlocked[0] = true;
+                serverLevel.playSound(null, pos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1.0f, 0.9f);
+                serverLevel.playSound(null, pos, SoundEvents.ENDER_EYE_DEATH, SoundSource.BLOCKS, 1.0f, 0.85f);
+                player.displayClientMessage(
+                    Component.literal("Dimensional Rift unlocked!").withStyle(ChatFormatting.LIGHT_PURPLE),
+                    true
+                );
+            }
+        });
+        if (unlocked[0]) {
+            this.broadcastChanges();
+            this.murllo$sendWarpTargets(player);
+        }
+        return unlocked[0];
+    }
+
+    @Unique
+    private static boolean murllo$consumeEnderEye(ServerPlayer player) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.isEmpty() && stack.is(Items.ENDER_EYE)) {
+                stack.shrink(1);
+                inv.setChanged();
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -267,7 +323,8 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
                 PacketDistributor.sendToPlayer(
                     player,
                     BeaconRegionData.get(serverLevel).createWarpTargetsPayload(
-                        serverLevel, pos, beaconEntity.murllo$getWaypointName(), player
+                        serverLevel, pos, beaconEntity.murllo$getWaypointName(),
+                        beaconEntity.murllo$isDimensionalUnlocked(), player.getUUID()
                     )
                 );
             }
@@ -288,5 +345,6 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
     @Override public int murllo$getDiamondCount() { return this.murllo$extraData.get(6); }
     @Override public int murllo$getNetheriteCount() { return this.murllo$extraData.get(7); }
     @Override public int murllo$getModdedCount() { return this.murllo$extraData.get(8); }
+    @Override public boolean murllo$isDimensionalUnlocked() { return this.murllo$extraData.get(9) != 0; }
     @Override public ItemStack murllo$getPaymentStack() { return this.slots.get(0).getItem(); }
 }

@@ -10,6 +10,7 @@ import com.murllo.beacon.client.BeaconFrustum;
 import com.murllo.beacon.client.BeaconLinkRenderer;
 import com.murllo.beacon.client.BeaconPowerRenderer;
 import com.murllo.beacon.client.BeaconRenderTypes;
+import com.murllo.beacon.client.BeaconRiftRenderer;
 import com.murllo.beacon.client.BeaconWarpBoltRenderer;
 import com.murllo.beacon.client.ClientBeaconBeams;
 import com.murllo.beacon.compat.IrisCompat;
@@ -25,6 +26,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -336,6 +338,16 @@ public abstract class LevelRendererMixin {
             )
             : 0;
 
+        int preparedRifts = activeCount > 0
+            ? BeaconRiftRenderer.prepareRifts(
+                this.murllo$frustum, this.murllo$entries, activeCount,
+                this.murllo$dx, this.murllo$dy, this.murllo$dz,
+                this.murllo$upX, this.murllo$upY, this.murllo$upZ,
+                this.murllo$elapsedTicks, this.murllo$visAlpha,
+                effectiveFar, worldTimeSec
+            )
+            : 0;
+
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
 
         // ===== PASS 1: ALL OPAQUE BEACON GEOMETRY (1 batch, 0 quad sorts) =====
@@ -345,7 +357,7 @@ public abstract class LevelRendererMixin {
                 if (this.murllo$hasBeamGeometry[idx] && this.murllo$visAlpha[idx] >= 0.995f) {
                     murllo$emitBeamPass(idx, opaqueBuf, false, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
                 }
-                if (cloudsEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().effectsLimit() == 0) {
+                if (cloudsEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().visibleAt(160.0)) {
                     BeaconCloudRenderer.renderCloudsOpaque(
                         opaqueBuf, this.murllo$frustum, this.murllo$entries[idx],
                         this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
@@ -360,6 +372,13 @@ public abstract class LevelRendererMixin {
             bufferSource.endBatch(BeaconRenderTypes.OPAQUE);
         }
 
+        // ===== PASS 1.5: DIMENSIONAL RIFT END-PORTAL APERTURES (1 batch when rifts exist) =====
+        if (preparedRifts > 0) {
+            VertexConsumer portalBuf = bufferSource.getBuffer(RenderType.endPortal());
+            BeaconRiftRenderer.renderEndPortals(portalBuf);
+            bufferSource.endBatch(RenderType.endPortal());
+        }
+
         // ===== PASS 2: ALL TRANSLUCENT BEACON GEOMETRY (1 batch, 0 quad sorts) =====
         VertexConsumer translucentBuf = bufferSource.getBuffer(BeaconRenderTypes.TRANSLUCENT);
         for (int idx = 0; idx < totalCount; idx++) {
@@ -369,7 +388,7 @@ public abstract class LevelRendererMixin {
                 }
                 murllo$emitBeamPass(idx, translucentBuf, true, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
             }
-            if (cloudGlowEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().effectsLimit() == 0) {
+            if (cloudGlowEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().visibleAt(160.0)) {
                 BeaconCloudRenderer.renderCloudsGlow(
                     translucentBuf, this.murllo$frustum, this.murllo$entries[idx],
                     this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
@@ -402,6 +421,9 @@ public abstract class LevelRendererMixin {
                 this.murllo$elapsedTicks[idx], worldTimeSec, maxRenderDist,
                 this.murllo$visAlpha[idx], nightFactor
             );
+        }
+        if (preparedRifts > 0) {
+            BeaconRiftRenderer.renderRiftGlows(translucentBuf);
         }
         if (hasWarpSurges) {
             BeaconWarpBoltRenderer.renderBatched(

@@ -269,7 +269,9 @@ public final class BeaconPowerRenderer {
             int sides = fixedSides > 0 ? fixedSides : circleSides(r, Math.max(dist, h * 0.5));
             double angle = Math.PI / sides;
             if (fx.rotate) angle += time * ((i & 1) == 0 ? 0.19 : -0.16) + i * 0.31;
-            int rgb = constRgb >= 0 ? constRgb : color(fx.funnelColor, beam, h, fx.funnelRgb);
+            int rgb = fx.funnelPerLevelColors
+                ? fx.funnelLevelRgb[i]
+                : (constRgb >= 0 ? constRgb : color(fx.funnelColor, beam, h, fx.funnelRgb));
             g.loop(h, r, sides, angle, rgb, alpha * t, 0.038 + i * 0.002);
         }
     }

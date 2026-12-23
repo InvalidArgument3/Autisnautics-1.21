@@ -14,6 +14,8 @@ public final class BeaconWarpRules {
     public static final int WARP_TRANSIT_TICKS = 11; // ~0.55s electric launch before arrival strike
     public static final double DISCOVERY_RADIUS = 24.0;
     public static final int MAX_NAME_LENGTH = 28;
+    public static final int MIN_DIMENSIONAL_CLEARANCE = BeaconOptics.MIN_RIFT_CLEARANCE;
+    public static final int INTERDIMENSIONAL_XP_COST = 250;
 
     private static final int[][] LANDING_OFFSETS = {
         {1, 0}, {-1, 0}, {0, 1}, {0, -1},
@@ -36,6 +38,37 @@ public final class BeaconWarpRules {
         }
         double clamped = Math.min(distanceBlocks, BeaconBridgeRules.DEFAULT_MAX_RANGE * 2.0);
         return Math.max(5, (int) Math.round(5.0 + 0.45 * Math.pow(clamped, 0.78)));
+    }
+
+    /** XP cost for Dimensional Rift warps (fixed cost across dimensions; distance + surcharge within same dimension). */
+    public static int xpCostForRiftWarp(boolean crossDimension, double sameDimensionDistance) {
+        if (crossDimension) {
+            return INTERDIMENSIONAL_XP_COST;
+        }
+        return Math.max(50, xpCostForDistance(sameDimensionDistance) + 35);
+    }
+
+    /** Formats a dimension ResourceLocation string into a short readable display label. */
+    public static String formatDimensionName(String dimensionId) {
+        if (dimensionId == null || dimensionId.isEmpty()) return "Unknown";
+        return switch (dimensionId) {
+            case "minecraft:overworld" -> "Overworld";
+            case "minecraft:the_nether" -> "The Nether";
+            case "minecraft:the_end" -> "The End";
+            default -> {
+                int colon = dimensionId.indexOf(':');
+                String path = colon >= 0 ? dimensionId.substring(colon + 1) : dimensionId;
+                String[] parts = path.split("[_/-]+");
+                StringBuilder sb = new StringBuilder();
+                for (String part : parts) {
+                    if (part.isEmpty()) continue;
+                    if (!sb.isEmpty()) sb.append(' ');
+                    sb.append(Character.toUpperCase(part.charAt(0)));
+                    if (part.length() > 1) sb.append(part.substring(1));
+                }
+                yield sb.isEmpty() ? dimensionId : sb.toString();
+            }
+        };
     }
 
     /** Exact spendable XP points from vanilla level + progress bar (avoids stale {@code totalExperience} score). */
@@ -73,7 +106,8 @@ public final class BeaconWarpRules {
     /** Finds a clear, solid standing spot next to or atop a beacon (handling moving Sable grids cleanly). */
     public static Vec3 findSafeLandingPos(ServerLevel level, BlockPos beaconPos, String ownerGridId, Vec3 worldBase, Vec3 up) {
         if (ownerGridId != null && !ownerGridId.isEmpty()) {
-            // Moving/tilted Sable grid: land safely just above the beacon along its world up axis.
+            // Ensure the world chunk holding the Sable ship is loaded, then land safely above the beacon.
+            level.getChunk(BlockPos.containing(worldBase));
             return worldBase.add(up.scale(1.15));
         }
         level.getChunk(beaconPos);

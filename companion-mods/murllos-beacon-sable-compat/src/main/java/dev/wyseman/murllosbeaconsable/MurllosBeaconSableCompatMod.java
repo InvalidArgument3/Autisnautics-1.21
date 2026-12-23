@@ -64,6 +64,11 @@ public final class MurllosBeaconSableCompatMod {
                         PERMANENTLY_REMOVED_GRIDS.clear();
                     }
                     PERMANENTLY_REMOVED_GRIDS.add(subLevel.getUniqueId());
+                } else if (reason == SubLevelRemovalReason.UNLOADED) {
+                    // Snapshot exact final world coordinates & tilt right before Sable unloads the ship.
+                    SableBeaconAdapter.withUnloadingSubLevel(subLevel, () ->
+                        BeaconHooks.notifyGridUnloading(serverLevel, subLevel.getUniqueId().toString())
+                    );
                 }
             }
         });

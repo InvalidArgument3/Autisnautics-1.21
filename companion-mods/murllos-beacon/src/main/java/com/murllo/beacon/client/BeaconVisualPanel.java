@@ -4,6 +4,7 @@ import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.BeaconWarpRules;
 import com.murllo.beacon.network.BeaconWarpTargetsPayload;
 import com.murllo.beacon.network.RenameBeaconPayload;
+import com.murllo.beacon.network.UnlockDimensionalRiftPayload;
 import com.murllo.beacon.network.UpdateBeaconVisualStylePayload;
 import com.murllo.beacon.network.WarpToBeaconPayload;
 import net.minecraft.ChatFormatting;
@@ -19,6 +20,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -84,6 +87,7 @@ public final class BeaconVisualPanel {
     private int syncedSeq = -1;
     private int syncedWarpSeq = -1;
     private int pendingCommitTicks = 0;
+    private int selectedFunnelLevel = 0;
 
     @Nullable
     private BeaconWarpTargetsPayload warpData;
@@ -264,7 +268,7 @@ public final class BeaconVisualPanel {
         }
 
         switch (this.activeTab) {
-            case FUNNEL -> buildFunnelTab(cx, yo, fullW, col2W, adder, onTabChanged);
+            case FUNNEL -> buildFunnelTab(cx, yo, fullW, col3W, adder);
             case VORTEX -> buildVortexTab(cx, yo, fullW, col2W, col3W, adder);
             case DEBRIS -> buildDebrisTab(cx, yo, fullW, col2W, col3W, adder);
             case IGNITE -> buildIgniteTab(cx, yo, fullW, col2W, adder);
@@ -309,31 +313,106 @@ public final class BeaconVisualPanel {
         }, "Return to beacon power, level, and payment controls."));
     }
 
-    private void buildFunnelTab(int cx, int yo, int fullW, int col2W, Consumer<AbstractWidget> adder, Runnable rebuild) {
-        int col2X = cx + col2W + 6;
-        addToggle(adder, cx, yo + 24, col2W, 17, "Funnel", () -> this.working.funnel, b -> this.working.funnel = b,
+    private void buildFunnelTab(int cx, int yo, int fullW, int col3W, Consumer<AbstractWidget> adder) {
+        int c2 = cx + col3W + 4;
+        int c3 = c2 + col3W + 4;
+
+        addToggle(adder, cx, yo + 23, col3W, 16, "Funnel", () -> this.working.funnel, b -> this.working.funnel = b,
             "Toggle the widening geometric rings around this beacon.");
-        addToggle(adder, col2X, yo + 24, col2W, 17, "Long Range", () -> this.working.funnelLongRange, b -> this.working.funnelLongRange = b,
+        addToggle(adder, c2, yo + 23, col3W, 16, "LongRng", () -> this.working.funnelLongRange, b -> this.working.funnelLongRange = b,
             "Keep funnel rings visible out to 1,024 blocks.");
-
-        addShapeStrip(adder, cx, yo + 45, fullW, () -> this.working.shape, s -> this.working.shape = s, Tab.FUNNEL.accent);
-
-        addToggle(adder, cx, yo + 67, col2W, 17, "Rotation", () -> this.working.rotate, b -> this.working.rotate = b,
+        addToggle(adder, c3, yo + 23, col3W, 16, "Rotate", () -> this.working.rotate, b -> this.working.rotate = b,
             "Adjacent funnel rings rotate in opposite directions.");
-        addToggle(adder, col2X, yo + 67, col2W, 17, "Resonance", () -> this.working.resonance, b -> this.working.resonance = b,
-            "Subtle vertical wave rippling up the funnel.");
 
-        addToggle(adder, cx, yo + 88, col2W, 17, "Contractions", () -> this.working.contractions, b -> this.working.contractions = b,
-            "Rings periodically tighten and release in sequence.");
-        addCycle(adder, col2X, yo + 88, col2W, 17, "Color", () -> this.working.funnelColor, c -> this.working.funnelColor = c,
-            "Beam follows stained glass; Block uses base block; Custom uses the RGB color below.");
+        addShapeStrip(adder, cx, yo + 42, fullW, () -> this.working.shape, s -> this.working.shape = s, Tab.FUNNEL.accent);
 
-        addColorPicker(adder, cx, yo + 120, fullW,
-            () -> this.working.funnelRgb,
+        addToggle(adder, cx, yo + 63, col3W, 16, "Wave", () -> this.working.resonance, b -> this.working.resonance = b,
+            "Subtle vertical resonance wave rippling up the funnel.");
+        addToggle(adder, c2, yo + 63, col3W, 16, "Pulse", () -> this.working.contractions, b -> this.working.contractions = b,
+            "Rings periodically contract and release in sequence.");
+        addPanel(adder, new FlatButton(c3, yo + 63, col3W, 16, () -> {
+            if (this.working.funnelPerLevelColors) return "Color: Levels";
+            String n = this.working.funnelColor.name();
+            return "Color: " + n.charAt(0) + n.substring(1).toLowerCase(Locale.ROOT);
+        }, () -> true, Tab.FUNNEL.accent, () -> {
+            if (this.working.funnelPerLevelColors) {
+                this.working.funnelPerLevelColors = false;
+                syncRgbSliders(this.working.funnelRgb);
+            } else {
+                BeaconEffects.Tint[] vals = BeaconEffects.Tint.values();
+                this.working.funnelColor = vals[(this.working.funnelColor.ordinal() + 1) % vals.length];
+            }
+            onDiscreteEdit();
+        }, "Cycle overall funnel tint mode (or enable Per-Level Colors below)."));
+
+        // Per-level funnel color controls (y = yo + 82, h = 16).
+        addPanel(adder, new FlatButton(cx, yo + 82, 118, 16,
+            () -> "Per-Level: " + (this.working.funnelPerLevelColors ? "ON" : "OFF"),
+            () -> this.working.funnelPerLevelColors, Tab.FUNNEL.accent, () -> {
+                this.working.funnelPerLevelColors = !this.working.funnelPerLevelColors;
+                syncRgbSliders(currentFunnelEditRgb());
+                onDiscreteEdit();
+            }, "Choose an independent color for each of the 10 funnel levels."));
+
+        addPanel(adder, new FlatButton(cx + 122, yo + 82, 60, 16,
+            () -> "Rainbow", () -> false, 0xFFE855F5, () -> {
+                this.working.funnelPerLevelColors = true;
+                for (int i = 0; i < BeaconVisualStyle.FUNNEL_LEVEL_COUNT; i++) {
+                    this.working.funnelLevelRgb[i] = BeaconVisualStyle.DEFAULT_FUNNEL_LEVEL_RGB.get(i) & 0xFFFFFF;
+                }
+                syncRgbSliders(currentFunnelEditRgb());
+                onDiscreteEdit();
+            }, "Apply a 10-level harmonic rainbow palette across all funnel rings."));
+
+        addPanel(adder, new FlatButton(cx + 186, yo + 82, 56, 16,
+            () -> "Fill All", () -> false, Tab.FUNNEL.accent, () -> {
+                this.working.funnelPerLevelColors = true;
+                int chosen = this.working.funnelLevelRgb[this.selectedFunnelLevel] & 0xFFFFFF;
+                for (int i = 0; i < BeaconVisualStyle.FUNNEL_LEVEL_COUNT; i++) {
+                    this.working.funnelLevelRgb[i] = chosen;
+                }
+                onDiscreteEdit();
+            }, "Copy the selected funnel level's color to all 10 levels."));
+
+        // 10-level funnel selector strip (10 x 23px + 9 x 1px = 239px centered in 242px).
+        int lvlW = 23;
+        int lvlGap = 1;
+        int lvlStartX = cx + (fullW - (BeaconVisualStyle.FUNNEL_LEVEL_COUNT * lvlW + (BeaconVisualStyle.FUNNEL_LEVEL_COUNT - 1) * lvlGap)) / 2;
+        for (int i = 0; i < BeaconVisualStyle.FUNNEL_LEVEL_COUNT; i++) {
+            int lvl = i;
+            addPanel(adder, new FunnelLevelButton(
+                lvlStartX + i * (lvlW + lvlGap), yo + 102, lvlW, 18, lvl,
+                () -> this.working.funnelLevelRgb[lvl],
+                () -> this.working.funnelPerLevelColors,
+                () -> this.selectedFunnelLevel == lvl,
+                () -> {
+                    this.selectedFunnelLevel = lvl;
+                    if (!this.working.funnelPerLevelColors) {
+                        this.working.funnelPerLevelColors = true;
+                        onDiscreteEdit();
+                    }
+                    syncRgbSliders(this.working.funnelLevelRgb[lvl]);
+                }
+            ));
+        }
+
+        addColorPicker(adder, cx, yo + 138, fullW,
+            this::currentFunnelEditRgb,
             rgb -> {
-                this.working.funnelRgb = rgb & 0xFFFFFF;
-                this.working.funnelColor = BeaconEffects.Tint.CUSTOM;
+                int clean = rgb & 0xFFFFFF;
+                if (this.working.funnelPerLevelColors) {
+                    this.working.funnelLevelRgb[this.selectedFunnelLevel] = clean;
+                } else {
+                    this.working.funnelRgb = clean;
+                    this.working.funnelColor = BeaconEffects.Tint.CUSTOM;
+                }
             });
+    }
+
+    private int currentFunnelEditRgb() {
+        return this.working.funnelPerLevelColors
+            ? (this.working.funnelLevelRgb[this.selectedFunnelLevel] & 0xFFFFFF)
+            : (this.working.funnelRgb & 0xFFFFFF);
     }
 
     private void buildVortexTab(int cx, int yo, int fullW, int col2W, int col3W, Consumer<AbstractWidget> adder) {
@@ -516,6 +595,21 @@ public final class BeaconVisualPanel {
         Player player = Minecraft.getInstance().player;
         boolean creative = player != null && player.getAbilities().instabuild;
         int spendableXp = player != null ? BeaconWarpRules.getSpendableXp(player) : 0;
+        boolean dimUnlocked = data != null && data.originDimensionalUnlocked();
+
+        // Dimensional Rift unlock button when not yet unlocked (y = yo + 42, h = 16).
+        if (!dimUnlocked) {
+            boolean hasEye = creative || playerHasEnderEye(player);
+            String label = creative ? "Unlock Rift (Free)" : (hasEye ? "Unlock Rift (1 Eye)" : "Need Eye of Ender");
+            String tip = hasEye
+                ? "Pay 1 Eye of Ender to open an End-Portal Dimensional Rift on this beacon. Enables interdimensional warping and lets it run in caverns/ceilings with 64+ blocks headroom."
+                : "Carry an Eye of Ender in your inventory to unlock this beacon's Dimensional Rift (interdimensional warping + 64-block cavern/ceiling operation).";
+            FlatButton riftBtn = new FlatButton(cx, yo + 42, 136, 16,
+                () -> label, () -> hasEye, 0xFFB86BFF,
+                () -> PacketDistributor.sendToServer(new UnlockDimensionalRiftPayload()), tip);
+            riftBtn.active = hasEye;
+            addPanel(adder, riftBtn);
+        }
 
         List<BeaconWarpTargetsPayload.WarpTarget> targets = data != null ? data.targets() : List.of();
         boolean canOriginWarp = data != null && data.canWarpFromOrigin();
@@ -523,30 +617,36 @@ public final class BeaconVisualPanel {
 
         for (int row = 0; row < visible; row++) {
             BeaconWarpTargetsPayload.WarpTarget target = targets.get(this.warpScroll + row);
-            int rowY = yo + 56 + row * 33;
+            int rowY = yo + 61 + row * 32;
             int btnX = cx + fullW - 86;
             int btnY = rowY + 5;
             int btnW = 82;
             int btnH = 20;
+            boolean isRift = target.dimensional();
+            String verb = isRift ? "Rift" : "Warp";
 
             if (target.discovered()) {
                 boolean affordable = creative || spendableXp >= target.xpCost();
                 String btnLabel = creative
-                    ? "Warp (Free)"
-                    : (affordable ? "Warp " + target.xpCost() + " XP" : "Need " + target.xpCost() + " XP");
+                    ? (verb + " (Free)")
+                    : (affordable ? (verb + " " + target.xpCost() + " XP") : ("Need " + target.xpCost() + " XP"));
+                String destDesc = isRift
+                    ? (target.name() + " in " + BeaconWarpRules.formatDimensionName(target.dimensionId()))
+                    : (target.name() + " (" + target.distanceBlocks() + " blocks)");
                 String tip = creative
-                    ? "Launch across the sky bridge to " + target.name() + " (Free in Creative)."
+                    ? ("Launch via " + (isRift ? "Dimensional Rift" : "Sky Bridge") + " to " + destDesc + " (Free in Creative).")
                     : (affordable
-                        ? "Launch across the sky bridge to " + target.name() + " for " + target.xpCost() + " XP (" + target.distanceBlocks() + " blocks)."
-                        : "Requires " + target.xpCost() + " XP to warp " + target.distanceBlocks() + " blocks (you have " + spendableXp + " XP).");
-                int accent = affordable ? Tab.WARP.accent : 0xFFFF6B6B;
+                        ? ("Launch via " + (isRift ? "Dimensional Rift" : "Sky Bridge") + " to " + destDesc + " for " + target.xpCost() + " XP.")
+                        : ("Requires " + target.xpCost() + " XP to warp to " + destDesc + " (you have " + spendableXp + " XP)."));
+                int accent = affordable ? (isRift ? 0xFFB86BFF : Tab.WARP.accent) : 0xFFFF6B6B;
                 FlatButton warpBtn = new FlatButton(btnX, btnY, btnW, btnH,
                     () -> btnLabel, () -> canOriginWarp && affordable, accent,
-                    () -> PacketDistributor.sendToServer(new WarpToBeaconPayload(target.pos())), tip);
+                    () -> PacketDistributor.sendToServer(new WarpToBeaconPayload(target.dimensionId(), target.pos())), tip);
                 warpBtn.active = canOriginWarp && affordable;
                 addPanel(adder, warpBtn);
             } else {
-                String tip = "Visit this beacon in the world (" + target.pos().getX() + ", " + target.pos().getY()
+                String dimTag = isRift ? (BeaconWarpRules.formatDimensionName(target.dimensionId()) + " ") : "";
+                String tip = "Visit this beacon in " + dimTag + "(" + target.pos().getX() + ", " + target.pos().getY()
                     + ", " + target.pos().getZ() + ") first to unlock waypoint travel.";
                 FlatButton lockedBtn = new FlatButton(btnX, btnY, btnW, btnH,
                     () -> "Visit First", () -> false, 0xFF6B7B94, () -> {}, tip);
@@ -776,11 +876,15 @@ public final class BeaconVisualPanel {
         int colorLabelY;
         int activeRgb;
         boolean customActive;
+        String colHeader = null;
         switch (this.activeTab) {
             case FUNNEL -> {
-                colorLabelY = yo + 109;
-                activeRgb = this.working.funnelRgb;
-                customActive = this.working.funnelColor == BeaconEffects.Tint.CUSTOM;
+                colorLabelY = yo + 127;
+                activeRgb = currentFunnelEditRgb();
+                customActive = this.working.funnelPerLevelColors || this.working.funnelColor == BeaconEffects.Tint.CUSTOM;
+                if (this.working.funnelPerLevelColors) {
+                    colHeader = "Level " + (this.selectedFunnelLevel + 1) + " Color (Per-Level)";
+                }
             }
             case VORTEX -> {
                 colorLabelY = yo + 118;
@@ -806,7 +910,9 @@ public final class BeaconVisualPanel {
                 return;
             }
         }
-        String colHeader = customActive ? "Custom Color (Active)" : "Custom Color (Pick swatch)";
+        if (colHeader == null) {
+            colHeader = customActive ? "Custom Color (Active)" : "Custom Color (Pick swatch)";
+        }
         g.drawString(font, colHeader, cx + 1, colorLabelY, customActive ? 0xFFE6F4FF : 0xFF8B9AB4, false);
 
         String hex = String.format(Locale.ROOT, "#%06X", activeRgb & 0xFFFFFF);
@@ -834,90 +940,106 @@ public final class BeaconVisualPanel {
         }
     }
 
+    private static boolean playerHasEnderEye(@Nullable Player player) {
+        if (player == null) return false;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.isEmpty() && stack.is(Items.ENDER_EYE)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void renderWarpTabDecorations(GuiGraphics g, Font font, int cx, int yo, int fullW) {
         BeaconWarpTargetsPayload data = this.warpData;
         Player player = Minecraft.getInstance().player;
         boolean creative = player != null && player.getAbilities().instabuild;
         int spendableXp = player != null ? BeaconWarpRules.getSpendableXp(player) : 0;
+        boolean dimUnlocked = data != null && data.originDimensionalUnlocked();
 
-        // Status strip at y = yo + 44: connection summary on left, spendable XP on right.
+        // Status strip at y = yo + 42..57: Dimensional Rift badge (or unlock button occupies left 136px) + XP on right.
         String xpText = creative
             ? "Creative (Free)"
             : ("XP: " + spendableXp + " (Lv." + (player != null ? player.experienceLevel : 0) + ")");
         int xpColor = creative ? 0xFFFFDF6B : 0xFF6CFF9A;
         int xpW = font.width(xpText);
-        g.drawString(font, xpText, cx + fullW - xpW - 1, yo + 44, xpColor, false);
+        g.drawString(font, xpText, cx + fullW - xpW - 1, yo + 46, xpColor, false);
+
+        if (dimUnlocked) {
+            int riftH = data.originRiftHeight();
+            String riftBadge = riftH > 0 ? ("\u2726 RIFT ACTIVE (+" + riftH + "m)") : "\u2726 RIFT UNLOCKED";
+            int maxBadgeW = Math.max(60, fullW - xpW - 8);
+            int badgeW = Math.min(maxBadgeW, font.width(riftBadge) + 10);
+            if (font.width(riftBadge) + 8 > maxBadgeW) {
+                riftBadge = "\u2726 RIFT ACTIVE";
+                badgeW = Math.min(maxBadgeW, font.width(riftBadge) + 8);
+            }
+            g.fill(cx, yo + 43, cx + badgeW, yo + 57, 0xCC1E1436);
+            g.renderOutline(cx, yo + 43, badgeW, 14, 0xFFB86BFF);
+            g.drawCenteredString(font, riftBadge, cx + badgeW / 2, yo + 46, 0xFFE6C8FF);
+        }
 
         List<BeaconWarpTargetsPayload.WarpTarget> targets = data != null ? data.targets() : List.of();
-        String statusLeft;
-        int statusColor;
-        if (data == null) {
-            statusLeft = "Loading waypoints...";
-            statusColor = 0xFF8B9AB4;
-        } else if (!data.canWarpFromOrigin()) {
-            statusLeft = data.statusHint();
-            statusColor = 0xFFFFB84D;
-        } else if (targets.isEmpty()) {
-            statusLeft = "No linked beacons";
-            statusColor = 0xFF8B9AB4;
-        } else {
-            int discoveredCount = 0;
-            for (BeaconWarpTargetsPayload.WarpTarget t : targets) {
-                if (t.discovered()) discoveredCount++;
-            }
-            statusLeft = discoveredCount + "/" + targets.size() + " visited";
-            statusColor = 0xFFBFE9FF;
-        }
-        int maxStatusW = Math.max(40, fullW - xpW - 8);
-        if (font.width(statusLeft) > maxStatusW) {
-            statusLeft = font.plainSubstrByWidth(statusLeft, maxStatusW - 6) + "...";
-        }
-        g.drawString(font, statusLeft, cx + 1, yo + 44, statusColor, false);
-
         if (targets.isEmpty()) {
-            int boxY = yo + 58;
-            int boxH = 124;
+            int boxY = yo + 62;
+            int boxH = 123;
             g.fill(cx, boxY, cx + fullW, boxY + boxH, 0xAA0C121E);
             g.renderOutline(cx, boxY, fullW, boxH, 0xFF223047);
             String line1 = (data != null && !data.canWarpFromOrigin())
                 ? data.statusHint()
-                : "No Connected Sky Bridges";
+                : (dimUnlocked ? "No Linked Beacons or Rifts" : "No Connected Sky Bridges");
             String line2 = (data != null && !data.canWarpFromOrigin())
-                ? "Active beacons with Sky Bridges"
-                : "Link active beacons via Sky Bridges";
+                ? "Activate beacon (64+ headroom if Rift)"
+                : (dimUnlocked ? "Unlock Rift on another beacon (any dim)" : "Link active beacons via Sky Bridges");
             String line3 = (data != null && !data.canWarpFromOrigin())
-                ? "can warp to visited destinations."
+                ? "or enable Sky Bridges to warp."
                 : "and visit them to unlock warping.";
             g.drawCenteredString(font, line1, cx + fullW / 2, boxY + 42, (data != null && !data.canWarpFromOrigin()) ? 0xFFFFB84D : 0xFFD9E6F7);
-            g.drawCenteredString(font, line2, cx + fullW / 2, boxY + 60, 0xFF8B9AB4);
-            g.drawCenteredString(font, line3, cx + fullW / 2, boxY + 72, 0xFF8B9AB4);
+            g.drawCenteredString(font, line2, cx + fullW / 2, boxY + 59, 0xFF8B9AB4);
+            g.drawCenteredString(font, line3, cx + fullW / 2, boxY + 71, 0xFF8B9AB4);
         } else {
             clampWarpScroll();
             int visible = Math.min(WARP_VISIBLE_ROWS, Math.max(0, targets.size() - this.warpScroll));
             int textMaxW = fullW - 98;
             for (int row = 0; row < visible; row++) {
                 BeaconWarpTargetsPayload.WarpTarget target = targets.get(this.warpScroll + row);
-                int rowY = yo + 56 + row * 33;
+                int rowY = yo + 61 + row * 32;
                 boolean discovered = target.discovered();
-                g.fill(cx, rowY, cx + fullW, rowY + 30, discovered ? 0xCC111927 : 0xAA0C111B);
-                g.renderOutline(cx, rowY, fullW, 30, discovered ? 0xFF2B3D59 : 0xFF1F2A3C);
+                boolean isRift = target.dimensional();
+                int bg = discovered ? (isRift ? 0xCC161329 : 0xCC111927) : 0xAA0C111B;
+                int border = discovered ? (isRift ? 0xFF563B82 : 0xFF2B3D59) : 0xFF1F2A3C;
+                g.fill(cx, rowY, cx + fullW, rowY + 30, bg);
+                g.renderOutline(cx, rowY, fullW, 30, border);
 
-                // Left beacon color stripe.
-                int stripe = 0xFF000000 | (target.beamColor() & 0xFFFFFF);
+                // Left beacon color stripe (with violet outer trim for interdimensional rifts).
+                int stripe = isRift ? 0xFFB86BFF : (0xFF000000 | (target.beamColor() & 0xFFFFFF));
                 g.fill(cx + 1, rowY + 1, cx + 4, rowY + 29, stripe);
 
-                String name = target.name();
-                if (font.width(name) > textMaxW) {
-                    name = font.plainSubstrByWidth(name, textMaxW - 6) + "...";
-                }
-                g.drawString(font, name, cx + 8, rowY + 5, discovered ? 0xFFF2F6FF : 0xFF8C9AB3, false);
+                String rawName = isRift ? ("\u2726 " + target.name()) : target.name();
+                String name = font.width(rawName) > textMaxW
+                    ? font.plainSubstrByWidth(rawName, textMaxW - 6) + "..."
+                    : rawName;
+                int nameColor = discovered ? (isRift ? 0xFFF3E6FF : 0xFFF2F6FF) : 0xFF8C9AB3;
+                g.drawString(font, name, cx + 8, rowY + 5, nameColor, false);
 
                 BlockPos p = target.pos();
-                String meta = target.distanceBlocks() + "m \u00B7 " + p.getX() + ", " + p.getY() + ", " + p.getZ();
-                if (font.width(meta) > textMaxW) {
-                    meta = target.distanceBlocks() + "m \u00B7 " + p.getX() + ", " + p.getZ();
+                String meta;
+                if (isRift) {
+                    String dimName = BeaconWarpRules.formatDimensionName(target.dimensionId());
+                    meta = dimName + " \u00B7 " + p.getX() + ", " + p.getY() + ", " + p.getZ();
+                    if (font.width(meta) > textMaxW) {
+                        meta = dimName + " \u00B7 " + p.getX() + ", " + p.getZ();
+                    }
+                } else {
+                    meta = target.distanceBlocks() + "m \u00B7 " + p.getX() + ", " + p.getY() + ", " + p.getZ();
+                    if (font.width(meta) > textMaxW) {
+                        meta = target.distanceBlocks() + "m \u00B7 " + p.getX() + ", " + p.getZ();
+                    }
                 }
-                g.drawString(font, meta, cx + 8, rowY + 17, discovered ? 0xFF8EA5C2 : 0xFF637085, false);
+                int metaColor = discovered ? (isRift ? 0xFFC5A8F5 : 0xFF8EA5C2) : 0xFF637085;
+                g.drawString(font, meta, cx + 8, rowY + 17, metaColor, false);
             }
         }
 
@@ -1090,6 +1212,54 @@ public final class BeaconVisualPanel {
                 int py = y0 + (y1 - y0) * s / steps;
                 g.fill(px, py, px + 1, py + 1, color);
             }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            this.defaultButtonNarrationText(output);
+        }
+    }
+
+    private static final class FunnelLevelButton extends AbstractButton {
+        private final int levelIndex;
+        private final IntSupplier rgbGetter;
+        private final BooleanSupplier perLevelEnabled;
+        private final BooleanSupplier selected;
+        private final Runnable onPressAction;
+
+        FunnelLevelButton(int x, int y, int w, int h, int levelIndex, IntSupplier rgbGetter,
+                          BooleanSupplier perLevelEnabled, BooleanSupplier selected, Runnable onPressAction) {
+            super(x, y, w, h, Component.literal(String.valueOf(levelIndex + 1)));
+            this.levelIndex = levelIndex;
+            this.rgbGetter = rgbGetter;
+            this.perLevelEnabled = perLevelEnabled;
+            this.selected = selected;
+            this.onPressAction = onPressAction;
+            this.setTooltip(Tooltip.create(Component.literal("Edit Funnel Level " + (levelIndex + 1) + " ring color")));
+        }
+
+        @Override
+        public void onPress() {
+            this.onPressAction.run();
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            boolean enabled = this.perLevelEnabled.getAsBoolean();
+            boolean sel = enabled && this.selected.getAsBoolean();
+            boolean hov = isHoveredOrFocused();
+            int rgb = this.rgbGetter.getAsInt() & 0xFFFFFF;
+            int bg = sel ? 0xEE1D2F45 : (hov ? 0xDD1A2639 : (enabled ? 0xCC111927 : 0x990D121C));
+            int border = sel ? 0xFFFFFFFF : (hov ? 0xFF8FB4E0 : (enabled ? 0xFF2D3F5B : 0xFF1F2A3A));
+            g.fill(x, y, x + w, y + h, bg);
+            // Bottom 4px live ring color bar.
+            int barAlpha = enabled ? 0xFF : 0x66;
+            g.fill(x + 1, y + h - 5, x + w - 1, y + h - 1, (barAlpha << 24) | rgb);
+            g.renderOutline(x, y, w, h, border);
+            Font font = Minecraft.getInstance().font;
+            int textCol = sel ? 0xFFFFFFFF : (enabled ? 0xFFDCE6F7 : 0xFF6B7B94);
+            g.drawCenteredString(font, String.valueOf(this.levelIndex + 1), x + w / 2, y + 3, textCol);
         }
 
         @Override

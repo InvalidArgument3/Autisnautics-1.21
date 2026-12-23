@@ -2,12 +2,16 @@ package dev.wyseman.murllosbeaconsable;
 
 import com.murllo.beacon.api.BeaconHooks;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
+import dev.ryanhcode.sable.sublevel.storage.HoldingSubLevel;
+import dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -24,8 +28,29 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 public final class SableBeaconAdapter implements BeaconHooks.GridAdapter {
+    private static final ThreadLocal<SubLevel> UNLOADING_SUBLEVEL = new ThreadLocal<>();
+
+    static void withUnloadingSubLevel(SubLevel subLevel, Runnable action) {
+        SubLevel prev = UNLOADING_SUBLEVEL.get();
+        UNLOADING_SUBLEVEL.set(subLevel);
+        try {
+            action.run();
+        } finally {
+            if (prev == null) {
+                UNLOADING_SUBLEVEL.remove();
+            } else {
+                UNLOADING_SUBLEVEL.set(prev);
+            }
+        }
+    }
+
     @Nullable
     private static SubLevel findSubLevel(Level level, BlockPos beaconPos, @Nullable String ownerGridId) {
+        SubLevel unloading = UNLOADING_SUBLEVEL.get();
+        if (unloading != null && ownerGridId != null && !ownerGridId.isEmpty()
+            && unloading.getUniqueId() != null && ownerGridId.equals(unloading.getUniqueId().toString())) {
+            return unloading;
+        }
         SubLevel containing = Sable.HELPER.getContaining(level, beaconPos);
         if (containing != null) {
             return containing;
@@ -36,6 +61,26 @@ public final class SableBeaconAdapter implements BeaconHooks.GridAdapter {
                 SubLevelContainer container = SubLevelContainer.getContainer(level);
                 if (container != null) {
                     return container.getSubLevel(uuid);
+                }
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static Pose3dc findLiveOrHoldingPose(Level level, BlockPos beaconPos, @Nullable String ownerGridId) {
+        SubLevel sub = findSubLevel(level, beaconPos, ownerGridId);
+        if (sub != null) {
+            return sub.logicalPose();
+        }
+        if (level instanceof ServerLevel serverLevel && ownerGridId != null && !ownerGridId.isEmpty()) {
+            UUID uuid = parseUuid(ownerGridId);
+            if (uuid != null) {
+                ServerSubLevelContainer container = SubLevelContainer.getContainer(serverLevel);
+                SubLevelHoldingChunkMap holdingMap = container != null ? container.getHoldingChunkMap() : null;
+                HoldingSubLevel holding = holdingMap != null ? holdingMap.getHoldingSubLevel(uuid) : null;
+                if (holding != null && holding.data() != null) {
+                    return holding.data().pose();
                 }
             }
         }
@@ -103,23 +148,48 @@ public final class SableBeaconAdapter implements BeaconHooks.GridAdapter {
     @Override
     @Nullable
     public Vec3 resolveBeaconWorldBase(Level level, BlockPos beaconPos, String ownerGridId) {
-        SubLevel sub = findSubLevel(level, beaconPos, ownerGridId);
-        if (sub == null) {
+        Pose3dc pose = findLiveOrHoldingPose(level, beaconPos, ownerGridId);
+        if (pose == null) {
             return null;
         }
-        Pose3dc pose = sub.logicalPose();
         return pose.transformPosition(new Vec3(beaconPos.getX() + 0.5, beaconPos.getY(), beaconPos.getZ() + 0.5));
     }
 
     @Override
     @Nullable
     public Vec3 resolveBeaconUpVector(Level level, BlockPos beaconPos, String ownerGridId) {
-        SubLevel sub = findSubLevel(level, beaconPos, ownerGridId);
-        if (sub == null) {
+        Pose3dc pose = findLiveOrHoldingPose(level, beaconPos, ownerGridId);
+        if (pose == null) {
             return null;
         }
-        Vec3 up = sub.logicalPose().transformNormal(new Vec3(0.0, 1.0, 0.0));
+        Vec3 up = pose.transformNormal(new Vec3(0.0, 1.0, 0.0));
         return up.lengthSqr() > 1.0E-6 ? up.normalize() : new Vec3(0.0, 1.0, 0.0);
+    }
+
+    @Override
+    public void wakeStoredGrid(ServerLevel level, String ownerGridId, Vec3 worldBase) {
+        if (ownerGridId == null || ownerGridId.isEmpty() || worldBase == null) {
+            return;
+        }
+        // Force the world chunk where the ship rests to load so Sable restores its holding sublevel.
+        level.getChunk(SectionPos.blockToSectionCoord(worldBase.x), SectionPos.blockToSectionCoord(worldBase.z));
+        UUID uuid = parseUuid(ownerGridId);
+        if (uuid == null) {
+            return;
+        }
+        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null || container.getSubLevel(uuid) != null) {
+            return;
+        }
+        SubLevelHoldingChunkMap holdingMap = container.getHoldingChunkMap();
+        if (holdingMap == null) {
+            return;
+        }
+        holdingMap.processChanges();
+        HoldingSubLevel holding = holdingMap.getHoldingSubLevel(uuid);
+        if (holding != null) {
+            holdingMap.loadHoldingSubLevel(holding);
+        }
     }
 
     @Override

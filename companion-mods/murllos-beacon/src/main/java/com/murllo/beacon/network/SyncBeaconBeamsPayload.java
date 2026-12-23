@@ -36,10 +36,12 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 buf.writeVarInt(entry.optics().effectsLimit());
                 buf.writeVarInt(entry.optics().beamLimit());
                 buf.writeInt(entry.optics().baseColor());
+                buf.writeVarInt(entry.optics().riftHeight());
                 buf.writeLong(entry.ageTicks());
                 buf.writeVarInt(entry.pyramidLevels());
                 buf.writeVarInt(entry.radius());
                 buf.writeBoolean(entry.paused());
+                buf.writeBoolean(entry.dimensionalUnlocked());
                 buf.writeUtf(entry.ownerGridId() != null ? entry.ownerGridId() : "", 128);
                 buf.writeDouble(entry.worldX());
                 buf.writeDouble(entry.worldY());
@@ -64,11 +66,12 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 for (int b = 0; b < bandCount; b++) {
                     bands.add(new ColorBand(buf.readVarInt(), buf.readInt()));
                 }
-                BeaconOptics optics = new BeaconOptics(buf.readVarInt(), buf.readVarInt(), buf.readInt());
+                BeaconOptics optics = new BeaconOptics(buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readVarInt());
                 long ageTicks = buf.readLong();
                 int pyramidLevels = buf.readVarInt();
                 int radius = buf.readVarInt();
                 boolean paused = buf.readBoolean();
+                boolean dimensionalUnlocked = buf.readBoolean();
                 String ownerGridId = buf.readUtf(128);
                 double wx = buf.readDouble();
                 double wy = buf.readDouble();
@@ -88,7 +91,8 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                     ownerGridId,
                     wx, wy, wz,
                     ux, uy, uz,
-                    style
+                    style,
+                    dimensionalUnlocked
                 ));
             }
             return new SyncBeaconBeamsPayload(dimId, List.copyOf(list));
@@ -123,7 +127,8 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
         double upX,
         double upY,
         double upZ,
-        BeaconVisualStyle visualStyle
+        BeaconVisualStyle visualStyle,
+        boolean dimensionalUnlocked
     ) {
         public BeamEntry {
             if (visualStyle == null) visualStyle = BeaconVisualStyle.DEFAULT;
@@ -132,10 +137,20 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
         public BeamEntry(
             BlockPos pos, int color, List<ColorBand> colorBands, BeaconOptics optics,
             long ageTicks, int pyramidLevels, int radius, boolean paused, String ownerGridId,
+            double worldX, double worldY, double worldZ, double upX, double upY, double upZ,
+            BeaconVisualStyle visualStyle
+        ) {
+            this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
+                worldX, worldY, worldZ, upX, upY, upZ, visualStyle, optics != null && optics.hasDimensionalRift());
+        }
+
+        public BeamEntry(
+            BlockPos pos, int color, List<ColorBand> colorBands, BeaconOptics optics,
+            long ageTicks, int pyramidLevels, int radius, boolean paused, String ownerGridId,
             double worldX, double worldY, double worldZ, double upX, double upY, double upZ
         ) {
             this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
-                worldX, worldY, worldZ, upX, upY, upZ, BeaconVisualStyle.DEFAULT);
+                worldX, worldY, worldZ, upX, upY, upZ, BeaconVisualStyle.DEFAULT, optics != null && optics.hasDimensionalRift());
         }
         public Vec3 fallbackWorldBase() {
             return new Vec3(this.worldX, this.worldY, this.worldZ);

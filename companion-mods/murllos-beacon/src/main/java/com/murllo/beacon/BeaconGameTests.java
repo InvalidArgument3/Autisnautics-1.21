@@ -118,6 +118,44 @@ public final class BeaconGameTests {
                 // Clear-glass-capped beacon cannot initiate warps because its sky bridge anchor is blocked.
                 BeaconWarpTargetsPayload glassBlocked = regionData.createWarpTargetsPayload(level, bases.get(1), "", explorerId);
                 test.assertFalse(glassBlocked.canWarpFromOrigin(), "Glass-capped beacon must not allow sky-bridge warping");
+
+                // Dimensional Rift: 64-block cavern ceiling clearance + open-sky buildLimit+100 rift + Rift-to-Rift warping.
+                BlockPos cavernPos = bases.get(3);
+                var cavernBeacon = (MurlloBeaconEntityAccess) level.getBlockEntity(cavernPos);
+                test.assertTrue(cavernBeacon != null, "Cavern beacon entity missing");
+                level.setBlockAndUpdate(cavernPos.above(5), Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(cavernPos.above(63), Blocks.STONE.defaultBlockState());
+                test.assertTrue(cavernBeacon.murllo$unlockDimensionalRift(level), "First Dimensional Rift unlock must succeed");
+                test.assertFalse(cavernBeacon.murllo$unlockDimensionalRift(level), "Duplicate Dimensional Rift unlock must return false");
+                test.assertFalse(cavernBeacon.murllo$tryActivate(level, MobEffects.LUCK, 0, 1),
+                    "Cavern beacon with only 63 blocks headroom must refuse activation");
+
+                // Move roof to exactly +64 blocks headroom -> now Dimensional Rift beacon activates cleanly!
+                level.setBlockAndUpdate(cavernPos.above(63), Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(cavernPos.above(64), Blocks.STONE.defaultBlockState());
+                test.assertTrue(cavernBeacon.murllo$tryActivate(level, MobEffects.LUCK, 0, 1),
+                    "Dimensional Rift beacon with 64 blocks headroom must activate under solid roof");
+
+                // Unlock Dimensional Rift on open-sky center beacon as well.
+                test.assertTrue(centerBeacon.murllo$unlockDimensionalRift(level), "Center Dimensional Rift unlock must succeed");
+                List<BeamEntry> riftEntries = regionData.createSyncPayload(level).beams();
+                BeamEntry cavernEntry = riftEntries.stream().filter(b -> b.pos().equals(cavernPos)).findFirst().orElseThrow();
+                BeamEntry centerRiftEntry = riftEntries.stream().filter(b -> b.pos().equals(center)).findFirst().orElseThrow();
+                test.assertTrue(cavernEntry.dimensionalUnlocked() && cavernEntry.optics().riftHeight() == 64,
+                    "Cavern Dimensional Rift must open right at the +64 ceiling block");
+                int expectedSkyRift = (level.getMaxBuildHeight() + BeaconOptics.SKY_RIFT_ABOVE_BUILD_LIMIT) - center.getY();
+                test.assertTrue(centerRiftEntry.dimensionalUnlocked() && centerRiftEntry.optics().riftHeight() == expectedSkyRift,
+                    "Open-sky Dimensional Rift must open at 100 blocks above build limit");
+
+                // Cavern Rift beacon connects to center Rift beacon via Dimensional Rift even though its +64 roof blocks sky bridges!
+                BeaconWarpTargetsPayload cavernTargets = regionData.createWarpTargetsPayload(level, cavernPos, "", explorerId);
+                test.assertTrue(cavernTargets.canWarpFromOrigin() && cavernTargets.originDimensionalUnlocked()
+                    && cavernTargets.originRiftHeight() == 64
+                    && cavernTargets.targets().size() == 1
+                    && cavernTargets.targets().get(0).pos().equals(center)
+                    && cavernTargets.targets().get(0).dimensional()
+                    && cavernTargets.targets().get(0).discovered(),
+                    "Cavern Dimensional Rift beacon must connect to unlocked center Rift beacon");
                 test.succeed();
             });
         });

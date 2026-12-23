@@ -13,7 +13,11 @@ public interface MurlloBeaconMenuAccess {
 
     void murllo$renameBeacon(ServerPlayer player, String name);
 
-    boolean murllo$warpToBeacon(ServerPlayer player, BlockPos targetPos);
+    boolean murllo$warpToBeacon(ServerPlayer player, String targetDimensionId, BlockPos targetPos);
+
+    boolean murllo$unlockDimensionalRift(ServerPlayer player);
+
+    boolean murllo$isDimensionalUnlocked();
 
     void murllo$sendWarpTargets(ServerPlayer player);
 

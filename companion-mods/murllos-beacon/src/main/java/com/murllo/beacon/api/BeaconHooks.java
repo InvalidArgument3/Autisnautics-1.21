@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 /**
  * Extension hooks so companion mods (such as Sable grid compatibility) can resolve
@@ -17,6 +18,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class BeaconHooks {
     private static final List<GridAdapter> ADAPTERS = new CopyOnWriteArrayList<>();
+    private static final List<BiConsumer<ServerLevel, String>> UNLOAD_LISTENERS = new CopyOnWriteArrayList<>();
 
     private BeaconHooks() {
     }
@@ -24,6 +26,19 @@ public final class BeaconHooks {
     public static void registerAdapter(GridAdapter adapter) {
         if (adapter != null && !ADAPTERS.contains(adapter)) {
             ADAPTERS.add(adapter);
+        }
+    }
+
+    public static void registerGridUnloadListener(BiConsumer<ServerLevel, String> listener) {
+        if (listener != null && !UNLOAD_LISTENERS.contains(listener)) {
+            UNLOAD_LISTENERS.add(listener);
+        }
+    }
+
+    public static void notifyGridUnloading(ServerLevel level, String ownerGridId) {
+        if (level == null || ownerGridId == null || ownerGridId.isEmpty()) return;
+        for (BiConsumer<ServerLevel, String> listener : UNLOAD_LISTENERS) {
+            listener.accept(level, ownerGridId);
         }
     }
 
@@ -38,23 +53,57 @@ public final class BeaconHooks {
     }
 
     public static Vec3 resolveBeaconWorldBase(Level level, BlockPos beaconPos, String ownerGridId) {
+        Vec3 resolved = resolveLiveBeaconWorldBase(level, beaconPos, ownerGridId);
+        return resolved != null ? resolved : new Vec3(beaconPos.getX() + 0.5, beaconPos.getY(), beaconPos.getZ() + 0.5);
+    }
+
+    /**
+     * Resolves a beacon's live world base. For grid-owned beacons ({@code ownerGridId} non-empty),
+     * returns {@code null} when the grid is currently unloaded so callers fall back to their
+     * persisted last-known world coordinates instead of grid-local plot coordinates.
+     */
+    @Nullable
+    public static Vec3 resolveLiveBeaconWorldBase(Level level, BlockPos beaconPos, String ownerGridId) {
         for (GridAdapter adapter : ADAPTERS) {
             Vec3 resolved = adapter.resolveBeaconWorldBase(level, beaconPos, ownerGridId);
             if (resolved != null) {
                 return resolved;
             }
         }
+        if (ownerGridId != null && !ownerGridId.isEmpty()) {
+            return null;
+        }
         return new Vec3(beaconPos.getX() + 0.5, beaconPos.getY(), beaconPos.getZ() + 0.5);
     }
 
     public static Vec3 resolveBeaconUpVector(Level level, BlockPos beaconPos, String ownerGridId) {
+        Vec3 resolved = resolveLiveBeaconUpVector(level, beaconPos, ownerGridId);
+        return resolved != null ? resolved : new Vec3(0.0, 1.0, 0.0);
+    }
+
+    /**
+     * Resolves a beacon's live up vector. For grid-owned beacons ({@code ownerGridId} non-empty),
+     * returns {@code null} when the grid is currently unloaded so callers preserve its last tilt.
+     */
+    @Nullable
+    public static Vec3 resolveLiveBeaconUpVector(Level level, BlockPos beaconPos, String ownerGridId) {
         for (GridAdapter adapter : ADAPTERS) {
             Vec3 resolved = adapter.resolveBeaconUpVector(level, beaconPos, ownerGridId);
             if (resolved != null) {
                 return resolved;
             }
         }
+        if (ownerGridId != null && !ownerGridId.isEmpty()) {
+            return null;
+        }
         return new Vec3(0.0, 1.0, 0.0);
+    }
+
+    public static void wakeStoredGrid(ServerLevel level, String ownerGridId, Vec3 worldBase) {
+        if (level == null || ownerGridId == null || ownerGridId.isEmpty() || worldBase == null) return;
+        for (GridAdapter adapter : ADAPTERS) {
+            adapter.wakeStoredGrid(level, ownerGridId, worldBase);
+        }
     }
 
     public static Vec3 resolvePlayerWorldPos(Level level, Player player) {
@@ -183,6 +232,9 @@ public final class BeaconHooks {
             float partialTick
         ) {
             return null;
+        }
+
+        default void wakeStoredGrid(ServerLevel level, String ownerGridId, Vec3 worldBase) {
         }
     }
 }

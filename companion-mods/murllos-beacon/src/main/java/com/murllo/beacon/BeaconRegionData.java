@@ -131,17 +131,61 @@ public class BeaconRegionData extends SavedData {
     }
 
     private Vec3 resolveWorldBase(ServerLevel level, ActiveBeaconEntry entry) {
-        Vec3 live = BeaconHooks.resolveBeaconWorldBase(level, entry.pos(), entry.ownerGridId());
+        Vec3 live = BeaconHooks.resolveLiveBeaconWorldBase(level, entry.pos(), entry.ownerGridId());
         return live != null ? live : new Vec3(entry.lastWorldX(), entry.lastWorldY(), entry.lastWorldZ());
     }
 
     private Vec3 resolveUpVector(ServerLevel level, ActiveBeaconEntry entry) {
-        Vec3 live = BeaconHooks.resolveBeaconUpVector(level, entry.pos(), entry.ownerGridId());
+        Vec3 live = BeaconHooks.resolveLiveBeaconUpVector(level, entry.pos(), entry.ownerGridId());
         if (live != null && live.lengthSqr() > 1.0E-6) {
             return live.normalize();
         }
         Vec3 fallback = new Vec3(entry.lastUpX(), entry.lastUpY(), entry.lastUpZ());
         return fallback.lengthSqr() > 1.0E-6 ? fallback.normalize() : new Vec3(0.0, 1.0, 0.0);
+    }
+
+    /**
+     * Persists live world coordinates & tilt for loaded moving-grid beacons so that the instant
+     * a Sable grid unloads (or the server shuts down), its beacon remains visible at its exact
+     * resting world location and orientation.
+     */
+    public boolean snapshotGridPoses(ServerLevel level, String onlyGridId) {
+        if (this.entries.isEmpty()) return false;
+        boolean changed = false;
+        for (Map.Entry<BlockPos, ActiveBeaconEntry> mapEntry : this.entries.entrySet()) {
+            ActiveBeaconEntry entry = mapEntry.getValue();
+            String gridId = entry.ownerGridId();
+            if (gridId.isEmpty()) continue;
+            if (onlyGridId != null && !onlyGridId.equals(gridId)) continue;
+            Vec3 liveBase = BeaconHooks.resolveLiveBeaconWorldBase(level, entry.pos(), gridId);
+            if (liveBase == null) continue;
+            Vec3 liveUp = BeaconHooks.resolveLiveBeaconUpVector(level, entry.pos(), gridId);
+            double ux = entry.lastUpX(), uy = entry.lastUpY(), uz = entry.lastUpZ();
+            if (liveUp != null && liveUp.lengthSqr() > 1.0E-6) {
+                Vec3 norm = liveUp.normalize();
+                ux = norm.x; uy = norm.y; uz = norm.z;
+            }
+            double dPosSq = (liveBase.x - entry.lastWorldX()) * (liveBase.x - entry.lastWorldX())
+                + (liveBase.y - entry.lastWorldY()) * (liveBase.y - entry.lastWorldY())
+                + (liveBase.z - entry.lastWorldZ()) * (liveBase.z - entry.lastWorldZ());
+            double dUpSq = (ux - entry.lastUpX()) * (ux - entry.lastUpX())
+                + (uy - entry.lastUpY()) * (uy - entry.lastUpY())
+                + (uz - entry.lastUpZ()) * (uz - entry.lastUpZ());
+            if (dPosSq > 1.0E-4 || dUpSq > 1.0E-6) {
+                mapEntry.setValue(new ActiveBeaconEntry(
+                    entry.pos(), entry.radius(), entry.durationTicks(), entry.effect(), entry.amplifier(),
+                    entry.beamColor(), entry.colorBands(), entry.optics(), entry.activatedAtTick(),
+                    entry.pyramidLevels(), entry.paused(), gridId,
+                    liveBase.x, liveBase.y, liveBase.z, ux, uy, uz,
+                    entry.visualStyle(), entry.waypointName(), entry.dimensionalUnlocked()
+                ));
+                changed = true;
+            }
+        }
+        if (changed) {
+            this.setDirty();
+        }
+        return changed;
     }
 
     public static void broadcastSound(ServerLevel serverLevel, BlockPos pos, int radius, int soundType) {
@@ -209,6 +253,26 @@ public class BeaconRegionData extends SavedData {
         BeaconVisualStyle visualStyle,
         String waypointName
     ) {
+        ActiveBeaconEntry prev = this.entries.get(pos.immutable());
+        putBeacon(level, pos, radius, durationTicks, effect, amplifier, column, pyramidLevels, paused,
+            isNewActivation, visualStyle, waypointName, prev != null && prev.dimensionalUnlocked());
+    }
+
+    public void putBeacon(
+        ServerLevel level,
+        BlockPos pos,
+        int radius,
+        int durationTicks,
+        Holder<MobEffect> effect,
+        int amplifier,
+        BeaconOptics.Column column,
+        int pyramidLevels,
+        boolean paused,
+        boolean isNewActivation,
+        BeaconVisualStyle visualStyle,
+        String waypointName,
+        boolean dimensionalUnlocked
+    ) {
         BeaconVisualStyle style = visualStyle != null ? visualStyle.validated() : BeaconVisualStyle.DEFAULT;
         long activatedAtTick;
         BlockPos immutablePos = pos.immutable();
@@ -222,7 +286,8 @@ public class BeaconRegionData extends SavedData {
             && prev.paused() == paused && prev.amplifier() == amplifier && prev.effect().equals(effect)
             && prev.radius() == radius && prev.pyramidLevels() == pyramidLevels
             && prev.optics().equals(column.optics()) && prev.colorBands().equals(column.bands())
-            && prev.visualStyle().equals(style) && prev.waypointName().equals(resolvedName)) return;
+            && prev.visualStyle().equals(style) && prev.waypointName().equals(resolvedName)
+            && prev.dimensionalUnlocked() == dimensionalUnlocked) return;
         if (isNewActivation && prev != null && !prev.effect().equals(effect)) {
             this.renegadedByBeacon.remove(immutablePos);
         }
@@ -243,12 +308,19 @@ public class BeaconRegionData extends SavedData {
         if (gridId.isEmpty() && prev != null && !prev.ownerGridId().isEmpty()) {
             gridId = prev.ownerGridId();
         }
-        Vec3 worldBase = BeaconHooks.resolveBeaconWorldBase(level, immutablePos, gridId);
-        Vec3 up = BeaconHooks.resolveBeaconUpVector(level, immutablePos, gridId);
+        Vec3 liveBase = BeaconHooks.resolveLiveBeaconWorldBase(level, immutablePos, gridId);
+        Vec3 worldBase = liveBase != null
+            ? liveBase
+            : (prev != null ? new Vec3(prev.lastWorldX(), prev.lastWorldY(), prev.lastWorldZ())
+                : new Vec3(immutablePos.getX() + 0.5, immutablePos.getY(), immutablePos.getZ() + 0.5));
+        Vec3 liveUp = BeaconHooks.resolveLiveBeaconUpVector(level, immutablePos, gridId);
+        Vec3 up = (liveUp != null && liveUp.lengthSqr() > 1.0E-6)
+            ? liveUp.normalize()
+            : (prev != null ? new Vec3(prev.lastUpX(), prev.lastUpY(), prev.lastUpZ()) : new Vec3(0.0, 1.0, 0.0));
         ActiveBeaconEntry next = new ActiveBeaconEntry(
             immutablePos, radius, durationTicks, effect, amplifier, column.topColor(), column.bands(), column.optics(),
             activatedAtTick, clampedLevels, paused, gridId,
-            worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z, style, resolvedName
+            worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z, style, resolvedName, dimensionalUnlocked
         );
         this.entries.put(immutablePos, next);
         if (isNewActivation || !next.equals(prev)) {
@@ -268,7 +340,7 @@ public class BeaconRegionData extends SavedData {
             prev.beamColor(), prev.colorBands(), prev.optics(), activatedAtTick, prev.pyramidLevels(),
             prev.paused(), prev.ownerGridId(),
             prev.lastWorldX(), prev.lastWorldY(), prev.lastWorldZ(),
-            prev.lastUpX(), prev.lastUpY(), prev.lastUpZ(), style, prev.waypointName()
+            prev.lastUpX(), prev.lastUpY(), prev.lastUpZ(), style, prev.waypointName(), prev.dimensionalUnlocked()
         );
         this.entries.put(immutablePos, next);
         if (replayIgnition || !next.equals(prev)) {
@@ -288,7 +360,7 @@ public class BeaconRegionData extends SavedData {
             prev.beamColor(), prev.colorBands(), prev.optics(), prev.activatedAtTick(), prev.pyramidLevels(),
             prev.paused(), prev.ownerGridId(),
             prev.lastWorldX(), prev.lastWorldY(), prev.lastWorldZ(),
-            prev.lastUpX(), prev.lastUpY(), prev.lastUpZ(), prev.visualStyle(), clean
+            prev.lastUpX(), prev.lastUpY(), prev.lastUpZ(), prev.visualStyle(), clean, prev.dimensionalUnlocked()
         );
         this.entries.put(immutablePos, next);
         this.setDirty();
@@ -325,77 +397,171 @@ public class BeaconRegionData extends SavedData {
     }
 
     public BeaconWarpTargetsPayload createWarpTargetsPayload(ServerLevel level, BlockPos originPos, String originName, ServerPlayer player) {
-        return createWarpTargetsPayload(level, originPos, originName, player.getUUID());
+        ActiveBeaconEntry origin = this.entries.get(originPos.immutable());
+        return createWarpTargetsPayload(level, originPos, originName, origin != null && origin.dimensionalUnlocked(), player.getUUID());
     }
 
     public BeaconWarpTargetsPayload createWarpTargetsPayload(ServerLevel level, BlockPos originPos, String originName, UUID playerId) {
+        ActiveBeaconEntry origin = this.entries.get(originPos.immutable());
+        return createWarpTargetsPayload(level, originPos, originName, origin != null && origin.dimensionalUnlocked(), playerId);
+    }
+
+    public BeaconWarpTargetsPayload createWarpTargetsPayload(
+        ServerLevel level, BlockPos originPos, String originName, boolean originDimensionalFlag, UUID playerId
+    ) {
         BlockPos originKey = originPos.immutable();
         ActiveBeaconEntry origin = this.entries.get(originKey);
         String resolvedOriginName = BeaconWarpRules.sanitizeName(
             originName != null && !originName.isEmpty() ? originName : (origin != null ? origin.waypointName() : "")
         );
+        boolean dimUnlocked = originDimensionalFlag || (origin != null && origin.dimensionalUnlocked());
+        int originRiftH = (origin != null && origin.optics().riftReachable()) ? origin.optics().riftHeight() : 0;
+
         if (origin == null) {
-            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, false, "Activate this beacon to warp", List.of());
+            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, dimUnlocked, 0, false, "Activate this beacon to warp", List.of());
         }
         if (origin.paused()) {
-            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, false, "Resume this beacon to warp", List.of());
-        }
-        if (!origin.visualStyle().bridges()) {
-            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, false, "Enable Sky Bridges in Sky tab", List.of());
-        }
-        if (!origin.optics().visibleAt(BeaconBridgeRules.ANCHOR_UP_OFFSET)) {
-            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, false, "Glass cap blocks sky bridges", List.of());
+            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, dimUnlocked, originRiftH, false, "Resume this beacon to warp", List.of());
         }
 
+        boolean canUseBridges = origin.visualStyle().bridges() && origin.optics().visibleAt(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+        boolean canUseRift = dimUnlocked && origin.optics().riftReachable();
+        if (!canUseBridges && !canUseRift) {
+            String reason;
+            if (dimUnlocked && !origin.optics().riftReachable()) {
+                reason = "Tinted glass blocks the Dimensional Rift";
+            } else if (!origin.visualStyle().bridges()) {
+                reason = "Enable Sky Bridges or unlock Dimensional Rift";
+            } else {
+                reason = "Glass cap blocks sky bridges";
+            }
+            return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, dimUnlocked, originRiftH, false, reason, List.of());
+        }
+
+        String originDimId = level.dimension().location().toString();
         Vec3 originBase = resolveWorldBase(level, origin);
         int originColor = origin.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
         BeaconVisualStyle styleA = origin.visualStyle();
         List<BeaconWarpTargetsPayload.WarpTarget> targets = new ArrayList<>();
+        Set<BlockPos> linkedByBridge = new HashSet<>();
 
-        for (ActiveBeaconEntry other : this.entries.values()) {
-            if (other.pos().equals(originKey)) continue;
-            Vec3 otherBase = resolveWorldBase(level, other);
-            double worldDist = originBase.distanceTo(otherBase);
-            BeaconVisualStyle styleB = other.visualStyle();
-            int otherColor = other.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
-            if (!BeaconBridgeRules.isConnected(
-                worldDist,
-                styleA.bridges(), styleA.matchingLinks(), styleA.useCombinedReach(),
-                origin.paused(), origin.optics(), originColor, origin.radius(),
-                styleB.bridges(), styleB.matchingLinks(), styleB.useCombinedReach(),
-                other.paused(), other.optics(), otherColor, other.radius()
-            )) {
-                continue;
+        // 1) Same-dimension Sky Bridge connections.
+        if (canUseBridges) {
+            for (ActiveBeaconEntry other : this.entries.values()) {
+                if (other.pos().equals(originKey)) continue;
+                Vec3 otherBase = resolveWorldBase(level, other);
+                double worldDist = originBase.distanceTo(otherBase);
+                BeaconVisualStyle styleB = other.visualStyle();
+                int otherColor = other.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+                if (!BeaconBridgeRules.isConnected(
+                    worldDist,
+                    styleA.bridges(), styleA.matchingLinks(), styleA.useCombinedReach(),
+                    origin.paused(), origin.optics(), originColor, origin.radius(),
+                    styleB.bridges(), styleB.matchingLinks(), styleB.useCombinedReach(),
+                    other.paused(), other.optics(), otherColor, other.radius()
+                )) {
+                    continue;
+                }
+                linkedByBridge.add(other.pos());
+                boolean discovered = hasDiscovered(other.pos(), playerId);
+                int distInt = Math.max(1, (int) Math.round(worldDist));
+                int cost = BeaconWarpRules.xpCostForDistance(worldDist);
+                String targetName = BeaconWarpRules.displayName(other.waypointName(), other.pos());
+                int swatchColor = resolveSwatchColor(otherColor, styleB);
+                targets.add(new BeaconWarpTargetsPayload.WarpTarget(
+                    originDimId, other.pos(), targetName, swatchColor, distInt, cost, discovered, false
+                ));
             }
-            boolean discovered = hasDiscovered(other.pos(), playerId);
-            int distInt = Math.max(1, (int) Math.round(worldDist));
-            int cost = BeaconWarpRules.xpCostForDistance(worldDist);
-            String targetName = BeaconWarpRules.displayName(other.waypointName(), other.pos());
-            int swatchColor = (otherColor & 0xFFFFFF) == 0xFFFFFF && styleB.customized()
-                && styleB.funnelColor() == BeaconVisualStyle.TINT_CUSTOM
-                ? styleB.funnelRgb()
-                : (otherColor & 0xFFFFFF);
-            targets.add(new BeaconWarpTargetsPayload.WarpTarget(other.pos(), targetName, swatchColor, distInt, cost, discovered));
+        }
+
+        // 2) Interdimensional (and same-dimension cavern/unbridged) Dimensional Rift connections.
+        if (canUseRift && level.getServer() != null) {
+            for (ServerLevel otherLevel : level.getServer().getAllLevels()) {
+                String otherDimId = otherLevel.dimension().location().toString();
+                boolean crossDim = otherLevel != level;
+                BeaconRegionData otherData = crossDim ? BeaconRegionData.get(otherLevel) : this;
+                for (ActiveBeaconEntry other : otherData.entries.values()) {
+                    if (!crossDim && (other.pos().equals(originKey) || linkedByBridge.contains(other.pos()))) {
+                        continue;
+                    }
+                    if (other.paused() || !other.dimensionalUnlocked() || !other.optics().riftReachable()) {
+                        continue;
+                    }
+                    boolean discovered = otherData.hasDiscovered(other.pos(), playerId);
+                    double worldDist = crossDim ? 0.0 : originBase.distanceTo(otherData.resolveWorldBase(otherLevel, other));
+                    int distInt = crossDim ? 0 : Math.max(1, (int) Math.round(worldDist));
+                    int cost = BeaconWarpRules.xpCostForRiftWarp(crossDim, worldDist);
+                    String targetName = BeaconWarpRules.displayName(other.waypointName(), other.pos());
+                    int otherColor = other.colorAtHeight(Math.max(1, other.optics().riftHeight() - 1));
+                    int swatchColor = resolveSwatchColor(otherColor, other.visualStyle());
+                    targets.add(new BeaconWarpTargetsPayload.WarpTarget(
+                        otherDimId, other.pos(), targetName, swatchColor, distInt, cost, discovered, true
+                    ));
+                }
+            }
         }
 
         targets.sort((a, b) -> {
             if (a.discovered() != b.discovered()) return a.discovered() ? -1 : 1;
+            if (a.dimensional() != b.dimensional()) return a.dimensional() ? 1 : -1;
+            if (a.dimensional()) {
+                int dimCmp = a.dimensionId().compareTo(b.dimensionId());
+                if (dimCmp != 0) return dimCmp;
+                return a.name().compareToIgnoreCase(b.name());
+            }
             return Integer.compare(a.distanceBlocks(), b.distanceBlocks());
         });
 
-        String hint = targets.isEmpty() ? "No connected beacons in range" : "";
-        return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, true, hint, List.copyOf(targets));
+        String hint = targets.isEmpty()
+            ? (canUseRift ? "No connected beacons or rifts found" : "No connected beacons in range")
+            : "";
+        return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, dimUnlocked, originRiftH, true, hint, List.copyOf(targets));
+    }
+
+    private static int resolveSwatchColor(int beamColor, BeaconVisualStyle style) {
+        int rgb = beamColor & 0xFFFFFF;
+        if (rgb == 0xFFFFFF && style.customized()) {
+            if (style.funnelPerLevelColors()) {
+                return style.funnelLevelRgb().get(0) & 0xFFFFFF;
+            }
+            if (style.funnelColor() == BeaconVisualStyle.TINT_CUSTOM) {
+                return style.funnelRgb() & 0xFFFFFF;
+            }
+        }
+        return rgb;
+    }
+
+    private static ServerLevel findLevelByDimensionId(ServerLevel originLevel, String dimId) {
+        if (dimId == null || dimId.isEmpty() || dimId.equals(originLevel.dimension().location().toString())) {
+            return originLevel;
+        }
+        if (originLevel.getServer() == null) return null;
+        for (ServerLevel candidate : originLevel.getServer().getAllLevels()) {
+            if (candidate.dimension().location().toString().equals(dimId)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     public boolean beginWarp(ServerLevel level, ServerPlayer player, BlockPos originPos, BlockPos targetPos) {
+        return beginWarp(level, player, originPos, level.dimension().location().toString(), targetPos);
+    }
+
+    public boolean beginWarp(ServerLevel level, ServerPlayer player, BlockPos originPos, String targetDimId, BlockPos targetPos) {
         BlockPos originKey = originPos.immutable();
         BlockPos targetKey = targetPos.immutable();
-        if (originKey.equals(targetKey)) return false;
+        ServerLevel targetLevel = findLevelByDimensionId(level, targetDimId);
+        if (targetLevel == null) return false;
+        boolean crossDim = targetLevel != level;
+        if (!crossDim && originKey.equals(targetKey)) return false;
+
         ActiveBeaconEntry origin = this.entries.get(originKey);
-        ActiveBeaconEntry target = this.entries.get(targetKey);
-        if (origin == null || target == null) return false;
+        BeaconRegionData targetData = crossDim ? BeaconRegionData.get(targetLevel) : this;
+        ActiveBeaconEntry target = targetData.entries.get(targetKey);
+        if (origin == null || target == null || origin.paused() || target.paused()) return false;
         UUID playerId = player.getUUID();
-        if (!hasDiscovered(targetKey, playerId)) return false;
+        if (!targetData.hasDiscovered(targetKey, playerId)) return false;
 
         // Avoid duplicate overlapping warps for the same player.
         for (int i = 0; i < this.pendingWarps.size(); i++) {
@@ -406,42 +572,63 @@ public class BeaconRegionData extends SavedData {
 
         Vec3 fromBase = resolveWorldBase(level, origin);
         Vec3 fromUp = resolveUpVector(level, origin);
-        Vec3 toBase = resolveWorldBase(level, target);
-        Vec3 toUp = resolveUpVector(level, target);
-        double worldDist = fromBase.distanceTo(toBase);
+        Vec3 toBase = targetData.resolveWorldBase(targetLevel, target);
+        Vec3 toUp = targetData.resolveUpVector(targetLevel, target);
+        double worldDist = crossDim ? 0.0 : fromBase.distanceTo(toBase);
+
         int originColor = origin.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
         int targetColor = target.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
         BeaconVisualStyle styleA = origin.visualStyle();
         BeaconVisualStyle styleB = target.visualStyle();
-        if (!BeaconBridgeRules.isConnected(
+
+        boolean bridgeConnected = !crossDim && BeaconBridgeRules.isConnected(
             worldDist,
             styleA.bridges(), styleA.matchingLinks(), styleA.useCombinedReach(),
             origin.paused(), origin.optics(), originColor, origin.radius(),
             styleB.bridges(), styleB.matchingLinks(), styleB.useCombinedReach(),
             target.paused(), target.optics(), targetColor, target.radius()
-        )) {
+        );
+        boolean riftConnected = origin.dimensionalUnlocked() && origin.optics().riftReachable()
+            && target.dimensionalUnlocked() && target.optics().riftReachable();
+
+        if (!bridgeConnected && !riftConnected) {
             return false;
         }
+        boolean dimensionalWarp = !bridgeConnected;
 
         boolean creative = player.getAbilities().instabuild;
-        int xpCost = creative ? 0 : BeaconWarpRules.xpCostForDistance(worldDist);
+        int xpCost = creative
+            ? 0
+            : (dimensionalWarp
+                ? BeaconWarpRules.xpCostForRiftWarp(crossDim, worldDist)
+                : BeaconWarpRules.xpCostForDistance(worldDist));
         if (!creative && BeaconWarpRules.getSpendableXp(player) < xpCost) {
             return false;
         }
 
         int surgeRgb = originColor & 0xFFFFFF;
-        if (styleA.customized() && styleA.funnelColor() == BeaconVisualStyle.TINT_CUSTOM) {
+        if (dimensionalWarp) {
+            surgeRgb = 0xB35CFF; // Ender-violet dimensional rift lightning
+        } else if (styleA.customized() && styleA.funnelColor() == BeaconVisualStyle.TINT_CUSTOM) {
             surgeRgb = styleA.funnelRgb();
         } else if (surgeRgb == 0xFFFFFF) {
             surgeRgb = 0x55E8FF;
         }
 
-        // Broadcast crackling electric sky-bridge bolt to every player in the dimension.
+        int surgeMode = !dimensionalWarp
+            ? BeaconWarpSurgePayload.MODE_BRIDGE
+            : (crossDim ? BeaconWarpSurgePayload.MODE_RIFT_DEPART : BeaconWarpSurgePayload.MODE_RIFT_BOTH);
+
+        double fromRiftH = Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, origin.optics().riftHeight());
+        double toRiftH = Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, target.optics().riftHeight());
+
+        // Broadcast crackling electric sky-bridge or Dimensional Rift bolt to every player in the origin dimension.
         BeaconWarpSurgePayload surge = new BeaconWarpSurgePayload(
             level.dimension().location().toString(),
+            surgeMode,
             originKey, targetKey, surgeRgb,
-            fromBase.x, fromBase.y, fromBase.z, fromUp.x, fromUp.y, fromUp.z,
-            toBase.x, toBase.y, toBase.z, toUp.x, toUp.y, toUp.z
+            fromBase.x, fromBase.y, fromBase.z, fromUp.x, fromUp.y, fromUp.z, fromRiftH,
+            toBase.x, toBase.y, toBase.z, toUp.x, toUp.y, toUp.z, toRiftH
         );
         for (ServerPlayer viewer : level.players()) {
             if (viewer.connection != null) {
@@ -450,25 +637,33 @@ public class BeaconRegionData extends SavedData {
         }
 
         level.playSound(null, fromBase.x, fromBase.y + 1.0, fromBase.z,
-            SoundEvents.TRIDENT_THUNDER.value(), SoundSource.BLOCKS, 1.4f, 1.35f);
+            SoundEvents.TRIDENT_THUNDER.value(), SoundSource.BLOCKS, 1.4f, dimensionalWarp ? 1.05f : 1.35f);
         level.playSound(null, fromBase.x, fromBase.y + 1.0, fromBase.z,
-            SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0f, 1.5f);
+            dimensionalWarp ? SoundEvents.END_PORTAL_FRAME_FILL : SoundEvents.BEACON_POWER_SELECT,
+            SoundSource.BLOCKS, 1.0f, dimensionalWarp ? 0.9f : 1.5f);
 
+        String resolvedTargetDim = targetLevel.dimension().location().toString();
         this.pendingWarps.add(new PendingWarp(
-            playerId, originKey, targetKey, level.getGameTime() + BeaconWarpRules.WARP_TRANSIT_TICKS, xpCost
+            playerId, originKey, resolvedTargetDim, targetKey,
+            level.getGameTime() + BeaconWarpRules.WARP_TRANSIT_TICKS, xpCost, dimensionalWarp
         ));
         return true;
     }
 
     public void acceptMigratedBeacon(ServerLevel targetLevel, ActiveBeaconEntry entry, Set<UUID> renegaded, Set<UUID> discovered) {
         BlockPos immutablePos = entry.pos().immutable();
-        Vec3 worldBase = BeaconHooks.resolveBeaconWorldBase(targetLevel, immutablePos, entry.ownerGridId());
-        Vec3 up = BeaconHooks.resolveBeaconUpVector(targetLevel, immutablePos, entry.ownerGridId());
+        Vec3 liveBase = BeaconHooks.resolveLiveBeaconWorldBase(targetLevel, immutablePos, entry.ownerGridId());
+        Vec3 worldBase = liveBase != null ? liveBase : new Vec3(entry.lastWorldX(), entry.lastWorldY(), entry.lastWorldZ());
+        Vec3 liveUp = BeaconHooks.resolveLiveBeaconUpVector(targetLevel, immutablePos, entry.ownerGridId());
+        Vec3 up = (liveUp != null && liveUp.lengthSqr() > 1.0E-6)
+            ? liveUp.normalize()
+            : new Vec3(entry.lastUpX(), entry.lastUpY(), entry.lastUpZ());
         ActiveBeaconEntry updated = new ActiveBeaconEntry(
             immutablePos, entry.radius(), entry.durationTicks(), entry.effect(), entry.amplifier(),
             entry.beamColor(), entry.colorBands(), entry.optics(), entry.activatedAtTick(), entry.pyramidLevels(),
             entry.paused(), entry.ownerGridId(),
-            worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z, entry.visualStyle(), entry.waypointName()
+            worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z,
+            entry.visualStyle(), entry.waypointName(), entry.dimensionalUnlocked()
         );
         this.entries.put(immutablePos, updated);
         if (renegaded != null && !renegaded.isEmpty()) {
@@ -530,6 +725,9 @@ public class BeaconRegionData extends SavedData {
             }
         }
         if (!this.entries.isEmpty() && (now % REPLAY_SYNC_INTERVAL_TICKS == 0L || (hasMovingGridBeacon && now % 10L == 0L))) {
+            if (hasMovingGridBeacon) {
+                this.snapshotGridPoses(level, null);
+            }
             this.syncToAll(level);
         }
         if (!this.pendingWarps.isEmpty()) {
@@ -540,21 +738,47 @@ public class BeaconRegionData extends SavedData {
                 wit.remove();
                 ServerPlayer player = level.getServer().getPlayerList().getPlayer(warp.playerId());
                 if (player == null || !player.isAlive() || player.level() != level) continue;
-                ActiveBeaconEntry target = this.entries.get(warp.targetPos());
+                ServerLevel targetLevel = findLevelByDimensionId(level, warp.targetDimensionId());
+                if (targetLevel == null) continue;
+                boolean crossDim = targetLevel != level;
+                BeaconRegionData targetData = crossDim ? BeaconRegionData.get(targetLevel) : this;
+                ActiveBeaconEntry target = targetData.entries.get(warp.targetPos());
                 if (target == null || target.paused()) continue;
                 boolean creative = player.getAbilities().instabuild;
                 if (!creative && warp.xpCost() > 0) {
                     if (BeaconWarpRules.getSpendableXp(player) < warp.xpCost()) continue;
                     player.giveExperiencePoints(-warp.xpCost());
                 }
-                Vec3 destBase = resolveWorldBase(level, target);
-                Vec3 destUp = resolveUpVector(level, target);
-                Vec3 landing = BeaconWarpRules.findSafeLandingPos(level, target.pos(), target.ownerGridId(), destBase, destUp);
-                player.teleportTo(level, landing.x, landing.y, landing.z, player.getYRot(), player.getXRot());
+                Vec3 destBase = targetData.resolveWorldBase(targetLevel, target);
+                Vec3 destUp = targetData.resolveUpVector(targetLevel, target);
+                if (!target.ownerGridId().isEmpty()) {
+                    BeaconHooks.wakeStoredGrid(targetLevel, target.ownerGridId(), destBase);
+                    destBase = targetData.resolveWorldBase(targetLevel, target);
+                    destUp = targetData.resolveUpVector(targetLevel, target);
+                }
+                Vec3 landing = BeaconWarpRules.findSafeLandingPos(targetLevel, target.pos(), target.ownerGridId(), destBase, destUp);
+                player.teleportTo(targetLevel, landing.x, landing.y, landing.z, player.getYRot(), player.getXRot());
                 player.resetFallDistance();
-                level.playSound(null, landing.x, landing.y, landing.z,
+                if (warp.dimensionalWarp() && crossDim) {
+                    double toRiftH = Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, target.optics().riftHeight());
+                    BeaconWarpSurgePayload arriveSurge = new BeaconWarpSurgePayload(
+                        targetLevel.dimension().location().toString(),
+                        BeaconWarpSurgePayload.MODE_RIFT_ARRIVE,
+                        target.pos(), target.pos(), 0xB35CFF,
+                        destBase.x, destBase.y, destBase.z, destUp.x, destUp.y, destUp.z, toRiftH,
+                        destBase.x, destBase.y, destBase.z, destUp.x, destUp.y, destUp.z, toRiftH
+                    );
+                    for (ServerPlayer viewer : targetLevel.players()) {
+                        if (viewer.connection != null) {
+                            PacketDistributor.sendToPlayer(viewer, arriveSurge);
+                        }
+                    }
+                    targetLevel.playSound(null, destBase.x, destBase.y + 1.0, destBase.z,
+                        SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1.0f, 1.15f);
+                }
+                targetLevel.playSound(null, landing.x, landing.y, landing.z,
                     SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.05f);
-                level.playSound(null, destBase.x, destBase.y + 1.0, destBase.z,
+                targetLevel.playSound(null, destBase.x, destBase.y + 1.0, destBase.z,
                     SoundEvents.TRIDENT_THUNDER.value(), SoundSource.BLOCKS, 1.2f, 1.15f);
             }
         }
@@ -669,7 +893,8 @@ public class BeaconRegionData extends SavedData {
             beams.add(new SyncBeaconBeamsPayload.BeamEntry(
                 entry.pos(), entry.beamColor(), bands, entry.optics(), ageTicks, entry.pyramidLevels(), entry.radius(),
                 entry.paused(), entry.ownerGridId(),
-                worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z, entry.visualStyle()
+                worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z,
+                entry.visualStyle(), entry.dimensionalUnlocked()
             ));
         }
         return new SyncBeaconBeamsPayload(level.dimension().location().toString(), beams);
@@ -750,7 +975,8 @@ public class BeaconRegionData extends SavedData {
         double lastUpY,
         double lastUpZ,
         BeaconVisualStyle visualStyle,
-        String waypointName
+        String waypointName,
+        boolean dimensionalUnlocked
     ) {
         public ActiveBeaconEntry {
             if (visualStyle == null) visualStyle = BeaconVisualStyle.DEFAULT;
@@ -776,6 +1002,14 @@ public class BeaconRegionData extends SavedData {
 
         private static final Codec<List<Double>> VEC3_CODEC = Codec.DOUBLE.listOf();
 
+        private record EntryExtras(BeaconVisualStyle visualStyle, String waypointName, boolean dimensionalUnlocked) {
+            static final com.mojang.serialization.MapCodec<EntryExtras> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                BeaconVisualStyle.CODEC.optionalFieldOf("visual_style", BeaconVisualStyle.DEFAULT).forGetter(EntryExtras::visualStyle),
+                Codec.STRING.optionalFieldOf("waypoint_name", "").forGetter(EntryExtras::waypointName),
+                Codec.BOOL.optionalFieldOf("dimensional_unlocked", false).forGetter(EntryExtras::dimensionalUnlocked)
+            ).apply(i, EntryExtras::new));
+        }
+
         public static final Codec<ActiveBeaconEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("pos").forGetter(ActiveBeaconEntry::pos),
             Codec.INT.fieldOf("radius").forGetter(ActiveBeaconEntry::radius),
@@ -793,11 +1027,9 @@ public class BeaconRegionData extends SavedData {
                 .forGetter(e -> List.of(e.lastWorldX, e.lastWorldY, e.lastWorldZ)),
             VEC3_CODEC.optionalFieldOf("last_up", List.of(0.0, 1.0, 0.0))
                 .forGetter(e -> List.of(e.lastUpX, e.lastUpY, e.lastUpZ)),
-            BeaconVisualStyle.CODEC.optionalFieldOf("visual_style", BeaconVisualStyle.DEFAULT)
-                .forGetter(ActiveBeaconEntry::visualStyle),
-            Codec.STRING.optionalFieldOf("waypoint_name", "").forGetter(ActiveBeaconEntry::waypointName)
+            EntryExtras.MAP_CODEC.forGetter(e -> new EntryExtras(e.visualStyle, e.waypointName, e.dimensionalUnlocked))
         ).apply(instance, (pos, radius, durationTicks, effect, amplifier, beamColor, colorBands, optics,
-                           activatedAtTick, pyramidLevels, paused, ownerGridId, worldList, upList, visualStyle, waypointName) ->
+                           activatedAtTick, pyramidLevels, paused, ownerGridId, worldList, upList, extras) ->
             new ActiveBeaconEntry(
                 pos, radius, durationTicks, effect, amplifier, beamColor, colorBands, optics,
                 activatedAtTick, pyramidLevels, paused, ownerGridId,
@@ -807,12 +1039,20 @@ public class BeaconRegionData extends SavedData {
                 upList.size() > 0 ? upList.get(0) : 0.0,
                 upList.size() > 1 ? upList.get(1) : 1.0,
                 upList.size() > 2 ? upList.get(2) : 0.0,
-                visualStyle, waypointName
+                extras.visualStyle(), extras.waypointName(), extras.dimensionalUnlocked()
             )
         ));
     }
 
-    private record PendingWarp(UUID playerId, BlockPos originPos, BlockPos targetPos, long executeTick, int xpCost) {
+    private record PendingWarp(
+        UUID playerId,
+        BlockPos originPos,
+        String targetDimensionId,
+        BlockPos targetPos,
+        long executeTick,
+        int xpCost,
+        boolean dimensionalWarp
+    ) {
     }
 
     private record RenegadedRecord(BlockPos pos, List<String> playerUuids) {
