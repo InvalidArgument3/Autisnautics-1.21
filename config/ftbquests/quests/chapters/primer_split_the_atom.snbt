@@ -1,0 +1,693 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "primer_split_the_atom"
+	group: "61A0000000000001"
+	id: "6526000000000000"
+	images: [ ]
+	order_index: 31
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				id: "sta:raw_uranium"
+			}
+			id: "6426000000000000"
+			rewards: [{
+				id: "6326000000000000"
+				type: "xp"
+				xp: 20
+			}]
+			shape: "gear"
+			size: 1.5d
+			tasks: [{
+				advancement: "sta:root"
+				criterion: ""
+				id: "6226000000000000"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426110000000000"]
+			icon: {
+				id: "sta:nuclear_bomb_small"
+			}
+			id: "6426010000000000"
+			rewards: [{
+				id: "6326010000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/become_death"
+				criterion: ""
+				id: "6226010000000000"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["6426060000000000"]
+			icon: {
+				id: "sta:explosive_lens"
+			}
+			id: "6426020000000000"
+			rewards: [{
+				id: "6326020000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/double_o_seven"
+				criterion: ""
+				id: "6226020000000000"
+				type: "advancement"
+			}]
+			x: 3.5d
+			y: 4.5d
+		}
+		{
+			dependencies: ["6426070000000000"]
+			icon: {
+				id: "sta:depleted_uranium_tamper"
+			}
+			id: "6426030000000000"
+			rewards: [{
+				id: "6326030000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/duck_and_cover"
+				criterion: ""
+				id: "6226030000000000"
+				type: "advancement"
+			}]
+			x: 6.5d
+			y: 2.2d
+		}
+		{
+			dependencies: ["6426010000000000"]
+			icon: {
+				id: "sta:nuclear_bomb_large"
+			}
+			id: "6426040000000000"
+			rewards: [{
+				id: "6326040000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/more_equal"
+				criterion: ""
+				id: "6226040000000000"
+				type: "advancement"
+			}]
+			x: 0.5d
+			y: 4.0d
+		}
+		{
+			dependencies: ["6426070000000000"]
+			icon: {
+				id: "sta:music_disc_geiger"
+			}
+			id: "6426050000000000"
+			rewards: [{
+				id: "6326050000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/radiation_kills_you"
+				criterion: ""
+				id: "6226050000000000"
+				type: "advancement"
+			}]
+			x: 6.5d
+			y: 3.8d
+		}
+		{
+			dependencies: ["6426010000000000"]
+			icon: {
+				id: "sta:firing_set"
+			}
+			id: "6426060000000000"
+			rewards: [{
+				id: "6326060000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/stop_worrying"
+				criterion: ""
+				id: "6226060000000000"
+				type: "advancement"
+			}]
+			x: 3.5d
+			y: 3.0d
+		}
+		{
+			dependencies: ["6426060000000000"]
+			icon: {
+				id: "sta:uranium_pit"
+			}
+			id: "6426070000000000"
+			rewards: [{
+				id: "6326070000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:bomb/thousand_suns"
+				criterion: ""
+				id: "6226070000000000"
+				type: "advancement"
+			}]
+			x: 5.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["6426000000000000"]
+			icon: {
+				id: "sta:yellowcake"
+			}
+			id: "6426080000000000"
+			rewards: [{
+				id: "6326080000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:fuel/cake_is_a_lie"
+				criterion: ""
+				id: "6226080000000000"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["6426080000000000"]
+			icon: {
+				id: "create:blaze_burner"
+			}
+			id: "6426090000000000"
+			rewards: [{
+				id: "6326090000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:fuel/feed_me_seymour"
+				criterion: ""
+				id: "6226090000000000"
+				type: "advancement"
+			}]
+			x: -1.5d
+			y: -3.5d
+		}
+		{
+			dependencies: ["64260B0000000000"]
+			icon: {
+				id: "sta:fuel_rod"
+			}
+			id: "64260A0000000000"
+			rewards: [{
+				id: "63260A0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:fuel/my_precious"
+				criterion: ""
+				id: "62260A0000000000"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -5.0d
+		}
+		{
+			dependencies: ["6426080000000000"]
+			icon: {
+				id: "sta:basic_centrifuge"
+			}
+			id: "64260B0000000000"
+			rewards: [{
+				id: "63260B0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:fuel/still_spinning"
+				criterion: ""
+				id: "62260B0000000000"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: -3.5d
+		}
+		{
+			dependencies: ["64260A0000000000"]
+			icon: {
+				id: "sta:nuclear_waste_drum"
+			}
+			id: "64260C0000000000"
+			rewards: [{
+				id: "63260C0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:fuel/turtle_power"
+				criterion: ""
+				id: "62260C0000000000"
+				type: "advancement"
+			}]
+			x: -1.5d
+			y: -6.5d
+		}
+		{
+			dependencies: ["6426100000000000"]
+			icon: {
+				id: "sta:readout_screen"
+			}
+			id: "64260D0000000000"
+			rewards: [{
+				id: "63260D0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/answer_is_42"
+				criterion: ""
+				id: "62260D0000000000"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["6426100000000000"]
+			icon: {
+				id: "sta:accumulator"
+			}
+			id: "64260E0000000000"
+			rewards: [{
+				id: "63260E0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/gigawatts"
+				criterion: ""
+				id: "62260E0000000000"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426100000000000"]
+			icon: {
+				id: "sta:cable"
+			}
+			id: "64260F0000000000"
+			rewards: [{
+				id: "63260F0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/great_scott"
+				criterion: ""
+				id: "62260F0000000000"
+				type: "advancement"
+			}]
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["6426120000000000"]
+			icon: {
+				id: "sta:electric_generator"
+			}
+			id: "6426100000000000"
+			rewards: [{
+				id: "6326100000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/its_alive"
+				criterion: ""
+				id: "6226100000000000"
+				type: "advancement"
+			}]
+			x: 6.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426000000000000"]
+			icon: {
+				id: "sta:steel_ingot"
+			}
+			id: "6426110000000000"
+			rewards: [{
+				id: "6326110000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/man_of_steel"
+				criterion: ""
+				id: "6226110000000000"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426140000000000"]
+			icon: {
+				id: "sta:turbine_lp_stage"
+			}
+			id: "6426120000000000"
+			rewards: [{
+				id: "6326120000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/need_for_speed"
+				criterion: ""
+				id: "6226120000000000"
+				type: "advancement"
+			}]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426140000000000"]
+			icon: {
+				id: "sta:cooling_tower_basin"
+			}
+			id: "6426130000000000"
+			rewards: [{
+				id: "6326130000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/sector_7g"
+				criterion: ""
+				id: "6226130000000000"
+				type: "advancement"
+			}]
+			x: 3.5d
+			y: -1.5d
+		}
+		{
+			dependencies: ["6426110000000000"]
+			icon: {
+				id: "sta:industrial_pump"
+			}
+			id: "6426140000000000"
+			rewards: [{
+				id: "6326140000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/spice_must_flow"
+				criterion: ""
+				id: "6226140000000000"
+				type: "advancement"
+			}]
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426110000000000"]
+			icon: {
+				id: "sta:reinforced_tank"
+			}
+			id: "6426150000000000"
+			rewards: [{
+				id: "6326150000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:power/under_pressure"
+				criterion: ""
+				id: "6226150000000000"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["64261A0000000000"]
+			icon: {
+				id: "sta:prussian_blue"
+			}
+			id: "6426160000000000"
+			rewards: [{
+				id: "6326160000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/blue_pill"
+				criterion: ""
+				id: "6226160000000000"
+				type: "advancement"
+			}]
+			x: -5.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["64261C0000000000"]
+			icon: {
+				id: "sta:decontamination_soap"
+			}
+			id: "6426170000000000"
+			rewards: [{
+				id: "6326170000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/damned_spot"
+				criterion: ""
+				id: "6226170000000000"
+				type: "advancement"
+			}]
+			x: -3.5d
+			y: -1.5d
+		}
+		{
+			dependencies: ["6426080000000000"]
+			icon: {
+				id: "create:potato_cannon"
+			}
+			id: "6426180000000000"
+			rewards: [{
+				id: "6326180000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/let_them_eat_cake"
+				criterion: ""
+				id: "6226180000000000"
+				type: "advancement"
+			}]
+			x: 1.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["64261A0000000000"]
+			icon: {
+				id: "sta:marrow_stimulant"
+			}
+			id: "6426190000000000"
+			rewards: [{
+				id: "6326190000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/life_finds_a_way"
+				criterion: ""
+				id: "6226190000000000"
+				type: "advancement"
+			}]
+			x: -5.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["64261C0000000000"]
+			icon: {
+				id: "sta:antiemetic"
+			}
+			id: "64261A0000000000"
+			rewards: [{
+				id: "63261A0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/mr_stark"
+				criterion: ""
+				id: "62261A0000000000"
+				type: "advancement"
+			}]
+			x: -3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["64261C0000000000"]
+			icon: {
+				id: "sta:hazmat_hood"
+			}
+			id: "64261B0000000000"
+			rewards: [{
+				id: "63261B0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/say_my_name"
+				criterion: ""
+				id: "62261B0000000000"
+				type: "advancement"
+			}]
+			x: -3.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["6426000000000000"]
+			icon: {
+				id: "sta:geiger_counter"
+			}
+			id: "64261C0000000000"
+			rewards: [{
+				id: "63261C0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:radiation/stalker"
+				criterion: ""
+				id: "62261C0000000000"
+				type: "advancement"
+			}]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6426210000000000"]
+			icon: {
+				id: "sta:reactor_glass_casing"
+			}
+			id: "64261D0000000000"
+			rewards: [{
+				id: "63261D0000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:reactor/doctor_manhattan"
+				criterion: ""
+				id: "62261D0000000000"
+				type: "advancement"
+			}]
+			x: 3.5d
+			y: -5.0d
+		}
+		{
+			dependencies: ["64261F0000000000"]
+			icon: {
+				id: "sta:control_rod"
+			}
+			id: "64261E0000000000"
+			rewards: [{
+				id: "63261E0000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:reactor/failure_is_not_an_option"
+				criterion: ""
+				id: "62261E0000000000"
+				type: "advancement"
+			}]
+			x: 6.5d
+			y: -6.0d
+		}
+		{
+			dependencies: ["64261D0000000000"]
+			icon: {
+				id: "sta:control_rod_guide"
+			}
+			id: "64261F0000000000"
+			rewards: [{
+				id: "63261F0000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:reactor/houston"
+				criterion: ""
+				id: "62261F0000000000"
+				type: "advancement"
+			}]
+			x: 5.0d
+			y: -5.0d
+		}
+		{
+			dependencies: ["64261F0000000000"]
+			icon: {
+				id: "sta:nuclear_waste"
+			}
+			id: "6426200000000000"
+			rewards: [{
+				id: "6326200000000000"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				advancement: "sta:reactor/not_great_not_terrible"
+				criterion: ""
+				id: "6226200000000000"
+				type: "advancement"
+			}]
+			x: 6.5d
+			y: -4.0d
+		}
+		{
+			dependencies: ["64260A0000000000"]
+			icon: {
+				id: "sta:control_rod"
+			}
+			id: "6426210000000000"
+			rewards: [{
+				id: "6326210000000000"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				advancement: "sta:reactor/you_shall_not_pass"
+				criterion: ""
+				id: "6226210000000000"
+				type: "advancement"
+			}]
+			x: 2.0d
+			y: -5.0d
+		}
+	]
+}
