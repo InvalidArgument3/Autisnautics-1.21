@@ -14,5 +14,38 @@
         "item": "createbigcannons:gas_mask"
     },
     "order": 1,
-    "impact": 2
+    "impact": 2,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:alchemist_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:alchemist_ascended_1",
+                "autisorigins:alchemist_ascended_2",
+                "autisorigins:alchemist_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:alchemist_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:alchemist_apex_1",
+                "autisorigins:alchemist_apex_2",
+                "autisorigins:alchemist_apex_3"
+            ],
+            "remove": [
+                "autisorigins:alchemist_ascended_1",
+                "autisorigins:alchemist_ascended_2",
+                "autisorigins:alchemist_ascended_3"
+            ]
+        }
+    ]
 }

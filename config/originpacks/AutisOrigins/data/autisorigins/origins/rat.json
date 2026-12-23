@@ -16,5 +16,39 @@
         "item": "brewinandchewin:flaxen_cheese_wedge"
     },
     "order": 1,
-    "impact": 3
+    "impact": 3,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:rat_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:rat_ascended_1",
+                "autisorigins:rat_ascended_2",
+                "autisorigins:rat_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:rat_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:rat_apex_1",
+                "autisorigins:rat_apex_2",
+                "autisorigins:rat_apex_3",
+                "autisorigins:rat_apex_4"
+            ],
+            "remove": [
+                "autisorigins:rat_ascended_1",
+                "autisorigins:rat_ascended_2",
+                "autisorigins:rat_ascended_3"
+            ]
+        }
+    ]
 }

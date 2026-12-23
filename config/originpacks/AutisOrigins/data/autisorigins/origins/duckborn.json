@@ -15,5 +15,36 @@
         "item": "magistuarmory:duck_decoration"
     },
     "order": 1,
-    "impact": 1
+    "impact": 1,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:duckborn_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:duckborn_ascended_1",
+                "autisorigins:duckborn_ascended_2"
+            ],
+            "remove": [
+                "autisorigins:duckborn_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:duckborn_apex_1",
+                "autisorigins:duckborn_apex_2",
+                "autisorigins:duckborn_apex_3"
+            ],
+            "remove": [
+                "autisorigins:duckborn_ascended_1",
+                "autisorigins:duckborn_ascended_2"
+            ]
+        }
+    ]
 }

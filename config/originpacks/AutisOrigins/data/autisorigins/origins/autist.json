@@ -8,5 +8,36 @@
         "item": "minecraft:player_head"
     },
     "order": 0,
-    "impact": 0
+    "impact": 0,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:autist_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:autist_ascended_1",
+                "autisorigins:autist_ascended_2"
+            ],
+            "remove": [
+                "autisorigins:autist_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:autist_apex_1",
+                "autisorigins:autist_apex_2",
+                "autisorigins:autist_apex_3"
+            ],
+            "remove": [
+                "autisorigins:autist_ascended_1",
+                "autisorigins:autist_ascended_2"
+            ]
+        }
+    ]
 }

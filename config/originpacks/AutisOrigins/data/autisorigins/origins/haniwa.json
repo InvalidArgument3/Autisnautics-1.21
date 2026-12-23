@@ -14,5 +14,38 @@
         "item": "minecraft:decorated_pot"
     },
     "order": 1,
-    "impact": 2
+    "impact": 2,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:haniwa_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:haniwa_ascended_1",
+                "autisorigins:haniwa_ascended_2",
+                "autisorigins:haniwa_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:haniwa_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:haniwa_apex_1",
+                "autisorigins:haniwa_apex_2",
+                "autisorigins:haniwa_apex_3"
+            ],
+            "remove": [
+                "autisorigins:haniwa_ascended_1",
+                "autisorigins:haniwa_ascended_2",
+                "autisorigins:haniwa_ascended_3"
+            ]
+        }
+    ]
 }

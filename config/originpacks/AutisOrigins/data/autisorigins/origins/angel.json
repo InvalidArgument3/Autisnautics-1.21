@@ -19,5 +19,38 @@
         "item": "reliquary:angelic_feather"
     },
     "order": 1,
-    "impact": 3
+    "impact": 3,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:angel_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:angel_ascended_1",
+                "autisorigins:angel_ascended_2",
+                "autisorigins:angel_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:angel_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:angel_apex_1",
+                "autisorigins:angel_apex_2",
+                "autisorigins:angel_apex_3"
+            ],
+            "remove": [
+                "autisorigins:angel_ascended_1",
+                "autisorigins:angel_ascended_2",
+                "autisorigins:angel_ascended_3"
+            ]
+        }
+    ]
 }
