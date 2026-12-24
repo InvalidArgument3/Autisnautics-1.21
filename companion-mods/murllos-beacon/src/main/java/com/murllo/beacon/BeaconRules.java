@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -127,6 +128,17 @@ public final class BeaconRules {
         return null;
     }
 
+    /** Returns the stable index ({@code 0..8}) in {@link #EFFECTS}, or {@code -1} if unrecognized. */
+    public static int getEffectIndex(@Nullable Holder<MobEffect> effect) {
+        if (effect == null) return -1;
+        for (int i = 0; i < EFFECTS.size(); i++) {
+            if (EFFECTS.get(i).effect().equals(effect)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public static int getRequiredTier(@Nullable Holder<MobEffect> effect, int amplifier) {
         EffectSpec spec = findEffectSpec(effect);
         return spec == null ? Integer.MAX_VALUE : spec.requiredLevelFor(amplifier);
@@ -141,17 +153,64 @@ public final class BeaconRules {
         return TIER_COSTS.getOrDefault(tier, List.of());
     }
 
-    public static int getRequiredPaymentCount(int tier, ItemStack stack) {
+    /**
+     * Returns the upgrade cost options to raise a beacon from {@code paidTier} to {@code targetTier}.
+     * Delegates to {@link BeaconUpgradeRules#getUpgradeCosts(int, int)} so upgrading only pays the difference.
+     */
+    public static List<CostOption> getUpgradeCosts(int paidTier, int targetTier) {
+        List<BeaconUpgradeRules.CurrencyCost> raw = BeaconUpgradeRules.getUpgradeCosts(paidTier, targetTier);
+        if (raw.isEmpty()) {
+            return List.of();
+        }
+        List<CostOption> out = new ArrayList<>(raw.size());
+        for (BeaconUpgradeRules.CurrencyCost c : raw) {
+            out.add(new CostOption(itemForCurrency(c.currency()), c.count()));
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * Returns the required item count from {@code stack} to activate {@code targetTier} given an
+     * already-paid {@code paidTier}. Returns {@code 0} when already paid (free), a positive count
+     * when {@code stack} matches a valid upgrade currency, or {@code -1} when {@code stack} is not
+     * an accepted currency for this upgrade.
+     */
+    public static int getUpgradePaymentCount(int paidTier, int targetTier, ItemStack stack) {
+        if (targetTier < 1 || targetTier > MAX_PYRAMID_LEVELS) return -1;
+        if (Math.clamp(paidTier, 0, MAX_PYRAMID_LEVELS) >= targetTier) return 0;
         if (stack.isEmpty()) return -1;
-        for (CostOption option : getCostsForTier(tier)) {
+        for (CostOption option : getUpgradeCosts(paidTier, targetTier)) {
             if (stack.is(option.item())) return option.count();
         }
         return -1;
     }
 
+    public static boolean hasValidUpgradePayment(int paidTier, int targetTier, ItemStack stack) {
+        int required = getUpgradePaymentCount(paidTier, targetTier, stack);
+        return required == 0 || (required > 0 && stack.getCount() >= required);
+    }
+
+    private static Item itemForCurrency(BeaconUpgradeRules.Currency currency) {
+        return switch (currency) {
+            case IRON_INGOT -> Items.IRON_INGOT;
+            case IRON_BLOCK -> Items.IRON_BLOCK;
+            case GOLD_INGOT -> Items.GOLD_INGOT;
+            case GOLD_BLOCK -> Items.GOLD_BLOCK;
+            case EMERALD -> Items.EMERALD;
+            case EMERALD_BLOCK -> Items.EMERALD_BLOCK;
+            case DIAMOND -> Items.DIAMOND;
+            case DIAMOND_BLOCK -> Items.DIAMOND_BLOCK;
+            case NETHERITE_INGOT -> Items.NETHERITE_INGOT;
+            case NETHERITE_BLOCK -> Items.NETHERITE_BLOCK;
+        };
+    }
+
+    public static int getRequiredPaymentCount(int tier, ItemStack stack) {
+        return getUpgradePaymentCount(0, tier, stack);
+    }
+
     public static boolean hasValidPayment(int tier, ItemStack stack) {
-        int required = getRequiredPaymentCount(tier, stack);
-        return required > 0 && stack.getCount() >= required;
+        return hasValidUpgradePayment(0, tier, stack);
     }
 
     public static boolean isAnyPaymentCurrency(ItemStack stack) {

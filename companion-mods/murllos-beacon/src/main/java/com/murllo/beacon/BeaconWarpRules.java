@@ -28,24 +28,78 @@ public final class BeaconWarpRules {
     private BeaconWarpRules() {
     }
 
-    /**
-     * Sub-linear distance XP cost:
-     * ~14 XP @ 50m, ~33 XP @ 200m, ~103 XP @ 1,000m, ~350 XP @ 5,000m, ~819 XP @ 15,000m.
-     */
-    public static int xpCostForDistance(double distanceBlocks) {
-        if (!Double.isFinite(distanceBlocks) || distanceBlocks <= 0.0) {
-            return 5;
-        }
-        double clamped = Math.min(distanceBlocks, BeaconBridgeRules.DEFAULT_MAX_RANGE * 2.0);
-        return Math.max(5, (int) Math.round(5.0 + 0.45 * Math.pow(clamped, 0.78)));
+    public record WarpCostConfig(
+        boolean xpCostEnabled,
+        double baseXpCost,
+        int minXpCost,
+        double distanceMultiplier,
+        double distanceExponent,
+        int sameDimensionRiftSurcharge,
+        int sameDimensionRiftMinCost,
+        int interdimensionalXpCost
+    ) {
+        public static final WarpCostConfig FREE_DEFAULT = new WarpCostConfig(
+            false,
+            BeaconConfig.DEFAULT_WARP_BASE_XP,
+            BeaconConfig.DEFAULT_WARP_MIN_XP,
+            BeaconConfig.DEFAULT_WARP_DISTANCE_MULTIPLIER,
+            BeaconConfig.DEFAULT_WARP_DISTANCE_EXPONENT,
+            BeaconConfig.DEFAULT_RIFT_SAME_DIM_SURCHARGE,
+            BeaconConfig.DEFAULT_RIFT_SAME_DIM_MIN_XP,
+            BeaconConfig.DEFAULT_INTERDIMENSIONAL_XP_COST
+        );
+
+        public static final WarpCostConfig DEFAULT_PAID = new WarpCostConfig(
+            true,
+            BeaconConfig.DEFAULT_WARP_BASE_XP,
+            BeaconConfig.DEFAULT_WARP_MIN_XP,
+            BeaconConfig.DEFAULT_WARP_DISTANCE_MULTIPLIER,
+            BeaconConfig.DEFAULT_WARP_DISTANCE_EXPONENT,
+            BeaconConfig.DEFAULT_RIFT_SAME_DIM_SURCHARGE,
+            BeaconConfig.DEFAULT_RIFT_SAME_DIM_MIN_XP,
+            BeaconConfig.DEFAULT_INTERDIMENSIONAL_XP_COST
+        );
     }
 
-    /** XP cost for Dimensional Rift warps (fixed cost across dimensions; distance + surcharge within same dimension). */
-    public static int xpCostForRiftWarp(boolean crossDimension, double sameDimensionDistance) {
-        if (crossDimension) {
-            return INTERDIMENSIONAL_XP_COST;
+    /**
+     * Sub-linear distance XP cost using active server config (free by default):
+     * when enabled with default tuning: ~14 XP @ 50m, ~33 XP @ 200m, ~103 XP @ 1,000m, ~819 XP @ 15,000m.
+     */
+    public static int xpCostForDistance(double distanceBlocks) {
+        return xpCostForDistance(distanceBlocks, BeaconConfig.warpCostConfig());
+    }
+
+    public static int xpCostForDistance(double distanceBlocks, WarpCostConfig cfg) {
+        if (cfg == null || !cfg.xpCostEnabled()) {
+            return 0;
         }
-        return Math.max(50, xpCostForDistance(sameDimensionDistance) + 35);
+        int minCost = Math.max(0, cfg.minXpCost());
+        if (!Double.isFinite(distanceBlocks) || distanceBlocks <= 0.0) {
+            return Math.max(minCost, (int) Math.round(Math.max(0.0, cfg.baseXpCost())));
+        }
+        double clamped = Math.min(distanceBlocks, BeaconBridgeRules.DEFAULT_MAX_RANGE * 2.0);
+        double base = Math.max(0.0, cfg.baseXpCost());
+        double mult = Math.max(0.0, cfg.distanceMultiplier());
+        double exp = Math.clamp(cfg.distanceExponent(), 0.0, 2.0);
+        return Math.max(minCost, (int) Math.round(base + mult * Math.pow(clamped, exp)));
+    }
+
+    /** XP cost for Dimensional Rift warps using active server config (free by default). */
+    public static int xpCostForRiftWarp(boolean crossDimension, double sameDimensionDistance) {
+        return xpCostForRiftWarp(crossDimension, sameDimensionDistance, BeaconConfig.warpCostConfig());
+    }
+
+    public static int xpCostForRiftWarp(boolean crossDimension, double sameDimensionDistance, WarpCostConfig cfg) {
+        if (cfg == null || !cfg.xpCostEnabled()) {
+            return 0;
+        }
+        if (crossDimension) {
+            return Math.max(0, cfg.interdimensionalXpCost());
+        }
+        int baseDistCost = xpCostForDistance(sameDimensionDistance, cfg);
+        int surcharge = Math.max(0, cfg.sameDimensionRiftSurcharge());
+        int minCost = Math.max(0, cfg.sameDimensionRiftMinCost());
+        return Math.max(minCost, baseDistCost + surcharge);
     }
 
     /** Formats a dimension ResourceLocation string into a short readable display label. */

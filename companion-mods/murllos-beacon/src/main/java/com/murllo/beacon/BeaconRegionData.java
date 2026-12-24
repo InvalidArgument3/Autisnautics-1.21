@@ -879,8 +879,40 @@ public class BeaconRegionData extends SavedData {
         return false;
     }
 
+    public Map<BlockPos, BeaconNetworkRules.SharedResult<Holder<MobEffect>>> computeNetworkShares(ServerLevel level) {
+        if (!BeaconConfig.isSharedBenefitsEnabled() || this.entries.size() < 2) {
+            return Map.of();
+        }
+        List<BeaconNetworkRules.Node<Holder<MobEffect>>> nodes = new ArrayList<>(this.entries.size());
+        for (ActiveBeaconEntry entry : this.entries.values()) {
+            Vec3 worldBase = resolveWorldBase(level, entry);
+            int anchorColor = entry.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+            int topFunnelColor = entry.colorAtHeight(BeaconNetworkRules.topFunnelHeight(entry.pyramidLevels()));
+            nodes.add(new BeaconNetworkRules.Node<>(
+                entry.pos(),
+                worldBase,
+                entry.radius(),
+                entry.pyramidLevels(),
+                entry.paused(),
+                entry.optics(),
+                anchorColor,
+                topFunnelColor,
+                entry.visualStyle(),
+                entry.effect(),
+                BeaconRules.getEffectIndex(entry.effect())
+            ));
+        }
+        return BeaconNetworkRules.computeSharedBenefits(
+            nodes,
+            BeaconConfig.isSharedBenefitsEnabled(),
+            BeaconConfig.sharedLevelsPerBeacon(),
+            BeaconConfig.maxSharedLevels()
+        );
+    }
+
     public SyncBeaconBeamsPayload createSyncPayload(ServerLevel level) {
         long now = level.getGameTime();
+        Map<BlockPos, BeaconNetworkRules.SharedResult<Holder<MobEffect>>> shared = computeNetworkShares(level);
         List<SyncBeaconBeamsPayload.BeamEntry> beams = new ArrayList<>(this.entries.size());
         for (ActiveBeaconEntry entry : this.entries.values()) {
             long ageTicks = entry.activatedAtTick() < 0L ? BeaconBeamKinematics.ANIMATION_COMPLETE_TICKS : Math.max(0L, now - entry.activatedAtTick());
@@ -890,11 +922,13 @@ public class BeaconRegionData extends SavedData {
             }
             Vec3 worldBase = resolveWorldBase(level, entry);
             Vec3 up = resolveUpVector(level, entry);
+            BeaconNetworkRules.SharedResult<Holder<MobEffect>> share = shared.get(entry.pos());
+            List<SyncBeaconBeamsPayload.InheritedFunnel> inherited = share != null ? share.inheritedFunnels() : List.of();
             beams.add(new SyncBeaconBeamsPayload.BeamEntry(
                 entry.pos(), entry.beamColor(), bands, entry.optics(), ageTicks, entry.pyramidLevels(), entry.radius(),
                 entry.paused(), entry.ownerGridId(),
                 worldBase.x, worldBase.y, worldBase.z, up.x, up.y, up.z,
-                entry.visualStyle(), entry.dimensionalUnlocked()
+                entry.visualStyle(), entry.dimensionalUnlocked(), BeaconRules.getEffectIndex(entry.effect()), inherited
             ));
         }
         return new SyncBeaconBeamsPayload(level.dimension().location().toString(), beams);
@@ -922,9 +956,12 @@ public class BeaconRegionData extends SavedData {
         if (this.entries.isEmpty()) {
             return;
         }
+        Map<BlockPos, BeaconNetworkRules.SharedResult<Holder<MobEffect>>> shared = computeNetworkShares(level);
         boolean dirty = false;
+        Map<Holder<MobEffect>, BestEffectGrant> bestByEffect = new HashMap<>();
         for (ServerPlayer player : level.players()) {
             if (!player.isAlive()) continue;
+            bestByEffect.clear();
             Vec3 playerWorld = BeaconHooks.resolvePlayerWorldPos(level, player);
             UUID uuid = player.getUUID();
             for (ActiveBeaconEntry entry : this.entries.values()) {
@@ -947,12 +984,41 @@ public class BeaconRegionData extends SavedData {
                     if (renegaded.isEmpty()) this.renegadedByBeacon.remove(entry.pos());
                     dirty = true;
                 }
-                player.addEffect(new MobEffectInstance(entry.effect(), entry.durationTicks(), entry.amplifier(), true, true));
+                recordBestEffect(bestByEffect, entry.effect(), entry.amplifier(), entry.durationTicks());
+                BeaconNetworkRules.SharedResult<Holder<MobEffect>> share = shared.get(entry.pos());
+                if (share != null && !share.sharedLevelsByEffect().isEmpty()) {
+                    for (Map.Entry<Holder<MobEffect>, Integer> sharedEntry : share.sharedLevelsByEffect().entrySet()) {
+                        int levels = sharedEntry.getValue();
+                        if (levels > 0) {
+                            recordBestEffect(bestByEffect, sharedEntry.getKey(), levels - 1, entry.durationTicks());
+                        }
+                    }
+                }
+            }
+            for (Map.Entry<Holder<MobEffect>, BestEffectGrant> grant : bestByEffect.entrySet()) {
+                BestEffectGrant best = grant.getValue();
+                player.addEffect(new MobEffectInstance(grant.getKey(), best.durationTicks(), best.amplifier(), true, true));
             }
         }
         if (dirty) {
             this.setDirty();
         }
+    }
+
+    private static void recordBestEffect(
+        Map<Holder<MobEffect>, BestEffectGrant> bestByEffect,
+        Holder<MobEffect> effect,
+        int amplifier,
+        int durationTicks
+    ) {
+        BestEffectGrant prev = bestByEffect.get(effect);
+        if (prev == null || amplifier > prev.amplifier()
+            || (amplifier == prev.amplifier() && durationTicks > prev.durationTicks())) {
+            bestByEffect.put(effect, new BestEffectGrant(amplifier, durationTicks));
+        }
+    }
+
+    private record BestEffectGrant(int amplifier, int durationTicks) {
     }
 
     public record ActiveBeaconEntry(

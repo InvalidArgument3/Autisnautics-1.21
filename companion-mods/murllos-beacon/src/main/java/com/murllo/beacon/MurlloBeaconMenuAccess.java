@@ -41,5 +41,7 @@ public interface MurlloBeaconMenuAccess {
 
     int murllo$getModdedCount();
 
+    int murllo$getPaidTier();
+
     ItemStack murllo$getPaymentStack();
 }

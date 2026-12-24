@@ -42,6 +42,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 buf.writeVarInt(entry.radius());
                 buf.writeBoolean(entry.paused());
                 buf.writeBoolean(entry.dimensionalUnlocked());
+                buf.writeByte(entry.effectIndex());
                 buf.writeUtf(entry.ownerGridId() != null ? entry.ownerGridId() : "", 128);
                 buf.writeDouble(entry.worldX());
                 buf.writeDouble(entry.worldY());
@@ -50,6 +51,13 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 buf.writeDouble(entry.upY());
                 buf.writeDouble(entry.upZ());
                 BeaconVisualStyle.encode(buf, entry.visualStyle());
+                List<InheritedFunnel> inherited = entry.inheritedFunnels() != null ? entry.inheritedFunnels() : List.of();
+                buf.writeVarInt(inherited.size());
+                for (InheritedFunnel ring : inherited) {
+                    buf.writeByte(ring.shape());
+                    buf.writeInt(ring.rgb());
+                    buf.writeByte(ring.effectIndex());
+                }
             }
         },
         buf -> {
@@ -72,6 +80,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 int radius = buf.readVarInt();
                 boolean paused = buf.readBoolean();
                 boolean dimensionalUnlocked = buf.readBoolean();
+                int effectIndex = buf.readByte();
                 String ownerGridId = buf.readUtf(128);
                 double wx = buf.readDouble();
                 double wy = buf.readDouble();
@@ -80,6 +89,11 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                 double uy = buf.readDouble();
                 double uz = buf.readDouble();
                 BeaconVisualStyle style = BeaconVisualStyle.decode(buf);
+                int inhCount = buf.readVarInt();
+                List<InheritedFunnel> inherited = new ArrayList<>(Math.min(inhCount, 64));
+                for (int f = 0; f < inhCount; f++) {
+                    inherited.add(new InheritedFunnel(buf.readByte(), buf.readInt(), buf.readByte()));
+                }
                 list.add(new BeamEntry(
                     new BlockPos(x, y, z),
                     color,
@@ -92,7 +106,9 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
                     wx, wy, wz,
                     ux, uy, uz,
                     style,
-                    dimensionalUnlocked
+                    dimensionalUnlocked,
+                    effectIndex,
+                    List.copyOf(inherited)
                 ));
             }
             return new SyncBeaconBeamsPayload(dimId, List.copyOf(list));
@@ -109,6 +125,24 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
             Codec.INT.fieldOf("y").forGetter(ColorBand::startRelY),
             Codec.INT.fieldOf("c").forGetter(ColorBand::color)
         ).apply(instance, ColorBand::new));
+    }
+
+    /**
+     * Visual descriptor for an extra funnel spell circle inherited from a sky-bridge-connected beacon.
+     * {@code shape} is {@code 0..5} ({@link BeaconVisualStyle#SHAPE_CIRCLE}..{@code SHAPE_OCTAGON})
+     * when the source beacon has a custom shape, or {@code -1} to inherit the viewer's default shape.
+     * {@code effectIndex} is {@code 0..8} matching {@code BeaconRules.EFFECTS}, or {@code -1} for generic.
+     */
+    public record InheritedFunnel(int shape, int rgb, int effectIndex) {
+        public InheritedFunnel {
+            shape = (shape >= 0 && shape < BeaconVisualStyle.SHAPE_COUNT) ? shape : -1;
+            rgb &= 0xFFFFFF;
+            effectIndex = (effectIndex >= 0 && effectIndex < 9) ? effectIndex : -1;
+        }
+
+        public InheritedFunnel(int shape, int rgb) {
+            this(shape, rgb, -1);
+        }
     }
 
     public record BeamEntry(
@@ -128,10 +162,34 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
         double upY,
         double upZ,
         BeaconVisualStyle visualStyle,
-        boolean dimensionalUnlocked
+        boolean dimensionalUnlocked,
+        int effectIndex,
+        List<InheritedFunnel> inheritedFunnels
     ) {
         public BeamEntry {
             if (visualStyle == null) visualStyle = BeaconVisualStyle.DEFAULT;
+            effectIndex = (effectIndex >= 0 && effectIndex < 9) ? effectIndex : -1;
+            if (inheritedFunnels == null) inheritedFunnels = List.of();
+        }
+
+        public BeamEntry(
+            BlockPos pos, int color, List<ColorBand> colorBands, BeaconOptics optics,
+            long ageTicks, int pyramidLevels, int radius, boolean paused, String ownerGridId,
+            double worldX, double worldY, double worldZ, double upX, double upY, double upZ,
+            BeaconVisualStyle visualStyle, boolean dimensionalUnlocked, List<InheritedFunnel> inheritedFunnels
+        ) {
+            this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
+                worldX, worldY, worldZ, upX, upY, upZ, visualStyle, dimensionalUnlocked, -1, inheritedFunnels);
+        }
+
+        public BeamEntry(
+            BlockPos pos, int color, List<ColorBand> colorBands, BeaconOptics optics,
+            long ageTicks, int pyramidLevels, int radius, boolean paused, String ownerGridId,
+            double worldX, double worldY, double worldZ, double upX, double upY, double upZ,
+            BeaconVisualStyle visualStyle, boolean dimensionalUnlocked
+        ) {
+            this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
+                worldX, worldY, worldZ, upX, upY, upZ, visualStyle, dimensionalUnlocked, -1, List.of());
         }
 
         public BeamEntry(
@@ -141,7 +199,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
             BeaconVisualStyle visualStyle
         ) {
             this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
-                worldX, worldY, worldZ, upX, upY, upZ, visualStyle, optics != null && optics.hasDimensionalRift());
+                worldX, worldY, worldZ, upX, upY, upZ, visualStyle, optics != null && optics.hasDimensionalRift(), -1, List.of());
         }
 
         public BeamEntry(
@@ -150,7 +208,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
             double worldX, double worldY, double worldZ, double upX, double upY, double upZ
         ) {
             this(pos, color, colorBands, optics, ageTicks, pyramidLevels, radius, paused, ownerGridId,
-                worldX, worldY, worldZ, upX, upY, upZ, BeaconVisualStyle.DEFAULT, optics != null && optics.hasDimensionalRift());
+                worldX, worldY, worldZ, upX, upY, upZ, BeaconVisualStyle.DEFAULT, optics != null && optics.hasDimensionalRift(), -1, List.of());
         }
         public Vec3 fallbackWorldBase() {
             return new Vec3(this.worldX, this.worldY, this.worldZ);

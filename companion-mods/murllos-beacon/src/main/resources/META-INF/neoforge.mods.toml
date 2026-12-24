@@ -4,7 +4,7 @@ license="All-Rights-Reserved"
 
 [[mods]]
 modId="murllos_beacon"
-version="1.2.7-nf.2"
+version="1.2.7-nf.3"
 displayName="Murllo's Beacons"
 authors="Murllo"
 logoFile="assets/murllos-beacon/icon.png"

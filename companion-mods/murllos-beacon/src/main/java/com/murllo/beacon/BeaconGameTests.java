@@ -78,6 +78,9 @@ public final class BeaconGameTests {
                     && b.optics().effectsLimit() == 0 && b.optics().beamLimit() == 0), "Cap removal failed");
                 test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(center) && b.ageTicks() >= 30),
                     "A neighbor's change must not restart the center");
+                var obstructedBeacon = (MurlloBeaconEntityAccess) level.getBlockEntity(bases.get(3));
+                test.assertTrue(obstructedBeacon != null && obstructedBeacon.murllo$getPaidTier() >= 1,
+                    "Obstructed/deactivated beacon must retain its paid tier");
 
                 // Waypoint naming, discovery tracking, and sky-bridge warp connectivity checks.
                 centerBeacon.murllo$setWaypointName(level, "  Citadel Spire  ");
@@ -112,8 +115,31 @@ public final class BeaconGameTests {
                 test.assertTrue(regionData.markDiscovered(center, explorerId), "Marking discovery must return true once");
                 test.assertFalse(regionData.markDiscovered(center, explorerId), "Duplicate discovery must return false");
                 BeaconWarpTargetsPayload afterVisit = regionData.createWarpTargetsPayload(level, bases.get(2), "", explorerId);
-                test.assertTrue(afterVisit.targets().size() == 1 && afterVisit.targets().get(0).discovered(),
-                    "Discovered center beacon must unlock for warping");
+                test.assertTrue(afterVisit.targets().size() == 1
+                    && afterVisit.targets().get(0).discovered()
+                    && afterVisit.targets().get(0).xpCost() == 0,
+                    "Discovered center beacon must unlock for free warping by default");
+
+                // Connected beacons with different effects share +1 level and sync inherited funnel rings.
+                var regenCorner = (MurlloBeaconEntityAccess) level.getBlockEntity(bases.get(2));
+                test.assertTrue(regenCorner != null && regenCorner.murllo$tryActivate(level, MobEffects.REGENERATION, 0, 3),
+                    "Switching bases.get(2) to Regeneration failed");
+                var networkShares = regionData.computeNetworkShares(level);
+                test.assertTrue(networkShares.containsKey(center)
+                    && Integer.valueOf(1).equals(networkShares.get(center).sharedLevelsByEffect().get(MobEffects.REGENERATION)),
+                    "Center Luck beacon must receive +1 level of Regeneration from linked corner beacon");
+                test.assertTrue(networkShares.containsKey(bases.get(2))
+                    && Integer.valueOf(1).equals(networkShares.get(bases.get(2)).sharedLevelsByEffect().get(MobEffects.LUCK)),
+                    "Corner Regen beacon must receive +1 level of Luck from linked center beacon");
+                List<BeamEntry> sharedBeams = regionData.createSyncPayload(level).beams();
+                BeamEntry cornerSynced = sharedBeams.stream().filter(b -> b.pos().equals(bases.get(2))).findFirst().orElseThrow();
+                test.assertTrue(cornerSynced.effectIndex() == BeaconRules.getEffectIndex(MobEffects.REGENERATION),
+                    "Corner beacon must sync its own Regeneration effect index");
+                test.assertTrue(cornerSynced.inheritedFunnels().size() == 1
+                    && cornerSynced.inheritedFunnels().get(0).shape() == BeaconVisualStyle.SHAPE_OCTAGON
+                    && cornerSynced.inheritedFunnels().get(0).rgb() == 0xE855F5
+                    && cornerSynced.inheritedFunnels().get(0).effectIndex() == BeaconRules.getEffectIndex(MobEffects.LUCK),
+                    "Corner beacon must inherit center beacon's Octagon shape, custom color, and Luck spell circle");
 
                 // Clear-glass-capped beacon cannot initiate warps because its sky bridge anchor is blocked.
                 BeaconWarpTargetsPayload glassBlocked = regionData.createWarpTargetsPayload(level, bases.get(1), "", explorerId);

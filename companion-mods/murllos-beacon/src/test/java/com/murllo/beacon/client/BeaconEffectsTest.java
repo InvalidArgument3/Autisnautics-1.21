@@ -3,7 +3,10 @@ package com.murllo.beacon.client;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.murllo.beacon.BeaconBridgeRules;
+import com.murllo.beacon.BeaconNetworkRules;
 import com.murllo.beacon.BeaconOptics;
+import com.murllo.beacon.BeaconRetainedData;
+import com.murllo.beacon.BeaconUpgradeRules;
 import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.BeaconWarpRules;
 import com.murllo.beacon.api.BeaconHooks;
@@ -14,6 +17,7 @@ import com.murllo.beacon.network.RenameBeaconPayload;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload.BeamEntry;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload.ColorBand;
+import com.murllo.beacon.network.SyncBeaconBeamsPayload.InheritedFunnel;
 import com.murllo.beacon.network.UnlockDimensionalRiftPayload;
 import com.murllo.beacon.network.UpdateBeaconVisualStylePayload;
 import com.murllo.beacon.network.WarpToBeaconPayload;
@@ -23,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.joml.Matrix4f;
@@ -109,15 +114,17 @@ final class BeaconEffectsTest {
         BeamEntry b = beam(10, BeaconOptics.OPEN, BLUE, false);
         assertEquals(0, draw(fx, b, 20, 1).count);
         Mesh first = draw(fx, b, 26, 1);
-        assertEquals(32, first.count);
+        assertTrue(first.count > 0 && first.count % 4 == 0);
         assertEquals(Set.of(RED), first.colors);
         Mesh all = draw(fx, b, IDLE, 0);
         assertEquals(Set.of(RED, BLUE), all.colors);
-        assertEquals(10 * first.count, all.count);
+        // Spell circles grow progressively more complex at higher funnel levels (> 10x level-1 ring alone).
+        assertTrue(all.count > 10 * first.count, "Higher funnel spell circles should be more complex than level 1");
         fx.funnelColor = BeaconEffects.Tint.WHITE;
         assertEquals(Set.of(0xffffff), draw(fx, b, IDLE, 0).colors);
         fx.shape = BeaconEffects.Shape.HEXAGON;
-        assertEquals(480, draw(fx, b, IDLE, 0).count);
+        Mesh hex = draw(fx, b, IDLE, 0);
+        assertTrue(hex.count > 0 && hex.count % 4 == 0 && hex.count != all.count);
     }
 
     @Test void auroraDoesNotNeedLinksAndRespectsTimeColorAndAlpha() {
@@ -404,16 +411,31 @@ final class BeaconEffectsTest {
         assertEquals(1395, BeaconWarpRules.xpForLevel(30));
         assertEquals(1507, BeaconWarpRules.xpForLevel(31));
 
-        // Sub-linear strictly non-decreasing distance XP cost curve.
-        int c0 = BeaconWarpRules.xpCostForDistance(0.0);
-        int c50 = BeaconWarpRules.xpCostForDistance(50.0);
-        int c200 = BeaconWarpRules.xpCostForDistance(200.0);
-        int c1000 = BeaconWarpRules.xpCostForDistance(1000.0);
-        int c5000 = BeaconWarpRules.xpCostForDistance(5000.0);
-        int c15000 = BeaconWarpRules.xpCostForDistance(15000.0);
+        // Warping is free by default when XP cost config is disabled.
+        assertEquals(0, BeaconWarpRules.xpCostForDistance(0.0));
+        assertEquals(0, BeaconWarpRules.xpCostForDistance(1000.0));
+        assertEquals(0, BeaconWarpRules.xpCostForDistance(15000.0));
+        assertEquals(0, BeaconWarpRules.xpCostForRiftWarp(false, 500.0));
+        assertEquals(0, BeaconWarpRules.xpCostForRiftWarp(true, 0.0));
+
+        // Sub-linear strictly non-decreasing distance XP cost curve when XP cost is enabled.
+        var paid = BeaconWarpRules.WarpCostConfig.DEFAULT_PAID;
+        int c0 = BeaconWarpRules.xpCostForDistance(0.0, paid);
+        int c50 = BeaconWarpRules.xpCostForDistance(50.0, paid);
+        int c200 = BeaconWarpRules.xpCostForDistance(200.0, paid);
+        int c1000 = BeaconWarpRules.xpCostForDistance(1000.0, paid);
+        int c5000 = BeaconWarpRules.xpCostForDistance(5000.0, paid);
+        int c15000 = BeaconWarpRules.xpCostForDistance(15000.0, paid);
         assertEquals(5, c0);
         assertTrue(c0 < c50 && c50 < c200 && c200 < c1000 && c1000 < c5000 && c5000 < c15000);
         assertTrue(c1000 < 200 && c15000 < 1000);
+
+        // Custom-tuned XP cost config scales predictably.
+        var tuned = new BeaconWarpRules.WarpCostConfig(true, 10.0, 15, 1.0, 0.5, 40, 80, 500);
+        assertEquals(15, BeaconWarpRules.xpCostForDistance(0.0, tuned));
+        assertEquals(20, BeaconWarpRules.xpCostForDistance(100.0, tuned)); // 10 + 1.0 * sqrt(100) = 20
+        assertEquals(80, BeaconWarpRules.xpCostForRiftWarp(false, 100.0, tuned)); // max(80, 20 + 40) = 80
+        assertEquals(500, BeaconWarpRules.xpCostForRiftWarp(true, 0.0, tuned));
 
         // Name sanitization & fallback display names.
         assertEquals("Sky Citadel", BeaconWarpRules.sanitizeName("  Sky Citadel\r\n"));
@@ -541,9 +563,12 @@ final class BeaconEffectsTest {
         assertTrue(skyRift.visibleAt(104.0) && skyRift.visibleAt(184.0) && skyRift.visibleAt(325.0));
         assertEquals(356.0, skyRift.clipBeam(IDLE));
 
-        // Interdimensional XP cost and dimension display formatting.
-        assertEquals(BeaconWarpRules.INTERDIMENSIONAL_XP_COST, BeaconWarpRules.xpCostForRiftWarp(true, 0.0));
-        assertTrue(BeaconWarpRules.xpCostForRiftWarp(false, 200.0) > BeaconWarpRules.xpCostForDistance(200.0));
+        // Interdimensional XP cost (free by default, tuned when paid) and dimension display formatting.
+        assertEquals(0, BeaconWarpRules.xpCostForRiftWarp(true, 0.0));
+        assertEquals(BeaconWarpRules.INTERDIMENSIONAL_XP_COST,
+            BeaconWarpRules.xpCostForRiftWarp(true, 0.0, BeaconWarpRules.WarpCostConfig.DEFAULT_PAID));
+        assertTrue(BeaconWarpRules.xpCostForRiftWarp(false, 200.0, BeaconWarpRules.WarpCostConfig.DEFAULT_PAID)
+            > BeaconWarpRules.xpCostForDistance(200.0, BeaconWarpRules.WarpCostConfig.DEFAULT_PAID));
         assertEquals("Overworld", BeaconWarpRules.formatDimensionName("minecraft:overworld"));
         assertEquals("The Nether", BeaconWarpRules.formatDimensionName("minecraft:the_nether"));
         assertEquals("The End", BeaconWarpRules.formatDimensionName("minecraft:the_end"));
@@ -673,6 +698,260 @@ final class BeaconEffectsTest {
         }
         assertEquals(0L, mx.getThreadAllocatedBytes(tid) - allocBefore,
             "Steady-state BeaconWarpBoltRenderer.emitSurgeGeometry must allocate zero heap bytes");
+    }
+
+    @Test void connectedBeaconsShareBenefitsStackAndInheritFunnelShapeAndColor() {
+        BeaconEffects hexGreenFx = new BeaconEffects();
+        hexGreenFx.shape = BeaconEffects.Shape.HEXAGON;
+        hexGreenFx.funnelColor = BeaconEffects.Tint.CUSTOM;
+        hexGreenFx.funnelRgb = 0x48FF91;
+        BeaconVisualStyle hexGreen = hexGreenFx.toStyle(true);
+
+        BeaconEffects triRedFx = new BeaconEffects();
+        triRedFx.shape = BeaconEffects.Shape.TRIANGLE;
+        triRedFx.funnelColor = BeaconEffects.Tint.CUSTOM;
+        triRedFx.funnelRgb = 0xFF3B3B;
+        BeaconVisualStyle triRed = triRedFx.toStyle(true);
+
+        BeaconEffects octPerLvlFx = new BeaconEffects();
+        octPerLvlFx.shape = BeaconEffects.Shape.OCTAGON;
+        octPerLvlFx.funnelPerLevelColors = true;
+        octPerLvlFx.funnelLevelRgb[9] = 0xFFCE38; // top level-10 ring is gold
+        BeaconVisualStyle octGoldTop = octPerLvlFx.toStyle(true);
+
+        // 1) Two tier-10 beacons (Luck + Regen): each gets exactly 1 level of the other's power + 1 inherited ring.
+        var luck1 = new BeaconNetworkRules.Node<>(
+            new BlockPos(0, 64, 0), new Vec3(0.5, 64, 0.5), 1000, 10, false,
+            BeaconOptics.OPEN, BLUE, BLUE, hexGreen, "luck", BeaconSpellCircleRenderer.EFFECT_LUCK
+        );
+        var regen1 = new BeaconNetworkRules.Node<>(
+            new BlockPos(100, 64, 0), new Vec3(100.5, 64, 0.5), 1000, 10, false,
+            BeaconOptics.OPEN, RED, RED, triRed, "regeneration", BeaconSpellCircleRenderer.EFFECT_REGENERATION
+        );
+        var pair = BeaconNetworkRules.computeSharedBenefits(List.of(luck1, regen1), true, 1, 10);
+        assertEquals(1, pair.get(luck1.pos()).sharedLevelsByEffect().get("regeneration"));
+        assertFalse(pair.get(luck1.pos()).sharedLevelsByEffect().containsKey("luck"));
+        assertEquals(List.of(new InheritedFunnel(BeaconVisualStyle.SHAPE_TRIANGLE, 0xFF3B3B, BeaconSpellCircleRenderer.EFFECT_REGENERATION)),
+            pair.get(luck1.pos()).inheritedFunnels());
+        assertEquals(1, pair.get(regen1.pos()).sharedLevelsByEffect().get("luck"));
+        assertFalse(pair.get(regen1.pos()).sharedLevelsByEffect().containsKey("regeneration"));
+        assertEquals(List.of(new InheritedFunnel(BeaconVisualStyle.SHAPE_HEXAGON, 0x48FF91, BeaconSpellCircleRenderer.EFFECT_LUCK)),
+            pair.get(regen1.pos()).inheritedFunnels());
+
+        // 2) Four beacons (2 Luck + 2 Regen): Luck beacons get 2 levels of Regen (no extra Luck); Regen gets 2 levels of Luck.
+        var luck2 = new BeaconNetworkRules.Node<>(
+            new BlockPos(0, 64, 150), new Vec3(0.5, 64, 150.5), 1000, 10, false,
+            BeaconOptics.OPEN, 0x55FFFF, 0x55FFFF, BeaconVisualStyle.DEFAULT, "luck", BeaconSpellCircleRenderer.EFFECT_LUCK
+        );
+        var regen2 = new BeaconNetworkRules.Node<>(
+            new BlockPos(100, 64, 150), new Vec3(100.5, 64, 150.5), 1000, 10, false,
+            BeaconOptics.OPEN, 0xFFCE38, 0xFFCE38, octGoldTop, "regeneration", BeaconSpellCircleRenderer.EFFECT_REGENERATION
+        );
+        var quad = BeaconNetworkRules.computeSharedBenefits(List.of(luck1, luck2, regen1, regen2), true, 1, 10);
+        assertEquals(2, quad.get(luck1.pos()).sharedLevelsByEffect().get("regeneration"));
+        assertFalse(quad.get(luck1.pos()).sharedLevelsByEffect().containsKey("luck"));
+        assertEquals(2, quad.get(luck1.pos()).inheritedFunnels().size());
+        assertEquals(
+            List.of(
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_TRIANGLE, 0xFF3B3B, BeaconSpellCircleRenderer.EFFECT_REGENERATION),
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_OCTAGON, 0xFFCE38, BeaconSpellCircleRenderer.EFFECT_REGENERATION)
+            ),
+            quad.get(luck1.pos()).inheritedFunnels()
+        );
+
+        assertEquals(2, quad.get(regen1.pos()).sharedLevelsByEffect().get("luck"));
+        assertFalse(quad.get(regen1.pos()).sharedLevelsByEffect().containsKey("regeneration"));
+        assertEquals(
+            List.of(
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_HEXAGON, 0x48FF91, BeaconSpellCircleRenderer.EFFECT_LUCK),
+                new InheritedFunnel(-1, 0x55FFFF, BeaconSpellCircleRenderer.EFFECT_LUCK) // uncustomized luck2 inherits default shape (-1) + beam color + effect
+            ),
+            quad.get(regen1.pos()).inheritedFunnels()
+        );
+
+        // 3) Disabled config, paused beacon, or glass-blocked sky bridge yields no sharing.
+        assertTrue(BeaconNetworkRules.computeSharedBenefits(List.of(luck1, regen1), false, 1, 10).isEmpty());
+        var cappedRegen = new BeaconNetworkRules.Node<>(
+            new BlockPos(200, 64, 0), new Vec3(200.5, 64, 0.5), 1000, 10, false,
+            new BeaconOptics(20, 0, RED), RED, RED, triRed, "regeneration", BeaconSpellCircleRenderer.EFFECT_REGENERATION
+        );
+        assertTrue(BeaconNetworkRules.computeSharedBenefits(List.of(luck1, cappedRegen), true, 1, 10).isEmpty());
+
+        // 4) SyncBeaconBeamsPayload wire round-trip preserves effectIndex and inherited funnels.
+        List<InheritedFunnel> syncedFunnels = List.of(
+            new InheritedFunnel(BeaconVisualStyle.SHAPE_TRIANGLE, 0xFF3B3B, BeaconSpellCircleRenderer.EFFECT_REGENERATION),
+            new InheritedFunnel(BeaconVisualStyle.SHAPE_HEXAGON, 0x48FF91, BeaconSpellCircleRenderer.EFFECT_HASTE),
+            new InheritedFunnel(-1, 0x55FFFF, BeaconSpellCircleRenderer.EFFECT_NIGHT_VISION)
+        );
+        var payload = new SyncBeaconBeamsPayload("minecraft:overworld", List.of(
+            new BeamEntry(new BlockPos(0, 64, 0), BLUE, List.of(), BeaconOptics.OPEN,
+                100, 4, 120, false, "", 0.5, 64, 0.5, 0, 1, 0, hexGreen, false,
+                BeaconSpellCircleRenderer.EFFECT_LUCK, syncedFunnels)
+        ));
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            SyncBeaconBeamsPayload.STREAM_CODEC.encode(buf, payload);
+            assertEquals(payload, SyncBeaconBeamsPayload.STREAM_CODEC.decode(buf));
+            assertEquals(0, buf.readableBytes());
+        } finally {
+            buf.release();
+        }
+
+        // 5) Renderer draws inherited spell-circle rings above primary funnel with source effect, shape & color.
+        BeaconEffects fx = none();
+        fx.funnel = true;
+        fx.shape = BeaconEffects.Shape.SQUARE;
+        fx.funnelColor = BeaconEffects.Tint.CUSTOM;
+        fx.funnelRgb = 0x10CCFF;
+        BeamEntry baseOnly = new BeamEntry(new BlockPos(-7, 65, 30), BLUE, List.of(), BeaconOptics.OPEN,
+            100, 4, 85, false, "", -6.5, 65, 30.5, 0, 1, 0, BeaconVisualStyle.DEFAULT, false,
+            BeaconSpellCircleRenderer.EFFECT_LUCK, List.of());
+        BeamEntry withInherited = new BeamEntry(new BlockPos(-7, 65, 30), BLUE, List.of(), BeaconOptics.OPEN,
+            100, 4, 85, false, "", -6.5, 65, 30.5, 0, 1, 0, BeaconVisualStyle.DEFAULT, false,
+            BeaconSpellCircleRenderer.EFFECT_LUCK,
+            List.of(
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_TRIANGLE, 0xFF3B3B, BeaconSpellCircleRenderer.EFFECT_REGENERATION),
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_HEXAGON, 0x48FF91, BeaconSpellCircleRenderer.EFFECT_HASTE)
+            ));
+        BeamEntry withDifferentInheritedEffect = new BeamEntry(new BlockPos(-7, 65, 30), BLUE, List.of(), BeaconOptics.OPEN,
+            100, 4, 85, false, "", -6.5, 65, 30.5, 0, 1, 0, BeaconVisualStyle.DEFAULT, false,
+            BeaconSpellCircleRenderer.EFFECT_LUCK,
+            List.of(
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_TRIANGLE, 0xFF3B3B, BeaconSpellCircleRenderer.EFFECT_JUMP),
+                new InheritedFunnel(BeaconVisualStyle.SHAPE_HEXAGON, 0x48FF91, BeaconSpellCircleRenderer.EFFECT_NIGHT_VISION)
+            ));
+        Mesh baseMesh = draw(fx, baseOnly, IDLE, 0);
+        Mesh inhMesh = draw(fx, withInherited, IDLE, 0);
+        Mesh altEffectMesh = draw(fx, withDifferentInheritedEffect, IDLE, 0);
+        assertTrue(inhMesh.count > baseMesh.count && inhMesh.count % 4 == 0);
+        assertNotEquals(inhMesh.count, altEffectMesh.count,
+            "Inherited spell circles must reflect each source beacon's effect motif");
+        assertEquals(Set.of(0x10CCFF, 0xFF3B3B, 0x48FF91), inhMesh.colors);
+        assertTrue(inhMesh.highest > baseMesh.highest + 10.0, "Inherited rings must continue above the primary funnel");
+
+        // Zero heap allocation check with inherited spell circles active.
+        long[] acc = new long[1];
+        BeaconEffectMesh.Sink noop = (x, y, z, argb, nx, ny, nz) -> acc[0] += argb;
+        for (int i = 0; i < 40; i++) {
+            BeaconPowerRenderer.draw(noop, BeaconFrustum.NONE, fx, withInherited, BASE, UP, IDLE, 10.0 + i * 0.05, 512, 1.0, 0.0);
+        }
+        ThreadMXBean mx = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long tid = Thread.currentThread().getId();
+        long before = mx.getThreadAllocatedBytes(tid);
+        for (int i = 0; i < 40; i++) {
+            BeaconPowerRenderer.draw(noop, BeaconFrustum.NONE, fx, withInherited, BASE, UP, IDLE, 20.0 + i * 0.05, 512, 1.0, 0.0);
+        }
+        assertEquals(0L, mx.getThreadAllocatedBytes(tid) - before,
+            "Steady-state inherited spell-circle rendering must allocate zero heap bytes");
+    }
+
+    @Test void spellCirclesDifferByEffectGrowWithLevelAndAdaptToAllShapes() {
+        BeaconEffects fx = none();
+        fx.funnel = true;
+        fx.funnelColor = BeaconEffects.Tint.CUSTOM;
+        fx.funnelRgb = 0x55FFFF;
+
+        // 1) Every effect (0..8) x every shape produces finite, non-empty quad geometry and grows in complexity across levels.
+        Set<Integer> perEffectCounts = new HashSet<>();
+        for (int effect = 0; effect < 9; effect++) {
+            fx.shape = BeaconEffects.Shape.CIRCLE;
+            int prevVerts = 0;
+            for (int level = 0; level < 10; level++) {
+                Mesh m = new Mesh();
+                BeaconEffectMesh g = new BeaconEffectMesh(m, BASE, UP, 1.0, 1.0);
+                BeaconSpellCircleRenderer.draw(g, 11.0 + 5.6 * level, 4.35 + 2.85 * level,
+                    0, 0.25, effect, level, 0x55FFFF, 1.0, 0.045, 12.0, true);
+                assertTrue(m.count > 0 && m.count % 4 == 0,
+                    "Effect " + effect + " level " + level + " must emit valid quads");
+                if (level == 0) {
+                    prevVerts = m.count;
+                } else if (level == 2 || level == 4 || level == 6 || level == 9) {
+                    assertTrue(m.count > prevVerts,
+                        "Effect " + effect + " level " + level + " (" + m.count + ") must be more complex than earlier level (" + prevVerts + ")");
+                    prevVerts = m.count;
+                }
+            }
+            // Record level-7 complexity on SQUARE frame across all 9 effects to verify distinct geometry.
+            Mesh sig = new Mesh();
+            BeaconEffectMesh g = new BeaconEffectMesh(sig, BASE, UP, 1.0, 1.0);
+            BeaconSpellCircleRenderer.draw(g, 45.0, 20.0, 4, 0.25, effect, 6, 0x55FFFF, 1.0, 0.05, 12.0, true);
+            perEffectCounts.add(sig.count);
+
+            // Verify all 6 shapes work cleanly for every effect.
+            for (BeaconEffects.Shape shape : BeaconEffects.Shape.values()) {
+                Mesh sm = new Mesh();
+                BeaconEffectMesh sg = new BeaconEffectMesh(sm, BASE, UP, 1.0, 1.0);
+                BeaconSpellCircleRenderer.draw(sg, 35.0, 18.0, shape.sides, 0.1, effect, 7, 0x55FFFF, 1.0, 0.05, 12.0, true);
+                assertTrue(sm.count > 0 && sm.count % 4 == 0);
+            }
+        }
+        assertTrue(perEffectCounts.size() >= 6,
+            "Distinct beacon effects should produce varied spell circle geometry (got " + perEffectCounts.size() + " distinct counts)");
+
+        // 2) Applying different geometric shapes to the same effect changes the rendered spell circle.
+        Set<Integer> shapeCounts = new HashSet<>();
+        for (BeaconEffects.Shape shape : BeaconEffects.Shape.values()) {
+            Mesh sm = new Mesh();
+            BeaconEffectMesh sg = new BeaconEffectMesh(sm, BASE, UP, 1.0, 1.0);
+            BeaconSpellCircleRenderer.draw(sg, 40.0, 20.0, shape.sides, 0.1,
+                BeaconSpellCircleRenderer.EFFECT_REGENERATION, 6, 0x55FFFF, 1.0, 0.05, 12.0, true);
+            shapeCounts.add(sm.count);
+        }
+        assertEquals(BeaconEffects.Shape.values().length, shapeCounts.size(),
+            "All 6 geometric shapes should produce distinct spell-circle geometry for the same effect");
+    }
+
+    @Test void retainedPowerRoundTripAndUpgradeDifferenceCosts() {
+        // 1) Retained data NBT round-trip preserves paid tier, power, rift, name, and custom visuals.
+        BeaconEffects fx = new BeaconEffects();
+        fx.shape = BeaconEffects.Shape.HEXAGON;
+        fx.funnelColor = BeaconEffects.Tint.CUSTOM;
+        fx.funnelRgb = 0xE855F5;
+        BeaconVisualStyle customStyle = fx.toStyle(true);
+
+        var data = new BeaconRetainedData.Data(
+            8, ResourceLocation.withDefaultNamespace("luck"), 7, true, "Sky Citadel", customStyle
+        );
+        assertFalse(data.isEmpty());
+        assertEquals(data, BeaconRetainedData.Data.fromTag(data.toTag()));
+        assertTrue(BeaconRetainedData.Data.EMPTY.isEmpty());
+
+        // 2) Already-paid tiers are completely free (0 items required).
+        assertTrue(BeaconUpgradeRules.getUpgradeCosts(10, 10).isEmpty());
+        assertTrue(BeaconUpgradeRules.getUpgradeCosts(10, 4).isEmpty());
+        assertEquals(0, BeaconUpgradeRules.getUpgradeCostCount(6, 6, null));
+        assertEquals(0, BeaconUpgradeRules.getUpgradeCostCount(6, 4, BeaconUpgradeRules.Currency.DIAMOND));
+
+        // 3) Same-currency and 9:1 ingot-to-block difference math.
+        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(9, 10, BeaconUpgradeRules.Currency.NETHERITE_BLOCK));
+        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(40, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
+        assertEquals(8, BeaconUpgradeRules.getUpgradeCostCount(1, 2, BeaconUpgradeRules.Currency.DIAMOND));
+        assertEquals(40, BeaconUpgradeRules.getUpgradeCostCount(1, 2, BeaconUpgradeRules.Currency.EMERALD));
+
+        // Tier 8 (12 NI) -> Tier 9 (2 NB = 18 NI): exact difference is 6 Netherite Ingots (or 1 Netherite Block).
+        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(8, 9, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(8, 9, BeaconUpgradeRules.Currency.NETHERITE_BLOCK));
+        // Tier 8 (12 NI) -> Tier 10 (3 NB = 27 NI): exact difference is 15 Netherite Ingots (or 2 Netherite Blocks).
+        assertEquals(15, BeaconUpgradeRules.getUpgradeCostCount(8, 10, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(8, 10, BeaconUpgradeRules.Currency.NETHERITE_BLOCK));
+
+        // Stepping Netherite upgrades T3 -> T4 -> T5 -> T6 -> T7 -> T8 -> T9 -> T10 sums to exactly 27 NI (3 NB).
+        int totalNi = BeaconUpgradeRules.getUpgradeCostCount(0, 3, BeaconUpgradeRules.Currency.NETHERITE_INGOT);
+        for (int t = 3; t < 9; t++) {
+            totalNi += BeaconUpgradeRules.getUpgradeCostCount(t, t + 1, BeaconUpgradeRules.Currency.NETHERITE_INGOT);
+        }
+        totalNi += 9 * BeaconUpgradeRules.getUpgradeCostCount(9, 10, BeaconUpgradeRules.Currency.NETHERITE_BLOCK);
+        assertEquals(27, totalNi, "Incremental Netherite upgrades from Tier 3 to Tier 10 must equal exactly 3 Netherite Blocks");
+
+        // Every (paidTier, targetTier) pair fits cleanly within the 5-slot cost tray.
+        for (int paid = 0; paid < 10; paid++) {
+            for (int target = paid + 1; target <= 10; target++) {
+                var options = BeaconUpgradeRules.getUpgradeCosts(paid, target);
+                assertFalse(options.isEmpty(), "Expected non-empty upgrade costs for " + paid + " -> " + target);
+                assertTrue(options.size() <= 5, "Cost tray overflow for " + paid + " -> " + target + ": " + options.size());
+            }
+        }
     }
 
     private static final class CountingVertexConsumer implements VertexConsumer {

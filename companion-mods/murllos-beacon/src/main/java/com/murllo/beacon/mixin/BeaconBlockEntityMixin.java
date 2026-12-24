@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.murllo.beacon.BeaconOptics;
 import com.murllo.beacon.BeaconRegionData;
+import com.murllo.beacon.BeaconRetainedData;
 import com.murllo.beacon.BeaconRules;
 import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.BeaconWarpRules;
@@ -15,6 +16,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -97,6 +100,15 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     private String murllo$waypointName = "";
     @Unique
     private boolean murllo$dimensionalUnlocked = false;
+    @Unique
+    private int murllo$paidTier = 0;
+    @Unique
+    @Nullable
+    private Holder<MobEffect> murllo$retainedEffect = null;
+    @Unique
+    private int murllo$retainedAmplifier = 0;
+    @Unique
+    private boolean murllo$tryAutoReactivate = false;
 
     @Unique
     private final ContainerData murllo$extraData = new ContainerData() {
@@ -113,6 +125,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 case 7 -> murllo$netheriteCount;
                 case 8 -> murllo$moddedCount;
                 case 9 -> murllo$dimensionalUnlocked ? 1 : 0;
+                case 10 -> murllo$paidTier;
                 default -> 0;
             };
         }
@@ -130,13 +143,14 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 case 7 -> murllo$netheriteCount = value;
                 case 8 -> murllo$moddedCount = value;
                 case 9 -> murllo$dimensionalUnlocked = value != 0;
+                case 10 -> murllo$paidTier = Math.clamp(value, 0, BeaconRules.MAX_PYRAMID_LEVELS);
                 default -> {}
             }
         }
 
         @Override
         public int getCount() {
-            return 10;
+            return 11;
         }
     };
 
@@ -218,6 +232,61 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     }
 
     @Override
+    public int murllo$getPaidTier() {
+        return this.murllo$paidTier;
+    }
+
+    @Override
+    public BeaconRetainedData.Data murllo$toRetainedData() {
+        Holder<MobEffect> eff = this.primaryPower != null ? this.primaryPower : this.murllo$retainedEffect;
+        int amp = this.primaryPower != null ? this.murllo$amplifier : this.murllo$retainedAmplifier;
+        ResourceLocation effId = eff != null ? eff.unwrapKey().map(ResourceKey::location).orElse(null) : null;
+        int tier = this.murllo$paidTier;
+        if (tier <= 0 && this.murllo$activated && eff != null) {
+            int req = BeaconRules.getRequiredTier(eff, amp);
+            if (req >= 1 && req <= BeaconRules.MAX_PYRAMID_LEVELS) {
+                tier = req;
+            }
+        }
+        return new BeaconRetainedData.Data(
+            tier, effId, amp, this.murllo$dimensionalUnlocked,
+            this.murllo$getWaypointName(), this.murllo$getVisualStyle()
+        );
+    }
+
+    @Unique
+    private void murllo$applyRetainedData(BeaconRetainedData.Data data) {
+        if (data == null || data.isEmpty()) {
+            return;
+        }
+        this.murllo$paidTier = Math.max(this.murllo$paidTier, data.paidTier());
+        Holder<MobEffect> resolved = data.resolveEffect();
+        if (resolved != null) {
+            this.murllo$retainedEffect = resolved;
+            this.murllo$retainedAmplifier = data.amplifier();
+            if (this.murllo$paidTier <= 0) {
+                int req = BeaconRules.getRequiredTier(resolved, data.amplifier());
+                if (req >= 1 && req <= BeaconRules.MAX_PYRAMID_LEVELS) {
+                    this.murllo$paidTier = req;
+                }
+            }
+        }
+        if (data.dimensionalUnlocked()) {
+            this.murllo$dimensionalUnlocked = true;
+        }
+        if (!data.waypointName().isEmpty()) {
+            this.murllo$waypointName = data.waypointName();
+        }
+        if (data.visualStyle().customized()) {
+            this.murllo$visualStyle = data.visualStyle();
+        }
+        if (this.murllo$retainedEffect != null && this.murllo$paidTier > 0) {
+            this.murllo$tryAutoReactivate = true;
+        }
+        this.setChanged();
+    }
+
+    @Override
     public boolean murllo$unlockDimensionalRift(ServerLevel serverLevel) {
         if (this.murllo$dimensionalUnlocked) {
             return false;
@@ -278,6 +347,10 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.primaryPower = effect;
         this.secondaryPower = null;
         this.murllo$amplifier = amplifier;
+        this.murllo$paidTier = Math.max(this.murllo$paidTier, Math.clamp(requiredTier, 1, BeaconRules.MAX_PYRAMID_LEVELS));
+        this.murllo$retainedEffect = effect;
+        this.murllo$retainedAmplifier = amplifier;
+        this.murllo$tryAutoReactivate = false;
         this.murllo$activated = true;
         this.murllo$paused = false;
         BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked);
@@ -364,6 +437,15 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     private void murllo$deactivate(ServerLevel serverLevel) {
         Holder<MobEffect> oldPower = this.primaryPower;
         int oldAmplifier = this.murllo$amplifier;
+        if (oldPower != null) {
+            this.murllo$retainedEffect = oldPower;
+            this.murllo$retainedAmplifier = oldAmplifier;
+            int req = BeaconRules.getRequiredTier(oldPower, oldAmplifier);
+            if (req >= 1 && req <= BeaconRules.MAX_PYRAMID_LEVELS) {
+                this.murllo$paidTier = Math.max(this.murllo$paidTier, req);
+            }
+        }
+        this.murllo$tryAutoReactivate = (this.murllo$retainedEffect != null && this.murllo$paidTier > 0);
         this.murllo$activated = false;
         this.murllo$paused = false;
         this.primaryPower = null;
@@ -565,6 +647,16 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             self.lastCheckY = level.getMinBuildHeight() - 1;
             self.beamSections = self.checkingBeamSections;
         }
+        if (level instanceof ServerLevel serverLevel && !self.murllo$activated && !self.murllo$paused
+            && self.murllo$retainedEffect != null && self.murllo$paidTier > 0
+            && (self.murllo$tryAutoReactivate || serverLevel.getGameTime() % 20L == 0L)) {
+            self.murllo$tryAutoReactivate = false;
+            int reqTier = BeaconRules.getRequiredTier(self.murllo$retainedEffect, self.murllo$retainedAmplifier);
+            if (reqTier >= 1 && reqTier <= self.murllo$paidTier) {
+                self.murllo$tryActivate(serverLevel, self.murllo$retainedEffect, self.murllo$retainedAmplifier, reqTier);
+            }
+            return;
+        }
         if (level instanceof ServerLevel serverLevel && self.murllo$activated) {
             if (serverLevel.getGameTime() % 5L == 0L) {
                 boolean skyBlocked = !BeaconOptics.hasSkyOrRiftClearance(serverLevel, pos, self.murllo$dimensionalUnlocked);
@@ -663,6 +755,13 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         if (this.murllo$dimensionalUnlocked) {
             tag.putBoolean("murllo_dimensional_unlocked", true);
         }
+        if (this.murllo$paidTier > 0) {
+            tag.putInt("murllo_paid_tier", this.murllo$paidTier);
+        }
+        if (this.murllo$retainedEffect != null) {
+            this.murllo$retainedEffect.unwrapKey().ifPresent(key -> tag.putString("murllo_retained_effect", key.location().toString()));
+            tag.putInt("murllo_retained_amplifier", this.murllo$retainedAmplifier);
+        }
     }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
@@ -688,6 +787,18 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             ? BeaconWarpRules.sanitizeName(tag.getString("murllo_waypoint_name"))
             : "";
         this.murllo$dimensionalUnlocked = tag.getBoolean("murllo_dimensional_unlocked");
+        this.murllo$paidTier = Math.clamp(tag.getInt("murllo_paid_tier"), 0, BeaconRules.MAX_PYRAMID_LEVELS);
+        this.murllo$retainedEffect = null;
+        this.murllo$retainedAmplifier = Math.clamp(tag.getInt("murllo_retained_amplifier"), 0, BeaconRules.MAX_PYRAMID_LEVELS - 1);
+        if (tag.contains("murllo_retained_effect")) {
+            ResourceLocation retId = ResourceLocation.tryParse(tag.getString("murllo_retained_effect"));
+            if (retId != null) {
+                ResourceKey<MobEffect> retKey = ResourceKey.create(Registries.MOB_EFFECT, retId);
+                this.murllo$retainedEffect = BuiltInRegistries.MOB_EFFECT.getHolder(retKey)
+                    .filter(e -> BeaconRules.findEffectSpec(e) != null)
+                    .orElse(null);
+            }
+        }
         if (this.murllo$dimensionalUnlocked != prevDimensional && this.level != null) {
             this.lastCheckY = this.level.getMinBuildHeight() - 1;
         }
@@ -703,6 +814,19 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                         .orElse(null);
                 }
             }
+            // Backfill paidTier & retained power for beacons saved before retention existed.
+            if (this.primaryPower != null) {
+                if (this.murllo$retainedEffect == null) {
+                    this.murllo$retainedEffect = this.primaryPower;
+                    this.murllo$retainedAmplifier = this.murllo$amplifier;
+                }
+                if (this.murllo$paidTier <= 0) {
+                    int req = BeaconRules.getRequiredTier(this.primaryPower, this.murllo$amplifier);
+                    if (req >= 1 && req <= BeaconRules.MAX_PYRAMID_LEVELS) {
+                        this.murllo$paidTier = req;
+                    }
+                }
+            }
             if (this.murllo$snapshotLevels > 0 && this.murllo$snapshotBlocks.length > 0) {
                 double recalculated = 0.0;
                 for (int id : this.murllo$snapshotBlocks) {
@@ -712,6 +836,22 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             }
         } else {
             this.primaryPower = null;
+        }
+    }
+
+    @Inject(method = "collectImplicitComponents", at = @At("TAIL"))
+    private void murllo$collectImplicitComponents(DataComponentMap.Builder components, CallbackInfo ci) {
+        BeaconRetainedData.Data data = this.murllo$toRetainedData();
+        if (!data.isEmpty()) {
+            BeaconRetainedData.writeToComponentBuilder(components, data);
+        }
+    }
+
+    @Inject(method = "applyImplicitComponents", at = @At("TAIL"))
+    private void murllo$applyImplicitComponents(BlockEntity.DataComponentInput input, CallbackInfo ci) {
+        BeaconRetainedData.Data data = BeaconRetainedData.readFromCustomData(input.get(DataComponents.CUSTOM_DATA));
+        if (!data.isEmpty()) {
+            this.murllo$applyRetainedData(data);
         }
     }
 

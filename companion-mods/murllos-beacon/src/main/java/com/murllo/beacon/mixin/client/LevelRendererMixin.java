@@ -415,7 +415,7 @@ public abstract class LevelRendererMixin {
         for (int k = 0; k < effectCount; k++) {
             int idx = this.murllo$effectOrder[k];
             BeaconPowerRenderer.renderBatched(
-                translucentBuf, this.murllo$frustum, this.murllo$beamFx[idx], this.murllo$entries[idx],
+                translucentBuf, this.murllo$frustum, this.murllo$beamFx[idx], fx.shape.sides, this.murllo$entries[idx],
                 this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
                 this.murllo$upX[idx], this.murllo$upY[idx], this.murllo$upZ[idx],
                 this.murllo$elapsedTicks[idx], worldTimeSec, maxRenderDist,

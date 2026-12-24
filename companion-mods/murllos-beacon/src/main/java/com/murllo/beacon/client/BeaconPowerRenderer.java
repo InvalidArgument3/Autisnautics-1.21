@@ -4,10 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.murllo.beacon.BeaconOptics;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload.BeamEntry;
+import com.murllo.beacon.network.SyncBeaconBeamsPayload.InheritedFunnel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.FrustumIntersection;
+
+import java.util.List;
 
 import static com.murllo.beacon.client.BeaconEffectMesh.TAU;
 import static com.murllo.beacon.client.BeaconEffectMesh.clamp;
@@ -19,6 +22,8 @@ public final class BeaconPowerRenderer {
     private static final int MAX_DEBRIS = 200;
     private static final double GLINT_SIN_THRESHOLD = 0.4641588833612779; // 0.01^(1/6)
     private static final double GLINT_STEP_BASE = 0.85;
+    private static final int[] SHAPE_SIDES = {0, 3, 4, 5, 6, 8};
+    private static final double INHERITED_FUNNEL_MAX_HEIGHT = BeaconSkyEffects.BRIDGE_HEIGHT - 3.0;
 
     private static final BeaconEffectMesh.BufferSink SHARED_SINK = new BeaconEffectMesh.BufferSink();
     private static final BeaconEffectMesh LOCAL_MESH = new BeaconEffectMesh();
@@ -65,9 +70,10 @@ public final class BeaconPowerRenderer {
                               Vec3 base, Vec3 up, double ticks, double time, double maxDist, float visibility, long dayTime) {
         if (base.lengthSqr() >= 4096.0 * 4096.0 || visibility < 0.005f) return;
         VertexConsumer buffer = buffers.getBuffer(BeaconRenderTypes.TRANSLUCENT);
+        BeaconEffects globalFx = BeaconClientConfig.get().effects;
         SHARED_SINK.bind(pose, buffer);
         try {
-            drawInternal(SHARED_SINK, BeaconFrustum.NONE, BeaconClientConfig.get().effects, beam,
+            drawInternal(SHARED_SINK, BeaconFrustum.NONE, globalFx, globalFx.shape.sides, beam,
                 base.x, base.y, base.z, up.x, up.y, up.z, ticks, time, maxDist, visibility, BeaconSkyEffects.night(dayTime));
         } finally {
             SHARED_SINK.unbind();
@@ -83,10 +89,20 @@ public final class BeaconPowerRenderer {
                                      BeamEntry beam, double baseX, double baseY, double baseZ,
                                      double upX, double upY, double upZ,
                                      double ticks, double time, double maxDist, float visibility, double night) {
+        renderBatched(translucentBuffer, frustum, fx, fx.shape.sides, beam,
+            baseX, baseY, baseZ, upX, upY, upZ, ticks, time, maxDist, visibility, night);
+    }
+
+    /** Batched zero-allocation entry point with explicit global default shape sides for uncustomized inherited rings. */
+    public static void renderBatched(VertexConsumer translucentBuffer, BeaconFrustum frustum, BeaconEffects fx,
+                                     int defaultShapeSides, BeamEntry beam,
+                                     double baseX, double baseY, double baseZ,
+                                     double upX, double upY, double upZ,
+                                     double ticks, double time, double maxDist, float visibility, double night) {
         if (baseX * baseX + baseY * baseY + baseZ * baseZ >= 4096.0 * 4096.0 || visibility < 0.005f) return;
         SHARED_SINK.bindIdentity(translucentBuffer);
         try {
-            drawInternal(SHARED_SINK, frustum, fx, beam, baseX, baseY, baseZ, upX, upY, upZ,
+            drawInternal(SHARED_SINK, frustum, fx, defaultShapeSides, beam, baseX, baseY, baseZ, upX, upY, upZ,
                 ticks, time, maxDist, visibility, night);
         } finally {
             SHARED_SINK.unbind();
@@ -95,17 +111,25 @@ public final class BeaconPowerRenderer {
 
     static void draw(BeaconEffectMesh.Sink sink, BeaconEffects fx, BeamEntry beam, Vec3 base, Vec3 up,
                      double ticks, double time, double maxDist, double visibility, double night) {
-        drawInternal(sink, BeaconFrustum.NONE, fx, beam, base.x, base.y, base.z, up.x, up.y, up.z,
+        drawInternal(sink, BeaconFrustum.NONE, fx, fx.shape.sides, beam, base.x, base.y, base.z, up.x, up.y, up.z,
             ticks, time, maxDist, visibility, night);
     }
 
     static void draw(BeaconEffectMesh.Sink sink, BeaconFrustum frustum, BeaconEffects fx, BeamEntry beam, Vec3 base, Vec3 up,
                      double ticks, double time, double maxDist, double visibility, double night) {
-        drawInternal(sink, frustum, fx, beam, base.x, base.y, base.z, up.x, up.y, up.z,
+        drawInternal(sink, frustum, fx, fx.shape.sides, beam, base.x, base.y, base.z, up.x, up.y, up.z,
             ticks, time, maxDist, visibility, night);
     }
 
-    private static void drawInternal(BeaconEffectMesh.Sink sink, BeaconFrustum frustum, BeaconEffects fx, BeamEntry beam,
+    static double inheritedRingStep(int ownLevels, int extraCount) {
+        if (extraCount <= 0) return 5.6;
+        double baseTopH = 11.0 + 5.6 * (ownLevels - 1);
+        double available = Math.max(0.0, INHERITED_FUNNEL_MAX_HEIGHT - baseTopH);
+        return (extraCount * 5.6 <= available) ? 5.6 : (available / extraCount);
+    }
+
+    private static void drawInternal(BeaconEffectMesh.Sink sink, BeaconFrustum frustum, BeaconEffects fx,
+                                     int defaultShapeSides, BeamEntry beam,
                                      double baseX, double baseY, double baseZ, double upX, double upY, double upZ,
                                      double ticks, double time, double maxDist, double visibility, double night) {
         int tiers = Math.min(10, beam.pyramidLevels());
@@ -131,14 +155,18 @@ public final class BeaconPowerRenderer {
         g.reset(sink, frustum, baseX, baseY, baseZ, upX, upY, upZ, scale, alpha);
 
         // Coarse whole-local-volume cylinder/AABB frustum rejection before descending into sub-effects.
-        double topH = 11.0 + 5.6 * tiers + 2.0;
-        double maxR = Math.max(4.35 + 2.85 * tiers, fx.radius + 2.0);
+        int extraCount = beam.inheritedFunnels().size();
+        double baseTopH = 11.0 + 5.6 * (tiers - 1);
+        double funnelTopH = extraCount > 0 ? baseTopH + inheritedRingStep(tiers, extraCount) * extraCount : baseTopH;
+        double topConeIdx = (funnelTopH - 11.0) / 5.6;
+        double topH = funnelTopH + 5.6 + 2.0;
+        double maxR = Math.max((4.35 + 2.85 * Math.max(tiers, topConeIdx)) * 1.18, fx.radius + 2.0);
         if (ticks < 34.0 && fx.ignition) {
             maxR = Math.max(maxR, 36.0 + tiers * 1.5);
         }
         if (!g.cylinderInFrustum(-tiers - 1.0, topH, maxR + 2.0)) return;
 
-        if (fx.funnel) funnel(g, beam, fx, tiers, ticks, time, fx.funnelLongRange ? 1.0 : near);
+        if (fx.funnel) funnel(g, beam, fx, defaultShapeSides, tiers, ticks, time, fx.funnelLongRange ? 1.0 : near);
         if (fx.debris) orbit(g, beam, fx, tiers, ticks, time, fx.debrisLongRange ? 1.0 : near);
         if (near <= 0.0) return;
         if (ticks < 56.0) ignite(g, beam, fx, tiers, ticks, near);
@@ -237,25 +265,39 @@ public final class BeaconPowerRenderer {
         }
     }
 
-    private static void funnel(BeaconEffectMesh g, BeamEntry beam, BeaconEffects fx, int n,
+    private static void funnel(BeaconEffectMesh g, BeamEntry beam, BeaconEffects fx, int defaultShapeSides, int n,
                                double ticks, double time, double alpha) {
         if (alpha <= 0.0) return;
-        double topH = 11.0 + 5.6 * (n - 1) + 0.5;
+        List<InheritedFunnel> inherited = beam.inheritedFunnels();
+        int extraCount = inherited.size();
+        double baseTopH = 11.0 + 5.6 * (n - 1);
+        double extraStep = inheritedRingStep(n, extraCount);
+        double topH = (extraCount > 0 ? baseTopH + extraStep * extraCount : baseTopH) + 0.5;
         double midH = 0.5 * (11.0 + topH);
-        double maxR = 4.35 + 2.85 * (n - 1);
+        double maxConeIdx = extraCount > 0 ? (baseTopH + extraStep * extraCount - 11.0) / 5.6 : (n - 1);
+        double maxR = (4.35 + 2.85 * maxConeIdx) * 1.18;
         if (!g.sphereInFrustum(midH, Math.hypot(maxR, topH - midH) + 1.0)) return;
 
         BeaconOptics optics = beam.optics();
         int fixedSides = fx.shape.sides;
         int constRgb = constantColorOrDynamic(fx.funnelColor, beam, fx.funnelRgb);
-        boolean idle = ticks >= 21.0 + 7.0 * (n - 1) + 15.0;
+        int totalRings = n + extraCount;
+        boolean idle = ticks >= 21.0 + 7.0 * (totalRings - 1) + 15.0;
         double dist = g.distance;
+        boolean clipped = false;
+        int ownEffect = beam.effectIndex();
         for (int i = 0; i < n; i++) {
             double t = idle ? 1.0 : clamp((ticks - 21.0 - i * 7.0) / 15.0);
-            if (t <= 0.0) break;
+            if (t <= 0.0) {
+                clipped = true;
+                break;
+            }
             double h = 11.0 + 5.6 * i;
             if (fx.resonance) h += 0.32 * Mth.sin((float) (time * 1.32 - i * 0.77));
-            if (!optics.visibleAt(h)) break;
+            if (!optics.visibleAt(h)) {
+                clipped = true;
+                break;
+            }
             double om = 1.0 - t;
             double r = (4.35 + 2.85 * i) * (1.0 - om * om * om);
             if (fx.contractions) {
@@ -272,7 +314,48 @@ public final class BeaconPowerRenderer {
             int rgb = fx.funnelPerLevelColors
                 ? fx.funnelLevelRgb[i]
                 : (constRgb >= 0 ? constRgb : color(fx.funnelColor, beam, h, fx.funnelRgb));
-            g.loop(h, r, sides, angle, rgb, alpha * t, 0.038 + i * 0.002);
+            BeaconSpellCircleRenderer.draw(
+                g, h, r, fixedSides, angle, ownEffect, i,
+                rgb, alpha * t, 0.038 + i * 0.002, time, fx.rotate
+            );
+        }
+
+        if (clipped || extraCount <= 0) return;
+
+        // Extra spell-circle funnel rings continuing above the beacon's own funnel,
+        // inheriting each connected source beacon's effect sigil, geometric shape, and color.
+        for (int k = 0; k < extraCount; k++) {
+            int ringIdx = n + k;
+            double t = idle ? 1.0 : clamp((ticks - 21.0 - ringIdx * 7.0) / 15.0);
+            if (t <= 0.0) break;
+            double baseH = baseTopH + extraStep * (k + 1);
+            double h = baseH;
+            if (fx.resonance) h += 0.32 * Mth.sin((float) (time * 1.32 - ringIdx * 0.77));
+            if (!optics.visibleAt(h)) break;
+            double coneIdx = (baseH - 11.0) / 5.6;
+            double om = 1.0 - t;
+            double r = (4.35 + 2.85 * coneIdx) * (1.0 - om * om * om);
+            if (fx.contractions) {
+                double s = Mth.sin((float) (time * 0.78 - 0.48 * ringIdx));
+                if (s > 0.0) {
+                    double s2 = s * s;
+                    double s4 = s2 * s2;
+                    r *= 1.0 - 0.12 * (s4 * s2 * s);
+                }
+            }
+            InheritedFunnel inh = inherited.get(k);
+            int inhFixedSides = (inh.shape() >= 0 && inh.shape() < SHAPE_SIDES.length)
+                ? SHAPE_SIDES[inh.shape()]
+                : defaultShapeSides;
+            int sides = inhFixedSides > 0 ? inhFixedSides : circleSides(r, Math.max(dist, baseH * 0.5));
+            double angle = Math.PI / sides;
+            if (fx.rotate) angle += time * ((ringIdx & 1) == 0 ? 0.19 : -0.16) + ringIdx * 0.31;
+            int rgb = inh.rgb() & 0xFFFFFF;
+            double thickness = 0.038 + Math.min(ringIdx, 16) * 0.002;
+            BeaconSpellCircleRenderer.draw(
+                g, h, r, inhFixedSides, angle, inh.effectIndex(), Math.min(9, ringIdx),
+                rgb, alpha * t, thickness, time, fx.rotate
+            );
         }
     }
 
