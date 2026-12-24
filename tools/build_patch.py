@@ -168,8 +168,10 @@ def add_bytes(zout, name, data):
 
 
 def add_file_from(zout, name, tree, rel):
+    # Already-compressed archives (e.g. mod jars) waste CPU when re-deflated.
+    compress_type = zipfile.ZIP_STORED if name.lower().endswith((".jar", ".zip", ".gz", ".png", ".ogg")) else zipfile.ZIP_DEFLATED
     info = zipfile.ZipInfo(name, date_time=FIXED_DATE)
-    info.compress_type = zipfile.ZIP_DEFLATED
+    info.compress_type = compress_type
     info.create_system = 3
     info.external_attr = 0o100644 << 16
     with zout.open(info, "w", force_zip64=True) as handle:

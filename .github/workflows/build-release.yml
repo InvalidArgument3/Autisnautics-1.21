@@ -40,7 +40,7 @@ jobs:
     name: Project Info
     # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
     # Pull requests always use GitHub-hosted runners. Clear the variable to fall back to ubuntu-latest.
-    runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     if: ${{  github.repository_owner == 'InvalidArgument3' }}  # Change this! (This is to prevent forks from running the workflow and failing due to not having access to secrets.)
     outputs:
       project_version: ${{ steps.check.outputs.project_version }}
@@ -445,6 +445,8 @@ jobs:
     # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
     # Clear the variable to fall back to ubuntu-latest.
     runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
+    outputs:
+      release_url: ${{ steps.publish_release.outputs.url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5.0.0
@@ -520,40 +522,32 @@ jobs:
         env:
           VERSION: ${{ needs.info.outputs.project_version }}
         run: |
-          python3 - <<'PY'
-          import glob, json, os, shutil, zipfile
-          version = os.environ["VERSION"].strip()
-          if not version or any(c in version for c in "\r\n"):
-              raise SystemExit("VERSION is missing")
-          # The updater writes version + "\n". A fresh import must compare equal.
-          payload = (version + "\n").encode("ascii")
-          arc = "overrides/.autis/version.txt"
-          path = sorted(glob.glob("build/curseforge/*.zip"))[-1]
-          tmp = path + ".tmp"
-          wrote = False
-          with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
-              for item in zin.infolist():
-                  data = zin.read(item.filename)
-                  name = item.filename.replace("\\", "/")
-                  if name == "manifest.json":
-                      manifest = json.loads(data)
-                      manifest.setdefault("minecraft", {})["recommendedRam"] = 12288
-                      data = json.dumps(manifest, indent=2).encode()
-                  if name == arc:
-                      data = payload
-                      wrote = True
-                  zout.writestr(item, data)
-              if not wrote:
-                  info = zipfile.ZipInfo(arc)
-                  info.compress_type = zipfile.ZIP_DEFLATED
-                  info.external_attr = 0o644 << 16
-                  zout.writestr(info, payload)
-          shutil.move(tmp, path)
+          set -euo pipefail
+          PATH_ZIP="$(ls -1 build/curseforge/*.zip | sort | tail -n 1)"
+          ABS_ZIP="$(realpath "$PATH_ZIP")"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          unzip -q "$ABS_ZIP" manifest.json -d "$TMP_DIR"
+          python3 - "$TMP_DIR/manifest.json" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          manifest = json.load(open(p, encoding="utf-8"))
+          manifest.setdefault("minecraft", {})["recommendedRam"] = 12288
+          with open(p, "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          PY
+          mkdir -p "$TMP_DIR/overrides/.autis"
+          printf '%s\n' "$VERSION" > "$TMP_DIR/overrides/.autis/version.txt"
+          ( cd "$TMP_DIR" && zip -q -u "$ABS_ZIP" manifest.json overrides/.autis/version.txt )
+          python3 - "$VERSION" "$ABS_ZIP" "overrides/.autis/version.txt" <<'PY'
+          import sys, zipfile
+          version, path, arc = sys.argv[1:]
+          payload = (version.strip() + "\n").encode("ascii")
           with zipfile.ZipFile(path) as zf:
               got = zf.read(arc)
           if got != payload:
               raise SystemExit(f"{path} {arc} is {got!r}")
-          print("recommendedRam=12288 and", arc, "=", version, "in", path)
+          print("recommendedRam=12288 and", arc, "=", version.strip(), "in", path)
           PY
 
       - name: Build self-contained client pack
@@ -572,7 +566,7 @@ jobs:
           # stamp the version: a fresh install is already current, so the first launch does nothing
           mkdir -p build/client/.autis
           printf '%s\n' "$VERSION" > build/client/.autis/version.txt
-          ( cd build/client && zip -qr "$GITHUB_WORKSPACE/build/Autisnautics-1.21-$VERSION-client.zip" . )
+          ( cd build/client && zip -qr -n .jar:.zip:.png:.ogg:.gz "$GITHUB_WORKSPACE/build/Autisnautics-1.21-$VERSION-client.zip" . )
           python3 - "$VERSION" "build/Autisnautics-1.21-$VERSION-client.zip" ".autis/version.txt" <<'PY'
           import sys, zipfile
           version, path, arc = sys.argv[1:]
@@ -586,6 +580,7 @@ jobs:
           ls -l build/*-client.zip
 
       - name: Upload client pack artifact
+        if: ${{ needs.info.outputs.make_release != 'true' }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: ${{ needs.info.outputs.project_file_name }}${{ needs.info.outputs.artifact_suffix }}-client
@@ -609,7 +604,7 @@ jobs:
           # instance.cfg (memory, JVM args, pre-launch hook), mmc-pack.json and the icon key it names
           cp -r .pakku/prism-overrides/. build/prism/
           cp -f icon.png build/prism/a2.png
-          ( cd build/prism && zip -qr "$GITHUB_WORKSPACE/build/Autisnautics-1.21-$VERSION-prism.zip" . )
+          ( cd build/prism && zip -qr -n .jar:.zip:.png:.ogg:.gz "$GITHUB_WORKSPACE/build/Autisnautics-1.21-$VERSION-prism.zip" . )
           python3 - "$VERSION" "build/Autisnautics-1.21-$VERSION-prism.zip" ".minecraft/.autis/version.txt" <<'PY'
           import sys, zipfile
           version, path, arc = sys.argv[1:]
@@ -629,6 +624,7 @@ jobs:
           ls -l build/*-prism.zip
 
       - name: Upload prism pack artifact
+        if: ${{ needs.info.outputs.make_release != 'true' }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: ${{ needs.info.outputs.project_file_name }}${{ needs.info.outputs.artifact_suffix }}-prism
@@ -646,6 +642,7 @@ jobs:
           done
 
       - name: Upload artifact CurseForge
+        if: ${{ needs.info.outputs.make_release != 'true' }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: ${{ needs.info.outputs.project_file_name }}${{ needs.info.outputs.artifact_suffix }}-curseforge
@@ -678,91 +675,69 @@ jobs:
         env:
           VERSION: ${{ needs.info.outputs.project_version }}
         run: |
-          python3 - <<'PY'
-          import glob, os, shutil, zipfile
-          version = os.environ["VERSION"].strip()
-          if not version or any(c in version for c in "\r\n"):
-              raise SystemExit("VERSION is missing")
-          payload = (version + "\n").encode("ascii")
-          paths = sorted(glob.glob("build/serverpack/*-serverpack.zip"))
-          if not paths:
-              raise SystemExit("no serverpack zip found")
-          for path in paths:
-              tmp = path + ".tmp"
-              with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
-                  names = [item.filename.replace("\\", "/") for item in zin.infolist()]
-                  prefix = "overrides/" if any(name.startswith("overrides/") for name in names) else ""
-                  arc = prefix + ".autis/version.txt"
-                  wrote = False
-                  for item in zin.infolist():
-                      data = zin.read(item.filename)
-                      name = item.filename.replace("\\", "/")
-                      if name == arc:
-                          data = payload
-                          wrote = True
-                      zout.writestr(item, data)
-                  if not wrote:
-                      info = zipfile.ZipInfo(arc)
-                      info.compress_type = zipfile.ZIP_DEFLATED
-                      info.external_attr = 0o644 << 16
-                      zout.writestr(info, payload)
-              shutil.move(tmp, path)
-              with zipfile.ZipFile(path) as zf:
-                  if zf.read(arc) != payload:
-                      raise SystemExit(f"{path} {arc} stamp mismatch")
-              print(path, arc, "=", version)
+          set -euo pipefail
+          shopt -s nullglob
+          paths=(build/serverpack/*-serverpack.zip)
+          if [ "${#paths[@]}" -eq 0 ]; then
+            echo "no serverpack zip found" >&2
+            exit 1
+          fi
+          for path in "${paths[@]}"; do
+            ABS_ZIP="$(realpath "$path")"
+            ARC="$(python3 - "$ABS_ZIP" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = [n.replace("\\", "/") for n in zf.namelist()]
+          print("overrides/.autis/version.txt" if any(n.startswith("overrides/") for n in names) else ".autis/version.txt")
           PY
+          )"
+            TMP_DIR="$(mktemp -d)"
+            mkdir -p "$TMP_DIR/$(dirname "$ARC")"
+            printf '%s\n' "$VERSION" > "$TMP_DIR/$ARC"
+            ( cd "$TMP_DIR" && zip -q -u "$ABS_ZIP" "$ARC" )
+            rm -rf "$TMP_DIR"
+            python3 - "$VERSION" "$ABS_ZIP" "$ARC" <<'PY'
+          import sys, zipfile
+          version, path, arc = sys.argv[1:]
+          payload = (version.strip() + "\n").encode("ascii")
+          with zipfile.ZipFile(path) as zf:
+              if zf.read(arc) != payload:
+                  raise SystemExit(f"{path} {arc} stamp mismatch")
+          print(path, arc, "=", version.strip())
+          PY
+          done
 
       - name: Upload server artifact
+        if: ${{ needs.info.outputs.make_release != 'true' }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: ${{ needs.info.outputs.project_file_name }}${{ needs.info.outputs.artifact_suffix }}-serverpack
           path: ./build/serverpack/*-serverpack.zip
           if-no-files-found: error
 
-  release-github:
-    name: Release to GitHub
-    needs: [info, build-project]
-    # Heavy jobs run on the self-hosted PC runner when repo variable AUTIS_RUNNER is set (e.g. ["self-hosted","autis-pc"]).
-    # Pull requests always use GitHub-hosted runners. Clear the variable to fall back to ubuntu-latest.
-    runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
-    if: ${{ needs.info.outputs.make_release == 'true' }}
-    outputs:
-      url: ${{ steps.publish_release.outputs.url }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5.0.0
-
-      - name: Download artifact
-        uses: actions/download-artifact@v5.0.0
-        with:
-          merge-multiple: true
-
-      - name: Check if artifact exist
-        id: check_artifact
+      - name: Check release artifacts exist
+        if: ${{ needs.info.outputs.make_release == 'true' }}
         shell: bash
         run: |
-          if ! compgen -G "*-curseforge.zip" > /dev/null; then
+          set -euo pipefail
+          if ! compgen -G "build/curseforge/*-curseforge.zip" > /dev/null; then
             echo '::error::No value found for artifact `curseforge.zip`.' && exit 1
           fi
-          # if [ ! -f ${{ needs.info.outputs.project_file_name }}-modrinth.mrpack ]; then
-          #   echo '::error::No value found for artifact `modrinth.mrpack`.' && exit 1
-          # fi
-          if ! compgen -G "*-serverpack.zip" > /dev/null; then
+          if ! compgen -G "build/serverpack/*-serverpack.zip" > /dev/null; then
             echo '::error::No value found for artifact `serverpack.zip`.' && exit 1
           fi
-          if ! compgen -G "*-client.zip" > /dev/null; then
+          if ! compgen -G "build/*-client.zip" > /dev/null; then
             echo '::error::No value found for artifact `client.zip`.' && exit 1
           fi
-          if ! compgen -G "*-prism.zip" > /dev/null; then
+          if ! compgen -G "build/*-prism.zip" > /dev/null; then
             echo '::error::No value found for artifact `prism.zip`.' && exit 1
           fi
-          echo "All artifacts found"
+          cp -f build/curseforge/*-curseforge.zip build/serverpack/*-serverpack.zip build/*-client.zip build/*-prism.zip .
+          echo "All release artifacts staged locally"
 
       - name: Format diff
         id: format_diff
-        if: ${{ needs.info.outputs.diff != '' }}
+        if: ${{ needs.info.outputs.make_release == 'true' && needs.info.outputs.diff != '' }}
         uses: roamingowl/template-output-with-eta@v2.0.0
         with:
           template: |
@@ -771,6 +746,7 @@ jobs:
             ```
 
       - name: Delete 4th oldest release to keep only 3
+        if: ${{ needs.info.outputs.make_release == 'true' }}
         uses: actions/github-script@v8.0.0
         continue-on-error: true
         with:
@@ -781,21 +757,21 @@ jobs:
               repo: context.repo.repo,
               per_page: 100
             });
-            
+
             // Sort by creation date (newest first)
             const sortedReleases = releases.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            
+
             // If we have 4 or more releases, delete the 4th one (keeping the 3 newest)
             if (sortedReleases.length >= 4) {
               const releaseToDelete = sortedReleases[3];
               console.log(`Deleting release: ${releaseToDelete.name} (${releaseToDelete.tag_name})`);
-              
+
               await github.rest.repos.deleteRelease({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 release_id: releaseToDelete.id
               });
-              
+
               // Also delete the tag
               try {
                 await github.rest.git.deleteRef({
@@ -811,20 +787,15 @@ jobs:
               console.log(`Only ${sortedReleases.length} releases found, no need to delete.`);
             }
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
       - name: Stage updater assets
+        if: ${{ needs.info.outputs.make_release == 'true' }}
         run: |
-          # The release asset is compiled here, not copied from a stale binary.
-          bash tools/autis-updater/build.sh
+          # Already compiled earlier in this job; copy directly instead of rebuilding.
           cp .pakku/client-overrides/autis/updater.jar autis-updater.jar
           cp tools/autis-bootstrap.ps1 tools/autis-bootstrap.sh .
 
       - name: Build delta patch assets
+        if: ${{ needs.info.outputs.make_release == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -865,26 +836,26 @@ jobs:
                   break
           PY
 
-          built=0
-          while IFS=$'\t' read -r tag client server; do
-            [ -n "$tag" ] || continue
-            dir="build-patches/$tag"
+          build_one() {
+            local tag="$1" client="$2" server="$3"
+            local dir="build-patches/$tag"
             mkdir -p "$dir"
             if ! curl -fsSL -o "$dir/client.zip" "https://github.com/${{ github.repository }}/releases/download/${tag}/${client}"; then
               echo "WARN: could not download client zip for ${tag}; skipping its patches"
               rm -rf "$dir"
-              continue
+              return 0
             fi
+            local base_version
             base_version="$(python3 - "$dir/client.zip" <<'PY'
           import sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as zf:
               print(zf.read(".autis/version.txt").decode("ascii").strip())
           PY
-          )" || { echo "WARN: ${tag} client zip has no readable .autis/version.txt; skipping"; rm -rf "$dir"; continue; }
+          )" || { echo "WARN: ${tag} client zip has no readable .autis/version.txt; skipping"; rm -rf "$dir"; return 0; }
             if [ -z "$base_version" ] || [ "$base_version" = "$VERSION" ] || ! printf '%s' "$base_version" | grep -Eq '^[A-Za-z0-9._+-]+$'; then
               echo "WARN: ${tag} has unusable base version '${base_version}'; skipping"
               rm -rf "$dir"
-              continue
+              return 0
             fi
             python3 tools/build_patch.py \
               --base "$dir/client.zip" \
@@ -893,8 +864,6 @@ jobs:
               --base-version "$base_version" \
               --target-version "$VERSION" \
               --kind client
-            built=$((built + 1))
-            # Free the previous client zip before downloading its serverpack.
             rm -rf "$dir"
             if [ -n "$server" ] && [ "$server" != "-" ]; then
               mkdir -p "$dir"
@@ -911,12 +880,22 @@ jobs:
               fi
             fi
             rm -rf "$dir"
+          }
+
+          pids=()
+          while IFS=$'\t' read -r tag client server; do
+            [ -n "$tag" ] || continue
+            build_one "$tag" "$client" "$server" &
+            pids+=($!)
           done < build-patches/prior.tsv
-          echo "built ${built} client delta patch asset(s)"
+          for pid in "${pids[@]}"; do
+            wait "$pid"
+          done
           ls -l *-patch-*.zip 2>/dev/null || echo "no delta patch assets (no prior release with a client zip)"
 
       - name: Create release
         id: release
+        if: ${{ needs.info.outputs.make_release == 'true' }}
         uses: softprops/action-gh-release@v2.3.3
         with:
           name: ${{ needs.info.outputs.project_version }}
@@ -955,6 +934,7 @@ jobs:
 
       - name: Publish release
         id: publish_release
+        if: ${{ needs.info.outputs.make_release == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IS_DRAFT: ${{ github.event.inputs.draft == 'true' }}
@@ -1068,9 +1048,9 @@ jobs:
 
   discord-message:
     name: Discord Message
-    needs: [info, release-github]
+    needs: [info, build-project]
     runs-on: ubuntu-latest
-    if: needs.info.outputs.webhook_present == 'true'
+    if: needs.info.outputs.webhook_present == 'true' && needs.info.outputs.make_release == 'true'
     steps:
       - name: Truncate Changelog
         id: truncated
@@ -1091,8 +1071,8 @@ jobs:
             **Release Type**: `${{ needs.info.outputs.release_type }}`
             **Game Version**: `${{ needs.info.outputs.mc_version }}`
           
-            [GitHub](${{ needs.release-github.outputs.url }}) • [Issues](https://github.com/${{ github.repository }}/issues)
+            [GitHub](${{ needs.build-project.outputs.release_url }}) • [Issues](https://github.com/${{ github.repository }}/issues)
             ```markdown
             ${{ steps.truncated.outputs.text  }}
             - ...```
-            ** [Read more...](${{ needs.release-github.outputs.url }}) **
+            ** [Read more...](${{ needs.build-project.outputs.release_url }}) **
