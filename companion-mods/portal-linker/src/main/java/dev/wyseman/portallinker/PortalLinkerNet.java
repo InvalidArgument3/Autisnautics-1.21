@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -47,10 +46,10 @@ public final class PortalLinkerNet {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
-        if (targeted && pos != null && player.distanceToSqr(Vec3.atCenterOf(pos)) <= REACH_SQR && level.isLoaded(pos)) {
+        if (targeted && pos != null && level.isLoaded(pos) && player.distanceToSqr(ShipGuard.worldCenter(level, pos)) <= REACH_SQR) {
             Links.Link link = Links.get(level.getServer()).linkAt(level, pos);
             if (link != null) {
-                LinkService.Attempt attempt = LinkService.retune(level, pos, direction);
+                LinkService.Attempt attempt = LinkService.retune(player, level, pos, direction);
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable(attempt.key(), attempt.args()), true);
                 return;
             }

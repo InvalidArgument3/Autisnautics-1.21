@@ -5,6 +5,7 @@
   "minVersion": "0.8",
   "priority": 1500,
   "mixins": [
+    "CombatFlagsMixin",
     "PlayerAttackHelperMixin",
     "PlayerOffhandMixin",
     "ServerNetworkMixin"

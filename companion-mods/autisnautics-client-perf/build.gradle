@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.10'
+version = '1.0.11'
 group = 'dev.wyseman.autisnauticsclientperf'
 base { archivesName = 'autisnauticsclientperf' }
 
@@ -12,11 +12,14 @@ java {
 }
 
 def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def customMods = findProperty('modsDir') ? file(findProperty('modsDir')) : (System.getenv('AUTIS_MODS_DIR') ? file(System.getenv('AUTIS_MODS_DIR')) : null)
 def repoOverrides = file("${rootDir}/../../.pakku/overrides/mods")
+def repoClientOverrides = file("${rootDir}/../../.pakku/client-overrides/mods")
 def repoMods = file("${rootDir}/../../mods")
 
 def findModJar = { String pattern ->
-    for (File dir : [prismMods, repoOverrides, repoMods]) {
+    def dirs = [customMods, prismMods, repoOverrides, repoClientOverrides, repoMods].findAll { it != null }
+    for (File dir : dirs) {
         if (dir.isDirectory()) {
             File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
             if (match != null) return match
@@ -32,6 +35,7 @@ def sableXaeroJar = findModJar('sablexaeromaps-.*\\.jar')
 def aeroBundledJar = findModJar('create-aeronautics-bundled-.*\\.jar')
 def cobblemonJar = findModJar('Cobblemon-neoforge-.*\\.jar')
 def touchNMotionJar = findModJar('touch_n_motion_neoforge_.*\\.jar')
+def voxyJar = findModJar('voxy-.*\\.jar')
 
 // Extract jar-in-jar dependencies needed at compile time
 def extractJarJar = { File outerJar, String prefix, String outName ->
@@ -63,7 +67,7 @@ neoForge {
 }
 
 dependencies {
-    compileOnly files(sableJar, extractedSableCompanionJar, submarineJar, particleRainJar, sableXaeroJar, extractedAeroJar, cobblemonJar, touchNMotionJar)
+    compileOnly files(sableJar, extractedSableCompanionJar, submarineJar, particleRainJar, sableXaeroJar, extractedAeroJar, cobblemonJar, touchNMotionJar, voxyJar)
 }
 
 tasks.withType(JavaCompile).configureEach {

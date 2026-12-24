@@ -33,7 +33,7 @@ public final class PortalLinkerItem extends Item {
         LinkService.Attempt attempt;
         if (player.isShiftKeyDown()) {
             Links.Link link = Links.get(server.getServer()).linkAt(server, context.getClickedPos());
-            attempt = link != null ? LinkService.retune(server, context.getClickedPos(), 1) : LinkService.clear(server, stack);
+            attempt = link != null ? LinkService.retune(player, server, context.getClickedPos(), 1) : LinkService.clear(server, stack);
         } else {
             attempt = LinkService.use(player, server, context.getClickedPos(), stack);
         }

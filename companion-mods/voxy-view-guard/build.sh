@@ -18,7 +18,8 @@ mkdir -p "$WORK/classes"
 
 javac --release 21 -proc:none -cp "$LIB/mixin-0.8.5.jar" -d "$WORK/classes" \
   "$ROOT/src/dev/wyseman/voxyviewguard/VoxyViewGuard.java" \
-  "$ROOT/src/dev/wyseman/voxyviewguard/mixin/VoxyConfigMixin.java"
+  "$ROOT/src/dev/wyseman/voxyviewguard/mixin/VoxyConfigMixin.java" \
+  "$ROOT/src/dev/wyseman/voxyviewguard/mixin/ChunkBoundRendererMixin.java"
 
 python3 - "$WORK/classes" "$ROOT/src/resources" "$OUT" <<'PY'
 import pathlib, sys, zipfile
@@ -41,6 +42,7 @@ with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as jar:
         "voxyviewguard.mixins.json",
         "dev/wyseman/voxyviewguard/VoxyViewGuard.class",
         "dev/wyseman/voxyviewguard/mixin/VoxyConfigMixin.class",
+        "dev/wyseman/voxyviewguard/mixin/ChunkBoundRendererMixin.class",
     ):
         if required not in names:
             raise SystemExit(f"missing {required}")

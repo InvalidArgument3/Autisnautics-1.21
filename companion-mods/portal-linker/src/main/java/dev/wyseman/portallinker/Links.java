@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import qouteall.imm_ptl.core.portal.PortalPlaceholderBlock;
+import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 import qouteall.imm_ptl.core.portal.nether_portal.BreakablePortalEntity;
 
 /**
@@ -30,6 +31,7 @@ import qouteall.imm_ptl.core.portal.nether_portal.BreakablePortalEntity;
  */
 public final class Links extends SavedData {
     public static final String ID = "portal_linker";
+    static final String ENTITY_LINK = "portal_linker:link";
     public static final SavedData.Factory<Links> FACTORY = new SavedData.Factory<>(Links::new, Links::load);
 
     private final Map<UUID, FrameEnd.Selection> selections = new HashMap<>();
@@ -115,6 +117,24 @@ public final class Links extends SavedData {
         setDirty();
     }
 
+    /** IP changes the shape before Sable sends the block notifications for the move. */
+    public void moveFrame(ServerLevel level, UUID portalId, BlockPortalShape shape) {
+        for (Link link : links.values()) {
+            if (link.breaking) continue;
+            for (int i = 0; i < link.portals.size(); i++) {
+                if (!link.portals.get(i).id().equals(portalId)) continue;
+                FrameEnd old = i < 2 ? link.from : link.to;
+                FrameEnd moved = FrameEnd.at(level, shape, old.u, old.v);
+                unindex(link);
+                if (i < 2) link.from = moved;
+                else link.to = moved;
+                index(link);
+                setDirty();
+                return;
+            }
+        }
+    }
+
     public void onBlockChanged(ServerLevel level, BlockPos pos) {
         UUID id = occupied.get(key(level, pos));
         if (id == null) {
@@ -124,19 +144,13 @@ public final class Links extends SavedData {
         if (link == null || link.breaking) {
             return;
         }
+        FrameEnd end = link.from.dimension == level.dimension()
+                && (link.from.frame.contains(pos) || link.from.interior.contains(pos)) ? link.from : link.to;
         BlockState state = level.getBlockState(pos);
-        boolean framePos = contains(link.from.frame, pos) && link.from.dimension.equals(level.dimension())
-                || contains(link.to.frame, pos) && link.to.dimension.equals(level.dimension());
-        if (framePos) {
-            FrameEnd end = contains(link.from.frame, pos) && link.from.dimension.equals(level.dimension()) ? link.from : link.to;
-            if (!FrameFinder.holds(state, FrameFinder.isCornerPosition(end.frame, pos), link.legacyFrames)) {
-                dismantle(level.getServer(), id);
-            }
-            return;
-        }
-        if (state.getBlock() != PortalPlaceholderBlock.instance) {
-            dismantle(level.getServer(), id);
-        }
+        boolean intact = end.frame.contains(pos)
+                ? FrameFinder.holds(state, FrameFinder.isCornerPosition(end.frame, pos), link.legacyFrames)
+                : state.getBlock() == PortalPlaceholderBlock.instance;
+        if (!intact) dismantle(level.getServer(), id);
     }
 
     public void dismantle(MinecraftServer server, UUID id) {
@@ -154,7 +168,7 @@ public final class Links extends SavedData {
         PortalLinker.LOG.info("Closed portal link {}", id);
     }
 
-    /** Called a few times a second, and after a chunk loads. Does not force-load anything. */
+    /** The periodic sweep does not force-load chunks or carriers. */
     public void sweep(MinecraftServer server) {
         if (links.isEmpty()) {
             return;
@@ -192,6 +206,10 @@ public final class Links extends SavedData {
         if (level == null) {
             return false;
         }
+        // An unloaded plot is not an empty frame. Never inspect a new occupant as the old ship.
+        if (!ShipGuard.matches(level, end.anchor, end.carrier)) {
+            return ShipGuard.carrier(level, end.anchor) != null;
+        }
         for (BlockPos pos : end.frame) {
             if (!chunkLoaded(level, pos)) {
                 continue;
@@ -217,20 +235,21 @@ public final class Links extends SavedData {
      */
     private boolean finishLoaded(MinecraftServer server, Link link) {
         boolean done = true;
-        for (PortalRef ref : link.portals) {
+        for (int i = 0; i < link.portals.size(); i++) {
+            PortalRef ref = link.portals.get(i);
+            FrameEnd end = i < 2 ? link.from : link.to;
             ServerLevel level = server.getLevel(ref.dimension());
             if (level == null) {
                 done = false;
                 continue;
             }
-            BlockPos anchor = BlockPos.of(ref.anchor());
-            if (!chunkLoaded(level, anchor)) {
-                done = false;
-                continue;
-            }
+            // A moving portal entity lives in world space, often nowhere near its spawn chunk.
             Entity entity = level.getEntity(ref.id());
             if (entity instanceof BreakablePortalEntity portal && !portal.isRemoved()) {
-                portal.breakPortalNow();
+                if (ShipGuard.matches(level, end.anchor, end.carrier)) portal.breakPortalNow();
+                else portal.discard();
+            } else if (end.carrier == null && !chunkLoaded(level, end.anchor)) {
+                done = false;
             }
         }
         done = clearLoaded(server, link.from) && done;
@@ -243,13 +262,16 @@ public final class Links extends SavedData {
         if (level == null) {
             return false;
         }
+        if (!ShipGuard.matches(level, end.anchor, end.carrier)) {
+            return ShipGuard.carrier(level, end.anchor) != null;
+        }
         boolean done = true;
         for (BlockPos pos : end.interior) {
             if (!chunkLoaded(level, pos)) {
                 done = false;
                 continue;
             }
-            if (level.getBlockState(pos).getBlock() == PortalPlaceholderBlock.instance) {
+            if (!occupied.containsKey(key(end, pos)) && level.getBlockState(pos).getBlock() == PortalPlaceholderBlock.instance) {
                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             }
         }
@@ -274,25 +296,21 @@ public final class Links extends SavedData {
         occupied.values().removeIf(id -> id.equals(link.id));
     }
 
-    private static boolean contains(Set<BlockPos> positions, BlockPos pos) {
-        return positions.contains(pos);
-    }
-
     private static boolean chunkLoaded(ServerLevel level, BlockPos pos) {
         return level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     private static DimPos key(FrameEnd end, BlockPos pos) {
-        return new DimPos(end.dimension.location().toString(), pos.asLong());
+        return new DimPos(end.dimension, pos.asLong(), end.carrier);
     }
 
     private static DimPos key(ServerLevel level, BlockPos pos) {
-        return new DimPos(level.dimension().location().toString(), pos.asLong());
+        return new DimPos(level.dimension(), pos.asLong(), ShipGuard.carrier(level, pos));
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("version", 3);
+        tag.putInt("version", 4);
         ListTag selectionList = new ListTag();
         for (FrameEnd.Selection selection : selections.values()) {
             selectionList.add(selection.save());
@@ -342,10 +360,15 @@ public final class Links extends SavedData {
 
     public static final class Link {
         public final UUID id;
-        public final FrameEnd from;
-        public final FrameEnd to;
+        public FrameEnd from;
+        public FrameEnd to;
         public final List<PortalRef> portals;
         public boolean breaking;
+
+        public boolean mounted() {
+            return from.carrier != null || to.carrier != null;
+        }
+
         /** Exit mode. FRONT is the upright default, including links saved before 1.1.0. */
         public LinkOrientation orientation;
         /**
@@ -354,7 +377,7 @@ public final class Links extends SavedData {
          * New links are false and require the corner rule.
          */
         public boolean legacyFrames;
-        /** Not saved. False after load so the next sweep rewrites rotation onto portals that were saved by 1.0.0. */
+        /** Older saves default to false so the sweep repairs legacy rotations. */
         public boolean orientSynced;
 
         public Link(UUID id, FrameEnd from, FrameEnd to, List<PortalRef> portals, boolean breaking, LinkOrientation orientation) {
@@ -379,6 +402,7 @@ public final class Links extends SavedData {
             tag.putBoolean("breaking", breaking);
             tag.putString("orientation", orientation.name());
             tag.putBoolean("legacyFrames", legacyFrames);
+            tag.putBoolean("orientSynced", orientSynced);
             ListTag list = new ListTag();
             for (PortalRef ref : portals) {
                 list.add(ref.save());
@@ -394,12 +418,15 @@ public final class Links extends SavedData {
             }
             boolean legacy = tag.contains("legacyFrames", Tag.TAG_BYTE) ? tag.getBoolean("legacyFrames") : version < 3;
             Link link = new Link(tag.getUUID("id"), FrameEnd.load(tag.getCompound("from")), FrameEnd.load(tag.getCompound("to")), refs, tag.getBoolean("breaking"), LinkOrientation.byName(tag.getString("orientation")), legacy);
-            link.orientSynced = false;
+            // IP persists the mount reference poses. Re-aligning them to world axes on load
+            // would flatten the ship rotation and lose the assembly transform.
+            link.orientSynced = tag.getBoolean("orientSynced");
             return link;
         }
     }
 
-    private record DimPos(String dim, long pos) {}
+    // Sable recycles plots. An unloaded or deleted ship must never reserve a different ship's frame.
+    private record DimPos(ResourceKey<Level> dim, long pos, UUID carrier) {}
 
     /** Present so the sweep can be called with an explicit server from tests. */
     public int activeCount() {

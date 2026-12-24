@@ -1,4 +1,19 @@
 # Changelog
+## [Unreleased]
+- Portal Linker 1.3.0 lets survival players link a frame on land to a moving Sable ship or link two ships. Both portals follow their frames through rotation, assembly, and disassembly. Ship Claims and Open Parties and Claims protect both ends.
+- Move the Overworld portal to Sky Islands from Y656 to Y800. The Sky Islands side stays at Y180. Dedicated servers now defer portal validation until dimensions load, repair missing links, and log administrator changes.
+
+## [0.1.157]
+- Add `regex-search-sable-compat` to search and highlight containers on Sable grids (#484, #438).
+- Add dyeable moss recipe for blooming moss block (#483, #384) and `/oredistribution` debug command (#482, #391).
+- Allow spectator left-click entity spectating with Better Combat toggle (#481, #473), set Artifacts snorkel water breathing to infinite (#480, #411), and allow Pokédex, PC, and Healing Machine use in OPAC claims (#479, #456, #457).
+- Fix mounted Pokémon camera `yRot` in `cobblemon-sable-compat` (#478, #446) and clear Voxy `ChunkBoundRenderer` add/remove queues on reset (#477, #442).
+- Port Murllo's Beacons 1.2.7 to NeoForge 1.21.1 with shader, Voxy, and Sable grid support, Dimensional Rift and sky-bridge warps, and per-beacon visual UI (#448).
+- Update `shipclaims` to 0.2.0 with Gradle build, GUI, and limits, add `walker-portal-guard` 1.0.0, and update `littletiles-compat` to 1.0.1 (#476).
+- Add `voxy-view-guard` to fix glasses crash with Voxy, rate-limit `SablePhysicsGuard` recovery (#475, #474), and add server-side safety net for `sky_islands` boundary crossing (#466).
+- Update `skin-signature-bypass` to 1.0.1 to unlock other players' skins (#469).
+- Fix server updater self-overwrite and settings loss, track stock SHA-1 hashes to preserve local customizations, and protect only LLM configs (#464, #467, #468).
+
 ## [0.1.156]
 - Add Create: Split the Atom 0.7.1 and Ruminate 0.7.1, move deposits to Infernal Cross with unification and a primer quest chapter, and remove broken `sta` biome modifiers blocking world creation.
 - Update `autisnautics-npc` to 0.2.2 (includes `dailyTokenBudget=0`).

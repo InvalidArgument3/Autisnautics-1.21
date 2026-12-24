@@ -136,7 +136,7 @@ public class FrameGameTests {
         helper.assertTrue(back.orientation == LinkOrientation.FRONT, "orientation dropped");
         CompoundTag again = new CompoundTag();
         loaded.save(again, level.registryAccess());
-        helper.assertTrue(again.getInt("version") == 3, "resave version " + again.getInt("version"));
+        helper.assertTrue(again.getInt("version") == 4, "resave version " + again.getInt("version"));
         helper.assertTrue(again.getList("links", Tag.TAG_COMPOUND).getCompound(0).getBoolean("legacyFrames"), "resave dropped the grandfather flag");
     }
 
@@ -179,9 +179,9 @@ public class FrameGameTests {
         helper.assertTrue(result.is(ModItems.LINKER.get()), "crafted " + result);
     }
 
-    private record Built(BlockPos click, Set<BlockPos> frame, Set<BlockPos> interior) {}
+    record Built(BlockPos click, Set<BlockPos> frame, Set<BlockPos> interior) {}
 
-    private static Built placeMaterial(GameTestHelper helper, BlockPos origin, Direction.Axis axis, int u, int v, boolean diamondCorners) {
+    static Built placeMaterial(GameTestHelper helper, BlockPos origin, Direction.Axis axis, int u, int v, boolean diamondCorners) {
         ServerLevel level = helper.getLevel();
         Set<BlockPos> frame = new HashSet<>();
         Set<BlockPos> interior = new HashSet<>();

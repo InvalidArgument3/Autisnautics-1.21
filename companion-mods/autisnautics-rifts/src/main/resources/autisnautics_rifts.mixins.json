@@ -12,6 +12,8 @@
     "DeepSeaOceanMonumentMixin",
     "DeepSeaShipwreckMixin",
     "DimStackBedrockMixin",
+    "DimStackCommandMixin",
+    "GlobalPortalLoadMixin",
     "EnigmaticLegacyPlayerOnlyCurioMixin",
     "EntityDataAccessorAccessor",
     "InfernalMobsScalingMixin",

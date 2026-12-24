@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.api.PortalAPI;
+import qouteall.imm_ptl.core.compat.ship_portals.IPShipPortals;
 import qouteall.imm_ptl.core.portal.PortalExtension;
 import qouteall.imm_ptl.core.portal.PortalManipulation;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
@@ -38,7 +39,7 @@ public final class LinkService {
         Links links = Links.get(level.getServer());
         UUID token = LinkerItems.token(stack);
         if (token == null) {
-            return store(level, clicked, stack, links);
+            return store(player, level, clicked, stack, links);
         }
         FrameEnd.Selection selection = links.selection(token);
         if (selection == null) {
@@ -58,18 +59,20 @@ public final class LinkService {
         return Attempt.ok("portal_linker.cleared", null);
     }
 
-    private static Attempt store(ServerLevel level, BlockPos clicked, ItemStack stack, Links links) {
+    private static Attempt store(@Nullable ServerPlayer player, ServerLevel level, BlockPos clicked, ItemStack stack, Links links) {
         int max = Config.maxInterior();
         FrameFinder.Result found = scan(level, clicked, max);
         Attempt problem = scanProblem(found, max);
         if (problem != null) {
             return problem;
         }
-        FrameEnd end = FrameEnd.fromShape(level.dimension(), found.only());
+        FrameEnd end = FrameEnd.fromShape(level, found.only());
         problem = validate(level.getServer(), end);
         if (problem != null) {
             return problem;
         }
+        int claim = ClaimGuard.shipAccess(player, level, end);
+        if (claim != ClaimGuard.OK) return Attempt.fail(claim == ClaimGuard.DENY ? "portal_linker.claim" : "portal_linker.claim_error");
         if (links.occupied(end)) {
             return Attempt.fail("portal_linker.already");
         }
@@ -86,7 +89,7 @@ public final class LinkService {
         if (problem != null) {
             return problem;
         }
-        FrameEnd second = FrameEnd.fromShape(level.dimension(), found.only());
+        FrameEnd second = FrameEnd.fromShape(level, found.only());
         FrameEnd first = selection.end;
         if (first.samePlace(second)) {
             return Attempt.fail("portal_linker.same");
@@ -99,11 +102,10 @@ public final class LinkService {
         }
         problem = validate(level.getServer(), first);
         if (problem != null) {
+            if (!"portal_linker.gone".equals(problem.key)) return problem;
             links.removeSelection(selection.token);
             LinkerItems.clear(stack);
-            return "portal_linker.ship".equals(problem.key) || "portal_linker.border".equals(problem.key) || "portal_linker.dimension".equals(problem.key)
-                    ? problem
-                    : Attempt.fail("portal_linker.gone");
+            return problem;
         }
         problem = validate(level.getServer(), second);
         if (problem != null) {
@@ -113,7 +115,7 @@ public final class LinkService {
             return Attempt.fail("portal_linker.already");
         }
         ServerLevel fromLevel = level.getServer().getLevel(first.dimension);
-        int claim = ClaimGuard.check(player, fromLevel, blocks(first), level, blocks(second));
+        int claim = ClaimGuard.checkFrames(player, fromLevel, first, level, second);
         if (claim == ClaimGuard.DENY) {
             return Attempt.fail("portal_linker.claim");
         }
@@ -127,8 +129,15 @@ public final class LinkService {
         UUID id = UUID.randomUUID();
         LinkOrientation orientation = LinkerItems.orientation(stack);
         List<GeneralBreakablePortal> portals;
+        ShipMounts mounts = null;
         try {
             portals = build(level.getServer(), id, first, second, orientation);
+            if (first.carrier != null || second.carrier != null) {
+                mounts = new ShipMounts(portals, first, second);
+                mounts.place(portals, portals);
+            }
+            NetherPortalGeneration.fillInPlaceHolderBlocks(fromLevel, first.shape());
+            NetherPortalGeneration.fillInPlaceHolderBlocks(level, second.shape());
         } catch (RuntimeException e) {
             PortalLinker.LOG.error("Portal link failed before the entities existed", e);
             clearInterior(level.getServer(), first);
@@ -143,9 +152,12 @@ public final class LinkService {
         links.begin(link);
         try {
             for (GeneralBreakablePortal portal : portals) {
+                portal.getPersistentData().putUUID(Links.ENTITY_LINK, id);
                 PortalAPI.spawnServerEntity(portal);
-                portal.reloadAndSyncToClient();
+                if (!portal.isAddedToLevel()) throw new IllegalStateException("Portal spawn rejected");
             }
+            if (mounts != null) mounts.attach(portals.get(0));
+            portals.forEach(GeneralBreakablePortal::reloadAndSyncToClient);
         } catch (RuntimeException e) {
             PortalLinker.LOG.error("Portal link failed while spawning {}", id, e);
             links.abort(level.getServer(), id);
@@ -163,12 +175,19 @@ public final class LinkService {
     }
 
     /** Cycles the exit mode of the link that owns this block. Server-side; the caller already checked the player is sneaking. */
-    public static Attempt retune(ServerLevel level, BlockPos clicked, int steps) {
+    public static Attempt retune(@Nullable ServerPlayer player, ServerLevel level, BlockPos clicked, int steps) {
         Links links = Links.get(level.getServer());
         Links.Link link = links.linkAt(level, clicked);
         if (link == null) {
             return Attempt.fail("portal_linker.none_stored");
         }
+        var from = level.getServer().getLevel(link.from.dimension);
+        var to = level.getServer().getLevel(link.to.dimension);
+        if (from == null || to == null) return Attempt.fail("portal_linker.dimension");
+        if (!ShipGuard.matches(from, link.from.anchor, link.from.carrier)
+                || !ShipGuard.matches(to, link.to.anchor, link.to.carrier)) return Attempt.fail("portal_linker.ship");
+        int claim = ClaimGuard.checkFrames(player, from, link.from, to, link.to);
+        if (claim != ClaimGuard.OK) return Attempt.fail(claim == ClaimGuard.DENY ? "portal_linker.claim" : "portal_linker.claim_error");
         link.orientation = link.orientation.cycle(steps);
         link.orientSynced = false;
         links.setDirty();
@@ -179,13 +198,11 @@ public final class LinkService {
         return Attempt.ok("portal_linker.orient.updated", link.id, link.orientation.label());
     }
 
-    private static List<GeneralBreakablePortal> build(MinecraftServer server, UUID id, FrameEnd from, FrameEnd to, LinkOrientation orientation) {
+    static List<GeneralBreakablePortal> build(MinecraftServer server, UUID id, FrameEnd from, FrameEnd to, LinkOrientation orientation) {
         ServerLevel fromLevel = server.getLevel(from.dimension);
         ServerLevel toLevel = server.getLevel(to.dimension);
         BlockPortalShape fromShape = from.shape();
         BlockPortalShape toShape = to.shape();
-        NetherPortalGeneration.fillInPlaceHolderBlocks(fromLevel, fromShape);
-        NetherPortalGeneration.fillInPlaceHolderBlocks(toLevel, toShape);
 
         GeneralBreakablePortal fromFace = GeneralBreakablePortal.ENTITY_TYPE.create(fromLevel);
         GeneralBreakablePortal toFace = GeneralBreakablePortal.ENTITY_TYPE.create(toLevel);
@@ -244,13 +261,14 @@ public final class LinkService {
             return Attempt.fail("portal_linker.dimension");
         }
         List<BlockPos> all = blocks(end);
+        if (end.carrier != null && !IPShipPortals.isEnabled()) return Attempt.fail("portal_linker.ship_disabled");
         for (BlockPos pos : all) {
+            if (!ShipGuard.matches(level, pos, end.carrier)) return Attempt.fail("portal_linker.ship");
+        }
+        for (BlockPos pos : ShipGuard.worldBlocks(level, end, all)) {
             if (!level.getWorldBorder().isWithinBounds(pos)) {
                 return Attempt.fail("portal_linker.border");
             }
-        }
-        if (ShipGuard.onShip(level, all)) {
-            return Attempt.fail("portal_linker.ship");
         }
         for (BlockPos pos : end.frame) {
             level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
@@ -269,7 +287,7 @@ public final class LinkService {
         return null;
     }
 
-    private static List<BlockPos> blocks(FrameEnd end) {
+    static List<BlockPos> blocks(FrameEnd end) {
         List<BlockPos> all = new ArrayList<>(end.frame.size() + end.interior.size());
         all.addAll(end.frame);
         all.addAll(end.interior);

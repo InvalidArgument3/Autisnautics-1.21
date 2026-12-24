@@ -16,7 +16,7 @@ original surface rules and Terralith biome source.
 ## Dimension stack
 
 Stacked directly **above** `minecraft:overworld` in `config/immersive_portals.json`
-(`autisnautics:sky_islands` `bottomY: 180` ↔ `minecraft:overworld` `topY: 656`) with
+(`autisnautics:sky_islands` `bottomY: 180` ↔ `minecraft:overworld` `topY: 800`) with
 no barrier and no rift gating (`autisnautics-rifts` 1.5.40 exempts the Overworld ceiling
 ↔ Sky Islands floor boundary from horizontal rift gating while keeping vertical range gating).
 
@@ -71,7 +71,7 @@ world (seed 7867479633346551577, Chunky radius 256 around 0,0).
 
 ## Getting there
 
-Fly up through the Overworld ceiling at Y 656 to enter the islands at Y 180. Descend through Y 180 to return. Bring a way to stay airborne until you find land.
+Fly up through the Overworld ceiling at Y 800 to enter the islands at Y 180. Descend through Y 180 to return. Bring a way to stay airborne until you find land.
 
 For existing stacks missing this link, an operator can run `autisnautics_rift link_sky` from the server console after backing up the world. It uses the loaded dimension stack preset and skips occupied faces. Fresh dedicated worlds get the link from the preset.
 
@@ -90,3 +90,16 @@ Biomes band by latitude, like the overworld: the sky dimension copies Terralith'
 would at the same X/Z facing (e.g. badlands to the north down to forest and taiga
 to the south along X 576). Sampling in game confirms the bands, and a 232-block
 run of route at X 812 is solid land with a smooth rolling surface and no gaps.
+
+## Dedicated server maintenance (autisnauticsrifts 1.5.46)
+
+The mod bundles the pack preset at build time. It checks all ten pairs after
+startup, after applying the GUI preset, and every 1,200 ticks. It moves the
+original Y656 pair to Y800 in place. A conflicting or duplicate portal on
+either face skips the pair and produces a warning.
+
+Removing the stack through the Immersive Portals GUI pauses repairs across
+restarts using the world's `autisnautics-stack-disabled` marker. Applying the
+stack again clears the marker and resumes checks. Both actions log the
+administrator's name and UUID. Removing an individual portal while checks
+are active allows the next check to recreate it.
