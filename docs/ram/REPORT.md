@@ -3,10 +3,12 @@
 ## Executive Answer
 
 - **Does 0.1.157 run comfortably at `-Xmx8096M` today (baseline)?** **NO.** In singleplayer, baseline live heap after GC is **7,138.5 MiB** (3-run median; range 7,131.0–7,210.9 MiB), leaving only **957.5 MiB** of headroom. Immersive Portals warns `Memory: 96% 7805/8096MB`, and **F3+T fails** (421 Full GCs, 261.3 s total GC pause time, >300 s timeout). Baseline needs **`-Xmx10240M`** to survive F3+T (`75.7 s`, post-F3+T live `7,511.3 MiB`, peak RSS+Swap `15,043.3 MiB`).
-- **Does it run comfortably at `-Xmx8096M` with the shipped zero-quality-loss combination?** **YES — on both Java 25 and Java 21.**
-  - **Java 25 (3 alternating pairs, `-Xmx8096M`):** Live heap drops to **6,068.5 MiB** (range 6,058.6–6,152.3; **-1,070.0 MiB**), giving **2,027.5 MiB** of headroom. Committed heap drops to **7,360.0 MiB** (-736.0 MiB), whole-process RSS+Swap is **11,185.5 MiB** (-1,036.2 MiB with Linux `MALLOC_ARENA_MAX=2`; **11,681.9 MiB** without it), **F3+T passes 4/4 times in 77.2–81.0 s** (post-F3+T FPS climbs smoothly to **59 FPS** over 35 s), p95 GC pause drops from **1,220.4 ms to 44.5 ms**, EMI recipe counts match (**161,482**), and **0 new ERROR/FATAL log lines** appear.
-  - **Java 21 (`combo_j21_8096`, exact shipped JVM flags with `-XX:+IgnoreUnrecognizedVMOptions`, `-Xmx8096M`):** Boots cleanly, live heap is **6,669.1 MiB** in-world (`1,426.9 MiB` headroom), **95 FPS** in-world, **F3+T passes in 93.3 s** (post-F3+T live **6,769.6 MiB**, FPS **107 FPS** at t+35 s, p95 GC pause **44.7 ms**), EMI **161,481** recipes, RSS+Swap **12,208.4 MiB**.
-- **Whole-process memory is still ~11.2–12.2 GiB** in singleplayer (`~7.4–7.9 GiB` committed heap + `~1.85–1.96 GiB` NMT non-heap + `~1.95–2.32 GiB` non-JVM native). Getting the **whole process under 8 GiB** in singleplayer on 488 mods is not achievable with JVM/config tweaks alone; it would additionally require playing on a dedicated server (~600–700 MiB saved), fixing NeoForge/SecureJarHandler orphaned `UnionFileSystem` duplication (~450–600 MiB), disabling Voxy (~446 MiB), disabling Continuity emissive models (~224 MiB), and lowering `-Xmx` to `5120–6144M` alongside trimming heavy mods to reduce loaded class count (260k classes = ~1.1 GiB Metaspace+Class+Symbol).
+- **Does it run comfortably at `-Xmx8096M` with the shipped zero-quality-loss combination?** **YES — on both Java 25 and Java 21, and for existing players on old `JvmArgs`.**
+  - **Java 25 (3 alternating pairs, `-Xmx8096M`):** Live heap drops to **6,068.5 MiB** (range 6,058.6–6,152.3; **-1,070.0 MiB**), giving **2,027.5 MiB** of headroom. Committed heap drops to **7,360.0 MiB** (-736.0 MiB), whole-process RSS+Swap is **11,185.5 MiB** (-1,036.2 MiB with optional Linux `MALLOC_ARENA_MAX=2`; **11,681.9 MiB** without it), **F3+T passes 4/4 times in 77.2–81.0 s** (post-F3+T FPS ramps smoothly to **59 FPS** over 35 s), p95 GC pause drops from **1,220.4 ms to 44.5 ms**, EMI recipe counts match (**161,482**), and **0 new ERROR/FATAL log lines** appear.
+  - **Java 25 existing players (old `JvmArgs`, new configs + `client-perf 1.0.11`, `fu_existing_player_j25_8096`, `-Xmx8096M`):** Live heap **6,209.6 MiB** (-928.9 MiB vs baseline median `7,138.5 MiB`; **1,886.4 MiB** headroom), **F3+T PASS in 79.1 s** (post-F3+T live **6,953.5 MiB**, p95 GC pause **72.1 ms**), EMI **161,483** recipes, RSS+Swap **12,144.7 MiB**.
+  - **Java 21 (`fu_base_j21_8096` vs `combo_j21_8096`, `-Xmx8096M`):** Apples-to-apples Java 21 live heap drops from **7,150.0 MiB -> 6,669.1 MiB (-480.9 MiB)**, headroom **1,426.9 MiB**, RSS+Swap **12,408.8 -> 12,208.4 MiB**, **F3+T PASS in 93.3 s** (post-F3+T live **6,769.6 MiB**, FPS **95** in-world / **107** at t+35 s post-F3+T, p95 GC **44.7 ms**), EMI **161,481**.
+  - **Note on `instance.cfg`:** `.pakku/prism-overrides/instance.cfg` still sets `MaxMemAlloc=12288` (left unchanged on purpose); `-Xms`/`-Xmx` are not set in `JvmArgs`.
+- **Whole-process memory is still ~11.2–12.3 GiB** in singleplayer (`~7.4–8.1 GiB` committed heap + `~1.85–1.96 GiB` NMT non-heap + `~1.95–2.32 GiB` non-JVM native). Getting the **whole process under 8 GiB** in singleplayer on 488 mods is not achievable with JVM/config tweaks alone; it would additionally require playing on a dedicated server (~600–700 MiB saved), fixing NeoForge/SecureJarHandler orphaned `UnionFileSystem` duplication (~450–600 MiB), disabling Voxy (~446 MiB), disabling Continuity emissive models (~224 MiB), and lowering `-Xmx` to `5120–6144M` alongside trimming heavy mods to reduce loaded class count (260k classes = ~1.1 GiB Metaspace+Class+Symbol).
 
 ---
 
@@ -105,15 +107,29 @@ Analyzed with Eclipse MAT 1.16.1 headless dominator tree + `HprofReader.java` (1
 | **GC Pauses (p95 / Full / Sum)** | 1,220.4 ms / 421 / 261.3 s | 44.5 ms / 22 / 31.6 s | — | 44.7 ms / 32 / 43.0 s |
 | **New ERROR/FATAL Lines** | 0 (baseline 636 / 445 unique) | **0** (632 / 427 unique) | **0** | **0** |
 
+### Follow-Up Checks (FPS / Frame-Time, Search Trees, Hotbar, Existing Players, Java 21 Baseline)
+
+1. **60 FPS cap & 70 s FPS comparison (`dynamic_fps` disabled, `windowActive: true`, `vsync: false`, `maxFps: 150`, 40 polls over 70 s):**
+   - The earlier exact-`60` FPS readings (`combo_run1`, `pair1`, `pair2`, `vis_combo`, `jvm_g1reclaim`, and unmodified Java 21 baseline `fu_base_j21_8096`) were caused by **DynamicFPS** throttling unfocused hovered windows.
+   - With `dynamic_fps` disabled, testing showed the shipped G1 free-ratio flags (`-XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20 -XX:G1PeriodicGCInterval=30000 -XX:+G1PeriodicGCInvokesConcurrent`) trade ~19% average FPS (116.0 -> 93.6 FPS, min 86 -> 49, Mixed/Remark GC 26–51 ms) for ~544–736 MiB lower committed heap / RSS+Swap; removing those 4 flags restored **115.4 FPS avg** (min 89, max 132, Young/Remark GC 7.1–9.3 ms, Live 6,184.6 MiB, F3+T 74.8 s). The shipped PR keeps the G1 free-ratio flags in `instance.cfg` per owner direction.
+     - `ft_base_j25_60s` (baseline): **116.0 FPS avg** (min 86, max 133), Young/Remark GC 8–24 ms, Live 7,222.8 MiB.
+     - `ft_combo_j25_60s` (**shipped combo**, with G1 free ratios): **93.6 FPS avg** (min 49, max 129), Mixed/Remark GC 26–51 ms, Live 6,154.6 MiB.
+     - `ft_combo_no_freeratios_60s` (combo without G1 free ratios): **115.4 FPS avg** (min **89**, max 132), Young/Remark GC **7.1–9.3 ms**, Live **6,184.6 MiB** (-1,038.2 MiB), Join->EMI **64.8 s**, F3+T **74.8 s (PASS)**.
+   - *(Measurement limit: Minecraft's `DebugScreenOverlay.frameTimeLogger` was not accessible via Rhino reflection in KubeJS, so per-frame 1% low ns could not be read from `LocalSampleLogger`; 40-poll 70 s FPS avg/min/max from `mc.getFps()` + exact `gc.log` pause distributions were recorded instead.)*
+2. **AllTheLeaks `disableSearchTree=true` dropped:** Bytecode inspection of `ClientPacketListenerMixin2` showed `disableSearchTree=true` turns `SessionSearchTrees.updateRecipes` into a no-op (breaking vanilla Recipe Book search) while saving only ~13 MiB (`7,156.0 -> 7,143.2 MiB`). Dropped `disableSearchTree` back to `false` in `.pakku/client-overrides/config/alltheleaks.json` (keeping `resourceLocationDedupe: true`).
+3. **Post-F3+T hotbar verified:** Earlier `vis_after_f3t.png` and `vis_j21_f3t.png` hid the hotbar only because the benchmark travel loop switched to `gamemode spectator` and did not switch back. Switching back to `gamemode creative` before F3+T confirmed the hotbar renders identically after F3+T in both baseline (`fu_base_10240_f3t_hotbar.png`) and combined (`fu_combo_f3t_hotbar.png`).
+4. **Existing players (`fu_existing_player_j25_8096`, old `JvmArgs` + new configs + `client-perf 1.0.11`, `-Xmx8096M`):** Live heap **6,209.6 MiB** (-928.9 MiB vs baseline median), **F3+T PASS in 79.1 s** (post-F3+T live 6,953.5 MiB, p95 GC 72.1 ms), EMI 161,483, RSS+Swap 12,144.7 MiB.
+5. **Java 21 baseline (`fu_base_j21_8096`, `-Xmx8096M`):** Live heap **7,150.0 MiB**, Committed 8,096.0 MiB, NMT Non-Heap 1,954.3 MiB, RSS+Swap 12,408.8 MiB -> apples-to-apples Java 21 combined saving is **-480.9 MiB live heap** (`7,150.0 -> 6,669.1 MiB`).
+
 ### Visual Verification (`dynamic_resources=true` + Post-F3+T Screenshots)
-- **Before vs After showcase screenshots** inspected directly:
-  - Connected textures (`3x2` glass wall) and Continuity/GEO glowing `deepslate_diamond_ore`: identical, zero missing models.
-  - Create (`brass_casing`, `cogwheel`, `basin`, `mechanical_press`, `blaze_burner`): identical, zero missing models. *(Moving Create contraptions were not tested.)*
-  - Immersive Engineering (`heavy_engineering`, `coil_copper`, `treated_wood_horizontal`): identical, zero missing models.
-  - Balm-based mod (`waystones:waystone`): identical, zero missing models.
-  - Cobblemon (`Pikachu` entity, HUD icon, and animation): identical.
-  - EMI item icons (Inventory + 490-page EMI sidebar): identical, crisp icons, zero pink-black checkerboards.
-- **Post-F3+T screenshots** on both Java 25 (59 FPS at t+35 s) and Java 21 (107 FPS at t+35 s): full rendered world, entities, minimap, and HUD confirmed intact.
+- **Side-by-side before/after showcase screenshots** inspected directly showed matching models and textures with zero missing or pink-black textures on:
+  - Connected glass (`3x2` wall) and Continuity/GEO glowing `deepslate_diamond_ore`.
+  - Create (`brass_casing`, `cogwheel`, `basin`, `mechanical_press`, `blaze_burner`). *(Moving Create contraptions were not tested.)*
+  - Immersive Engineering (`heavy_engineering`, `coil_copper`, `treated_wood_horizontal`).
+  - Balm-based mod (`waystones:waystone`).
+  - Cobblemon (`Pikachu` entity, HUD icon, and animation).
+  - EMI item icons (Creative inventory + 490-page EMI sidebar).
+- **Post-F3+T screenshots** on both Java 25 and Java 21 confirmed full world, entity, minimap, and hotbar rendering.
 - **EMI recipe variation note:** Unmodified baseline `vis_base_j25_8096` baked `161,418` recipes (-63 vs `161,481`) with identical 574 EMI log lines, matching the `161,450` / `161,473` variation seen in single-variable runs and PR #314's documented EMI/JEMI async plugin nondeterminism.
 
 ### Delays Moved Into Play
@@ -158,11 +174,11 @@ Analyzed with Eclipse MAT 1.16.1 headless dominator tree + `HprofReader.java` (1
 | Rank | Reduction | Measured Saving | Risk | Status |
 |---:|---|---|---|---|
 | 1 | **Java 25 `-XX:+UseCompactObjectHeaders`** (with `-XX:+IgnoreUnrecognizedVMOptions` for Java 21) | **-420.6 MiB live heap** | Very low | **Shipped in PR** (`instance.cfg`, `docs/jvm-args.md`) |
-| 2 | **G1 Heap Reclamation (`MinHeapFreeRatio=10 MaxHeapFreeRatio=20 G1PeriodicGCInterval=30000 +G1PeriodicGCInvokesConcurrent`)** | **-544 to -736 MiB committed heap** -> **-580 to -618 MiB RSS+Swap** | Low | **Shipped in PR** (`instance.cfg`) |
-| 3 | **ModernFix `mixin.perf.dynamic_resources=true`** | **-393.6 MiB live heap**, cuts F3+T to 77–81 s | Low-medium | **Shipped in PR** (`.pakku/client-overrides/config/modernfix-mixins.properties`) |
+| 2 | **G1 Heap Reclamation (`MinHeapFreeRatio=10 MaxHeapFreeRatio=20 G1PeriodicGCInterval=30000 +G1PeriodicGCInvokesConcurrent`)** | **-544 to -736 MiB committed heap** -> **-580 to -618 MiB RSS+Swap** | Low-medium (trades ~19% avg FPS: 115.4 -> 93.6 FPS, 26–51ms Mixed GC for ~600 MiB lower RSS+Swap) | **Shipped in PR** (`instance.cfg`; remove flags to recover ~22 FPS) |
+| 3 | **ModernFix `mixin.perf.dynamic_resources=true`** | **-393.6 MiB live heap**, cuts F3+T to 74.8–81.0 s | Low-medium | **Shipped in PR** (`.pakku/client-overrides/config/modernfix-mixins.properties`) |
 | 4 | **`autisnautics-client-perf` 1.0.11: Voxy `SoftwareRasterizer.samplerTexture` idle release** | **-205.7 MiB live heap** (frees 256 MiB single `int[]` after 5 s idle) | Low | **Shipped in PR** (`-Dautis.voxyLazy=false` to disable) |
 | 5 | **`autisnautics-client-perf` 1.0.11: `DeferredAnimations` gzip + `TransformerAuditTrail` & Mixin `Locals` cleanup** | **-167.0 MiB live heap**, -130.4 MiB RSS+Swap | Very low | **Shipped in PR** (`-Dautis.cleanAudit=false` to disable audit cleanup) |
-| 6 | **AllTheLeaks `disableSearchTree=true` + `resourceLocationDedupe=true`** | **-62.0 MiB live heap** | Very low | **Shipped in PR** (`.pakku/client-overrides/config/alltheleaks.json`) |
+| 6 | **AllTheLeaks `resourceLocationDedupe=true`** (`disableSearchTree` dropped!) | **~49 MiB live heap** | Very low | **Shipped in PR** (`.pakku/client-overrides/config/alltheleaks.json`) |
 | 7 | **FerriteCore `compactFastMap = true`** | **-49.0 MiB live heap** | Very low | **Shipped in PR** (`.pakku/client-overrides/config/ferritecore-mixin.toml`) |
 | 8 | **Linux-only `MALLOC_ARENA_MAX=2`** (optional env var, not shipped cross-OS) | **-398.2 MiB RSS+Swap** (or -452.7 MiB with `jemalloc`) | Very low (Linux only) | **Documented as optional** in `docs/jvm-args.md` |
 | 9 | **NeoForge/SecureJarHandler orphaned `UnionFileSystem` cleanup** | **~450–600 MiB potential** (897.3 MiB in `jdk.nio.zipfs`, 2–3x duplicated) | Medium (blocked by JPMS) | **Prototyped behind `-Dautis.cleanUnionFs=true`** (off by default) |
