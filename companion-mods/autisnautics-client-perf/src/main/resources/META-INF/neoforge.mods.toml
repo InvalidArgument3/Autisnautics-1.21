@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "autisnautics_client_perf"
-version = "1.0.10"
+version = "1.0.11"
 displayName = "Autisnautics Client Perf"
 description = '''
 Zero-visual-loss client-side performance optimizations targeting Render-thread CPU bottlenecks in Sable, Create: Deep Seas, Create: Aeronautics, Particle Rain, and Sable Xaero Maps.
