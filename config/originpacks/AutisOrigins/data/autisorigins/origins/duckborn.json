@@ -39,7 +39,8 @@
             "add": [
                 "autisorigins:duckborn_apex_1",
                 "autisorigins:duckborn_apex_2",
-                "autisorigins:duckborn_apex_3"
+                "autisorigins:duckborn_apex_3",
+                "autisorigins:duckborn_apex_4"
             ],
             "remove": [
                 "autisorigins:duckborn_ascended_1",

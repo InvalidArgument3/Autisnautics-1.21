@@ -39,7 +39,8 @@
             "add": [
                 "autisorigins:alchemist_apex_1",
                 "autisorigins:alchemist_apex_2",
-                "autisorigins:alchemist_apex_3"
+                "autisorigins:alchemist_apex_3",
+                "autisorigins:alchemist_apex_4"
             ],
             "remove": [
                 "autisorigins:alchemist_ascended_1",

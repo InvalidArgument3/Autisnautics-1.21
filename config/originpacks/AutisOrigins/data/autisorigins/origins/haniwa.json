@@ -39,7 +39,8 @@
             "add": [
                 "autisorigins:haniwa_apex_1",
                 "autisorigins:haniwa_apex_2",
-                "autisorigins:haniwa_apex_3"
+                "autisorigins:haniwa_apex_3",
+                "autisorigins:haniwa_apex_4"
             ],
             "remove": [
                 "autisorigins:haniwa_ascended_1",
