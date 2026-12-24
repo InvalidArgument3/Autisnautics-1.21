@@ -21,7 +21,9 @@
     "PartyOverlayCacheMixin",
     "XaeroWaypointGlDrainMixin",
     "LittleTilesNullChunkMixin",
-    "WallSurfaceMixin"
+    "WallSurfaceMixin",
+    "VoxySoftwareBakeryMixin",
+    "VoxyModelFactoryMixin"
   ],
   "injectors": {
     "defaultRequire": 0

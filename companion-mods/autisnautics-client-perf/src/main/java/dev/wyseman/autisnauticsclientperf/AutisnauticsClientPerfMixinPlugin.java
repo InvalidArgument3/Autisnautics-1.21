@@ -46,6 +46,7 @@ public final class AutisnauticsClientPerfMixinPlugin implements IMixinConfigPlug
             case "XaeroWaypointGlDrainMixin" -> hasMod("xaeroworldmap");
             case "LittleTilesNullChunkMixin" -> hasMod("littletiles");
             case "WallSurfaceMixin" -> hasMod("touch_n_motion");
+            case "VoxySoftwareBakeryMixin", "VoxyModelFactoryMixin" -> hasMod("voxy");
             default -> true;
         };
         LOGGER.info("[AutisnauticsClientPerf] {} mixin {} -> {}", apply ? "Enabling" : "Skipping", simple, targetClassName);
