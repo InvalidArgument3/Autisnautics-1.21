@@ -116,7 +116,7 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
                 resolved[0] = beaconEntity.murllo$getExtraData();
             }
         });
-        this.murllo$extraData = resolved[0] != null ? resolved[0] : new SimpleContainerData(10);
+        this.murllo$extraData = resolved[0] != null ? resolved[0] : new SimpleContainerData(11);
         this.addDataSlots(this.murllo$extraData);
     }
 
@@ -188,17 +188,21 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
         }
         Slot paymentSlot = this.slots.get(0);
         ItemStack stack = paymentSlot.getItem();
-        int requiredCount = BeaconRules.getRequiredPaymentCount(requiredTier, stack);
-        if (requiredCount <= 0 || stack.getCount() < requiredCount) {
-            return false;
-        }
         boolean[] activated = new boolean[]{false};
         this.access.execute((level, pos) -> {
             if (level instanceof ServerLevel serverLevel
-                && serverLevel.getBlockEntity(pos) instanceof MurlloBeaconEntityAccess beaconEntity
-                && beaconEntity.murllo$tryActivate(serverLevel, effect, amplifier, requiredTier)) {
-                paymentSlot.remove(requiredCount);
-                activated[0] = true;
+                && serverLevel.getBlockEntity(pos) instanceof MurlloBeaconEntityAccess beaconEntity) {
+                int paidTier = beaconEntity.murllo$getPaidTier();
+                int requiredCount = BeaconRules.getUpgradePaymentCount(paidTier, requiredTier, stack);
+                if (requiredCount < 0 || (requiredCount > 0 && stack.getCount() < requiredCount)) {
+                    return;
+                }
+                if (beaconEntity.murllo$tryActivate(serverLevel, effect, amplifier, requiredTier)) {
+                    if (requiredCount > 0) {
+                        paymentSlot.remove(requiredCount);
+                    }
+                    activated[0] = true;
+                }
             }
         });
         if (activated[0]) {
@@ -346,5 +350,6 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements M
     @Override public int murllo$getNetheriteCount() { return this.murllo$extraData.get(7); }
     @Override public int murllo$getModdedCount() { return this.murllo$extraData.get(8); }
     @Override public boolean murllo$isDimensionalUnlocked() { return this.murllo$extraData.get(9) != 0; }
+    @Override public int murllo$getPaidTier() { return this.murllo$extraData.get(10); }
     @Override public ItemStack murllo$getPaymentStack() { return this.slots.get(0).getItem(); }
 }

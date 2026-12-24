@@ -342,8 +342,9 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             paused = access.murllo$isPaused();
             if (this.murllo$selectedEffect != null) {
                 int requiredTier = BeaconRules.getRequiredTier(this.murllo$selectedEffect, this.murllo$selectedAmplifier);
+                int paidTier = access.murllo$getPaidTier();
                 canConfirm = BeaconRules.isEffectValid(this.murllo$selectedEffect, this.murllo$selectedAmplifier, levels)
-                    && BeaconRules.hasValidPayment(requiredTier, access.murllo$getPaymentStack());
+                    && BeaconRules.hasValidUpgradePayment(paidTier, requiredTier, access.murllo$getPaymentStack());
             }
         }
         this.murllo$confirmButton.visible = true;
@@ -491,7 +492,22 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             return;
         }
         int tier = BeaconRules.getRequiredTier(this.murllo$selectedEffect, this.murllo$selectedAmplifier);
-        List<BeaconRules.CostOption> costs = BeaconRules.getCostsForTier(tier);
+        int paidTier = this.menu instanceof MurlloBeaconMenuAccess access ? access.murllo$getPaidTier() : 0;
+        if (tier <= paidTier) {
+            int trayX = xo + 10;
+            int trayY = yo + 106;
+            graphics.renderOutline(trayX + 1, trayY + 1, 120, 22, 0xFF3CCF7A);
+            graphics.drawCenteredString(this.font, "Paid (Tier " + paidTier + ") \u00B7 Free", trayX + 61, trayY + 8, 0xFF6CFF9A);
+            if (mouseX >= trayX && mouseX < trayX + 122 && mouseY >= trayY && mouseY < trayY + 24) {
+                this.murllo$pendingTooltip = List.of(
+                    Component.literal("Already Paid (Tier " + paidTier + ")").withStyle(s -> s.withColor(0x55FF55)),
+                    Component.literal("Tier " + tier + " is covered — activate or switch for free.")
+                        .withStyle(s -> s.withColor(0xAAAAAA))
+                );
+            }
+            return;
+        }
+        List<BeaconRules.CostOption> costs = BeaconRules.getUpgradeCosts(paidTier, tier);
         ItemStack paymentStack = this.menu instanceof MurlloBeaconMenuAccess access ? access.murllo$getPaymentStack() : ItemStack.EMPTY;
         for (int i = 0; i < costs.size(); i++) {
             BeaconRules.CostOption option = costs.get(i);
@@ -505,9 +521,12 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             graphics.renderItem(display, ix, iy);
             graphics.renderItemDecorations(this.font, display, ix, iy, String.valueOf(option.count()));
             if (mouseX >= ix && mouseX < ix + 16 && mouseY >= iy && mouseY < iy + 16) {
+                String costNote = paidTier > 0
+                    ? ("Upgrade cost: Tier " + paidTier + " \u2192 Tier " + tier + " (difference)")
+                    : ("Activation cost (Tier " + tier + ")");
                 this.murllo$pendingTooltip = List.of(
                     Component.literal(option.count() + "x ").append(display.getHoverName()),
-                    Component.literal("Activation cost (Tier " + tier + ")").withStyle(s -> s.withColor(0xAAAAAA))
+                    Component.literal(costNote).withStyle(s -> s.withColor(paidTier > 0 ? 0x6CFF9A : 0xAAAAAA))
                 );
             }
         }
@@ -516,7 +535,7 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
     @Unique
     private List<Component> murllo$buildPyramidTooltip() {
         int levels = this.menu.getLevels();
-        int iron = 0, gold = 0, emerald = 0, diamond = 0, netherite = 0, modded = 0;
+        int iron = 0, gold = 0, emerald = 0, diamond = 0, netherite = 0, modded = 0, paidTier = 0;
         if (this.menu instanceof MurlloBeaconMenuAccess access) {
             iron = access.murllo$getIronCount();
             gold = access.murllo$getGoldCount();
@@ -524,12 +543,16 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             diamond = access.murllo$getDiamondCount();
             netherite = access.murllo$getNetheriteCount();
             modded = access.murllo$getModdedCount();
+            paidTier = access.murllo$getPaidTier();
         }
         int radius = BeaconRules.calculateRadius(iron, gold, emerald, diamond, netherite, modded);
         int levelColor = levels > 0 ? 0x55FF55 : 0xFF5555;
         double seconds = levels > 0 ? BeaconRules.durationSeconds(radius) : 0.0;
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal("Pyramid Level " + levels + "/10").withStyle(s -> s.withColor(levelColor)));
+        if (paidTier > 0) {
+            lines.add(Component.literal("Paid Tier: " + paidTier + "/10 (retained)").withStyle(s -> s.withColor(0x6CFF9A)));
+        }
         lines.add(Component.literal("Radius: " + radius + " blocks").withStyle(s -> s.withColor(0xFFFFFF)));
         lines.add(Component.literal("Duration: " + String.format(Locale.ROOT, "%.1fs", seconds)).withStyle(s -> s.withColor(0xFFFFFF)));
         lines.add(Component.literal("Pyramid blocks:").withStyle(s -> s.withColor(0xFFAA00)));

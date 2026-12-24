@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.2.7-nf.2'
+version = '1.2.7-nf.3'
 group = 'com.murllo.beacon'
 base { archivesName = 'murllos-beacon' }
 

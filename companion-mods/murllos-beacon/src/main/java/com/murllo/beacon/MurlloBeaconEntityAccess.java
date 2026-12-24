@@ -27,4 +27,8 @@ public interface MurlloBeaconEntityAccess {
     boolean murllo$isDimensionalUnlocked();
 
     boolean murllo$unlockDimensionalRift(ServerLevel level);
+
+    int murllo$getPaidTier();
+
+    BeaconRetainedData.Data murllo$toRetainedData();
 }

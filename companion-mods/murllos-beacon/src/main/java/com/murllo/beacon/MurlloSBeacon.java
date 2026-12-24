@@ -20,14 +20,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -41,6 +47,7 @@ public class MurlloSBeacon {
     public static final Logger LOGGER = LoggerFactory.getLogger("murllos-beacon");
 
     public MurlloSBeacon(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.COMMON, BeaconConfig.SPEC, "murllos-beacon-common.toml");
         modEventBus.addListener(this::registerPayloads);
         BeaconAutoPlacer.register();
         BeaconHooks.registerGridUnloadListener((level, gridId) -> {
@@ -51,6 +58,7 @@ public class MurlloSBeacon {
         });
         NeoForge.EVENT_BUS.addListener(this::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(this::onEntityJoinLevel);
+        NeoForge.EVENT_BUS.addListener(this::onBlockDrops);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MurlloSBeaconClient.init(modEventBus, modContainer);
         }
@@ -148,7 +156,7 @@ public class MurlloSBeacon {
                 }
             })
         );
-        registrar.versioned("4").playToClient(
+        registrar.versioned("6").playToClient(
             SyncBeaconBeamsPayload.TYPE,
             SyncBeaconBeamsPayload.STREAM_CODEC,
             (payload, context) -> {
@@ -220,6 +228,25 @@ public class MurlloSBeacon {
             BeaconRegionData data = BeaconRegionData.get(serverLevel);
             data.pruneInvalidBeacons(serverLevel);
             data.syncToPlayer(serverLevel, player);
+        }
+    }
+
+    private void onBlockDrops(BlockDropsEvent event) {
+        if (!event.getState().is(Blocks.BEACON)) {
+            return;
+        }
+        ServerLevel serverLevel = event.getLevel();
+        BeaconRegionData.get(serverLevel).removeBeacon(serverLevel, event.getPos());
+        if (event.getBlockEntity() instanceof MurlloBeaconEntityAccess beacon) {
+            BeaconRetainedData.Data retained = beacon.murllo$toRetainedData();
+            if (!retained.isEmpty()) {
+                for (ItemEntity drop : event.getDrops()) {
+                    ItemStack stack = drop.getItem();
+                    if (stack.is(Items.BEACON)) {
+                        BeaconRetainedData.writeToStack(stack, retained);
+                    }
+                }
+            }
         }
     }
 }

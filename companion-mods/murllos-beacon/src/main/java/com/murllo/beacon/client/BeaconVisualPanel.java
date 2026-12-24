@@ -1,5 +1,6 @@
 package com.murllo.beacon.client;
 
+import com.murllo.beacon.BeaconConfig;
 import com.murllo.beacon.BeaconVisualStyle;
 import com.murllo.beacon.BeaconWarpRules;
 import com.murllo.beacon.network.BeaconWarpTargetsPayload;
@@ -318,7 +319,7 @@ public final class BeaconVisualPanel {
         int c3 = c2 + col3W + 4;
 
         addToggle(adder, cx, yo + 23, col3W, 16, "Funnel", () -> this.working.funnel, b -> this.working.funnel = b,
-            "Toggle the widening geometric rings around this beacon.");
+            "Toggle the ascending arcane spell-circle funnel around this beacon.");
         addToggle(adder, c2, yo + 23, col3W, 16, "LongRng", () -> this.working.funnelLongRange, b -> this.working.funnelLongRange = b,
             "Keep funnel rings visible out to 1,024 blocks.");
         addToggle(adder, c3, yo + 23, col3W, 16, "Rotate", () -> this.working.rotate, b -> this.working.rotate = b,
@@ -626,15 +627,17 @@ public final class BeaconVisualPanel {
             String verb = isRift ? "Rift" : "Warp";
 
             if (target.discovered()) {
-                boolean affordable = creative || spendableXp >= target.xpCost();
-                String btnLabel = creative
+                boolean isFree = creative || target.xpCost() <= 0;
+                boolean affordable = isFree || spendableXp >= target.xpCost();
+                String btnLabel = isFree
                     ? (verb + " (Free)")
                     : (affordable ? (verb + " " + target.xpCost() + " XP") : ("Need " + target.xpCost() + " XP"));
                 String destDesc = isRift
                     ? (target.name() + " in " + BeaconWarpRules.formatDimensionName(target.dimensionId()))
                     : (target.name() + " (" + target.distanceBlocks() + " blocks)");
-                String tip = creative
-                    ? ("Launch via " + (isRift ? "Dimensional Rift" : "Sky Bridge") + " to " + destDesc + " (Free in Creative).")
+                String tip = isFree
+                    ? ("Launch via " + (isRift ? "Dimensional Rift" : "Sky Bridge") + " to " + destDesc
+                        + (target.xpCost() <= 0 ? " (Free)." : " (Free in Creative)."))
                     : (affordable
                         ? ("Launch via " + (isRift ? "Dimensional Rift" : "Sky Bridge") + " to " + destDesc + " for " + target.xpCost() + " XP.")
                         : ("Requires " + target.xpCost() + " XP to warp to " + destDesc + " (you have " + spendableXp + " XP)."));
@@ -959,11 +962,17 @@ public final class BeaconVisualPanel {
         int spendableXp = player != null ? BeaconWarpRules.getSpendableXp(player) : 0;
         boolean dimUnlocked = data != null && data.originDimensionalUnlocked();
 
-        // Status strip at y = yo + 42..57: Dimensional Rift badge (or unlock button occupies left 136px) + XP on right.
+        // Status strip at y = yo + 42..57: Dimensional Rift badge (or unlock button occupies left 136px) + XP/Free on right.
+        List<BeaconWarpTargetsPayload.WarpTarget> statusTargets = data != null ? data.targets() : List.of();
+        boolean allTargetsFree = !statusTargets.isEmpty()
+            ? statusTargets.stream().allMatch(t -> t.xpCost() <= 0)
+            : !BeaconConfig.isWarpXpCostEnabled();
         String xpText = creative
             ? "Creative (Free)"
-            : ("XP: " + spendableXp + " (Lv." + (player != null ? player.experienceLevel : 0) + ")");
-        int xpColor = creative ? 0xFFFFDF6B : 0xFF6CFF9A;
+            : (allTargetsFree
+                ? "Warp: Free"
+                : ("XP: " + spendableXp + " (Lv." + (player != null ? player.experienceLevel : 0) + ")"));
+        int xpColor = creative ? 0xFFFFDF6B : (allTargetsFree ? 0xFF55F0FF : 0xFF6CFF9A);
         int xpW = font.width(xpText);
         g.drawString(font, xpText, cx + fullW - xpW - 1, yo + 46, xpColor, false);
 

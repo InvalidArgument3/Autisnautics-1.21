@@ -1,5 +1,6 @@
 package com.murllo.beacon.client;
 
+import com.murllo.beacon.BeaconRetainedData;
 import com.murllo.beacon.network.BeaconActivateSoundPayload;
 import com.murllo.beacon.network.BeaconWarpSurgePayload;
 import com.murllo.beacon.network.BeaconWarpTargetsPayload;
@@ -10,6 +11,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 public final class MurlloSBeaconClient {
     private MurlloSBeaconClient() {
@@ -18,6 +20,7 @@ public final class MurlloSBeaconClient {
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         BeaconClientConfig.get();
         NeoForge.EVENT_BUS.addListener(MurlloSBeaconClient::onDisconnect);
+        NeoForge.EVENT_BUS.addListener(MurlloSBeaconClient::onItemTooltip);
         modContainer.registerExtensionPoint(
             IConfigScreenFactory.class,
             (container, parent) -> new BeaconSettingsScreen(parent)
@@ -54,5 +57,9 @@ public final class MurlloSBeaconClient {
 
     private static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientBeaconBeams.clear();
+    }
+
+    private static void onItemTooltip(ItemTooltipEvent event) {
+        BeaconRetainedData.appendTooltip(event.getItemStack(), event.getToolTip());
     }
 }

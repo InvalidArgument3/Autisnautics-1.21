@@ -192,33 +192,117 @@ final class BeaconEffectMesh {
     }
 
     void loop(double h, double r, int sides, double phase, int rgb, double opacity, double width) {
-        arcInternal(h, r, sides, phase, TAU, true, rgb, opacity, width);
+        arcInternal(h, 0.0, 0.0, r, sides, phase, TAU, true, rgb, opacity, width, true);
+    }
+
+    void loopStyled(double h, double r, int sides, double phase, int rgb, double opacity, double width, boolean withGlow) {
+        arcInternal(h, 0.0, 0.0, r, sides, phase, TAU, true, rgb, opacity, width, withGlow);
     }
 
     void arc(double h, double r, int sides, double phase, double sweep, int rgb, double opacity, double width) {
-        arcInternal(h, r, sides, phase, sweep, false, rgb, opacity, width);
+        arcInternal(h, 0.0, 0.0, r, sides, phase, sweep, false, rgb, opacity, width, true);
     }
 
-    private void arcInternal(double h, double r, int sides, double phase, double sweep, boolean closed,
-                             int rgb, double opacity, double width) {
+    void arcStyled(double h, double r, int sides, double phase, double sweep, int rgb, double opacity, double width, boolean withGlow) {
+        arcInternal(h, 0.0, 0.0, r, sides, phase, sweep, false, rgb, opacity, width, withGlow);
+    }
+
+    void subLoop(double h, double ox, double oz, double r, int sides, double phase, int rgb, double opacity, double width, boolean withGlow) {
+        arcInternal(h, ox, oz, r, sides, phase, TAU, true, rgb, opacity, width, withGlow);
+    }
+
+    void subArc(double h, double ox, double oz, double r, int sides, double phase, double sweep, int rgb, double opacity, double width, boolean withGlow) {
+        arcInternal(h, ox, oz, r, sides, phase, sweep, false, rgb, opacity, width, withGlow);
+    }
+
+    /** Draws a single glowing camera-facing segment in the beacon's horizontal plane at height {@code h}. */
+    void segment(double h, double x0, double z0, double x1, double z1, int rgb, double opacity, double width, boolean withGlow) {
+        if (opacity < 0.005) return;
+        int core = tint(rgb, opacity);
+        if ((core >>> 24) == 0) return;
+        int glow = withGlow ? tint(rgb, 0.18 * opacity) : 0;
+        boolean drawGlow = withGlow && this.distance < 384.0 && (glow >>> 24) > 0;
+        double minW = this.scale * width;
+
+        double baseX = this.bx + this.ux * h;
+        double baseY = this.by + this.uy * h;
+        double baseZ = this.bz + this.uz * h;
+        double ax = baseX + this.rx * x0 + this.fx * z0;
+        double ay = baseY + this.ry * x0 + this.fy * z0;
+        double az = baseZ + this.rz * x0 + this.fz * z0;
+        double bx2 = baseX + this.rx * x1 + this.fx * z1;
+        double by2 = baseY + this.ry * x1 + this.fy * z1;
+        double bz2 = baseZ + this.rz * x1 + this.fz * z1;
+        emitRibbonSegment(ax, ay, az, bx2, by2, bz2, core, glow, drawGlow, minW);
+    }
+
+    private void emitRibbonSegment(double ax, double ay, double az, double bx2, double by2, double bz2,
+                                   int core, int glow, boolean drawGlow, double minW) {
+        double mx = ax + bx2;
+        double my = ay + by2;
+        double mz = az + bz2;
+        double mLenSq = mx * mx + my * my + mz * mz;
+        if (mLenSq <= 1.0e-12) return;
+        double mLen = Math.sqrt(mLenSq);
+        double invM = -1.0 / mLen;
+        double nx = mx * invM;
+        double ny = my * invM;
+        double nz = mz * invM;
+        double dx = bx2 - ax;
+        double dy = by2 - ay;
+        double dz = bz2 - az;
+        double ex = ny * dz - nz * dy;
+        double ey = nz * dx - nx * dz;
+        double ez = nx * dy - ny * dx;
+        double eLenSq = ex * ex + ey * ey + ez * ez;
+        if (eLenSq <= 1.0e-12) return;
+        double w = Math.max(minW, mLen * 0.00042);
+        double invE = w / Math.sqrt(eLenSq);
+        ex *= invE;
+        ey *= invE;
+        ez *= invE;
+        float fnx = (float) nx;
+        float fny = (float) ny;
+        float fnz = (float) nz;
+        Sink s = this.sink;
+        if (drawGlow) {
+            double gx = ex * 3.25;
+            double gy = ey * 3.25;
+            double gz = ez * 3.25;
+            s.vertex(ax - gx, ay - gy, az - gz, glow, fnx, fny, fnz);
+            s.vertex(bx2 - gx, by2 - gy, bz2 - gz, glow, fnx, fny, fnz);
+            s.vertex(bx2 + gx, by2 + gy, bz2 + gz, glow, fnx, fny, fnz);
+            s.vertex(ax + gx, ay + gy, az + gz, glow, fnx, fny, fnz);
+        }
+        s.vertex(ax - ex, ay - ey, az - ez, core, fnx, fny, fnz);
+        s.vertex(bx2 - ex, by2 - ey, bz2 - ez, core, fnx, fny, fnz);
+        s.vertex(bx2 + ex, by2 + ey, bz2 + ez, core, fnx, fny, fnz);
+        s.vertex(ax + ex, ay + ey, az + ez, core, fnx, fny, fnz);
+    }
+
+    private void arcInternal(double h, double ox, double oz, double r, int sides, double phase, double sweep, boolean closed,
+                             int rgb, double opacity, double width, boolean withGlow) {
         if (opacity < 0.005 || r < 0.001 || sides < 1) return;
         int core = tint(rgb, opacity);
         if ((core >>> 24) == 0) return;
 
         double minW = this.scale * width;
-        double cx = this.bx + this.ux * h;
-        double cy = this.by + this.uy * h;
-        double cz = this.bz + this.uz * h;
+        double cx = this.bx + this.ux * h + this.rx * ox + this.fx * oz;
+        double cy = this.by + this.uy * h + this.ry * ox + this.fy * oz;
+        double cz = this.bz + this.uz * h + this.rz * ox + this.fz * oz;
         double pad = Math.max(minW * 3.5, 0.5);
-        if (!cylinderInFrustum(h - pad / Math.max(1.0e-6, this.scale), h + pad / Math.max(1.0e-6, this.scale), r + pad / Math.max(1.0e-6, this.scale))) {
-            return;
+        if (ox == 0.0 && oz == 0.0) {
+            double padBlocks = pad / Math.max(1.0e-6, this.scale);
+            if (!cylinderInFrustum(h - padBlocks, h + padBlocks, r + padBlocks)) {
+                return;
+            }
         }
         double boundR = r * this.scale + pad;
         int vis = this.frustum.intersectSphere(cx, cy, cz, boundR);
         if (vis == FrustumIntersection.OUTSIDE) return;
 
-        int glow = tint(rgb, 0.18 * opacity);
-        boolean drawGlow = this.distance < 384.0 && (glow >>> 24) > 0;
+        int glow = withGlow ? tint(rgb, 0.18 * opacity) : 0;
+        boolean drawGlow = withGlow && this.distance < 384.0 && (glow >>> 24) > 0;
         boolean cullSegs = vis == FrustumIntersection.INTERSECT && sides >= 16;
 
         double rRx = this.rx * r, rRy = this.ry * r, rRz = this.rz * r;
@@ -238,7 +322,6 @@ final class BeaconEffectMesh {
         double approxDist = Math.sqrt(cx * cx + cy * cy + cz * cz) + r * this.scale;
         double segPad = cullSegs ? (r * this.scale * Math.abs(step) * 0.65 + Math.max(minW, approxDist * 0.00084) * 3.5) : 0.0;
 
-        Sink s = this.sink;
         for (int i = 1; i <= sides; i++) {
             double nextCos, nextSin;
             if (closed && i == sides) {
@@ -253,47 +336,7 @@ final class BeaconEffectMesh {
             double bz2 = cz + rRz * nextCos + rFz * nextSin;
 
             if (!cullSegs || this.frustum.testSphere(0.5 * (ax + bx2), 0.5 * (ay + by2), 0.5 * (az + bz2), segPad)) {
-                double mx = ax + bx2;
-                double my = ay + by2;
-                double mz = az + bz2;
-                double mLenSq = mx * mx + my * my + mz * mz;
-                if (mLenSq > 1.0e-12) {
-                    double mLen = Math.sqrt(mLenSq);
-                    double invM = -1.0 / mLen;
-                    double nx = mx * invM;
-                    double ny = my * invM;
-                    double nz = mz * invM;
-                    double dx = bx2 - ax;
-                    double dy = by2 - ay;
-                    double dz = bz2 - az;
-                    double ex = ny * dz - nz * dy;
-                    double ey = nz * dx - nx * dz;
-                    double ez = nx * dy - ny * dx;
-                    double eLenSq = ex * ex + ey * ey + ez * ez;
-                    if (eLenSq > 1.0e-12) {
-                        double w = Math.max(minW, mLen * 0.00042);
-                        double invE = w / Math.sqrt(eLenSq);
-                        ex *= invE;
-                        ey *= invE;
-                        ez *= invE;
-                        float fnx = (float) nx;
-                        float fny = (float) ny;
-                        float fnz = (float) nz;
-                        if (drawGlow) {
-                            double gx = ex * 3.25;
-                            double gy = ey * 3.25;
-                            double gz = ez * 3.25;
-                            s.vertex(ax - gx, ay - gy, az - gz, glow, fnx, fny, fnz);
-                            s.vertex(bx2 - gx, by2 - gy, bz2 - gz, glow, fnx, fny, fnz);
-                            s.vertex(bx2 + gx, by2 + gy, bz2 + gz, glow, fnx, fny, fnz);
-                            s.vertex(ax + gx, ay + gy, az + gz, glow, fnx, fny, fnz);
-                        }
-                        s.vertex(ax - ex, ay - ey, az - ez, core, fnx, fny, fnz);
-                        s.vertex(bx2 - ex, by2 - ey, bz2 - ez, core, fnx, fny, fnz);
-                        s.vertex(bx2 + ex, by2 + ey, bz2 + ez, core, fnx, fny, fnz);
-                        s.vertex(ax + ex, ay + ey, az + ez, core, fnx, fny, fnz);
-                    }
-                }
+                emitRibbonSegment(ax, ay, az, bx2, by2, bz2, core, glow, drawGlow, minW);
             }
             ax = bx2;
             ay = by2;
