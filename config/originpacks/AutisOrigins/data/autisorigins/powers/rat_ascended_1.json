@@ -1,6 +1,6 @@
 {
   "type": "neoorigins:attribute_modifier",
-  "attribute": "minecraft:mining_efficiency",
+  "attribute": "minecraft:block_break_speed",
   "amount": 0.3,
   "operation": "add_multiplied_base"
 }

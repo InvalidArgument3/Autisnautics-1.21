@@ -1,6 +1,6 @@
 {
   "type": "neoorigins:attribute_modifier",
-  "attribute": "minecraft:water_movement_efficiency",
+  "attribute": "neoforge:swim_speed",
   "amount": 0.4,
   "operation": "add_multiplied_base"
 }
