@@ -27,6 +27,7 @@ public final class PortalLinker {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         ModItems.register(modBus);
         modBus.addListener(PortalLinkerNet::register);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, PortalLinkerEvents::onJoin);
         NeoForge.EVENT_BUS.addListener(PortalLinkerEvents::onNeighbor);
         NeoForge.EVENT_BUS.addListener(PortalLinkerEvents::onTick);
         if (FMLEnvironment.dist == Dist.CLIENT) {

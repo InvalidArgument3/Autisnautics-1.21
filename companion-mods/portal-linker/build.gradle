@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.2.0'
+version = '1.3.0'
 group = 'dev.wyseman.portallinker'
 base { archivesName = 'portallinker' }
 
@@ -17,6 +17,17 @@ if (!ipJar.isFile() || ipJar.length() < 1_000_000) {
     throw new GradleException("Need the real Immersive Portals jar via git lfs, not the pointer: ${ipJar}")
 }
 
+// The pack's IP fork requires Sable and ip_sable_compat, including on the test server.
+def sableJar = file(providers.gradleProperty('sableJar').getOrElse(
+    "${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods/sable-neoforge-1.21.1-2.0.7.jar"))
+if (!sableJar.isFile()) {
+    throw new GradleException("Pass -PsableJar=/path/to/sable-neoforge-1.21.1-2.0.7.jar")
+}
+def companion = tasks.register('extractSableCompanion', Sync) {
+    from(zipTree(sableJar)) { include 'META-INF/jarjar/sable-companion-*.jar' }
+    into layout.buildDirectory.dir('sable')
+}
+
 neoForge {
     version = '21.1.265'
     mods {
@@ -25,13 +36,15 @@ neoForge {
     runs {
         gameTestServer {
             type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'portal_linker'
         }
     }
 }
 
 dependencies {
-    compileOnly files(ipJar)
-    runtimeOnly files(ipJar)
+    compileOnly files(ipJar, sableJar)
+    compileOnly fileTree(layout.buildDirectory.dir('sable')) { include '**/*.jar' }.builtBy(companion)
+    runtimeOnly files(ipJar, sableJar, '../../.pakku/overrides/mods/ipsablecompat-1.0.1.jar')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }

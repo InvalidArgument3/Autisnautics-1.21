@@ -1,5 +1,6 @@
 # Changelog
 ## [Unreleased]
+- Portal Linker 1.3.0 lets survival players link a frame on land to a moving Sable ship or link two ships. Both portals follow their frames through rotation, assembly, and disassembly. Ship Claims and Open Parties and Claims protect both ends.
 - Move the Overworld portal to Sky Islands from Y656 to Y800. The Sky Islands side stays at Y180. Dedicated servers now defer portal validation until dimensions load, repair missing links, and log administrator changes.
 
 ## [0.1.157]

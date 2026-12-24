@@ -9,6 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 
 /** One end of a link, or a frame remembered on the linker. */
@@ -20,8 +22,15 @@ public final class FrameEnd {
     public final int v;
     public final Set<BlockPos> interior;
     public final Set<BlockPos> frame;
+    public final @Nullable UUID carrier;
 
     public FrameEnd(ResourceKey<Level> dimension, Direction.Axis axis, BlockPos anchor, int u, int v, Set<BlockPos> interior, Set<BlockPos> frame) {
+        this(dimension, axis, anchor, u, v, interior, frame, null);
+    }
+
+    private FrameEnd(ResourceKey<Level> dimension, Direction.Axis axis, BlockPos anchor, int u, int v,
+            Set<BlockPos> interior, Set<BlockPos> frame, @Nullable UUID carrier) {
+        this.carrier = carrier;
         this.dimension = dimension;
         this.axis = axis;
         this.anchor = anchor.immutable();
@@ -31,9 +40,14 @@ public final class FrameEnd {
         this.frame = Set.copyOf(frame);
     }
 
-    public static FrameEnd fromShape(ResourceKey<Level> dimension, FrameFinder.Hit hit) {
+    static FrameEnd fromShape(ServerLevel level, FrameFinder.Hit hit) {
         BlockPortalShape shape = hit.shape();
-        return new FrameEnd(dimension, shape.axis, shape.anchor, hit.u(), hit.v(), shape.area, shape.frameAreaWithCorner);
+        return at(level, shape, hit.u(), hit.v());
+    }
+
+    static FrameEnd at(ServerLevel level, BlockPortalShape shape, int u, int v) {
+        return new FrameEnd(level.dimension(), shape.axis, shape.anchor, u, v, shape.area,
+                shape.frameAreaWithCorner, ShipGuard.carrier(level, shape.anchor));
     }
 
     public BlockPortalShape shape() {
@@ -68,6 +82,7 @@ public final class FrameEnd {
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("dim", dimension.location().toString());
+        if (carrier != null) tag.putUUID("carrier", carrier);
         tag.putString("axis", axis.getName());
         tag.putLong("anchor", anchor.asLong());
         tag.putInt("u", u);
@@ -84,7 +99,7 @@ public final class FrameEnd {
         if (axis == null) {
             axis = Direction.Axis.Y;
         }
-        return new FrameEnd(dimension, axis, BlockPos.of(tag.getLong("anchor")), tag.getInt("u"), tag.getInt("v"), unpack(tag.getLongArray("interior")), unpack(tag.getLongArray("frame")));
+        return new FrameEnd(dimension, axis, BlockPos.of(tag.getLong("anchor")), tag.getInt("u"), tag.getInt("v"), unpack(tag.getLongArray("interior")), unpack(tag.getLongArray("frame")), tag.hasUUID("carrier") ? tag.getUUID("carrier") : null);
     }
 
     static long[] pack(Set<BlockPos> positions) {
