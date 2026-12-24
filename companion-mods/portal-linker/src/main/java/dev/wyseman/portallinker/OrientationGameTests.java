@@ -203,7 +203,7 @@ public class OrientationGameTests {
             Vec3 exit = mode == LinkOrientation.BACK ? axis(Direction.Axis.Z).scale(-1) : axis(Direction.Axis.Z);
             probe(report, player, "mode " + mode, portal, 0.0f, 180.0f, exit, expect);
             if (i + 1 < LinkOrientation.values().length) {
-                LinkService.Attempt attempt = LinkService.retune(level, zz.fromClick, 1);
+                LinkService.Attempt attempt = LinkService.retune(player, level, zz.fromClick, 1);
                 mode = mode.cycle(1);
                 report.check("retune " + mode, attempt.success() && link.orientation == mode, attempt.key() + " " + link.orientation);
             }
@@ -331,12 +331,9 @@ public class OrientationGameTests {
 
         void flush() {
             try {
-                Path report = Path.of("/workspace/companion-mods/portal-linker/build/reports/portal-orientation.log");
-                Path artifact = Path.of("/opt/cursor/artifacts/portal-orientation.log");
+                Path report = Path.of("../build/reports/portal-orientation.log");
                 Files.createDirectories(report.getParent());
-                Files.createDirectories(artifact.getParent());
                 Files.writeString(report, body.toString());
-                Files.writeString(artifact, body.toString());
             } catch (java.io.IOException e) {
                 PortalLinker.LOG.error("Could not write the orientation log", e);
             }

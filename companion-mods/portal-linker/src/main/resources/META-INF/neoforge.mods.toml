@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="portal_linker"
-version="1.2.0"
+version="1.3.0"
 displayName="Portal Linker"
 authors="Autisnautics"
 description='''Survival item that links two built frames into a breakable Immersive Portals pair.'''
@@ -33,8 +33,8 @@ side="BOTH"
 
 [[dependencies.portal_linker]]
 modId="sable"
-type="optional"
-versionRange="[0,)"
+type="required"
+versionRange="[2.0.6,2.0.7]"
 ordering="AFTER"
 side="BOTH"
 
@@ -44,3 +44,6 @@ type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[mixins]]
+config="portal_linker.mixins.json"

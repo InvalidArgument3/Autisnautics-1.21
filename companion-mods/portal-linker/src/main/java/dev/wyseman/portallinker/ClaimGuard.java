@@ -2,6 +2,7 @@ package dev.wyseman.portallinker;
 
 import java.lang.reflect.Method;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +29,32 @@ public final class ClaimGuard {
 
     private ClaimGuard() {}
 
-    public static int check(ServerPlayer player, ServerLevel fromLevel, Iterable<BlockPos> fromBlocks, ServerLevel toLevel, Iterable<BlockPos> toBlocks) {
+    // ShipClaims indexes virtual claims in plot chunks. Check the UUID as well because
+    // a freshly assembled ship can be used before its chunk index has refreshed.
+    static int shipAccess(ServerPlayer player, ServerLevel level, FrameEnd end) {
+        if (player == null || end.carrier == null || !ModList.get().isLoaded("shipclaims")) return OK;
+        try {
+            Class<?> claims = Class.forName("net.autisnautics.shipclaims.ShipClaims");
+            Object fleet = claims.getMethod("attach", ServerLevel.class).invoke(null, level);
+            if (fleet == null) return ERROR;
+            Map<?, ?> ships = (Map<?, ?>) fleet.getClass().getField("ships").get(fleet);
+            Object record = ships.get(end.carrier);
+            if (record == null || !record.getClass().getField("claimed").getBoolean(record)) return OK;
+            var api = claims.getField("api");
+            var allowed = record.getClass().getMethod("allowed", ServerPlayer.class,
+                    net.minecraft.server.MinecraftServer.class, api.getType());
+            return Boolean.TRUE.equals(allowed.invoke(record, player, level.getServer(), api.get(null))) ? OK : DENY;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            PortalLinker.LOG.warn("Ship Claims lookup failed, refusing link", e);
+            return ERROR;
+        }
+    }
+
+    static int checkFrames(ServerPlayer player, ServerLevel fromLevel, FrameEnd from, ServerLevel toLevel, FrameEnd to) {
+        int first = shipAccess(player, fromLevel, from);
+        if (first != OK) return first;
+        int second = shipAccess(player, toLevel, to);
+        if (second != OK) return second;
         if (player == null || !ModList.get().isLoaded("openpartiesandclaims")) {
             return OK;
         }
@@ -39,8 +65,16 @@ public final class ClaimGuard {
         try {
             Object api = getApi.invoke(null, player.getServer());
             Object protection = getProtection.invoke(api);
-            Set<ChunkPos> fromChunks = chunks(fromBlocks);
-            Set<ChunkPos> toChunks = chunks(toBlocks);
+            // Check access to both virtual ship claims and occupied land. Cross-chunk
+            // effects are between the real locations, never a ship's storage plot and land.
+            var a = LinkService.blocks(from);
+            var b = LinkService.blocks(to);
+            var fromWorld = chunks(ShipGuard.worldBlocks(fromLevel, from, a));
+            var toWorld = chunks(ShipGuard.worldBlocks(toLevel, to, b));
+            var fromChunks = chunks(a);
+            var toChunks = chunks(b);
+            fromChunks.addAll(fromWorld);
+            toChunks.addAll(toWorld);
             ResourceLocation fromDim = fromLevel.dimension().location();
             ResourceLocation toDim = toLevel.dimension().location();
             for (ChunkPos chunk : fromChunks) {
@@ -53,9 +87,9 @@ public final class ClaimGuard {
                     return DENY;
                 }
             }
-            for (ChunkPos from : fromChunks) {
-                for (ChunkPos to : toChunks) {
-                    Object blocked = affected.invoke(protection, toLevel, to, fromLevel, from, false, true, true);
+            for (ChunkPos origin : fromWorld) {
+                for (ChunkPos destination : toWorld) {
+                    Object blocked = affected.invoke(protection, toLevel, destination, fromLevel, origin, false, true, true);
                     if (Boolean.TRUE.equals(blocked)) {
                         return DENY;
                     }

@@ -74,6 +74,14 @@ public final class LinkRotation {
             }
             loaded.add(portal);
         }
+        if (link.mounted()) {
+            if (!ShipGuard.matches(server.getLevel(link.from.dimension), link.from.anchor, link.from.carrier)
+                    || !ShipGuard.matches(server.getLevel(link.to.dimension), link.to.anchor, link.to.carrier)) return false;
+            var template = LinkService.build(server, link.id, link.from, link.to, link.orientation);
+            new ShipMounts(template, link.from, link.to).place(template, loaded);
+            loaded.forEach(Portal::reloadAndSyncToClient);
+            return true;
+        }
         Vec3 fromCenter = center(link.from);
         Vec3 toCenter = center(link.to);
         GeneralBreakablePortal fromPositive = null;
