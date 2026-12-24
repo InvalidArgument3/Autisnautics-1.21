@@ -13,5 +13,36 @@
         "item": "minecraft:nautilus_shell"
     },
     "order": 1,
-    "impact": 3
+    "impact": 3,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:snail_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:snail_ascended_1",
+                "autisorigins:snail_ascended_2"
+            ],
+            "remove": [
+                "autisorigins:snail_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:snail_apex_1",
+                "autisorigins:snail_apex_2",
+                "autisorigins:snail_apex_3"
+            ],
+            "remove": [
+                "autisorigins:snail_ascended_1",
+                "autisorigins:snail_ascended_2"
+            ]
+        }
+    ]
 }

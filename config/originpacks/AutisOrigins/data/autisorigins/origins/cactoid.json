@@ -12,5 +12,36 @@
         "item": "minecraft:cactus"
     },
     "order": 1,
-    "impact": 1
+    "impact": 1,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:cactoid_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:cactoid_ascended_1",
+                "autisorigins:cactoid_ascended_2"
+            ],
+            "remove": [
+                "autisorigins:cactoid_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:cactoid_apex_1",
+                "autisorigins:cactoid_apex_2",
+                "autisorigins:cactoid_apex_3"
+            ],
+            "remove": [
+                "autisorigins:cactoid_ascended_1",
+                "autisorigins:cactoid_ascended_2"
+            ]
+        }
+    ]
 }

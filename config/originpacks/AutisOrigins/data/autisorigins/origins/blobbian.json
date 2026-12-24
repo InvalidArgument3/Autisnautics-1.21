@@ -13,5 +13,38 @@
         "item": "minecraft:slime_ball"
     },
     "order": 1,
-    "impact": 2
+    "impact": 2,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:blobbian_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:blobbian_ascended_1",
+                "autisorigins:blobbian_ascended_2",
+                "autisorigins:blobbian_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:blobbian_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:blobbian_apex_1",
+                "autisorigins:blobbian_apex_2",
+                "autisorigins:blobbian_apex_3"
+            ],
+            "remove": [
+                "autisorigins:blobbian_ascended_1",
+                "autisorigins:blobbian_ascended_2",
+                "autisorigins:blobbian_ascended_3"
+            ]
+        }
+    ]
 }

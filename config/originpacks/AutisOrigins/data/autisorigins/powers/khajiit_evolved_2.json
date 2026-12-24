@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:modify_damage",
+  "direction": "in",
+  "multiplier": 0.7,
+  "damage_type": "fall"
+}

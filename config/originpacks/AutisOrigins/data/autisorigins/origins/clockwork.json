@@ -16,5 +16,37 @@
         "item": "minecraft:clock"
     },
     "order": 1,
-    "impact": 2
+    "impact": 2,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:clockwork_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:clockwork_ascended_1",
+                "autisorigins:clockwork_ascended_2"
+            ],
+            "remove": [
+                "autisorigins:clockwork_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:clockwork_apex_1",
+                "autisorigins:clockwork_apex_2",
+                "autisorigins:clockwork_apex_3",
+                "autisorigins:clockwork_apex_4"
+            ],
+            "remove": [
+                "autisorigins:clockwork_ascended_1",
+                "autisorigins:clockwork_ascended_2"
+            ]
+        }
+    ]
 }

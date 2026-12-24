@@ -13,5 +13,39 @@
         "item": "psi:psimetal_exosuit_helmet"
     },
     "order": 1,
-    "impact": 2
+    "impact": 2,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:daemon_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:daemon_ascended_1",
+                "autisorigins:daemon_ascended_2",
+                "autisorigins:daemon_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:daemon_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:daemon_apex_1",
+                "autisorigins:daemon_apex_2",
+                "autisorigins:daemon_apex_3",
+                "autisorigins:daemon_apex_4"
+            ],
+            "remove": [
+                "autisorigins:daemon_ascended_1",
+                "autisorigins:daemon_ascended_2",
+                "autisorigins:daemon_ascended_3"
+            ]
+        }
+    ]
 }

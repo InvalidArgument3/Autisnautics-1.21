@@ -13,5 +13,36 @@
         "item": "endrem:cursed_eye"
     },
     "order": 2,
-    "impact": 3
+    "impact": 3,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:accursed_one_evolved"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:accursed_one_ascended_1",
+                "autisorigins:accursed_one_ascended_2"
+            ],
+            "remove": [
+                "autisorigins:accursed_one_evolved"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:accursed_one_apex_1",
+                "autisorigins:accursed_one_apex_2",
+                "autisorigins:accursed_one_apex_3"
+            ],
+            "remove": [
+                "autisorigins:accursed_one_ascended_1",
+                "autisorigins:accursed_one_ascended_2"
+            ]
+        }
+    ]
 }

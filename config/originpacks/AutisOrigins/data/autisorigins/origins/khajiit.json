@@ -15,5 +15,41 @@
         "item": "minecraft:sugar"
     },
     "order": 0,
-    "impact": 1
+    "impact": 1,
+    "tier_powers": [
+        {
+            "tier": 1,
+            "add": [
+                "autisorigins:khajiit_evolved_1",
+                "autisorigins:khajiit_evolved_2"
+            ],
+            "remove": []
+        },
+        {
+            "tier": 2,
+            "add": [
+                "autisorigins:khajiit_ascended_1",
+                "autisorigins:khajiit_ascended_2",
+                "autisorigins:khajiit_ascended_3"
+            ],
+            "remove": [
+                "autisorigins:khajiit_evolved_1",
+                "autisorigins:khajiit_evolved_2"
+            ]
+        },
+        {
+            "tier": 3,
+            "add": [
+                "autisorigins:khajiit_apex_1",
+                "autisorigins:khajiit_apex_2",
+                "autisorigins:khajiit_apex_3",
+                "autisorigins:khajiit_apex_4"
+            ],
+            "remove": [
+                "autisorigins:khajiit_ascended_1",
+                "autisorigins:khajiit_ascended_2",
+                "autisorigins:khajiit_ascended_3"
+            ]
+        }
+    ]
 }
