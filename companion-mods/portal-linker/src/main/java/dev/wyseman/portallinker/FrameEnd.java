@@ -50,6 +50,18 @@ public final class FrameEnd {
                 shape.frameAreaWithCorner, ShipGuard.carrier(level, shape.anchor));
     }
 
+    FrameEnd shifted(ServerLevel level, BlockPos shift) {
+        // The carrier pose handles rotation. Its plot only translates, including a possible Y shift.
+        return new FrameEnd(level.dimension(), axis, anchor.offset(shift), u, v,
+                shiftBlocks(interior, shift), shiftBlocks(frame, shift), carrier);
+    }
+
+    private static Set<BlockPos> shiftBlocks(Set<BlockPos> blocks, BlockPos shift) {
+        Set<BlockPos> moved = new HashSet<>();
+        for (BlockPos pos : blocks) moved.add(pos.offset(shift));
+        return moved;
+    }
+
     public BlockPortalShape shape() {
         return new BlockPortalShape(new HashSet<>(interior), axis);
     }

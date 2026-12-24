@@ -21,9 +21,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.portal.PortalPlaceholderBlock;
+import qouteall.imm_ptl.core.portal.animation.UnilateralPortalState;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 import qouteall.imm_ptl.core.portal.nether_portal.BreakablePortalEntity;
+import qouteall.imm_ptl.core.portal.nether_portal.GeneralBreakablePortal;
 
 /**
  * Active links, linker selections, and breaks whose far chunk was not loaded.
@@ -117,6 +120,72 @@ public final class Links extends SavedData {
         setDirty();
     }
 
+    /** Before 1.3, only the IP portal tag carried the link ID. Other mods may also use that field. */
+    public @Nullable Link linkFor(GeneralBreakablePortal face) {
+        var data = face.getPersistentData();
+        if (data.hasUUID(ENTITY_LINK)) return links.get(data.getUUID(ENTITY_LINK));
+        if (face.portalTag == null || face.portalTag.length() != 36) return null;
+        try {
+            return links.get(UUID.fromString(face.portalTag));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    /** The ship UUID survives the transfer, but its dimension and all three plot coordinates can change. */
+    public void shipArrived(ServerLevel level, UUID ship, BlockPos shift) {
+        MinecraftServer server = level.getServer();
+        selections.replaceAll((token, selection) -> {
+            if (!ship.equals(selection.end.carrier)) return selection;
+            setDirty();
+            return new FrameEnd.Selection(token, selection.end.shifted(level, shift));
+        });
+        for (Link link : List.copyOf(links.values())) {
+            boolean from = ship.equals(link.from.carrier);
+            boolean to = ship.equals(link.to.carrier);
+            if (!from && !to) continue;
+            unindex(link);
+            if (from) link.from = link.from.shifted(level, shift);
+            if (to) link.to = link.to.shifted(level, shift);
+            setDirty();
+            if (link.breaking) continue;
+            index(link);
+
+            // The placeholder blocks travelled in Sable's serialized plot. Breaking a face
+            // here could erase them, or erase blocks on a new occupant of the old plot.
+            var previous = link.portals;
+            link.portals = List.of();
+            UnilateralPortalState lastFar = null;
+            for (int i = 0; i < previous.size(); i++) {
+                var ref = previous.get(i);
+                var oldLevel = server.getLevel(ref.dimension());
+                if (oldLevel != null && oldLevel.getEntity(ref.id()) instanceof GeneralBreakablePortal face) {
+                    if (i == (from ? 0 : 2)) lastFar = face.getOtherSideState();
+                    face.discard();
+                }
+            }
+            rebuild(server, link, !from, lastFar);
+        }
+    }
+
+    /** An active link with no faces is waiting for its other ship. Persist that state across restarts. */
+    private void rebuild(MinecraftServer server, Link link, boolean reverse, @Nullable UnilateralPortalState lastFar) {
+        var near = reverse ? link.to : link.from;
+        var far = reverse ? link.from : link.to;
+        var source = server.getLevel(near.dimension);
+        var destination = server.getLevel(far.dimension);
+        if (source == null || destination == null || !ShipGuard.matches(source, near.anchor, near.carrier)) return;
+        if (lastFar == null && !ShipGuard.matches(destination, far.anchor, far.carrier)) return;
+        if (loadedFrameBroken(server, link)) return;
+        try {
+            link.portals = LinkService.restoreFaces(server, link, reverse, lastFar);
+            link.orientSynced = true;
+            setDirty();
+        } catch (RuntimeException e) {
+            PortalLinker.LOG.warn("Could not restore link {} after a ship transfer, will retry", link.id, e);
+        }
+    }
+
     /** IP changes the shape before Sable sends the block notifications for the move. */
     public void moveFrame(ServerLevel level, UUID portalId, BlockPortalShape shape) {
         for (Link link : links.values()) {
@@ -186,6 +255,8 @@ public final class Links extends SavedData {
                 }
             } else if (loadedFrameBroken(server, link)) {
                 broken.add(link.id);
+            } else if (link.mounted() && link.portals.isEmpty()) {
+                rebuild(server, link, link.from.carrier == null, null);
             }
         }
         for (UUID id : finished) {
@@ -362,8 +433,17 @@ public final class Links extends SavedData {
         public final UUID id;
         public FrameEnd from;
         public FrameEnd to;
-        public final List<PortalRef> portals;
+        public List<PortalRef> portals;
         public boolean breaking;
+
+        // A transfer keeps the link ID while replacing all four entity IDs, even for a return trip.
+        public boolean owns(GeneralBreakablePortal face) {
+            if (breaking) return false;
+            for (var ref : portals) {
+                if (ref.dimension() == face.level().dimension() && ref.id().equals(face.getUUID())) return true;
+            }
+            return false;
+        }
 
         public boolean mounted() {
             return from.carrier != null || to.carrier != null;

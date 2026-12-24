@@ -4,8 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import qouteall.imm_ptl.core.portal.nether_portal.GeneralBreakablePortal;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import qouteall.imm_ptl.core.portal.nether_portal.GeneralBreakablePortal;
 
 public final class PortalLinkerEvents {
     private PortalLinkerEvents() {}
@@ -16,9 +16,14 @@ public final class PortalLinkerEvents {
         if (!event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
                 || !(event.getEntity() instanceof GeneralBreakablePortal portal)) return;
         var data = portal.getPersistentData();
-        if (!data.hasUUID(Links.ENTITY_LINK)) return;
-        var link = Links.get(level.getServer()).link(data.getUUID(Links.ENTITY_LINK));
-        if (link == null || link.breaking) event.setCanceled(true);
+        var link = Links.get(level.getServer()).linkFor(portal);
+        if (link == null) {
+            if (data.hasUUID(Links.ENTITY_LINK)) event.setCanceled(true);
+        } else if (!link.owns(portal)) {
+            event.setCanceled(true);
+        } else {
+            data.putUUID(Links.ENTITY_LINK, link.id);
+        }
     }
 
     public static void onNeighbor(BlockEvent.NeighborNotifyEvent event) {

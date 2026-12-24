@@ -13,7 +13,7 @@ From this directory, with Java 21, after `git lfs pull` so the Immersive Portals
 ./gradlew runGameTestServer
 ```
 
-`build` writes `build/libs/portallinker-1.3.0.jar` and runs the size unit tests. `runGameTestServer` boots a headless server with Immersive Portals, Sable and IP Sable Compat. Tests cover exit orientation, moving frames, assembly and disassembly, saved ship and entity data, and breaking either end. The jar copied into `.pakku/overrides/mods/` is the one the pack loads. `build/` and `.gradle/` are not part of the pack.
+`build` writes `build/libs/portallinker-1.3.1.jar` and runs the size unit tests. `runGameTestServer` boots a headless server with Immersive Portals, Sable and IP Sable Compat. Tests cover exit orientation, moving frames, assembly and disassembly, saved ship and entity data, breaking either end, and a ship carrying a link into the Nether and back. The crossing test sends items in both directions. The jar copied into `.pakku/overrides/mods/` is the one the pack loads. `build/` and `.gradle/` are not part of the pack.
 
 ## What a player does
 
@@ -39,7 +39,11 @@ A 3×5 opening links to a 5×3. It does not link to a 3×6. The portal does not 
 
 Build each complete frame on land or on a single Sable ship. Both ships must be loaded when you finish linking or change the exit. Either end can move and rotate independently. You can also assemble or disassemble an already linked frame. Move the whole ring, including the diamond corners. Breaking the ring closes both ends.
 
+A linked ship can pass through another portal to a different dimension. The existing link follows it and keeps the selected exit mode. Starting a crossing and then backing out leaves the link intact. For ship-mounted Linker pairs, the server places dropped items and other non-player entities at least 0.05 blocks beyond the exit plane to prevent an immediate return trip.
+
 The server's Immersive Portals setting `shipPortalMode` must be enabled. Each ship end stores its carrier UUID and frame blocks in Sable plot coordinates. The portal entities use world coordinates. The IP animation holder drives both ends and persists their local poses. When Sable moves the blocks during assembly or disassembly, Portal Linker updates its saved shape and block index from IP's transformed shape.
+
+After Immersive Portals loads a transferred ship, Portal Linker shifts the saved frame coordinates and rebuilds all four portal entities under the same link ID. The arriving ship drives the pair. If the other ship is unloaded, its last known position is used until it returns. If neither the ship nor its position is available, the link waits for both ships to load. The server rejects obsolete portal entities when their chunks load.
 
 When linking or changing the exit, the player must have access to both ships through Ship Claims and to both the storage plots and the current world locations through Open Parties and Claims. The cross-claim check uses the real locations of the openings. A failed lookup refuses the action.
 
