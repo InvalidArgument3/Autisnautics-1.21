@@ -111,11 +111,11 @@ config_version = 1
 	#Mob kills required to reach Ascended (tier 2).
 	# Default: 2500
 	# Range: 1 ~ 1000000
-	tier_2_kills = 2500
+	tier_2_kills = 5000
 	#Mob kills required to reach Apex (tier 3).
 	# Default: 5000
 	# Range: 1 ~ 1000000
-	tier_3_kills = 5000
+	tier_3_kills = 10000
 	#Chat milestone message interval (every N kills).
 	# Default: 100
 	# Range: 10 ~ 10000

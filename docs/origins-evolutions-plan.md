@@ -7,8 +7,8 @@ Drafted for owner approval in response to GitHub issue [#455](https://github.com
 - **Config (already enabled):** `config/neoorigins/gameplay.toml` already enables `[evolution]`:
   - `enabled = true`
   - `tier_1_kills = 1000` (Evolved)
-  - `tier_2_kills = 2500` (Ascended)
-  - `tier_3_kills = 5000` (Apex)
+  - `tier_2_kills = 5000` (Ascended)
+  - `tier_3_kills = 10000` (Apex)
   - `message_interval = 100`
   - An Orb of Origin resets the player back to base tier.
 - **Classic mode:** `config/neoorigins/content.toml` has `classic_mode = false`, so Essence Evolution is not suppressed.
@@ -18,7 +18,7 @@ Drafted for owner approval in response to GitHub issue [#455](https://github.com
 
 ## 3-Tier Evolution Plan (All 14 Origins)
 
-| Origin | Impact | Tier 1 — Evolved (1,000 kills) | Tier 2 — Ascended (2,500 kills) | Tier 3 — Apex (5,000 kills) | Drawback / Tradeoff |
+| Origin | Impact | Tier 1 — Evolved (1,000 kills) | Tier 2 — Ascended (5,000 kills) | Tier 3 — Apex (10,000 kills) | Drawback / Tradeoff |
 |---|---:|---|---|---|---|
 | **`accursed_one`** | 3 | **Hardened Spite:** +15% bonus damage while below 50% HP | **Damned Vigor:** +2 max hearts + slightly reduced `cursed_hunger` drain | **Soulforged Wrath:** Brief lifesteal/fury burst on kill | Still carries `brittle_soul` and Seven Curses; no passive regen advantage outside combat |
 | **`alchemist`** | 2 | **Swift Distillation:** Faster `bomb_supply_refill` cadence | **Volatile Mix:** Bombs apply mild poison/weakness splash | **Master Elixir:** Shorter bomb cooldown + brief haste after potion use | Slight self-hazard / splash caution in close quarters |
