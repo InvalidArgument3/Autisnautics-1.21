@@ -1,4 +1,7 @@
 # Changelog
+## [Unreleased]
+- Move the Overworld portal to Sky Islands from Y656 to Y800. The Sky Islands side stays at Y180. Dedicated servers now defer portal validation until dimensions load, repair missing links, and log administrator changes.
+
 ## [0.1.157]
 - Add `regex-search-sable-compat` to search and highlight containers on Sable grids (#484, #438).
 - Add dyeable moss recipe for blooming moss block (#483, #384) and `/oredistribution` debug command (#482, #391).
