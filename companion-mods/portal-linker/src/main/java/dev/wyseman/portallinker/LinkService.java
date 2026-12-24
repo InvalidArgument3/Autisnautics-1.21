@@ -17,6 +17,7 @@ import qouteall.imm_ptl.core.api.PortalAPI;
 import qouteall.imm_ptl.core.compat.ship_portals.IPShipPortals;
 import qouteall.imm_ptl.core.portal.PortalExtension;
 import qouteall.imm_ptl.core.portal.PortalManipulation;
+import qouteall.imm_ptl.core.portal.animation.UnilateralPortalState;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 import qouteall.q_misc_util.my_util.DQuaternion;
 import qouteall.imm_ptl.core.portal.nether_portal.GeneralBreakablePortal;
@@ -144,20 +145,10 @@ public final class LinkService {
             clearInterior(level.getServer(), second);
             return Attempt.fail("portal_linker.no_frame", max);
         }
-        List<Links.PortalRef> refs = new ArrayList<>();
-        for (GeneralBreakablePortal portal : portals) {
-            refs.add(new Links.PortalRef(portal.getUUID(), portal.level().dimension(), portal.blockPosition().asLong()));
-        }
-        Links.Link link = new Links.Link(id, first, second, refs, true, orientation);
+        Links.Link link = new Links.Link(id, first, second, references(portals), true, orientation);
         links.begin(link);
         try {
-            for (GeneralBreakablePortal portal : portals) {
-                portal.getPersistentData().putUUID(Links.ENTITY_LINK, id);
-                PortalAPI.spawnServerEntity(portal);
-                if (!portal.isAddedToLevel()) throw new IllegalStateException("Portal spawn rejected");
-            }
-            if (mounts != null) mounts.attach(portals.get(0));
-            portals.forEach(GeneralBreakablePortal::reloadAndSyncToClient);
+            spawn(id, portals, mounts);
         } catch (RuntimeException e) {
             PortalLinker.LOG.error("Portal link failed while spawning {}", id, e);
             links.abort(level.getServer(), id);
@@ -172,6 +163,35 @@ public final class LinkService {
         }
         PortalLinker.LOG.info("Linked portals {} ({}x{}, {}) {} -> {}", id, first.u, first.v, orientation, first.dimension.location(), second.dimension.location());
         return Attempt.ok("portal_linker.linked", id, first.u, first.v, orientation.label());
+    }
+
+    private static List<Links.PortalRef> references(List<GeneralBreakablePortal> portals) {
+        return portals.stream().map(p -> new Links.PortalRef(p.getUUID(), p.level().dimension(),
+                p.blockPosition().asLong())).toList();
+    }
+
+    private static void spawn(UUID id, List<GeneralBreakablePortal> portals, @Nullable ShipMounts mounts) {
+        for (var portal : portals) {
+            portal.getPersistentData().putUUID(Links.ENTITY_LINK, id);
+            PortalAPI.spawnServerEntity(portal);
+            if (!portal.isAddedToLevel()) throw new IllegalStateException("Portal spawn rejected");
+        }
+        if (mounts != null) mounts.attach();
+        portals.forEach(GeneralBreakablePortal::reloadAndSyncToClient);
+    }
+
+    static List<Links.PortalRef> restoreFaces(MinecraftServer server, Links.Link link, boolean reverse,
+            @Nullable UnilateralPortalState lastFar) {
+        var portals = build(server, link.id, link.from, link.to, link.orientation);
+        var mounts = new ShipMounts(portals, link.from, link.to, reverse, lastFar);
+        mounts.place(portals, portals);
+        try {
+            spawn(link.id, portals, mounts);
+            return references(portals);
+        } catch (RuntimeException e) {
+            for (var portal : portals) if (portal.isAddedToLevel()) portal.discard();
+            throw e;
+        }
     }
 
     /** Cycles the exit mode of the link that owns this block. Server-side; the caller already checked the player is sneaking. */

@@ -8,14 +8,20 @@ import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelSerializer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +29,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
+import qouteall.imm_ptl.core.compat.sable_integration.IPSableBridge;
+import qouteall.imm_ptl.core.compat.ship_portals.IPShipPortalAnchors;
 import qouteall.imm_ptl.core.compat.ship_portals.IPShipPortals;
 import qouteall.imm_ptl.core.portal.nether_portal.GeneralBreakablePortal;
 
@@ -48,16 +56,18 @@ public class ShipGameTests {
     }
 
     private static GeneralBreakablePortal face(GameTestHelper h, Links.Link link, int index) {
-        var portal = h.getLevel().getEntity(link.portals.get(index).id());
+        var ref = link.portals.get(index);
+        var portal = h.getLevel().getServer().getLevel(ref.dimension()).getEntity(ref.id());
         h.assertTrue(portal instanceof GeneralBreakablePortal && !portal.isRemoved(), "missing face " + index);
         return (GeneralBreakablePortal) portal;
     }
 
     private static void assertPair(GameTestHelper h, Links.Link link) {
-        var level = h.getLevel();
         for (int i = 0; i < 4; i++) {
             var face = face(h, link, i);
             var end = i < 2 ? link.from : link.to;
+            var level = h.getLevel().getServer().getLevel(end.dimension);
+            h.assertTrue(face.level() == level && face.getDestDim() == (i < 2 ? link.to : link.from).dimension, "wrong dimension " + i);
             Vec3 center = end.shape().innerAreaBox.getCenterVec();
             if (end.carrier != null) {
                 var ship = SubLevelContainer.getContainer(level).getSubLevel(end.carrier);
@@ -187,6 +197,123 @@ public class ShipGameTests {
             PortalLinkerEvents.onJoin(join);
             h.assertTrue(join.isCanceled(), "unloaded portal survived teardown");
             h.succeed();
+        });
+    }
+
+    private static UUID toss(GameTestHelper h, GeneralBreakablePortal portal) {
+        var start = portal.getOriginPos().add(portal.getNormal().scale(0.7));
+        var item = new ItemEntity(portal.level(), start.x, start.y, start.z, new ItemStack(Items.EMERALD));
+        item.setOldPosAndRot();
+        item.setNoGravity(true);
+        item.setDeltaMovement(portal.getNormal().scale(-0.36));
+        h.assertTrue(portal.canTeleportEntity(item) && portal.level().addFreshEntity(item), "could not launch item");
+        return item.getUUID();
+    }
+
+    @GameTest(template = "pad", timeoutTicks = 400)
+    public static void carryLinkThroughDimension(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var nether = server.getLevel(Level.NETHER);
+        var arrival = new BlockPos(520, 162, 392);
+        var chunk = new ChunkPos(arrival);
+        nether.getChunkSource().addRegionTicket(TicketType.PORTAL, chunk, 3, arrival);
+        // The headless test runs faster than terrain generation. Prime the entity-ticking area.
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) nether.getChunk(chunk.x + x, chunk.z + z);
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(nether.isPositionEntityTicking(arrival)
+                && nether.areEntitiesLoaded(chunk.toLong()), "Nether not ready")).thenExecute(() -> {
+            var a = assemble(level, frame(h, 5));
+            var b = assemble(level, frame(h, 20));
+            var link = link(h, a.getPlot().getCenterBlock(), b.getPlot().getCenterBlock());
+            h.runAfterDelay(3, () -> crossAndReturn(h, link, a, b, nether, arrival));
+        });
+    }
+
+    private static void crossAndReturn(GameTestHelper h, Links.Link link, ServerSubLevel a,
+            ServerSubLevel b, ServerLevel nether, BlockPos arrival) {
+        var level = h.getLevel();
+        var links = Links.get(level.getServer());
+        var old = link.to.anchor;
+        var stale = face(h, link, 2).saveWithoutId(new CompoundTag());
+        // Both the straddling and immediate crossing paths call this before committing.
+        IPShipPortalAnchors.shatterCarriedPortals(b.getUniqueId(), "its ship is going through a portal");
+        h.assertTrue(links.linkAt(level, old) == link, "starting a crossing destroyed the link");
+        // Parallel frames with FRONT selected reverse travel, exercising the exit-side offset.
+        var moved = IPSableBridge.moveThroughPortal(b, level, nether, arrival.getCenter(), null);
+        h.assertTrue(moved != null, "Nether transfer refused");
+        var shifted = old.offset(moved.shift());
+        h.assertTrue(links.linkAt(level, old) == null && links.linkAt(nether, shifted) == link, "frame did not follow ship");
+        h.runAfterDelay(4, () -> {
+            assertPair(h, link);
+            var saved = Links.load(links.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+            h.assertTrue(saved.link(link.id) != null && saved.linkAt(nether, shifted) == saved.link(link.id), "saved transfer index");
+            var outbound = toss(h, face(h, link, 0));
+            var inbound = toss(h, face(h, link, 2));
+            for (int tick = 5; tick <= 8; tick++) {
+                h.runAfterDelay(tick, () -> {
+                    h.assertTrue(nether.getEntity(outbound) instanceof ItemEntity && level.getEntity(outbound) == null, "outbound item bounced");
+                    h.assertTrue(level.getEntity(inbound) instanceof ItemEntity && nether.getEntity(inbound) == null, "inbound item bounced");
+                });
+            }
+            h.runAfterDelay(9, () -> {
+                h.assertTrue(LinkService.retune(null, nether, shifted, 1).success(), "retune after crossing");
+                returnWhileUnloaded(h, link, a, moved.sub(), nether, stale);
+                nether.getChunkSource().removeRegionTicket(TicketType.PORTAL, new ChunkPos(arrival), 3, arrival);
+            });
+        });
+    }
+
+    private static void returnWhileUnloaded(GameTestHelper h, Links.Link link, ServerSubLevel a,
+            ServerSubLevel b, ServerLevel nether, CompoundTag stale) {
+        var level = h.getLevel();
+        var links = Links.get(level.getServer());
+        var data = SubLevelSerializer.toData(a, List.of());
+        var far = face(h, link, 0).getOriginPos();
+        for (int i = 0; i < 2; i++) face(h, link, i).remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        SubLevelContainer.getContainer(level).removeSubLevel(a, SubLevelRemovalReason.UNLOADED);
+        IPShipPortalAnchors.shatterCarriedPortals(b.getUniqueId(), "its ship is going through a portal");
+        var home = h.absolutePos(new BlockPos(20, 9, 8)).getCenter();
+        var back = IPSableBridge.moveThroughPortal(b, nether, level, home, null);
+        h.assertTrue(back != null && link.to.dimension == Level.OVERWORLD, "return transfer");
+        h.assertTrue(link.orientation == LinkOrientation.BACK, "lost exit mode on return");
+        h.assertTrue(face(h, link, 2).getDestPos().distanceTo(far) < 0.01, "unloaded ship lost last pose");
+        var late = GeneralBreakablePortal.ENTITY_TYPE.create(level);
+        late.load(stale);
+        var join = new net.neoforged.neoforge.event.entity.EntityJoinLevelEvent(late, level, true);
+        PortalLinkerEvents.onJoin(join);
+        h.assertTrue(join.isCanceled(), "old face resurrected after return");
+        h.assertTrue(SubLevelSerializer.fullyLoad(level, data) != null, "failed to restore other ship");
+        h.runAfterDelay(4, () -> {
+            assertPair(h, link);
+            level.setBlockAndUpdate(link.to.frame.iterator().next(), Blocks.AIR.defaultBlockState());
+            links.sweep(level.getServer());
+            h.assertTrue(links.linkAt(level, link.from.anchor) == null, "old link survived breaking");
+            for (var ref : link.portals) h.assertTrue(level.getEntity(ref.id()) == null, "face survived");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "pad", timeoutTicks = 100)
+    public static void carryGroundLinkToNewPlot(GameTestHelper h) {
+        var level = h.getLevel();
+        var ship = assemble(level, frame(h, 5));
+        var start = ship.getPlot().getCenterBlock();
+        var link = link(h, start, frame(h, 22).click());
+        // A 1.2 frame assembled onto a ship still has the IP tag but no NeoForge link marker.
+        for (int i = 0; i < 4; i++) face(h, link, i).getPersistentData().remove(Links.ENTITY_LINK);
+        h.runAfterDelay(3, () -> {
+            var end = h.absolutePos(new BlockPos(11, 9, 8)).getCenter();
+            IPShipPortalAnchors.shatterCarriedPortals(ship.getUniqueId(), "its ship is going through a portal");
+            var moved = IPSableBridge.moveThroughPortal(ship, level, level, end, null);
+            h.assertTrue(moved != null && !moved.shift().equals(BlockPos.ZERO), "no plot shift");
+            var links = Links.get(level.getServer());
+            h.assertTrue(links.linkAt(level, start) == null, "stale source index");
+            h.assertTrue(links.linkAt(level, start.offset(moved.shift())) == link, "missing shifted index");
+            h.runAfterDelay(4, () -> {
+                assertPair(h, link);
+                links.dismantle(level.getServer(), link.id);
+                h.succeed();
+            });
         });
     }
 }

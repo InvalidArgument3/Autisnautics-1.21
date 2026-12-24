@@ -17,25 +17,40 @@ import qouteall.imm_ptl.core.portal.nether_portal.GeneralBreakablePortal;
 final class ShipMounts {
     private final Side a;
     private final Side b;
+    private final GeneralBreakablePortal holder;
+    private final boolean reverse;
     private final UnilateralPortalState nearPlot;
     private final UnilateralPortalState farPlot;
 
     ShipMounts(List<GeneralBreakablePortal> template, FrameEnd from, FrameEnd to) {
-        nearPlot = template.get(0).getThisSideState();
-        farPlot = template.get(0).getOtherSideState();
-        a = Side.of((ServerLevel) template.get(0).level(), from, nearPlot);
-        b = Side.of((ServerLevel) template.get(2).level(), to, farPlot);
+        this(template, from, to, false, null);
     }
 
-    void attach(Portal holder) {
-        a.attach(holder, true, nearPlot);
-        b.attach(holder, false, farPlot);
+    // After transfer put both drivers on the arriving side. The other end may be in an unloaded chunk.
+    ShipMounts(List<GeneralBreakablePortal> template, FrameEnd from, FrameEnd to, boolean reverse,
+            @Nullable UnilateralPortalState lastFar) {
+        this.reverse = reverse;
+        holder = template.get(reverse ? 2 : 0);
+        nearPlot = holder.getThisSideState();
+        farPlot = holder.getOtherSideState();
+        a = Side.of((ServerLevel) template.get(0).level(), from, reverse ? farPlot : nearPlot, reverse ? lastFar : null);
+        b = Side.of((ServerLevel) template.get(2).level(), to, reverse ? nearPlot : farPlot, reverse ? null : lastFar);
+    }
+
+    void attach() {
+        (reverse ? b : a).attach(holder, true, nearPlot);
+        (reverse ? a : b).attach(holder, false, farPlot);
     }
 
     private record Side(FrameEnd end, @Nullable DeltaUnilateralPortalState delta) {
-        static Side of(ServerLevel level, FrameEnd end, UnilateralPortalState plot) {
+        static Side of(ServerLevel level, FrameEnd end, UnilateralPortalState plot,
+                @Nullable UnilateralPortalState lastWorld) {
             if (end.carrier == null) return new Side(end, null);
             SubLevel ship = Sable.HELPER.getContaining(level, end.anchor);
+            if (ship == null && lastWorld != null && lastWorld.dimension() == end.dimension) {
+                // IP keeps the most recent world pose until the driver sees this UUID again.
+                return new Side(end, lastWorld.subtract(plot));
+            }
             if (ship == null || ship.isRemoved() || !end.carrier.equals(ship.getUniqueId())) {
                 throw new IllegalStateException("Frame lost its ship " + end.carrier);
             }
