@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'dev.wyseman.littletilescompat'
 base { archivesName = 'littletilescompat' }
 
@@ -16,6 +16,7 @@ def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlaunc
 def searchDirs = [
     file("${rootDir}/../../.pakku/overrides/mods"),
     file("${rootDir}/../../mods"),
+    file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods"),
     portableMods,
     prismMods
 ]
@@ -32,6 +33,22 @@ def littleTilesJar = findMod('LittleTiles_BETA_')
 def creativeCoreJar = findMod('CreativeCore_NEOFORGE_')
 def createJar = findMod('create-1.21.1-')
 def ponderJar = file("/home/wyseman/.gemini/antigravity/scratch/let-it-walk-updates/extracted/ponder.jar")
+if (!ponderJar.isFile() && createJar != null) {
+    def extractedPonder = file("${buildDir}/extracted-deps/ponder.jar")
+    def zip = new java.util.zip.ZipFile(createJar)
+    try {
+        def entry = zip.entries().find { it.name.startsWith('META-INF/jarjar/ponder-') && it.name.endsWith('.jar') }
+        if (entry != null) {
+            extractedPonder.parentFile.mkdirs()
+            zip.getInputStream(entry).withStream { ins ->
+                extractedPonder.withOutputStream { out -> ins.transferTo(out) }
+            }
+            ponderJar = extractedPonder
+        }
+    } finally {
+        zip.close()
+    }
+}
 
 if (littleTilesJar == null || creativeCoreJar == null || createJar == null || !ponderJar.isFile()) {
     throw new GradleException("Missing compile dependencies: littleTiles=${littleTilesJar}, creativeCore=${creativeCoreJar}, create=${createJar}, ponder=${ponderJar}")
