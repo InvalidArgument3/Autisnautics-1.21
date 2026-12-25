@@ -1,0 +1,29 @@
+{
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.265",
+  "sable": "2.0.7",
+  "aeronautics": "1.3.3",
+  "sha256": {
+    "shrink-2.0.2.53-neoforge.jar": "39454ce143d94b3f1aaae6aaf1a018eb5122fe6e3db76d0517a0c802980d0da3",
+    "pocket-0.40.8.jar": "b755ee39084320ceed6d0fc361751b80a9bc900e5d4eca4a59b9ab63ef20edbf",
+    "immersive_portals_revamped-2.10.7.jar": "1e8dc894a243b2802ac1ccd94ebcc31d3826cd60e3c878b241bf9e1b2be1c139",
+    "ip_aeronautics-2.10.7-autis.1.jar": "14318ba85dbd6ac8681b11d72910c5cf864eed5dc3753c69d65261f787b9f992",
+    "pym-0.8.6.jar": "d8e7a05446cf68a1abbd271bf7f01a1290f25a081ece0edb1baead3a8ae56f08",
+    "walkerswimfix-1.3.5.jar": "991554e74158bf6ae0ffe67a08ddfcabdc87b01e361e505697b47fdccca0d716",
+    "ipsablecompat-1.1.0.jar": "c8a12d2bf664954f5c79b6bd9a30dbcc83f5f10497ee05f2d15c19375de6fff6",
+    "autis-resize-smoke-1.0.0.jar": "1ca77b807c1fa8bbde519d98c466f37c760972852c51990d413804f6b8214749"
+  },
+  "test_only": [
+    "autis-resize-smoke-1.0.0.jar"
+  ],
+  "sources": {
+    "pocket-0.40.8.jar": "https://edge.forgecdn.net/files/10238/217/pocket-0.40.8.jar",
+    "pym-0.8.6.jar": "https://cdn.modrinth.com/data/UcroN4fZ/versions/vjBJqDoE/pym-0.8.6.jar",
+    "immersive_portals_revamped-2.10.7.jar": "https://github.com/Alex-Guha/immersive-portals-revamped/releases/download/v2.10.7/immersive_portals_revamped-2.10.7.jar",
+    "shrink-2.0.2.53-neoforge.jar": "https://cdn.modrinth.com/data/jzaTHh0C/versions/RJlQkOpr/shrink-2.0.2.53-neoforge.jar"
+  },
+  "fixture_source_build": {
+    "sha256": "c108e92cb347473ea545ba9d4fddf8f5d62d77d7b58bb2e906e0fe375c5239d0",
+    "validation": "compile only; runtime evidence uses test_only hash above"
+  }
+}

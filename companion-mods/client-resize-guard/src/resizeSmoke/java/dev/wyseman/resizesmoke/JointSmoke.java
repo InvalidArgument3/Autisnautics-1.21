@@ -44,7 +44,7 @@ public final class JointSmoke {
         Map<UUID,BlockPos> shifts=new HashMap<>();Set<UUID> travelling=Set.of(a,b,base,rotor);
         for(UUID id:List.of(a,b,base,rotor)){
             var sub=ship(from,id);var p=sub.logicalPose().position();
-            var moved=IPSableBridge.moveThroughPortal(sub,from,to,new Vec3(p.x(),p.y(),p.z()),null,null,travelling);check(moved!=null,"ship transfer "+id);shifts.put(id,moved.shift());
+            var moved=MechanicsSmoke.move(sub,from,to,new Vec3(p.x(),p.y(),p.z()),null,null,travelling);check(moved!=null,"ship transfer "+id);shifts.put(id,moved.shift());
         }
         IPShipJoints.shiftLoadedJoints(to,shifts);pa=pa.offset(shifts.get(a));pb=pb.offset(shifts.get(b));pc=pc.offset(shifts.get(base));
     }
