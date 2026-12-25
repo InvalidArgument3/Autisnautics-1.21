@@ -29,17 +29,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Manages the Ender Dragon NG+ prestige cycle for still-sealed Rift Bosses and the Ender Dragon:
+ * Manages the Ender Dragon NG+ prestige cycle:
  * <ul>
  *   <li>When the last living Ender Dragon in The End is slain, increments the prestige tier,
  *       schedules a 6-hour (configurable) respawn timer, and broadcasts a serverwide announcement.</li>
- *   <li>When the 6-hour timer expires, broadcasts a serverwide announcement, respawns the Ender
- *       Dragon(s) in The End as Infernal Mobs scaled to the new prestige tier, and empowers all
- *       remaining still-sealed Rift Bosses. Already-opened rifts remain open and their bosses do
- *       not respawn.</li>
- *   <li>Boss count per room scales by +1 every 5 Ender Dragon kills (1 for kills 0–4, 2 for 5–9,
- *       3 for 10–14, 4 for 15–19, capped at 5 for 20+), affecting both still-sealed Rift Bosses
- *       and the Ender Dragon.</li>
+ *   <li>When the 6-hour timer expires, broadcasts a serverwide announcement and respawns the Ender
+ *       Dragon(s) in The End as Infernal Mobs scaled to the new prestige tier. Other still-sealed
+ *       Cataclysm Rift Bosses are NOT upgraded by Ender Dragon kills, and already-opened rifts
+ *       remain open.</li>
+ *   <li>Ender Dragon count scales by +1 every 5 kills (1 for kills 0–4, 2 for 5–9,
+ *       3 for 10–14, 4 for 15–19, capped at 5 for 20+).</li>
  * </ul>
  */
 public final class RiftBossPrestigeManager {
@@ -80,8 +79,9 @@ public final class RiftBossPrestigeManager {
         String delayLabel = formatDelayMinutes(delayMinutes);
         broadcastServerwide(server, Component.literal(
             "The Ender Dragon has been defeated! (Dragon Defeats: #" + newKillCount + ") "
-                + "In " + delayLabel + ", the Ender Dragon will respawn and all remaining sealed Rift Bosses will be empowered to Infernal Tier "
-                + newKillCount + " (" + nextBossCount + " " + (nextBossCount == 1 ? "boss" : "bosses") + " per sealed rift)! Already-opened rifts will remain open."
+                + "In " + delayLabel + ", the Ender Dragon will respawn at Infernal Tier "
+                + newKillCount + " (" + nextBossCount + " " + (nextBossCount == 1 ? "dragon" : "dragons") + "). "
+                + "Other sealed rift bosses remain at their base tier and already-opened rifts remain open."
         ).withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
 
         LOGGER.info("[RiftPrestige] Ender Dragon kill #{}; scheduled Infernal Tier {} ({} bosses/room) respawn in {} min",
@@ -113,37 +113,8 @@ public final class RiftBossPrestigeManager {
             }
         }
 
-        // 3. Lazily empower still-sealed Rift Bosses in any discovered sealed room whose chunks are loaded.
-        //    Already-opened rifts remain open and never respawn bosses.
-        if (RiftBossPlugs.isActive()) {
-            for (ServerLevel level : server.getAllLevels()) {
-                if (level.players().isEmpty()) continue;
-                RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
-                RiftBossPlugs.PlugSpec spec = RiftBossPlugs.specForFace(floor);
-                if (spec == null) continue;
-
-                RiftSealSavedData seals = RiftSealSavedData.get(level);
-                for (RiftSealSavedData.PlugRecord rec : new java.util.ArrayList<>(seals.allPlaced())) {
-                    if (!floor.boundary().equals(rec.boundary())) continue;
-                    String roomKey = level.dimension().location() + "|" + rec.key();
-                    if (data.getRoomRespawnLevel(roomKey) >= activeLevel) continue;
-                    if (seals.isNearbyUnsealed(floor.boundary(), rec.centerX(), rec.centerZ())) {
-                        data.markRoomRespawned(roomKey, activeLevel);
-                        continue;
-                    }
-                    if (!level.hasChunk(rec.centerX() >> 4, rec.centerZ() >> 4)) continue;
-
-                    if (seals.isRebuildPending(rec.key())) {
-                        // Manual OP reseal queued a dungeon rebuild; onEntityJoinLevel will
-                        // upgrade the freshly spawned / altar-summoned boss to the new Infernal Tier.
-                        RiftBossPlugs.rebuildPlugStructure(level, floor, spec, rec);
-                    } else {
-                        empowerSealedRiftRoomBosses(level, spec, rec, activeLevel);
-                    }
-                    data.markRoomRespawned(roomKey, activeLevel);
-                }
-            }
-        }
+        // Only The End's Ender Dragon(s) are respawned/prestiged on Dragon kills.
+        // Still-sealed Cataclysm Rift Bosses stay at their base tier, and already-opened rifts stay open.
     }
 
     public static void triggerPrestigeRespawnNow(MinecraftServer server, RiftPrestigeSavedData data) {
@@ -152,15 +123,16 @@ public final class RiftBossPrestigeManager {
         int bossCount = RiftPrestigeSavedData.bossCountForLevel(level);
 
         broadcastServerwide(server, Component.literal(
-            "The 6-hour respite has ended! The Ender Dragon has respawned and all remaining sealed Rift Bosses have been empowered to Infernal Tier "
-                + level + " (" + bossCount + " " + (bossCount == 1 ? "boss" : "bosses") + " per sealed rift)! Already-opened rifts remain open."
+            "The 6-hour respite has ended! The Ender Dragon has respawned at Infernal Tier "
+                + level + " (" + bossCount + " " + (bossCount == 1 ? "dragon" : "dragons") + ")! "
+                + "Other sealed rift bosses remain at their base tier and already-opened rifts remain open."
         ).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, 0.85F);
         }
 
-        LOGGER.info("[RiftPrestige] Activated Infernal Tier {} ({} bosses/sealed room); preserving already-opened rifts & respawning The End",
+        LOGGER.info("[RiftPrestige] Activated Infernal Tier {} ({} dragon(s) in The End); leaving other rift bosses un-prestiged and preserving already-opened rifts",
             level, bossCount);
     }
 
@@ -176,7 +148,8 @@ public final class RiftBossPrestigeManager {
 
         int targetCount = RiftPrestigeSavedData.bossCountForLevel(activeLevel);
 
-        // Case 1: Ender Dragon in The End (handles both prestige respawns and manual End Crystal summons)
+        // Ender Dragon in The End (handles both prestige respawns and manual End Crystal summons).
+        // Do NOT upgrade unrelated Cataclysm Rift Bosses when they join a sealed room.
         if (living instanceof EnderDragon dragon && Level.END.equals(level.dimension())) {
             InfernalMobsHelper.applyBossPrestige(dragon, activeLevel);
             if (targetCount > 1 && !dragon.getPersistentData().getBoolean(TAG_PRESTIGE_PARTNER)) {
@@ -186,61 +159,7 @@ public final class RiftBossPrestigeManager {
                     spawnPartnerDragon(level, dragon.blockPosition(), i + 1, activeLevel);
                 }
             }
-            return;
         }
-
-        // Case 2: Cataclysm Rift Boss in its rift dimension
-        if (!RiftBossPlugs.isActive()) return;
-        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType());
-        RiftBossPlugs.PlugSpec spec = RiftBossPlugs.specForBoss(entityId);
-        if (spec == null) return;
-
-        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
-        if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) return;
-        if (!RiftBossPlugs.isSealed(level, floor, living.blockPosition().getX(), living.blockPosition().getZ())) return;
-
-        InfernalMobsHelper.applyBossPrestige(living, activeLevel);
-
-        if (targetCount > 1 && !living.getPersistentData().getBoolean(TAG_PRESTIGE_PARTNER)) {
-            int existing = countAliveBossesNear(level, entityId, living.blockPosition(), 160.0);
-            int toSpawn = Math.max(0, targetCount - existing);
-            for (int i = 0; i < toSpawn; i++) {
-                spawnPartnerBoss(level, entityId, living.blockPosition(), i + 1, activeLevel);
-            }
-        }
-    }
-
-    private static void empowerSealedRiftRoomBosses(
-        ServerLevel level,
-        RiftBossPlugs.PlugSpec spec,
-        RiftSealSavedData.PlugRecord rec,
-        int prestigeLevel
-    ) {
-        int targetCount = RiftPrestigeSavedData.bossCountForLevel(prestigeLevel);
-        BlockPos anchor = findSafeRoomAnchor(level, rec);
-        int existing = countAliveBossesNear(level, spec.bossEntityId(), anchor, 160.0);
-
-        // Upgrade any already-living bosses in the sealed room to the new prestige tier
-        AABB box = new AABB(anchor).inflate(160.0);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (e.isAlive() && spec.bossEntityId().equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()))) {
-                InfernalMobsHelper.applyBossPrestige(e, prestigeLevel);
-            }
-        }
-
-        // For altar-summoned rooms where no boss has been summoned yet, wait for the altar summon
-        // (onEntityJoinLevel will empower the summoned boss and spawn any extra partners).
-        if (spec.spawnKind() == RiftBossPlugs.SpawnKind.ALTAR_SUMMONED && existing == 0) {
-            return;
-        }
-
-        int toSpawn = Math.max(0, targetCount - existing);
-        for (int i = 0; i < toSpawn; i++) {
-            spawnPartnerBoss(level, spec.bossEntityId(), anchor, i, prestigeLevel);
-        }
-        LOGGER.info("[RiftPrestige] Empowered sealed room ({} existing, +{} spawned) {} at ({}, {}, {}) in {} (Infernal Tier {})",
-            existing, toSpawn, spec.bossName(), anchor.getX(), anchor.getY(), anchor.getZ(),
-            level.dimension().location(), prestigeLevel);
     }
 
     private static void respawnEndDragons(ServerLevel end, int prestigeLevel) {
@@ -272,51 +191,6 @@ public final class RiftBossPrestigeManager {
         dragon.getPersistentData().putBoolean(TAG_PRESTIGE_PARTNER, true);
         InfernalMobsHelper.applyBossPrestige(dragon, prestigeLevel);
         end.addFreshEntity(dragon);
-    }
-
-    private static void spawnPartnerBoss(
-        ServerLevel level,
-        ResourceLocation bossId,
-        BlockPos base,
-        int index,
-        int prestigeLevel
-    ) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(bossId);
-        if (type == null) return;
-        Entity created = type.create(level);
-        if (!(created instanceof LivingEntity boss)) return;
-
-        double angle = index * (Math.PI * 2.0 / 5.0);
-        double ox = index == 0 ? 0.0 : Math.cos(angle) * 5.0;
-        double oz = index == 0 ? 0.0 : Math.sin(angle) * 5.0;
-        boss.moveTo(base.getX() + 0.5 + ox, base.getY(), base.getZ() + 0.5 + oz, level.random.nextFloat() * 360.0F, 0.0F);
-        if (boss instanceof Mob mob) {
-            mob.setPersistenceRequired();
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(base), MobSpawnType.EVENT, null);
-        }
-        boss.getPersistentData().putBoolean(TAG_PRESTIGE_PARTNER, true);
-        InfernalMobsHelper.applyBossPrestige(boss, prestigeLevel);
-        level.addFreshEntity(boss);
-    }
-
-    private static BlockPos findSafeRoomAnchor(ServerLevel level, RiftSealSavedData.PlugRecord rec) {
-        BoundingBox b = rec.box();
-        int x = rec.centerX();
-        int z = rec.centerZ();
-        int minY = Math.max(level.getMinBuildHeight() + 4, b.minY() + 2);
-        int maxY = Math.min(level.getMaxBuildHeight() - 4, b.maxY() - 2);
-        int midY = (minY + maxY) / 2;
-        for (int dy = 0; dy <= (maxY - minY) / 2; dy++) {
-            for (int sign : new int[]{1, -1}) {
-                int y = midY + dy * sign;
-                if (y < minY || y > maxY) continue;
-                BlockPos p = new BlockPos(x, y, z);
-                if (!level.getBlockState(p).isSolid() && !level.getBlockState(p.above()).isSolid()) {
-                    return p;
-                }
-            }
-        }
-        return new BlockPos(x, Math.max(minY, midY), z);
     }
 
     private static int countAliveDragons(ServerLevel end) {
