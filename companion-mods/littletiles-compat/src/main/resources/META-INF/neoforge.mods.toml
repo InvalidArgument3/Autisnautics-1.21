@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="littletilescompat"
-version="1.0.1"
+version="1.0.2"
 displayName="LittleTiles Compat"
 description='''
 Compatibility bridge between LittleTiles and Create contraptions (rendering, collision shapes, and multi-axis rotation/mirroring), plus client native buffer and Immersive Portals handler leak prevention.

@@ -10,9 +10,12 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import team.creative.littletiles.client.LittleTilesClient;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import team.creative.littletiles.client.level.LittleAnimationHandlerClient;
+import team.creative.littletiles.common.entity.LittleEntity;
 
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.Queue;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -64,11 +67,15 @@ public abstract class LittleAnimationHandlerClientMixin {
             }
         }
         int freed = LittleClientLeakGuard.freeBufferPool(this.bufferPool);
-        if ((Object) LittleTilesClient.ANIMATION_HANDLER == this) {
-            LittleTilesClient.ANIMATION_HANDLER = null;
-        }
         if (freed > 0) {
             LittleClientLeakGuard.LOGGER.debug("[LittleTilesCompat] Freed {} native SectionBufferBuilderPack(s) on LittleAnimationHandlerClient unload", freed);
+        }
+    }
+
+    @Inject(method = "iterator", at = @At("HEAD"), cancellable = true)
+    private void ltc$emptyIteratorWhenClosed(CallbackInfoReturnable<Iterator<LittleEntity>> cir) {
+        if (this.closed) {
+            cir.setReturnValue(Collections.emptyIterator());
         }
     }
 
