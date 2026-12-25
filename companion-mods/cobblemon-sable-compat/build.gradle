@@ -33,7 +33,7 @@ def neovitaeJar = findModJar('neovitae-1\\.21\\.1-.*\\.jar')
 
 // Compile dependencies that ship nested inside another mod's jar.
 def extractNestedJar = { File modJar, String prefix ->
-    def out = file("${buildDir}/deps/${prefix}.jar")
+    def out = file("${rootDir}/.gradle/deps/${prefix}.jar")
     if (!out.exists()) {
         out.parentFile.mkdirs()
         new java.util.zip.ZipFile(modJar).withCloseable { zf ->
