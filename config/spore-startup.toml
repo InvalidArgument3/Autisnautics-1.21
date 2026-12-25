@@ -37,7 +37,7 @@
 	"Global Health Modifier" = 1.0
 	"Global Armor Modifier" = 1.0
 	#Default true
-	"Should the infected be weak to cold?" = true
+	"Should the infected be weak to cold?" = false
 	#Default true
 	"Should the infected starve overtime?" = true
 	#Default true
