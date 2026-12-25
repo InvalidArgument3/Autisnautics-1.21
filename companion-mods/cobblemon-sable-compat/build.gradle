@@ -31,20 +31,21 @@ def cobblemonJar = findModJar('Cobblemon-neoforge-.*\\.jar')
 def createJar = findModJar('create-1\\.21\\.1-.*\\.jar')
 def neovitaeJar = findModJar('neovitae-1\\.21\\.1-.*\\.jar')
 
-def extractedSableCompanionJar = file("${buildDir}/deps/sable-companion.jar")
-if (!extractedSableCompanionJar.exists()) {
-    extractedSableCompanionJar.parentFile.mkdirs()
-    def zf = new java.util.zip.ZipFile(sableJar)
-    try {
-        def entry = zf.entries().find { it.name.startsWith('META-INF/jarjar/sable-companion-') && it.name.endsWith('.jar') }
-        if (entry == null) throw new GradleException("Could not find sable-companion jar inside ${sableJar}")
-        zf.getInputStream(entry).withCloseable { inp ->
-            extractedSableCompanionJar.withOutputStream { os -> os << inp }
+// Compile dependencies that ship nested inside another mod's jar.
+def extractNestedJar = { File modJar, String prefix ->
+    def out = file("${rootDir}/.gradle/deps/${prefix}.jar")
+    if (!out.exists()) {
+        out.parentFile.mkdirs()
+        new java.util.zip.ZipFile(modJar).withCloseable { zf ->
+            def entry = zf.entries().find { it.name.startsWith("META-INF/jarjar/${prefix}-") && it.name.endsWith('.jar') }
+            if (entry == null) throw new GradleException("Could not find ${prefix} jar inside ${modJar}")
+            zf.getInputStream(entry).withCloseable { inp -> out.withOutputStream { os -> os << inp } }
         }
-    } finally {
-        zf.close()
     }
+    return out
 }
+def sableCompanionJar = extractNestedJar(sableJar, 'sable-companion')
+def ponderJar = extractNestedJar(createJar, 'ponder')
 
 neoForge {
     version = '21.1.265'
@@ -54,7 +55,7 @@ neoForge {
 }
 
 dependencies {
-    compileOnly files(sableJar, extractedSableCompanionJar, cobblemonJar, createJar, neovitaeJar)
+    compileOnly files(sableJar, sableCompanionJar, cobblemonJar, createJar, ponderJar, neovitaeJar)
 }
 
 tasks.withType(JavaCompile).configureEach {
