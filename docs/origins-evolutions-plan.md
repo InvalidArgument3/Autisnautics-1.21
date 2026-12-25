@@ -24,7 +24,7 @@ Drafted for owner approval in response to GitHub issue [#455](https://github.com
 | **`alchemist`** | 2 | **Swift Distillation:** Faster `bomb_supply_refill` cadence | **Volatile Mix:** Bombs apply mild poison/weakness splash | **Master Elixir:** Shorter bomb cooldown + brief haste after potion use | Slight self-hazard / splash caution in close quarters |
 | **`angel`** | 3 | **Lighter Step:** Lower sugar drain rate while sprinting/gliding | **Keen Swoop:** Longer/faster `swoop` impulse with shorter cooldown | **Cherub's Ascent:** Brief controlled upward burst/glide extension | Harsher withdrawal slowness when sugar bar hits empty |
 | **`autist`** | 0 | **Packrat Utility:** +0.5 block reach | **Steady Hands:** +15% mining speed | **Shitshack Architect:** +1.0 block reach total + slight fall-damage cushion | None (preserves Impact 0 generalist baseline) |
-| **`blobbian`** | 2 | **Dense Gel:** Stronger `bouncy` fall cushioning + slightly faster slime throw | **Viscous Core:** +25% knockback resistance | **King Blob:** Slime projectile slows targets in a small splash | Remains slow on land (`slow`) and `brainless` |
+| **`blobbian`** | 2 | **Dense Gel:** +15% knockback resistance | **Viscous Core:** +25% knockback resistance, +2 max health | **King Blob:** +40% knockback resistance, +6 max health, +2 armor | Remains slow on land (`slow`) and `brainless` |
 | **`cactoid`** | 1 | **Sharper Spines:** Higher `thorns` reflection damage | **Sun-Baked:** Mild regeneration boost in bright sunlight | **Briar Burst:** Chance to counter-bleed/poison melee attackers | Remains vulnerable to fire / flame attacks |
 | **`clockwork`** | 2 | **Riveted Casing:** +2 bonus armor | **Refined Gears:** Metal ingots/nuggets heal +25% more | **Overdrive:** Active short burst of attack & move speed | Slightly increased fire/lightning weakness during combat |
 | **`daemon`** | 2 | **Compiled Kernel:** Faster `danmaku_emulator` recharge | **Clean Memory:** Stronger `daemon_mind` resistance to debuffs | **Root Process:** Brief burst damage/cast speed after active skill | Relies on coffee / upkeep; `weak_flesh` stays relevant unless cleared via quest |
@@ -42,12 +42,12 @@ Each tier replaces the powers of the tier before it, so evolving must never be a
 | Origin | Bonus kept at Apex |
 |---|---|
 | `alchemist`, `angel` | +10% attack speed |
-| `blobbian`, `khajiit` | -50% fall damage |
+| `khajiit` | -50% fall damage |
 | `duckborn` | +10% outgoing damage |
 | `haniwa` | +15% knockback resistance |
 | `rat` | +30% mining speed, +0.05 jump strength |
 
-The other seven origins already met this rule. A bonus is never listed twice for the same effect: the higher value replaces the lower one.
+The other eight origins already met this rule. `blobbian` has no fall damage bonus at any tier: `bouncy` already prevents fall damage unless sneaking, so its tiers raise knockback resistance instead. A bonus is never listed twice for the same effect: the higher value replaces the lower one.
 
 ## Next Steps (After Approval)
 

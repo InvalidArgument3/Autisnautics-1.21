@@ -26,8 +26,7 @@
             "tier": 2,
             "add": [
                 "autisorigins:blobbian_ascended_1",
-                "autisorigins:blobbian_ascended_2",
-                "autisorigins:blobbian_ascended_3"
+                "autisorigins:blobbian_ascended_2"
             ],
             "remove": [
                 "autisorigins:blobbian_evolved"
@@ -38,13 +37,11 @@
             "add": [
                 "autisorigins:blobbian_apex_1",
                 "autisorigins:blobbian_apex_2",
-                "autisorigins:blobbian_apex_3",
-                "autisorigins:blobbian_apex_4"
+                "autisorigins:blobbian_apex_3"
             ],
             "remove": [
                 "autisorigins:blobbian_ascended_1",
-                "autisorigins:blobbian_ascended_2",
-                "autisorigins:blobbian_ascended_3"
+                "autisorigins:blobbian_ascended_2"
             ]
         }
     ]
