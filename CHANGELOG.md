@@ -1,10 +1,18 @@
 # Changelog
-## [Unreleased]
-- Create harvesters now pick ripe apricorns and leave the plant to regrow, collect hearty grains, and replant electric, grassy, psychic and misty seeds on farmland. They no longer cut apricorn leaves. A harvester on a moving Sable ship no longer crashes the server when it reaches a ripe berry (#503).
-- Prevent Immersive Aircraft from crashing against a portal while destination chunks load. Flying Pokémon retain their rider and flight controls on the descent from Sky Islands (#516).
-- Keep riders and passengers together through portals and Sky Islands boundary recovery. Preserve Pokémon flight state and Immersive Aircraft engine power, roll, and seating.
-- Portal Linker 1.3.1 lets survival players link a frame on land to a moving Sable ship or link two ships. Links survive rotation, assembly, disassembly, and ship travel between dimensions. Ship Claims and Open Parties and Claims protect both ends.
-- Move the Overworld portal to Sky Islands from Y656 to Y800. The Sky Islands side stays at Y180. Dedicated servers now defer portal validation until dimensions load, repair missing links, and log administrator changes.
+## [0.1.157-next.1]
+- Add kill-based evolutions to all 14 Autisnautics origins. At 1,000, 5,000 and 10,000 mob kills, chat offers the Evolved, Ascended and Apex tiers, and you choose whether to accept. Each tier adds attribute or damage bonuses, and Apex keeps every type of bonus from Ascended (#485, #511, #513, #455).
+- Update `murllos-beacon` to 1.2.7-nf.3. Warps are free by default, with an optional XP cost in `config/murllos-beacon-common.toml`. Beacons linked by sky bridge share one level of their effect. Broken beacons keep their paid tier, upgrades charge only the difference, and beams show a spell circle for each effect (#506).
+- Portal Linker 1.3.1 lets survival players link a frame on land to a moving Sable ship or link two ships. Links survive rotation, assembly, disassembly, and ship travel between dimensions. Ship Claims and Open Parties and Claims protect both ends (#505, #507).
+- Move the Overworld portal to Sky Islands from Y656 to Y800. The Sky Islands side stays at Y180. Dedicated servers now defer portal validation until dimensions load, repair missing links, and log administrator changes (#504).
+- Keep riders and passengers together through portals and Sky Islands boundary recovery. Preserve Pokémon flight state and Immersive Aircraft engine power, roll, and seating. Immersive Aircraft no longer crash against a portal while destination chunks load (`portalmountfix` 1.0.2, `autisnauticsrifts` 1.5.49, #518, #516).
+- The Ender Dragon prestige no longer upgrades other rift bosses. Sealed rift bosses that were already upgraded return to base strength when they load, and duplicate rift bosses that ignored all damage are removed (#517, #493).
+- Create harvesters now pick Cobblemon berries and ripe apricorns and leave the plant to regrow, collect hearty grains, and replant electric, grassy, psychic and misty seeds on farmland. They no longer cut apricorn leaves. A harvester on a moving Sable ship no longer crashes the server when it reaches a ripe berry (#515, #522, #503).
+- Spore infected no longer freeze in cold biomes, including the cold parts of Sky Islands (#521).
+- Reduce client Java heap use by about 0.95 GiB on Java 25, so singleplayer fits in an 8 GB heap and survives an F3+T reload. Total process memory is still about 12 GB. New Prism imports get the new Java arguments; existing Prism instances keep theirs, and `docs/jvm-args.md` has the line to paste (`autisnautics-client-perf` 1.0.11, #498).
+- Update `autisnautics-npc` to 0.2.5. Adds LLM profiles with encrypted key storage, an editable to-do list per bot, NPC voices that nearby players can hear, better tool and crafting choices, and an operator-only `/npc xray` toggle. Automatic supply order review is now off by default (#488, #489, #492).
+- Fix a crash when pondering Create electric pumps after leaving a world (`littletiles-compat` 1.0.2, #512).
+- Let players turn on offline forceloading for their own Open Parties and Claims chunks (#514).
+- Speed up release builds and check that the Prism zip carries the intended Java arguments (#487, #510).
 
 ## [0.1.157]
 - Add `regex-search-sable-compat` to search and highlight containers on Sable grids (#484, #438).
