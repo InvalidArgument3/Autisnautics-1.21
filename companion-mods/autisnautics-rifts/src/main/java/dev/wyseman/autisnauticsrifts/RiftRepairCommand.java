@@ -119,10 +119,10 @@ public final class RiftRepairCommand {
         }
         int active = data.getActivePrestigeLevel();
         int kills = data.getDragonKills();
-        int bosses = RiftPrestigeSavedData.bossCountForLevel(active);
+        int dragons = RiftPrestigeSavedData.bossCountForLevel(active);
         String msg = "Rift Prestige — Dragon Defeats: " + kills
-            + " | Active Infernal Tier: " + active
-            + " | Bosses per Room: " + bosses;
+            + " | Active Ender Dragon Infernal Tier: " + active
+            + " | Ender Dragons: " + dragons;
         if (data.isRespawnPending()) {
             long remSec = Math.max(0L, (data.getRespawnAtEpochMs() - System.currentTimeMillis()) / 1000L);
             long h = remSec / 3600L;
@@ -152,7 +152,7 @@ public final class RiftRepairCommand {
         data.setPrestigeLevelImmediate(lvl);
         int bosses = RiftPrestigeSavedData.bossCountForLevel(lvl);
         ctx.getSource().sendSuccess(() -> Component.literal(
-            "Set Rift Prestige to Tier " + lvl + " (" + bosses + " bosses per sealed room). Loaded sealed boss rooms & The End will update; opened rifts stay open."
+            "Set Ender Dragon Prestige to Tier " + lvl + " (" + bosses + " dragon(s) in The End). Other sealed rift bosses stay at their base tier; opened rifts stay open."
         ), true);
         return 1;
     }
