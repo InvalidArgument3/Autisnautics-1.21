@@ -1,93 +1,74 @@
 package dev.wyseman.portalmountfix;
 
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import com.cobblemon.mod.common.pokemon.activestate.ActivePokemonState;
+import com.cobblemon.mod.common.pokemon.activestate.SentOutState;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.fml.ModList;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
+import java.util.function.Consumer;
 
-/**
- * Reflection bridge for Cobblemon PokemonEntity dimension transfers through Immersive Portals.
- * <p>
- * When Immersive Portals clones a ridden vehicle across dimensions via
- * {@code EntityType.create + restoreFrom + oldVehicle.remove(CHANGED_DIMENSION)},
- * Cobblemon's {@code PokemonEntity.remove()} sees that {@code pokemon.state.entity == oldVehicle}
- * and resets the party Pokemon to {@code InactivePokemonState} (recalling it into its Pokeball).
- * <p>
- * Re-binding the live {@code Pokemon} instance onto {@code newVehicle} and updating
- * {@code SentOutState} to point at {@code newVehicle} BEFORE {@code oldVehicle.remove()} runs
- * keeps the party Pokemon alive, prevents Pokeball recall, and preserves the rider seamlessly.
- */
+/** Keep optional Cobblemon classes out of the class loader when the mod is absent. */
 public final class CobblemonPortalBridge {
-    private static volatile boolean initialized = false;
-    private static Class<?> pokemonEntityClass;
-    private static Class<?> pokemonClass;
-    private static Class<?> activeStateClass;
-    private static Class<?> sentOutStateClass;
-    private static Method getPokemonMethod;
-    private static Method setPokemonMethod;
-    private static Method getStateMethod;
-    private static Method setStateMethod;
-    private static Method sentOutUpdateMethod;
-    private static Constructor<?> sentOutCtor;
-
     private CobblemonPortalBridge() {}
 
-    private static void ensureInit() {
-        if (initialized) {
-            return;
-        }
-        synchronized (CobblemonPortalBridge.class) {
-            if (initialized) {
-                return;
-            }
-            try {
-                if (ModList.get().isLoaded("cobblemon")) {
-                    pokemonEntityClass = Class.forName("com.cobblemon.mod.common.entity.pokemon.PokemonEntity");
-                    pokemonClass = Class.forName("com.cobblemon.mod.common.pokemon.Pokemon");
-                    activeStateClass = Class.forName("com.cobblemon.mod.common.pokemon.activestate.ActivePokemonState");
-                    sentOutStateClass = Class.forName("com.cobblemon.mod.common.pokemon.activestate.SentOutState");
-                    Class<?> pokemonStateClass = Class.forName("com.cobblemon.mod.common.pokemon.activestate.PokemonState");
-
-                    getPokemonMethod = pokemonEntityClass.getMethod("getPokemon");
-                    setPokemonMethod = pokemonEntityClass.getMethod("setPokemon", pokemonClass);
-                    getStateMethod = pokemonClass.getMethod("getState");
-                    setStateMethod = pokemonClass.getMethod("setState", pokemonStateClass);
-                    sentOutUpdateMethod = sentOutStateClass.getMethod("update", pokemonEntityClass);
-                    sentOutCtor = sentOutStateClass.getConstructor(pokemonEntityClass);
-                }
-            } catch (Throwable t) {
-                PortalMountFixMod.LOGGER.warn("Failed initializing Cobblemon portal bridge: {}", t.toString());
-                pokemonEntityClass = null;
-            } finally {
-                initialized = true;
-            }
-        }
+    public static void transferLivePokemon(Entity source, Entity destination) {
+        if (ModList.get().isLoaded("cobblemon")) Pokemon.rebind(source, destination);
     }
 
-    public static void transferLivePokemon(Entity oldVehicle, Entity newVehicle) {
-        ensureInit();
-        if (pokemonEntityClass == null || oldVehicle == null || newVehicle == null) {
-            return;
-        }
-        if (!pokemonEntityClass.isInstance(oldVehicle) || !pokemonEntityClass.isInstance(newVehicle)) {
-            return;
-        }
-        try {
-            Object livePokemon = getPokemonMethod.invoke(oldVehicle);
-            if (livePokemon == null) {
-                return;
+    public static Consumer<Entity> captureRide(Entity vehicle) {
+        return ModList.get().isLoaded("cobblemon") ? Pokemon.capture(vehicle) : null;
+    }
+
+    private static final class Pokemon {
+        // Before removing the source, point its live party record at the destination.
+        // Otherwise PokemonEntity.remove recalls the mount into its ball.
+        static void rebind(Entity source, Entity destination) {
+            if (!(source instanceof PokemonEntity old) || !(destination instanceof PokemonEntity next)) return;
+            var pokemon = old.getPokemon();
+            next.setPokemon(pokemon);
+            if (pokemon.getState() instanceof SentOutState sent) {
+                sent.update(next);
+            } else if (pokemon.getState() instanceof ActivePokemonState) {
+                pokemon.setState(new SentOutState(next));
             }
-            setPokemonMethod.invoke(newVehicle, livePokemon);
-            Object state = getStateMethod.invoke(livePokemon);
-            if (sentOutStateClass.isInstance(state)) {
-                sentOutUpdateMethod.invoke(state, newVehicle);
-            } else if (activeStateClass.isInstance(state)) {
-                Object newState = sentOutCtor.newInstance(newVehicle);
-                setStateMethod.invoke(livePokemon, newState);
+        }
+
+        // Removing the last rider resets the controller. Use Cobblemon's own state codec
+        // so flying, swimming and ground behaviours keep their respective fields.
+        static Consumer<Entity> capture(Entity vehicle) {
+            if (!(vehicle instanceof PokemonEntity mon) || mon.getRidingController() == null) return null;
+            var context = mon.getRidingController().getContext();
+            if (context == null) return null;
+            var behaviour = context.getBehaviour();
+            var id = mon.getUUID();
+            var buffer = new FriendlyByteBuf(Unpooled.buffer());
+            byte[] state;
+            try {
+                context.getState().encode(buffer);
+                state = new byte[buffer.readableBytes()];
+                buffer.readBytes(state);
+            } finally {
+                buffer.release();
             }
-        } catch (Throwable t) {
-            PortalMountFixMod.LOGGER.warn("Failed transferring live Cobblemon Pokemon across portal: {}", t.toString());
+            return entity -> {
+                if (!(entity instanceof PokemonEntity next) || !id.equals(next.getUUID()) || !next.isVehicle()) return;
+                var controller = next.getRidingController();
+                if (controller == null) return;
+                if (controller.getContext() == null || !behaviour.equals(controller.getContext().getBehaviour())) {
+                    controller.changeBehaviour(behaviour);
+                }
+                var current = controller.getContext();
+                if (current == null || !behaviour.equals(current.getBehaviour())) return;
+                var saved = new FriendlyByteBuf(Unpooled.wrappedBuffer(state));
+                try {
+                    current.getState().decode(saved);
+                } finally {
+                    saved.release();
+                }
+            };
         }
     }
 }

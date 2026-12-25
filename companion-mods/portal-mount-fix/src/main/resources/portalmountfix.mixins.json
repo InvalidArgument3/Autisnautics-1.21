@@ -4,9 +4,13 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
+    "AircraftCollisionMixin",
+    "PortalCollisionHandlerMixin",
+    "McHelperMixin",
     "ServerTeleportationManagerMixin"
   ],
   "client": [
+    "ClientTeleportationManagerMixin",
     "ClientPacketListenerMountMixin"
   ],
   "injectors": {

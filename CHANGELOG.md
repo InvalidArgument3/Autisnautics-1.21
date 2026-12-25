@@ -1,5 +1,7 @@
 # Changelog
 ## [Unreleased]
+- Prevent Immersive Aircraft from crashing against a portal while destination chunks load. Flying Pokémon retain their rider and flight controls on the descent from Sky Islands (#516).
+- Keep riders and passengers together through portals and Sky Islands boundary recovery. Preserve Pokémon flight state and Immersive Aircraft engine power, roll, and seating.
 - Portal Linker 1.3.1 lets survival players link a frame on land to a moving Sable ship or link two ships. Links survive rotation, assembly, disassembly, and ship travel between dimensions. Ship Claims and Open Parties and Claims protect both ends.
 - Move the Overworld portal to Sky Islands from Y656 to Y800. The Sky Islands side stays at Y180. Dedicated servers now defer portal validation until dimensions load, repair missing links, and log administrator changes.
 
