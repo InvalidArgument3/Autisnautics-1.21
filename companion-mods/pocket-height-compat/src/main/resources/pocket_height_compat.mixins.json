@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.pocketheightcompat.mixin",
+  "plugin": "dev.wyseman.pocketheightcompat.PocketHeightCompatMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlotsMixin",
+    "PocketCaseItemMixin",
+    "BuildMirrorRequestPayloadMixin",
+    "ScaledSweepGuardMixin",
+    "RapierPhysicsPipelineTeleportMixin",
+    "WalkerPhysicsScaleMixin"
+  ],
+  "client": [
+    "MirrorsMixin",
+    "ClientSubLevelMixin",
+    "BuildMirrorsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

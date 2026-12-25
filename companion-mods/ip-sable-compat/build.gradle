@@ -26,3 +26,54 @@ tasks.register('fogTeleportTest', JavaExec) {
     mainClass = 'dev.wyseman.ipsablecompat.FogTeleportTest'
     if (providers.gradleProperty('testJava').isPresent()) executable = providers.gradleProperty('testJava').get()
 }
+
+// Experimental Pocket build. The default artifact remains the IP 2.8.17 companion.
+sourceSets { pocketOverlay { compileClasspath += sourceSets.main.compileClasspath } }
+tasks.register('pocketOverlayJar', Jar) {
+    dependsOn tasks.named('pocketOverlayClasses')
+    archiveBaseName = 'ip-pocket-overlay'
+    from sourceSets.pocketOverlay.output
+}
+tasks.register('preparePocketResources') {
+    def target = layout.buildDirectory.dir('pocketResources')
+    inputs.dir('src/main/resources')
+    outputs.dir(target)
+    doLast {
+        def root = target.get().asFile
+        root.mkdirs()
+        def metadata = file('src/main/resources/META-INF/neoforge.mods.toml').text
+            .replace('version="1.0.1"', 'version="1.1.0"')
+            .replace('versionRange="[2.8.17]"', 'versionRange="[2.10.7-autis.1]"')
+        new File(root, 'META-INF').mkdirs()
+        new File(root, 'META-INF/neoforge.mods.toml').text = metadata
+        def mixins = new groovy.json.JsonSlurper().parse(file('src/main/resources/ip_sable_compat.mixins.json'))
+        mixins.mixins.remove('PhysicsProviderMixin')
+        new File(root, 'ip_sable_compat.mixins.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mixins))
+    }
+}
+tasks.register('pocketCompatJar', Jar) {
+    dependsOn tasks.named('classes'), tasks.named('preparePocketResources')
+    archiveBaseName = 'ipsablecompat'
+    archiveVersion = '1.1.0'
+    from(sourceSets.main.output.classesDirs) { exclude '**/PhysicsProviderMixin.class' }
+    from(layout.buildDirectory.dir('pocketResources'))
+}
+
+sourceSets {
+    pocketWalkerOverlay {
+        compileClasspath += sourceSets.main.compileClasspath.filter { !it.name.startsWith('ip_aeronautics-') }
+    }
+}
+dependencies {
+    pocketWalkerOverlayCompileOnly files(providers.gradleProperty('pocketIpJar').getOrElse('missing-pocket-ip.jar'),
+        providers.gradleProperty('walkerSwimJar').getOrElse('missing-walker-swim.jar'),
+        providers.gradleProperty('letItWalkJar').getOrElse('missing-let-it-walk.jar'),
+        providers.gradleProperty('octoJar').getOrElse('missing-octolegs.jar'),
+        providers.gradleProperty('createJar').getOrElse('missing-create.jar'),
+        providers.gradleProperty('ponderJar').getOrElse('missing-ponder.jar'))
+}
+tasks.register('pocketWalkerOverlayJar', Jar) {
+    dependsOn tasks.named('pocketWalkerOverlayClasses')
+    archiveBaseName = 'walker-pocket-overlay'
+    from sourceSets.pocketWalkerOverlay.output
+}

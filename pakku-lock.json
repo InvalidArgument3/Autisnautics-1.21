@@ -7899,6 +7899,49 @@
             ]
         },
         {
+            "pakku_id": "VaAXSZXMnAA0VsmR",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "create-pocket-sized"
+            },
+            "name": {
+                "modrinth": "Create: Pocket Sized"
+            },
+            "id": {
+                "modrinth": "KbwNRCY7"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "pocket-0.40.8.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/KbwNRCY7/versions/599Dm6Mg/pocket-0.40.8.jar",
+                    "id": "599Dm6Mg",
+                    "parent_id": "KbwNRCY7",
+                    "hashes": {
+                        "sha512": "7a369eba4a83d7bfe9afad1d5e5157db77d14ebbe9beb5bb5f888696b9c90020ea101042aad57aec8a9f9a63c6559fc693302f58978ce718e393605c0f6017e7",
+                        "sha1": "5537c11925ecb1ce43b466441a4f74d81a3d5aba"
+                    },
+                    "required_dependencies": [
+                        "T9PomCSv",
+                        "LNytGWDc",
+                        "UcroN4fZ",
+                        "oWaK0Q19",
+                        "t5W7Jfwy"
+                    ],
+                    "size": 2969854,
+                    "date_published": "2026-12-12T04:48:46.522104Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "a6IuO7JUQ7vWobPV",
             "pakku_links": [
                 "F9OUhskWxYr63coj",
@@ -18990,6 +19033,45 @@
             ]
         },
         {
+            "pakku_id": "EajWi0YrmQzekyfO",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "pym"
+            },
+            "name": {
+                "modrinth": "Pym"
+            },
+            "id": {
+                "modrinth": "UcroN4fZ"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "pym-0.8.6.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/UcroN4fZ/versions/vjBJqDoE/pym-0.8.6.jar",
+                    "id": "vjBJqDoE",
+                    "parent_id": "UcroN4fZ",
+                    "hashes": {
+                        "sha512": "493106d18ca2af1e6203688a0156f5dd18dc0721a06300a5de0c6ad81a4b28be6382a512dd03b71a6a7c9dde6a5e1dfc573dcff913943fa903077ed0c69bde28",
+                        "sha1": "6878fde45d37558b8f5fccffac8ea3b87378afe5"
+                    },
+                    "required_dependencies": [
+                        "T9PomCSv"
+                    ],
+                    "size": 1437842,
+                    "date_published": "2026-12-21T00:47:14.675572Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "qF0OfflLLmTQ3Rcq",
             "pakku_links": [
                 "tQrsPAJ7vBM07uA0"
@@ -19908,6 +19990,46 @@
                     "required_dependencies": [],
                     "size": 544385,
                     "date_published": "2026-11-06T18:17:36.647436Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "BdId5Hq1JRUwli4A",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "shrink"
+            },
+            "name": {
+                "modrinth": "Shrink"
+            },
+            "id": {
+                "modrinth": "jzaTHh0C"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "shrink-2.0.2.53-neoforge.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/jzaTHh0C/versions/RJlQkOpr/shrink-2.0.2.53-neoforge.jar",
+                    "id": "RJlQkOpr",
+                    "parent_id": "jzaTHh0C",
+                    "hashes": {
+                        "sha512": "f7940ab05efa27216b73680c63a84b7b3b8a06fff754e0af40573e1805011c4c66d067dbbfb51d9f7605acb6b42bf2b992e407a9ae836f1099edb0ff40f91626",
+                        "sha1": "9f4e04b3016802b4b7affe8adee057f66e6d9991"
+                    },
+                    "required_dependencies": [
+                        "6lvkzFFj"
+                    ],
+                    "size": 46200,
+                    "date_published": "2025-09-26T14:59:22.707613Z"
                 }
             ]
         },

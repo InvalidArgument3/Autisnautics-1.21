@@ -1,0 +1,21 @@
+{
+  "scenario": "full pack, disposable integrated server and GPU client",
+  "java": "25.0.5",
+  "exit_code": 0,
+  "log_sha256": "cf90c613779be8b37fbdf1678bd02f67d2b0a9deda97bc20c96d67b80fdb2209",
+  "pass_lines": [
+    "[01:50:36] [Server thread/INFO] [de.wy.re.ShrinkSmoke/]: SHRINK_SMOKE PASS: device shrink/restore, cow NBT reload, collision dimensions, IP dimension round trip; Java 25.0.5",
+    "[01:51:59] [Server thread/INFO] [de.wy.re.PocketSmoke/]: POCKET_SMOKE PASS: shared physics, real scaled portal crossing, resize, bottle capture and cross-dimension deploy; Java 25.0.5",
+    "[01:52:10] [Server thread/INFO] [de.wy.re.MechanicsSmoke/]: MECHANICS_SMOKE PASS: active rope, live docking joint, physical handle, player crossing, round trip and release; Java 25.0.5",
+    "[01:52:17] [Server thread/INFO] [de.wy.re.JointSmoke/]: JOINT_SMOKE PASS: spring and swivel-bearing physics round trip; Java 25.0.5",
+    "[01:52:17] [Server thread/INFO] [de.wy.re.PocketSmoke/]: POCKET_REGRESSIONS PASS: existing ropes, docking joints, handles, springs and swivel bearings",
+    "[01:52:18] [Render thread/INFO] [de.wy.re.RenderClientSmoke/]: POCKET_CLIENT PASS: 214 portal frames with shaders and compatibility renderer",
+    "[01:52:18] [Render thread/INFO] [de.wy.re.RenderClientSmoke/]: SHRINK_CLIENT PASS: 7 rendered frames at small scale, restored scale synchronized; Java 25.0.5",
+    "[01:52:23] [Render thread/INFO] [de.wy.re.ResizeSmoke/]: RESIZE_SMOKE PASS: 21 background-thread resize callbacks; restored dimensions; Java 25.0.5"
+  ],
+  "world": "Pocket25c",
+  "shader": "ComplementaryUnbound_r5.9.3.zip",
+  "renderer": "IrisCompatibilityPortalRenderer",
+  "sable": "2.0.7",
+  "candidate_manifest": "candidates.json"
+}

@@ -1,0 +1,27 @@
+{
+  "identical": true,
+  "changed": [],
+  "files": {
+    "LICENSE.md": "80ee7a573d585da44a6b993274071240470d2645922fff9f37910418b34fb836",
+    "META-INF/services/dev.ryanhcode.sable.api.physics.PhysicsPipelineProvider": "10f5f972ed8bca9d16ec72d0ed98bdbcaf32a1cef223730804bf59c6d1bedc2f",
+    "dev/ryanhcode/sable/physics/impl/rapier/Rapier3D.class": "c589d4d5308014675953a6c12cd6ab87221346f8b867d18f0812c9c2d3c1606e",
+    "dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline$1UploadingContraptionChunk.class": "cdbe34dc562d4c8450233d1b9e616049722186c1e4020fc0bd4d40354e032d8a",
+    "dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline$TrackedKinematicContraption.class": "0b57a0df9f208dc370e79f497bee356395101057b630f6e9e4abf5690811cc85",
+    "dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline.class": "70987f797d23a06798ab93f9334276a9673655c424452a4029a55ca365059178",
+    "dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipelineProvider.class": "f727efb532497df19be13dc7fc9fb4f2dbba088ec5e33ef916117233aeceaf2a",
+    "dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsScene.class": "8cfd6cfe71f3b1d5b00b583cd7b5c17a7ebdb929f20527138cc68e6ea0ce2d27",
+    "dev/ryanhcode/sable/physics/impl/rapier/box/RapierBoxHandle.class": "8dff51bc85771ce049534469e66f60c34aed600f7c1ad07f17dc90d24539eb6a",
+    "dev/ryanhcode/sable/physics/impl/rapier/collider/PhysicsColliderBlockGetter.class": "ccbe4193804461a6bf15cc6de1afc8f488c41907b2c769ddfd442f10d1866c28",
+    "dev/ryanhcode/sable/physics/impl/rapier/collider/RapierVoxelColliderBakery.class": "9d163e0578cdaf58e53254a0d07b577cff7aed2773ba607dba047d40436d5cda",
+    "dev/ryanhcode/sable/physics/impl/rapier/collider/RapierVoxelColliderData.class": "570e85962dbe13e033cad4d9b8df33dda5cc7d7724a921b47999deec2ab5f57d",
+    "dev/ryanhcode/sable/physics/impl/rapier/constraint/RapierConstraintHandle.class": "663856aab740bc9d05e7c879b555fc055636e2949ed7817eb3bbf8d1ed6f29e6",
+    "dev/ryanhcode/sable/physics/impl/rapier/constraint/fixed/RapierFixedConstraintHandle.class": "128e7770d3add8be01dfdd0f3491238d7dc6267ecb94296eb5ed2f180675470f",
+    "dev/ryanhcode/sable/physics/impl/rapier/constraint/free/RapierFreeConstraintHandle.class": "7b6884c7902c96218115823e7849969cc746251f509c9860edd75833efdd1f3b",
+    "dev/ryanhcode/sable/physics/impl/rapier/constraint/generic/RapierGenericConstraintHandle.class": "456d04f989bf42a230459bb5bb770031570a21f1494c9a16325a98d7284c6f3c",
+    "dev/ryanhcode/sable/physics/impl/rapier/constraint/rotary/RapierRotaryConstraintHandle.class": "ec5767cbb7cef33c7325c999af9867b059cbba0a714d3f88663bf9b92aae5f42",
+    "dev/ryanhcode/sable/physics/impl/rapier/rope/RapierRopeHandle.class": "21a56e552823d170d97a3c77cf1f96d205795c5eea3af19864915a1b8b9051ec",
+    "natives/sable_rapier/LICENSE-RAPIER": "ceacfa4d7fa67df64ab09a56fe248c50a3bfc9bc00374d69bd74ad763b14b89c",
+    "natives/sable_rapier/README.md": "c2eff0fe41422478564b5dfc77de0db8696bbf7f201dbbedc05f11279b813630",
+    "natives/sable_rapier/sable_rapier_binaries.zip.l4z": "986d1edc78a943ec46cc4aab27844cff92c49f85cd3d7d3e6fb4341da3dd03ae"
+  }
+}
