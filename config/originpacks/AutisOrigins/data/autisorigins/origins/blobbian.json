@@ -38,7 +38,8 @@
             "add": [
                 "autisorigins:blobbian_apex_1",
                 "autisorigins:blobbian_apex_2",
-                "autisorigins:blobbian_apex_3"
+                "autisorigins:blobbian_apex_3",
+                "autisorigins:blobbian_apex_4"
             ],
             "remove": [
                 "autisorigins:blobbian_ascended_1",

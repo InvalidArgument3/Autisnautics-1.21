@@ -35,6 +35,20 @@ Drafted for owner approval in response to GitHub issue [#455](https://github.com
 | **`rat`** | 3 | **Quick Gnaw:** Faster block-gnawing / mining speed with `rat_teeth` | **Wallrunner:** Faster `climbing` speed + slightly longer leap | **Scurry:** Short escape speed + resistance burst when low HP | Keeps tiny frame / low max HP fragility |
 | **`snail`** | 3 | **Hardy Shell:** Stronger armor bonus inside `snail_shell` | **Faster Rot:** Slightly accelerated `ether_disease` mutation roll cadence | **Apex Mollusk:** +2 max hearts + brief shell-bunker damage reduction | Keeps `snails_pace` and severe salt weakness (stays faithful to the meme) |
 
+### Apex Keeps Ascended Bonuses
+
+Each tier replaces the powers of the tier before it, so evolving must never be a downgrade: for every effect (attribute or damage type), Apex is at least as strong as Ascended. Where Apex has no higher value of its own, it carries the Ascended value over:
+
+| Origin | Bonus kept at Apex |
+|---|---|
+| `alchemist`, `angel` | +10% attack speed |
+| `blobbian`, `khajiit` | -50% fall damage |
+| `duckborn` | +10% outgoing damage |
+| `haniwa` | +15% knockback resistance |
+| `rat` | +30% mining speed, +0.05 jump strength |
+
+The other seven origins already met this rule. A bonus is never listed twice for the same effect: the higher value replaces the lower one.
+
 ## Next Steps (After Approval)
 
 1. Verify the exact NeoOrigins Essence Evolution JSON schema in the installed NeoOrigins jar.
