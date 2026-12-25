@@ -1,5 +1,6 @@
 package dev.wyseman.autisnauticsrifts;
 
+import java.util.List;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.Registries;
@@ -12,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import qouteall.imm_ptl.core.compat.sable_integration.IPSableCompatHelper;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.global_portals.GlobalPortalStorage;
 import qouteall.imm_ptl.core.portal.global_portals.VerticalConnectingPortal;
@@ -72,12 +74,12 @@ public final class SkyBoundarySafetyNet {
 
         ServerTeleportationManager tm = ServerTeleportationManager.of(server);
 
-        for (ServerPlayer player : players) {
-            if (player.isRemoved()) {
+        for (ServerPlayer player : List.copyOf(players)) {
+            if (!player.isAlive() || IPSableCompatHelper.isRidingOnShip(player)) {
                 continue;
             }
             Entity root = player.getRootVehicle();
-            if (root.isRemoved()) {
+            if (!root.isAlive() || root.level() != player.level()) {
                 continue;
             }
             if (tm.isTeleporting(player) || tm.isTeleporting(root)
@@ -129,7 +131,11 @@ public final class SkyBoundarySafetyNet {
                 String.format("%.1f", portalY),
                 String.format("%.1f", dest.y)
             );
-            tm.teleportVehicleAcrossDimensions(root, targetDim, dest);
+            // The vehicle-only IP method clones the mount and drops its passengers in the
+            // source world. Ask IP to transfer the rider, using feet coordinates, so it
+            // brings the vehicle and sends the client a dimension-aware position update.
+            Vec3 riderFeet = dest.add(player.position().subtract(root.position()));
+            tm.forceTeleportPlayer(player, targetDim, riderFeet, true);
         } else {
             LOGGER.info(
                 "[AutisnauticsRifts] Sky boundary safety net caught {} ({}): y={} past portalY={}, teleporting to y={}",

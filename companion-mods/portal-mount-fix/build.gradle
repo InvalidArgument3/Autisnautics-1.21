@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'dev.wyseman.portalmountfix'
 base { archivesName = 'portalmountfix' }
 
@@ -11,12 +11,14 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+def packMods = file(providers.gradleProperty("packMods").getOrElse(
+    "${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods"))
 def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
 
 def findModJar = { String pattern ->
-    for (File dir : [prismMods, file("${rootDir}/../../.pakku/overrides/mods"), file("${rootDir}/../../mods")]) {
+    for (File dir : [packMods, prismMods, file("${rootDir}/../../.pakku/overrides/mods"), file("${rootDir}/../../mods")]) {
         if (dir.isDirectory()) {
-            File match = dir.listFiles()?.find { it.isFile() && it.name.matches(pattern) }
+            File match = dir.listFiles()?.find { it.isFile() && it.length() > 1024 && it.name.matches(pattern) }
             if (match != null) return match
         }
     }
@@ -34,9 +36,56 @@ neoForge {
 
 dependencies {
     compileOnly files(ipJar)
+    compileOnly files(findModJar('immersive_aircraft-neoforge-.*[.]jar'))
+    compileOnly files(findModJar('Cobblemon-neoforge-.*[.]jar'))
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.add('-proc:none')
+}
+
+// ./gradlew -PmountTests runGameTestServer [-PpackMods=/path/to/mods]
+// Keep the flat test worlds and test-only dependencies out of the distributed jar.
+if (providers.gradleProperty('mountTests').isPresent()) {
+    layout.buildDirectory.set(file('build/mountTests'))
+    sourceSets.main.java.srcDir('src/gametest/java')
+    sourceSets.main.resources.srcDir('src/gametest/resources')
+    processResources {
+        filesMatching('portalmountfix.mixins.json') {
+            filter { line -> line.replace('"AircraftCollisionMixin",', '"AircraftCollisionMixin", "AircraftLoopbackMixin",') }
+        }
+        from('../../config/paxi/datapacks/Skylands Over the Sea/overlay_1_20_5/data/minecraft/dimension_type/overworld.json') {
+            into 'data/minecraft/dimension_type'
+        }
+        from('../portal-linker/src/main/resources/data/portal_linker/structure/pad.nbt') {
+            into 'data/portalmountfix/structure'
+        }
+    }
+    // The rifts worldgen datapack requires the full modpack. Only load the code here.
+    def rifts = tasks.register('testRifts', Zip) {
+        from(zipTree(fileTree('../../.pakku/overrides/mods').matching {
+            include 'autisnauticsrifts-*.jar'
+        }.singleFile)) { exclude 'data/**' }
+        destinationDirectory = layout.buildDirectory.dir('fixtures')
+        archiveFileName = 'rifts-test.jar'
+    }
+    def kotlin = findModJar('kotlinforforge-.*-all[.]jar')
+    def kotlinStdlib = tasks.register('testKotlinStdlib', Sync) {
+        from(zipTree(kotlin)) { include 'META-INF/jarjar/kotlin-stdlib-2.*.jar' }
+        into layout.buildDirectory.dir('test-kotlin')
+    }
+    dependencies {
+        compileOnly fileTree(layout.buildDirectory.dir('test-kotlin')) { include '**/*.jar' }.builtBy(kotlinStdlib)
+        implementation files(rifts, ipJar, '../../.pakku/overrides/mods/ipsablecompat-1.0.1.jar')
+        implementation files(findModJar('immersive_aircraft-neoforge-.*[.]jar'), findModJar('Cobblemon-neoforge-.*[.]jar'))
+        runtimeOnly files(kotlin, findModJar('sable-neoforge-.*[.]jar'),
+            findModJar('create-1[.]21[.]1-.*[.]jar'))
+    }
+    neoForge.runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'portalmountfix'
+        }
+    }
 }

@@ -38,7 +38,7 @@ public final class PortalMountFixMod {
     }
 
     /**
-     * Immediately sends a passengers packet and schedules follow-up resyncs 1 and 2 ticks later
+     * Immediately sends a passengers packet and schedules follow-up resyncs 1 and 3 ticks later
      * so clients stay mounted even if ClientboundAddEntityPacket for the teleported vehicle is
      * flushed on the next entity-tracker tick.
      */
