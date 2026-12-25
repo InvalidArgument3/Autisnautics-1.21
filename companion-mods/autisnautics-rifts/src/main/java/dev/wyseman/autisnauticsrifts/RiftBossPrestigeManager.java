@@ -4,23 +4,17 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -199,17 +193,6 @@ public final class RiftBossPrestigeManager {
             new AABB(-512, end.getMinBuildHeight(), -512, 512, end.getMaxBuildHeight(), 512),
             LivingEntity::isAlive
         ).size();
-    }
-
-    public static int countAliveBossesNear(ServerLevel level, ResourceLocation bossId, BlockPos pos, double radius) {
-        AABB box = new AABB(pos).inflate(radius);
-        int count = 0;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (e.isAlive() && bossId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()))) {
-                count++;
-            }
-        }
-        return count;
     }
 
     public static void broadcastServerwide(@Nullable MinecraftServer server, Component msg) {

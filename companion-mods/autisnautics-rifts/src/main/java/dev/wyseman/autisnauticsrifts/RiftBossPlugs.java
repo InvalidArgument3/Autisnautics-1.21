@@ -150,6 +150,7 @@ public final class RiftBossPlugs {
     private static final Set<String> CLEAR_ACTIVE = new HashSet<>();
     private static final Map<String, AltarRemember> REMEMBERED_ALTARS = new HashMap<>();
     private static final Map<UUID, WipeTracker> WIPE_WATCH = new HashMap<>();
+    private static final Deque<LivingEntity> JOINED_BOSSES = new ArrayDeque<>();
     private static int tickCounter = 0;
 
     private RiftBossPlugs() {}
@@ -339,6 +340,10 @@ public final class RiftBossPlugs {
     public static void onServerTick(ServerTickEvent.Post event) {
         if (!isActive()) return;
         tickCounter++;
+
+        for (int i = JOINED_BOSSES.size(); i > 0; i--) {
+            settleJoinedBoss(JOINED_BOSSES.pollFirst());
+        }
 
         // 1. Check active party-wipe trackers every 20 ticks (1s)
         if (tickCounter % 20 == 0 && !WIPE_WATCH.isEmpty()) {
@@ -817,51 +822,59 @@ public final class RiftBossPlugs {
         RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
         if (floor == null || !floor.enabled() || !spec.boundary().equals(floor.boundary())) return;
 
-        // Deduplicate: cap simultaneous instances of the same rift boss within 160 blocks
-        // to the current prestige room limit (1 for kills 0-4, +1 every 5 dragon kills, max 5).
-        // Never cancel EntityJoinLevelEvent here: Cataclysm's Cursed Tombstone treats a failed
+        // Checked on the server tick, once the boss is really in the level. Do not use
+        // server.execute() here: on the server thread it runs immediately, and a boss discarded
+        // while it is still being added stays visible to players but ignores all damage.
+        // Never cancel EntityJoinLevelEvent either: Cataclysm's Cursed Tombstone treats a failed
         // addFreshEntity as "try again next tick", spawning a cataclysm:screen_shake entity every
         // tick and leaving the tombstone looping forever (#351).
-        int maxAllowed = RiftPrestigeSavedData.getMaxBossesPerRoom(level.getServer());
-        List<LivingEntity> existing = new ArrayList<>();
+        JOINED_BOSSES.addLast(boss);
+    }
+
+    /**
+     * Undoes boss upgrades saved by older versions, then caps simultaneous instances of the same
+     * rift boss within 160 blocks to the current room limit. Safe to repeat.
+     */
+    private static void settleJoinedBoss(LivingEntity boss) {
+        if (!boss.isAlive() || !(boss.level() instanceof ServerLevel level)) return;
+        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
+        PlugSpec spec = BY_BOSS.get(entityId);
+        RiftBoundary.Face floor = RiftBoundary.resolveFace(level, false);
+        if (spec == null || floor == null) return;
+
+        List<LivingEntity> members = new ArrayList<>();
+        members.add(boss);
         AABB box = new AABB(boss.blockPosition()).inflate(160.0);
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (other == boss || !other.isAlive()) continue;
-            if (entityId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
-                existing.add(other);
+            if (other != boss && other.isAlive()
+                && entityId.equals(BuiltInRegistries.ENTITY_TYPE.getKey(other.getType()))) {
+                members.add(other);
             }
         }
-        if (existing.size() < maxAllowed) {
-            return;
+
+        boolean upgraded = InfernalMobsHelper.hasBossPrestige(boss);
+        boolean anyPartner = members.stream().anyMatch(RiftBossPlugs::isPrestigePartner);
+        boolean sealed = (upgraded || anyPartner)
+            && isSealed(level, floor, boss.blockPosition().getX(), boss.blockPosition().getZ());
+        if (upgraded && sealed) {
+            InfernalMobsHelper.removeBossPrestige(boss);
         }
 
-        if (spec.spawnKind() == SpawnKind.ALTAR_SUMMONED) {
-            // Keep the freshly summoned boss that the altar expects; drop oldest excess bosses
-            // (for example a stale pre-spawned instance left by an older build).
-            existing.sort((a, b) -> Integer.compare(b.tickCount, a.tickCount));
-            int toRemove = Math.min(existing.size(), existing.size() - maxAllowed + 1);
-            for (int i = 0; i < toRemove; i++) {
-                LivingEntity old = existing.get(i);
-                WIPE_WATCH.remove(old.getUUID());
-                old.discard();
-            }
-            return;
+        List<LivingEntity> leaving = BossRoomOccupancy.surplus(
+            members, boss, RiftBossPlugs::isPrestigePartner, e -> e.tickCount, sealed,
+            RiftPrestigeSavedData.getMaxBossesPerRoom(level.getServer()),
+            // Keep the freshly summoned boss that the altar expects.
+            spec.spawnKind() == SpawnKind.ALTAR_SUMMONED);
+        for (LivingEntity extra : leaving) {
+            WIPE_WATCH.remove(extra.getUUID());
+            extra.discard();
+            LOGGER.info("[RiftBossPlugs] Removed extra {} at {} in {}",
+                spec.bossName(), extra.blockPosition().toShortString(), level.dimension().location());
         }
+    }
 
-        // Other spawn kinds keep their existing boss(es); let the new entity join so any caller
-        // sees a successful add, then remove the extra on the next server tick.
-        MinecraftServer server = level.getServer();
-        if (server != null) {
-            server.execute(() -> {
-                if (boss.isAlive()) {
-                    WIPE_WATCH.remove(boss.getUUID());
-                    boss.discard();
-                }
-            });
-        } else {
-            WIPE_WATCH.remove(boss.getUUID());
-            boss.discard();
-        }
+    private static boolean isPrestigePartner(LivingEntity boss) {
+        return boss.getPersistentData().getBoolean(RiftBossPrestigeManager.TAG_PRESTIGE_PARTNER);
     }
 
     public static void onLivingDeath(LivingDeathEvent event) {

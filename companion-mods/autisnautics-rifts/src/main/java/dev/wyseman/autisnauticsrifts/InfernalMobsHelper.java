@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,6 +35,12 @@ public final class InfernalMobsHelper {
     private static Method addModifiersByStringMethod;
     private static Method getModifiersMethod;
     private static Field mobModsField;
+    private static Method removeLiveModifiersMethod;
+
+    // Keys and marker that Infernal Mobs itself writes to an entity's persistent data.
+    private static final String INFERNAL_MODS_TAG = "InfernalMobsMod";
+    private static final String INFERNAL_MAX_HEALTH_TAG = "infernalMaxHealth";
+    private static final String INFERNAL_NONE_MARKER = "notInfernal";
 
     private InfernalMobsHelper() {}
 
@@ -49,6 +56,7 @@ public final class InfernalMobsHelper {
                     getModifiersMethod = coreClass.getMethod("getMobModifiers", LivingEntity.class);
                     mobModsField = coreClass.getDeclaredField("mobMods");
                     mobModsField.setAccessible(true);
+                    removeLiveModifiersMethod = coreClass.getMethod("removeEntFromElites", LivingEntity.class);
                 }
             } catch (Throwable t) {
                 LOGGER.warn("[RiftPrestige] Failed to initialize Infernal Mobs reflection: {}", t.toString());
@@ -92,6 +100,51 @@ public final class InfernalMobsHelper {
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
             ));
         }
+    }
+
+    public static boolean hasBossPrestige(LivingEntity boss) {
+        return boss.getPersistentData().contains(TAG_PRESTIGE_LEVEL);
+    }
+
+    /**
+     * Reverts {@link #applyBossPrestige} on a boss saved by an older version: our tag and modifiers,
+     * and the Infernal Mobs affixes both in memory and in the entity's saved data.
+     */
+    public static void removeBossPrestige(LivingEntity boss) {
+        if (!hasBossPrestige(boss) || boss.level().isClientSide()) return;
+        float oldMax = boss.getMaxHealth();
+        CompoundTag data = boss.getPersistentData();
+
+        ensureInit();
+        if (removeLiveModifiersMethod != null) {
+            try {
+                removeLiveModifiersMethod.invoke(null, boss);
+            } catch (Throwable t) {
+                LOGGER.warn("[RiftPrestige] Failed to remove live Infernal affixes from {}: {}",
+                    boss.getName().getString(), t.toString());
+            }
+        }
+        // The marker, unlike a missing tag, also stops Infernal Mobs from rolling new affixes.
+        data.putString(INFERNAL_MODS_TAG, INFERNAL_NONE_MARKER);
+        data.remove(INFERNAL_MAX_HEALTH_TAG);
+
+        AttributeInstance maxHp = boss.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHp != null) {
+            maxHp.removeModifier(MOD_HEALTH_ID);
+            // Infernal Mobs overwrites the base value, so take it from a fresh boss of the same type
+            // (Cataclysm applies its configured health multiplier in the constructor).
+            if (boss.getType().create(boss.level()) instanceof LivingEntity fresh) {
+                maxHp.setBaseValue(fresh.getAttributeBaseValue(Attributes.MAX_HEALTH));
+            }
+        }
+        AttributeInstance atk = boss.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (atk != null) {
+            atk.removeModifier(MOD_DAMAGE_ID);
+        }
+        boss.setHealth(Math.min(boss.getHealth(), boss.getMaxHealth()));
+        data.remove(TAG_PRESTIGE_LEVEL);
+        LOGGER.info("[RiftPrestige] Returned {} at {} to base tier (max health {} -> {})",
+            boss.getName().getString(), boss.blockPosition().toShortString(), oldMax, boss.getMaxHealth());
     }
 
     private static void applyInfernalAffixes(LivingEntity boss, int prestigeLevel) {
