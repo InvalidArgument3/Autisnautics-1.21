@@ -18,6 +18,15 @@ public final class CobblemonSableCompatMod {
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
+        if (ModList.get().isLoaded("create") && ModList.get().isLoaded("cobblemon")) {
+            event.enqueueWork(() -> {
+                try {
+                    HarvesterPlants.registerMovementChecks();
+                } catch (Throwable t) {
+                    LOGGER.warn("[CobblemonSableCompat] Failed to register Create movement check for apricorns: {}", t.toString());
+                }
+            });
+        }
         if (ModList.get().isLoaded("neovitae") && ModList.get().isLoaded("cobblemon")) {
             event.enqueueWork(() -> {
                 try {
