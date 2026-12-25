@@ -1,5 +1,6 @@
 # Changelog
 ## [Unreleased]
+- Create harvesters now pick ripe apricorns and leave the plant to regrow, collect hearty grains, and replant electric, grassy, psychic and misty seeds on farmland. They no longer cut apricorn leaves. A harvester on a moving Sable ship no longer crashes the server when it reaches a ripe berry (#503).
 - Prevent Immersive Aircraft from crashing against a portal while destination chunks load. Flying Pokémon retain their rider and flight controls on the descent from Sky Islands (#516).
 - Keep riders and passengers together through portals and Sky Islands boundary recovery. Preserve Pokémon flight state and Immersive Aircraft engine power, roll, and seating.
 - Portal Linker 1.3.1 lets survival players link a frame on land to a moving Sable ship or link two ships. Links survive rotation, assembly, disassembly, and ship travel between dimensions. Ship Claims and Open Parties and Claims protect both ends.
