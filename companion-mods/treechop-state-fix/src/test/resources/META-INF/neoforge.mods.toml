@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="treechopprobe"
+version="1.0.0"
+displayName="TreeChop State Server Probe"
