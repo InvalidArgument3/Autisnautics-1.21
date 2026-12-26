@@ -1,0 +1,57 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.treechopfix'
+base { archivesName = 'treechopfix' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def portableMods = file("${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods")
+def prismMods = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
+def searchDirs = [
+    file("${rootDir}/../../.pakku/overrides/mods"),
+    file("${rootDir}/../../mods"),
+    file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods"),
+    portableMods,
+    prismMods
+]
+def findMod = { String prefix ->
+    for (File d : searchDirs) {
+        if (d.isDirectory()) {
+            def hit = d.listFiles()?.find { it.isFile() && it.name.startsWith(prefix) && it.name.endsWith('.jar') }
+            if (hit != null) return hit
+        }
+    }
+    return null
+}
+def treeChop = findMod('TreeChop-1.21.1-neoforge-0.19.3')
+if (!treeChop) throw new GradleException('Supply TreeChop 0.19.3 in ../../mods')
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        treechopfix { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(treeChop)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+
+// Opt-in only. Never ship the server probe with the pack.
+tasks.register('serverProbe', Jar) {
+    archiveClassifier = 'server-probe'
+    from sourceSets.test.output
+}

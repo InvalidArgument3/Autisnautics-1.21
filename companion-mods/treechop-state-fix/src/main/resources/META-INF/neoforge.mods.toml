@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="treechopfix"
+version="1.0.0"
+displayName="TreeChop State Fix"
+description="Persist chopped logs by registry name and block properties."
+
+[[mixins]]
+config="treechopfix.mixins.json"
+
+[[dependencies.treechopfix]]
+modId="treechop"
+type="required"
+versionRange="[0.19.3]"
+ordering="AFTER"
+side="BOTH"
