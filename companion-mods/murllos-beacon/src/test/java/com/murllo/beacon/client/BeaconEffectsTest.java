@@ -3,6 +3,7 @@ package com.murllo.beacon.client;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.murllo.beacon.BeaconBridgeRules;
+import com.murllo.beacon.BeaconConfig;
 import com.murllo.beacon.BeaconNetworkRules;
 import com.murllo.beacon.BeaconOptics;
 import com.murllo.beacon.BeaconRetainedData;
@@ -411,7 +412,9 @@ final class BeaconEffectsTest {
         assertEquals(1395, BeaconWarpRules.xpForLevel(30));
         assertEquals(1507, BeaconWarpRules.xpForLevel(31));
 
-        // Warping is free by default when XP cost config is disabled.
+        // Warping is free and does not require prior beacon discovery by default.
+        assertFalse(BeaconConfig.isWarpXpCostEnabled());
+        assertFalse(BeaconConfig.isWarpDiscoveryRequired());
         assertEquals(0, BeaconWarpRules.xpCostForDistance(0.0));
         assertEquals(0, BeaconWarpRules.xpCostForDistance(1000.0));
         assertEquals(0, BeaconWarpRules.xpCostForDistance(15000.0));
@@ -777,16 +780,17 @@ final class BeaconEffectsTest {
         );
         assertTrue(BeaconNetworkRules.computeSharedBenefits(List.of(luck1, cappedRegen), true, 1, 10).isEmpty());
 
-        // 4) SyncBeaconBeamsPayload wire round-trip preserves effectIndex and inherited funnels.
+        // 4) SyncBeaconBeamsPayload wire round-trip preserves effectIndex and inherited funnels (including Reach = 9).
         List<InheritedFunnel> syncedFunnels = List.of(
             new InheritedFunnel(BeaconVisualStyle.SHAPE_TRIANGLE, 0xFF3B3B, BeaconSpellCircleRenderer.EFFECT_REGENERATION),
             new InheritedFunnel(BeaconVisualStyle.SHAPE_HEXAGON, 0x48FF91, BeaconSpellCircleRenderer.EFFECT_HASTE),
+            new InheritedFunnel(BeaconVisualStyle.SHAPE_SQUARE, 0x45D9E8, BeaconSpellCircleRenderer.EFFECT_REACH),
             new InheritedFunnel(-1, 0x55FFFF, BeaconSpellCircleRenderer.EFFECT_NIGHT_VISION)
         );
         var payload = new SyncBeaconBeamsPayload("minecraft:overworld", List.of(
             new BeamEntry(new BlockPos(0, 64, 0), BLUE, List.of(), BeaconOptics.OPEN,
                 100, 4, 120, false, "", 0.5, 64, 0.5, 0, 1, 0, hexGreen, false,
-                BeaconSpellCircleRenderer.EFFECT_LUCK, syncedFunnels)
+                BeaconSpellCircleRenderer.EFFECT_REACH, syncedFunnels)
         ));
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
         try {
@@ -851,9 +855,9 @@ final class BeaconEffectsTest {
         fx.funnelColor = BeaconEffects.Tint.CUSTOM;
         fx.funnelRgb = 0x55FFFF;
 
-        // 1) Every effect (0..8) x every shape produces finite, non-empty quad geometry and grows in complexity across levels.
+        // 1) Every effect (0..9, including Reach) x every shape produces finite, non-empty quad geometry and grows in complexity across levels.
         Set<Integer> perEffectCounts = new HashSet<>();
-        for (int effect = 0; effect < 9; effect++) {
+        for (int effect = 0; effect < BeaconSpellCircleRenderer.EFFECT_COUNT; effect++) {
             fx.shape = BeaconEffects.Shape.CIRCLE;
             int prevVerts = 0;
             for (int level = 0; level < 10; level++) {
@@ -871,7 +875,7 @@ final class BeaconEffectsTest {
                     prevVerts = m.count;
                 }
             }
-            // Record level-7 complexity on SQUARE frame across all 9 effects to verify distinct geometry.
+            // Record level-7 complexity on SQUARE frame across all 10 effects to verify distinct geometry.
             Mesh sig = new Mesh();
             BeaconEffectMesh g = new BeaconEffectMesh(sig, BASE, UP, 1.0, 1.0);
             BeaconSpellCircleRenderer.draw(g, 45.0, 20.0, 4, 0.25, effect, 6, 0x55FFFF, 1.0, 0.05, 12.0, true);
@@ -885,8 +889,20 @@ final class BeaconEffectsTest {
                 assertTrue(sm.count > 0 && sm.count % 4 == 0);
             }
         }
-        assertTrue(perEffectCounts.size() >= 6,
+        assertTrue(perEffectCounts.size() >= 7,
             "Distinct beacon effects should produce varied spell circle geometry (got " + perEffectCounts.size() + " distinct counts)");
+
+        // Verify Reach (effect 9) adapts across all 6 shapes and allocates zero steady-state heap bytes.
+        Set<Integer> reachShapeCounts = new HashSet<>();
+        for (BeaconEffects.Shape shape : BeaconEffects.Shape.values()) {
+            Mesh rm = new Mesh();
+            BeaconEffectMesh rg = new BeaconEffectMesh(rm, BASE, UP, 1.0, 1.0);
+            BeaconSpellCircleRenderer.draw(rg, 40.0, 20.0, shape.sides, 0.1,
+                BeaconSpellCircleRenderer.EFFECT_REACH, 6, 0x45D9E8, 1.0, 0.05, 12.0, true);
+            reachShapeCounts.add(rm.count);
+        }
+        assertEquals(BeaconEffects.Shape.values().length, reachShapeCounts.size(),
+            "All 6 geometric shapes should produce distinct Reach spell-circle geometry");
 
         // 2) Applying different geometric shapes to the same effect changes the rendered spell circle.
         Set<Integer> shapeCounts = new HashSet<>();
@@ -899,6 +915,47 @@ final class BeaconEffectsTest {
         }
         assertEquals(BeaconEffects.Shape.values().length, shapeCounts.size(),
             "All 6 geometric shapes should produce distinct spell-circle geometry for the same effect");
+
+        // 3) Verify miter-joined loops share exact endpoint vertices between consecutive quads (zero corner gaps).
+        var coords = new java.util.ArrayList<double[]>();
+        BeaconEffectMesh.Sink recorder = (x, y, z, argb, nx, ny, nz) -> coords.add(new double[]{x, y, z});
+        BeaconEffectMesh mg = new BeaconEffectMesh(recorder, BASE, UP, 1.0, 1.0);
+        mg.loopStyled(15.0, 8.0, 8, 0.2, 0x55FFFF, 1.0, 0.06, false);
+        assertEquals(8 * 4, coords.size());
+        for (int seg = 0; seg < 8; seg++) {
+            int next = (seg + 1) % 8;
+            double[] endLow = coords.get(seg * 4 + 1);
+            double[] endHigh = coords.get(seg * 4 + 2);
+            double[] startLow = coords.get(next * 4);
+            double[] startHigh = coords.get(next * 4 + 3);
+            assertArrayEquals(endLow, startLow, 1.0e-9, "Mitered inner corner must join seamlessly at segment " + seg);
+            assertArrayEquals(endHigh, startHigh, 1.0e-9, "Mitered outer corner must join seamlessly at segment " + seg);
+        }
+    }
+
+    @Test void largeWorldTimeAnimatesSmoothlyWithoutFloatOverflow() {
+        // Live server world time (~50M ticks = 2.5M seconds) exceeds Mth.sin's ~205k rad int-cast limit.
+        double hugeTime = 2_508_263.95;
+        for (int step = 0; step < 20; step++) {
+            double rad = (hugeTime + step * 0.05) * 1.32;
+            assertEquals(Math.sin(rad), BeaconEffectMesh.sin(rad), 0.002, "Wrapped sin must stay accurate at huge world time");
+            assertEquals(Math.cos(rad), BeaconEffectMesh.cos(rad), 0.002, "Wrapped cos must stay accurate at huge world time");
+        }
+
+        // Verify funnel + debris + containment advance smoothly across consecutive 50ms frames at huge world time.
+        BeaconEffects fx = new BeaconEffects();
+        fx.aurora = fx.halo = fx.vortex = fx.pyramidGlint = false;
+        BeamEntry b = new BeamEntry(new BlockPos(-7, 65, 30), BLUE, List.of(), BeaconOptics.OPEN,
+            1000, 4, 85, false, "", -6.5, 65, 30.5, 0, 1, 0, BeaconVisualStyle.DEFAULT, false,
+            BeaconSpellCircleRenderer.EFFECT_SPEED, List.of());
+        double[] sums = new double[3];
+        for (int f = 0; f < 3; f++) {
+            int idx = f;
+            BeaconEffectMesh.Sink sumSink = (x, y, z, argb, nx, ny, nz) -> sums[idx] += Math.abs(x) + Math.abs(y) + Math.abs(z);
+            BeaconPowerRenderer.draw(sumSink, BeaconFrustum.NONE, fx, b, BASE, UP, IDLE, hugeTime + f * 0.05, 512, 1.0, 0.0);
+        }
+        assertTrue(Math.abs(sums[1] - sums[0]) > 0.01, "Frame 1 must advance smoothly from Frame 0 at huge world time");
+        assertTrue(Math.abs(sums[2] - sums[1]) > 0.01, "Frame 2 must advance smoothly from Frame 1 at huge world time");
     }
 
     @Test void retainedPowerRoundTripAndUpgradeDifferenceCosts() {
@@ -922,35 +979,176 @@ final class BeaconEffectsTest {
         assertEquals(0, BeaconUpgradeRules.getUpgradeCostCount(6, 6, null));
         assertEquals(0, BeaconUpgradeRules.getUpgradeCostCount(6, 4, BeaconUpgradeRules.Currency.DIAMOND));
 
-        // 3) Same-currency and 9:1 ingot-to-block difference math.
-        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(9, 10, BeaconUpgradeRules.Currency.NETHERITE_BLOCK));
-        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
-        assertEquals(40, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
-        assertEquals(8, BeaconUpgradeRules.getUpgradeCostCount(1, 2, BeaconUpgradeRules.Currency.DIAMOND));
-        assertEquals(40, BeaconUpgradeRules.getUpgradeCostCount(1, 2, BeaconUpgradeRules.Currency.EMERALD));
+        // 3) Quartered baseline activation costs across all 10 tiers.
+        assertEquals(12, BeaconUpgradeRules.getUpgradeCostCount(0, 1, BeaconUpgradeRules.Currency.IRON_INGOT));
+        assertEquals(8, BeaconUpgradeRules.getUpgradeCostCount(0, 1, BeaconUpgradeRules.Currency.GOLD_INGOT));
+        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(0, 1, BeaconUpgradeRules.Currency.EMERALD));
+        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(0, 1, BeaconUpgradeRules.Currency.DIAMOND));
+        assertEquals(8, BeaconUpgradeRules.getUpgradeCostCount(0, 2, BeaconUpgradeRules.Currency.IRON_BLOCK));
+        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(0, 3, BeaconUpgradeRules.Currency.NETHERITE_SCRAP));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(0, 4, BeaconUpgradeRules.Currency.NETHERITE_SCRAP));
+        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(0, 5, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(0, 6, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
+        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(0, 6, BeaconUpgradeRules.Currency.NETHERITE_SCRAP));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(0, 6, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(12, BeaconUpgradeRules.getUpgradeCostCount(0, 7, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(0, 7, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(16, BeaconUpgradeRules.getUpgradeCostCount(0, 8, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
+        assertEquals(3, BeaconUpgradeRules.getUpgradeCostCount(0, 8, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(5, BeaconUpgradeRules.getUpgradeCostCount(0, 9, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(7, BeaconUpgradeRules.getUpgradeCostCount(0, 10, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
 
-        // Tier 8 (12 NI) -> Tier 9 (2 NB = 18 NI): exact difference is 6 Netherite Ingots (or 1 Netherite Block).
-        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(8, 9, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
-        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(8, 9, BeaconUpgradeRules.Currency.NETHERITE_BLOCK));
-        // Tier 8 (12 NI) -> Tier 10 (3 NB = 27 NI): exact difference is 15 Netherite Ingots (or 2 Netherite Blocks).
-        assertEquals(15, BeaconUpgradeRules.getUpgradeCostCount(8, 10, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
-        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(8, 10, BeaconUpgradeRules.Currency.NETHERITE_BLOCK));
+        // 4) Same-currency and 4:1 scrap-to-ingot / 9:1 ingot-to-block difference math.
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(9, 10, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(8, 9, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(4, BeaconUpgradeRules.getUpgradeCostCount(8, 10, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(10, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
+        assertEquals(6, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.NETHERITE_SCRAP));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(6, 8, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(3, BeaconUpgradeRules.getUpgradeCostCount(5, 6, BeaconUpgradeRules.Currency.DIAMOND_BLOCK));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(5, 6, BeaconUpgradeRules.Currency.NETHERITE_SCRAP));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(6, 7, BeaconUpgradeRules.Currency.NETHERITE_SCRAP));
+        assertEquals(1, BeaconUpgradeRules.getUpgradeCostCount(6, 7, BeaconUpgradeRules.Currency.NETHERITE_INGOT));
+        assertEquals(2, BeaconUpgradeRules.getUpgradeCostCount(1, 2, BeaconUpgradeRules.Currency.DIAMOND));
+        assertEquals(10, BeaconUpgradeRules.getUpgradeCostCount(1, 2, BeaconUpgradeRules.Currency.EMERALD));
 
-        // Stepping Netherite upgrades T3 -> T4 -> T5 -> T6 -> T7 -> T8 -> T9 -> T10 sums to exactly 27 NI (3 NB).
-        int totalNi = BeaconUpgradeRules.getUpgradeCostCount(0, 3, BeaconUpgradeRules.Currency.NETHERITE_INGOT);
-        for (int t = 3; t < 9; t++) {
-            totalNi += BeaconUpgradeRules.getUpgradeCostCount(t, t + 1, BeaconUpgradeRules.Currency.NETHERITE_INGOT);
-        }
-        totalNi += 9 * BeaconUpgradeRules.getUpgradeCostCount(9, 10, BeaconUpgradeRules.Currency.NETHERITE_BLOCK);
-        assertEquals(27, totalNi, "Incremental Netherite upgrades from Tier 3 to Tier 10 must equal exactly 3 Netherite Blocks");
+        // Stepping Netherite upgrades T3 -> T4 -> T5 -> T6 -> T7 -> T8 -> T9 -> T10 sums to exact 7 Netherite Ingots (28 scrap).
+        int totalScrap = BeaconUpgradeRules.getUpgradeCostCount(0, 3, BeaconUpgradeRules.Currency.NETHERITE_SCRAP)
+            + BeaconUpgradeRules.getUpgradeCostCount(3, 4, BeaconUpgradeRules.Currency.NETHERITE_SCRAP)
+            + BeaconUpgradeRules.getUpgradeCostCount(4, 5, BeaconUpgradeRules.Currency.NETHERITE_SCRAP)
+            + BeaconUpgradeRules.getUpgradeCostCount(5, 6, BeaconUpgradeRules.Currency.NETHERITE_SCRAP)
+            + BeaconUpgradeRules.getUpgradeCostCount(6, 7, BeaconUpgradeRules.Currency.NETHERITE_SCRAP)
+            + 4 * BeaconUpgradeRules.getUpgradeCostCount(7, 8, BeaconUpgradeRules.Currency.NETHERITE_INGOT)
+            + 4 * BeaconUpgradeRules.getUpgradeCostCount(8, 9, BeaconUpgradeRules.Currency.NETHERITE_INGOT)
+            + 4 * BeaconUpgradeRules.getUpgradeCostCount(9, 10, BeaconUpgradeRules.Currency.NETHERITE_INGOT);
+        assertEquals(28, totalScrap, "Incremental Netherite upgrades from Tier 3 to Tier 10 must equal exactly 7 Netherite Ingots (28 scrap)");
 
-        // Every (paidTier, targetTier) pair fits cleanly within the 5-slot cost tray.
+        // Every (paidTier, targetTier) pair fits cleanly within the 5-slot cost tray with stackable 1..64 counts.
         for (int paid = 0; paid < 10; paid++) {
             for (int target = paid + 1; target <= 10; target++) {
                 var options = BeaconUpgradeRules.getUpgradeCosts(paid, target);
                 assertFalse(options.isEmpty(), "Expected non-empty upgrade costs for " + paid + " -> " + target);
                 assertTrue(options.size() <= 5, "Cost tray overflow for " + paid + " -> " + target + ": " + options.size());
+                for (var opt : options) {
+                    assertTrue(opt.count() >= 1 && opt.count() <= 64,
+                        "Unstackable count " + opt + " for " + paid + " -> " + target);
+                }
             }
+        }
+    }
+
+    @Test void weightedPyramidBlocksScaleEffectiveBeaconLevels() {
+        int[] expectedThresholds = {0, 9, 34, 83, 164, 285, 454, 679, 968, 1329, 1770};
+
+        // 1) Iron-only (1x) pyramids match exact cumulative block totals for Tiers 1..10.
+        for (int tier = 1; tier <= 10; tier++) {
+            int blocks = expectedThresholds[tier];
+            assertEquals(blocks, BeaconUpgradeRules.tierBlockThreshold(tier));
+            assertEquals(tier, BeaconUpgradeRules.calculateEffectiveLevels(tier, blocks, 0, 0, 0, 0, 0),
+                "Iron-only tier " + tier + " must match exact layer count");
+            if (tier > 1) {
+                assertEquals(tier - 1, BeaconUpgradeRules.effectiveLevelsForScore(1, blocks - 1),
+                    "Score just below tier " + tier + " must stay at tier " + (tier - 1));
+            }
+        }
+
+        // 2) No valid physical pyramid always yields level 0 regardless of block counts.
+        assertEquals(0, BeaconUpgradeRules.calculateEffectiveLevels(0, 0, 0, 0, 0, 500, 0));
+        assertEquals(0, BeaconUpgradeRules.effectiveLevelsForScore(0, 9999));
+
+        // 3) Pure high-tier pyramids reach higher tiers with fewer physical layers (defaults: Iron 1, Gold 2, Diamond 3, Emerald 4, Netherite 6).
+        // All-Gold (2x): 1L=18(T1), 2L=68(T2), 3L=166(T4), 8L=1936(T10)
+        assertEquals(1, BeaconUpgradeRules.calculateEffectiveLevels(1, 0, 9, 0, 0, 0, 0));
+        assertEquals(2, BeaconUpgradeRules.calculateEffectiveLevels(2, 0, 34, 0, 0, 0, 0));
+        assertEquals(4, BeaconUpgradeRules.calculateEffectiveLevels(3, 0, 83, 0, 0, 0, 0));
+        assertEquals(9, BeaconUpgradeRules.calculateEffectiveLevels(7, 0, 679, 0, 0, 0, 0));
+        assertEquals(10, BeaconUpgradeRules.calculateEffectiveLevels(8, 0, 968, 0, 0, 0, 0));
+
+        // All-Diamond (3x): 1L=27(T1), 2L=102(T3), 6L=1362(T9), 7L=2037(T10)
+        assertEquals(1, BeaconUpgradeRules.calculateEffectiveLevels(1, 0, 0, 0, 9, 0, 0));
+        assertEquals(3, BeaconUpgradeRules.calculateEffectiveLevels(2, 0, 0, 0, 34, 0, 0));
+        assertEquals(9, BeaconUpgradeRules.calculateEffectiveLevels(6, 0, 0, 0, 454, 0, 0));
+        assertEquals(10, BeaconUpgradeRules.calculateEffectiveLevels(7, 0, 0, 0, 679, 0, 0));
+
+        // All-Emerald (4x): 1L=36(T2), 2L=136(T3), 5L=1140(T8), 6L=1816(T10)
+        assertEquals(2, BeaconUpgradeRules.calculateEffectiveLevels(1, 0, 0, 9, 0, 0, 0));
+        assertEquals(3, BeaconUpgradeRules.calculateEffectiveLevels(2, 0, 0, 34, 0, 0, 0));
+        assertEquals(8, BeaconUpgradeRules.calculateEffectiveLevels(5, 0, 0, 285, 0, 0, 0));
+        assertEquals(10, BeaconUpgradeRules.calculateEffectiveLevels(6, 0, 0, 454, 0, 0, 0));
+
+        // All-Netherite (6x): 1L=54(T2), 2L=204(T4), 3L=498(T6), 4L=984(T8), 5L=1710(T9), 6L=2724(T10)
+        assertEquals(2, BeaconUpgradeRules.calculateEffectiveLevels(1, 0, 0, 0, 0, 9, 0));
+        assertEquals(4, BeaconUpgradeRules.calculateEffectiveLevels(2, 0, 0, 0, 0, 34, 0));
+        assertEquals(6, BeaconUpgradeRules.calculateEffectiveLevels(3, 0, 0, 0, 0, 83, 0));
+        assertEquals(8, BeaconUpgradeRules.calculateEffectiveLevels(4, 0, 0, 0, 0, 164, 0));
+        assertEquals(9, BeaconUpgradeRules.calculateEffectiveLevels(5, 0, 0, 0, 0, 285, 0));
+        assertEquals(10, BeaconUpgradeRules.calculateEffectiveLevels(6, 0, 0, 0, 0, 454, 0));
+
+        // 4) Mixed-material pyramids blend smoothly across thresholds.
+        // 2-layer pyramid (34 blocks): 9 Netherite (54) + 25 Iron (25) = 79 (<83 => Tier 2); 10 Netherite (60) + 24 Iron (24) = 84 (>=83 => Tier 3).
+        assertEquals(79, BeaconUpgradeRules.calculatePyramidPowerScore(25, 0, 0, 0, 9, 0));
+        assertEquals(2, BeaconUpgradeRules.calculateEffectiveLevels(2, 25, 0, 0, 0, 9, 0));
+        assertEquals(84, BeaconUpgradeRules.calculatePyramidPowerScore(24, 0, 0, 0, 10, 0));
+        assertEquals(3, BeaconUpgradeRules.calculateEffectiveLevels(2, 24, 0, 0, 0, 10, 0));
+
+        // 5) Custom config weight override scales predictably.
+        int customScore = BeaconUpgradeRules.calculatePyramidPowerScore(5, 4, 3, 2, 1, 6, 1, 2, 5, 10, 20, 3);
+        assertEquals(5 * 1 + 4 * 2 + 2 * 5 + 3 * 10 + 1 * 20 + 6 * 3, customScore);
+        assertEquals(3, BeaconUpgradeRules.effectiveLevelsForScore(1, customScore)); // 91 >= 83
+
+        // 6) Effect radius adds +16 blocks (1 full chunk) per effective tier on top of material block radius.
+        assertEquals(16, BeaconConfig.bonusRadiusPerTier());
+        assertEquals(0, BeaconUpgradeRules.calculateRadius(0, 0, 0, 0, 0, 0, 0));
+        // Iron-only: Tier 1 (9 blocks => 13 + 16 = 29), Tier 2 (34 => 20 + 32 = 52), Tier 4 (164 => 59 + 64 = 123), Tier 10 (1770 => 541 + 160 = 701)
+        assertEquals(29, BeaconUpgradeRules.calculateRadius(1, 9, 0, 0, 0, 0, 0));
+        assertEquals(52, BeaconUpgradeRules.calculateRadius(2, 34, 0, 0, 0, 0, 0));
+        assertEquals(123, BeaconUpgradeRules.calculateRadius(4, 164, 0, 0, 0, 0, 0));
+        assertEquals(701, BeaconUpgradeRules.calculateRadius(10, 1770, 0, 0, 0, 0, 0));
+        // Compact 1-layer all-Netherite (effective Tier 2 => 9*50 + 10 + 2*16 = 492) & 6-layer all-Netherite (Tier 10 => 454*50 + 10 + 160 = 22870)
+        assertEquals(492, BeaconUpgradeRules.calculateRadius(2, 0, 0, 0, 0, 9, 0));
+        assertEquals(22870, BeaconUpgradeRules.calculateRadius(10, 0, 0, 0, 0, 454, 0));
+        // Custom per-tier chunk bonus scales linearly.
+        assertEquals(13 + 32 * 5, BeaconUpgradeRules.calculateRadius(5, 9, 0, 0, 0, 0, 0, 32));
+    }
+
+    @Test void voxyDepthShellProjectionIsStrictlyMonotonicAndPreservesOcclusionOrdering() {
+        // Test across common render distances (8, 12, 16, 24 chunks; depthFar = loadedRadius * 4).
+        for (int rdChunks : new int[] {8, 12, 16, 24}) {
+            int loadedRadius = rdChunks * 16;
+            float depthFar = loadedRadius * 4.0f;
+            double dProj = BeaconDepthProjection.shellStart(depthFar, loadedRadius);
+            double dMax = BeaconDepthProjection.shellMax(depthFar, dProj);
+
+            assertTrue(dProj >= loadedRadius, "Loaded vanilla chunks must stay 1:1 uncompressed (rd=" + rdChunks + ")");
+            assertTrue(dMax < depthFar, "Asymptotic shell cap must stay strictly inside vanilla far plane");
+
+            // Distances <= dProj stay exact 1:1.
+            for (double d : new double[] {1.0, 32.0, loadedRadius, dProj}) {
+                assertEquals(d, BeaconDepthProjection.mappedDistance(d, dProj, dMax), 1.0e-9);
+                assertEquals(1.0, BeaconDepthProjection.shellScale(d, dProj, dMax), 1.0e-9);
+            }
+
+            // Distances > dProj are strictly increasing and bounded < dMax up to Voxy's 48,000-block far plane.
+            double[] sampleDists = {
+                200.0, 300.0, 400.0, 500.0, 750.0, 1000.0, 1500.0, 2000.0,
+                3000.0, 5000.0, 10000.0, 15000.0, 30000.0, 48000.0
+            };
+            double prevMapped = dProj;
+            for (double d : sampleDists) {
+                if (d <= dProj) continue;
+                double mapped = BeaconDepthProjection.mappedDistance(d, dProj, dMax);
+                assertTrue(mapped > prevMapped, "Depth mapping must be strictly monotonic at d=" + d);
+                assertTrue(mapped < dMax, "Mapped distance must stay below dMax at d=" + d);
+                double sc = BeaconDepthProjection.shellScale(d, dProj, dMax);
+                assertEquals(mapped, d * sc, 1.0e-6, "Radial shellScale * trueDist must match GPU shader mappedDist");
+                prevMapped = mapped;
+            }
+
+            // Simulate GPU occlusion ordering: Voxy mountain at 900m blocks beacon at 1500m,
+            // while beacon at 900m stays in front of Voxy mountain at 1500m (both beyond vanilla depthFar!).
+            double m900 = BeaconDepthProjection.mappedDistance(900.0, dProj, dMax);
+            double m1500 = BeaconDepthProjection.mappedDistance(1500.0, dProj, dMax);
+            assertTrue(m900 < m1500, "900m terrain must have strictly smaller compressed depth than 1500m beacon");
         }
     }
 

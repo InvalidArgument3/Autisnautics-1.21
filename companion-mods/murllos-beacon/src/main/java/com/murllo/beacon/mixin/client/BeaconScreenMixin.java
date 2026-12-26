@@ -1,6 +1,8 @@
 package com.murllo.beacon.mixin.client;
 
+import com.murllo.beacon.BeaconConfig;
 import com.murllo.beacon.BeaconRules;
+import com.murllo.beacon.BeaconUpgradeRules;
 import com.murllo.beacon.MurlloBeaconMenuAccess;
 import com.murllo.beacon.client.BeaconEffects;
 import com.murllo.beacon.client.BeaconGuiWidgets;
@@ -545,24 +547,36 @@ public abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMe
             modded = access.murllo$getModdedCount();
             paidTier = access.murllo$getPaidTier();
         }
-        int radius = BeaconRules.calculateRadius(iron, gold, emerald, diamond, netherite, modded);
+        int radius = BeaconRules.calculateRadius(levels, iron, gold, emerald, diamond, netherite, modded);
+        int powerScore = BeaconUpgradeRules.calculatePyramidPowerScore(iron, gold, emerald, diamond, netherite, modded);
         int levelColor = levels > 0 ? 0x55FF55 : 0xFF5555;
         double seconds = levels > 0 ? BeaconRules.durationSeconds(radius) : 0.0;
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal("Pyramid Level " + levels + "/10").withStyle(s -> s.withColor(levelColor)));
+        if (levels >= BeaconRules.MAX_PYRAMID_LEVELS) {
+            lines.add(Component.literal("Power Score: " + powerScore + " (Max Tier)").withStyle(s -> s.withColor(0xFFD966)));
+        } else {
+            int nextTier = Math.max(1, levels + 1);
+            int nextReq = BeaconUpgradeRules.tierBlockThreshold(nextTier);
+            lines.add(Component.literal("Power Score: " + powerScore + " / " + nextReq + " (Tier " + nextTier + ")")
+                .withStyle(s -> s.withColor(0x9BE7FF)));
+        }
         if (paidTier > 0) {
             lines.add(Component.literal("Paid Tier: " + paidTier + "/10 (retained)").withStyle(s -> s.withColor(0x6CFF9A)));
         }
-        lines.add(Component.literal("Radius: " + radius + " blocks").withStyle(s -> s.withColor(0xFFFFFF)));
+        String radiusText = radius > 0
+            ? String.format(Locale.ROOT, "Radius: %d blocks (%.1f chunks)", radius, radius / 16.0)
+            : "Radius: 0 blocks";
+        lines.add(Component.literal(radiusText).withStyle(s -> s.withColor(0xFFFFFF)));
         lines.add(Component.literal("Duration: " + String.format(Locale.ROOT, "%.1fs", seconds)).withStyle(s -> s.withColor(0xFFFFFF)));
-        lines.add(Component.literal("Pyramid blocks:").withStyle(s -> s.withColor(0xFFAA00)));
-        lines.add(Component.literal("Iron: " + iron).withStyle(s -> s.withColor(0xDDDDDD)));
-        lines.add(Component.literal("Gold: " + gold).withStyle(s -> s.withColor(0xFFFF55)));
-        lines.add(Component.literal("Emerald: " + emerald).withStyle(s -> s.withColor(0x55FF55)));
-        lines.add(Component.literal("Diamond: " + diamond).withStyle(s -> s.withColor(0x55FFFF)));
-        lines.add(Component.literal("Netherite: " + netherite).withStyle(s -> s.withColor(0xCC66FF)));
+        lines.add(Component.literal("Pyramid blocks (tier value):").withStyle(s -> s.withColor(0xFFAA00)));
+        lines.add(Component.literal("Iron: " + iron + " (" + BeaconConfig.ironTierValue() + "x)").withStyle(s -> s.withColor(0xDDDDDD)));
+        lines.add(Component.literal("Gold: " + gold + " (" + BeaconConfig.goldTierValue() + "x)").withStyle(s -> s.withColor(0xFFFF55)));
+        lines.add(Component.literal("Emerald: " + emerald + " (" + BeaconConfig.emeraldTierValue() + "x)").withStyle(s -> s.withColor(0x55FF55)));
+        lines.add(Component.literal("Diamond: " + diamond + " (" + BeaconConfig.diamondTierValue() + "x)").withStyle(s -> s.withColor(0x55FFFF)));
+        lines.add(Component.literal("Netherite: " + netherite + " (" + BeaconConfig.netheriteTierValue() + "x)").withStyle(s -> s.withColor(0xCC66FF)));
         if (BeaconRules.hasModdedBaseBlocks() || modded > 0) {
-            lines.add(Component.literal("Strange blocks: " + modded).withStyle(s -> s.withColor(0xFF55FF)));
+            lines.add(Component.literal("Strange blocks: " + modded + " (" + BeaconConfig.moddedTierValue() + "x)").withStyle(s -> s.withColor(0xFF55FF)));
         }
         return lines;
     }

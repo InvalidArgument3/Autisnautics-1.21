@@ -396,6 +396,10 @@ public class BeaconRegionData extends SavedData {
         return set != null && set.contains(playerId);
     }
 
+    public boolean canWarpTo(BlockPos pos, UUID playerId) {
+        return !BeaconConfig.isWarpDiscoveryRequired() || hasDiscovered(pos, playerId);
+    }
+
     public BeaconWarpTargetsPayload createWarpTargetsPayload(ServerLevel level, BlockPos originPos, String originName, ServerPlayer player) {
         ActiveBeaconEntry origin = this.entries.get(originPos.immutable());
         return createWarpTargetsPayload(level, originPos, originName, origin != null && origin.dimensionalUnlocked(), player.getUUID());
@@ -463,7 +467,7 @@ public class BeaconRegionData extends SavedData {
                     continue;
                 }
                 linkedByBridge.add(other.pos());
-                boolean discovered = hasDiscovered(other.pos(), playerId);
+                boolean discovered = canWarpTo(other.pos(), playerId);
                 int distInt = Math.max(1, (int) Math.round(worldDist));
                 int cost = BeaconWarpRules.xpCostForDistance(worldDist);
                 String targetName = BeaconWarpRules.displayName(other.waypointName(), other.pos());
@@ -487,7 +491,7 @@ public class BeaconRegionData extends SavedData {
                     if (other.paused() || !other.dimensionalUnlocked() || !other.optics().riftReachable()) {
                         continue;
                     }
-                    boolean discovered = otherData.hasDiscovered(other.pos(), playerId);
+                    boolean discovered = otherData.canWarpTo(other.pos(), playerId);
                     double worldDist = crossDim ? 0.0 : originBase.distanceTo(otherData.resolveWorldBase(otherLevel, other));
                     int distInt = crossDim ? 0 : Math.max(1, (int) Math.round(worldDist));
                     int cost = BeaconWarpRules.xpCostForRiftWarp(crossDim, worldDist);
@@ -561,7 +565,7 @@ public class BeaconRegionData extends SavedData {
         ActiveBeaconEntry target = targetData.entries.get(targetKey);
         if (origin == null || target == null || origin.paused() || target.paused()) return false;
         UUID playerId = player.getUUID();
-        if (!targetData.hasDiscovered(targetKey, playerId)) return false;
+        if (!targetData.canWarpTo(targetKey, playerId)) return false;
 
         // Avoid duplicate overlapping warps for the same player.
         for (int i = 0; i < this.pendingWarps.size(); i++) {
@@ -972,7 +976,7 @@ public class BeaconRegionData extends SavedData {
                 double distSq = dx * dx + dz * dz;
                 double dy = playerWorld.y - base.y;
                 if (distSq + dy * dy <= BeaconWarpRules.DISCOVERY_RADIUS * BeaconWarpRules.DISCOVERY_RADIUS) {
-                    markDiscovered(level, entry.pos(), player, true);
+                    markDiscovered(level, entry.pos(), player, BeaconConfig.isWarpDiscoveryRequired());
                 }
                 double r = entry.radius();
                 if (distSq > r * r) continue;

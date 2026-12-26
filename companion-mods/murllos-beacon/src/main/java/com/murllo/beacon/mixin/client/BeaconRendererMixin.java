@@ -61,7 +61,6 @@ public abstract class BeaconRendererMixin {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = blockEntity.getLevel() instanceof ClientLevel cl ? cl : minecraft.level;
         BlockPos pos = blockEntity.getBlockPos();
-        long gameTime = level != null ? level.getGameTime() : 0L;
 
         double maxBeamHeight = level != null
             ? ClientBeaconBeams.getCurrentBeamHeight(level, pos, partialTick)
@@ -105,7 +104,7 @@ public abstract class BeaconRendererMixin {
 
         boolean pulseActive = config.pausedPulseEnabled
             && (entry != null ? entry.paused() : (level != null && ClientBeaconBeams.isPaused(level, pos)));
-        double worldTimeSec = level != null ? ((double) gameTime + (double) partialTick) / 20.0 : 0.0;
+        double worldTimeSec = ClientBeaconBeams.currentAnimTimeSec();
         double pulsePeriod = config.pausedPulseIntervalSeconds;
 
         float depthFar = minecraft.gameRenderer.getDepthFar();
@@ -175,7 +174,7 @@ public abstract class BeaconRendererMixin {
             return;
         }
 
-        float animTime = (float) Math.floorMod(gameTime, 40) + partialTick;
+        float animTime = (float) ((worldTimeSec * 20.0) % 40.0);
         PoseStack.Pose pose = poseStack.last();
         boolean coreTranslucent = visibilityAlpha < 0.995f;
 

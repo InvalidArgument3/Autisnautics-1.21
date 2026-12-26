@@ -268,7 +268,7 @@ public final class BeaconGuiWidgets {
             this.visible = visible;
             this.active = true;
             this.unlocked = pyramidLevels >= this.spec.minUnlockLevel();
-            this.selected = this.spec.effect().equals(currentEffect);
+            this.selected = BeaconRules.sameEffect(this.spec.effect(), currentEffect);
             MutableComponent tip = Component.translatable(this.spec.effect().value().getDescriptionId());
             if (!this.unlocked) {
                 tip.append(Component.literal("\nRequires Pyramid Lv. " + this.spec.minUnlockLevel()).withStyle(s -> s.withColor(0xFF5555)));

@@ -76,11 +76,32 @@ public final class BeaconRiftRenderer {
         float effectiveFar,
         double worldTimeSec
     ) {
+        double dProj = BeaconDepthProjection.shellStart(effectiveFar, 0);
+        double dMax = BeaconDepthProjection.shellMax(effectiveFar, dProj);
+        return prepareRifts(
+            frustum, entries, activeCount, relBaseX, relBaseY, relBaseZ,
+            upX, upY, upZ, elapsedTicks, visAlpha, dProj, dMax, worldTimeSec
+        );
+    }
+
+    public static int prepareRifts(
+        BeaconFrustum frustum,
+        BeamEntry[] entries,
+        int activeCount,
+        double[] relBaseX,
+        double[] relBaseY,
+        double[] relBaseZ,
+        double[] upX,
+        double[] upY,
+        double[] upZ,
+        double[] elapsedTicks,
+        float[] visAlpha,
+        double dProj,
+        double dMax,
+        double worldTimeSec
+    ) {
         preparedCount = 0;
         if (activeCount <= 0) return 0;
-
-        double dProj = Math.max(48.0, (double) effectiveFar * 0.64);
-        double dMax = Math.max(dProj + 16.0, (double) effectiveFar * 0.84);
 
         for (int i = 0; i < activeCount; i++) {
             BeamEntry beam = entries[i];
@@ -307,7 +328,7 @@ public final class BeaconRiftRenderer {
         float alpha = r.alpha;
         float ds = r.distScale;
         float sc = r.shellScale;
-        float pulse = 0.82f + 0.18f * Mth.sin((float) (time * 3.1));
+        float pulse = 0.82f + 0.18f * BeaconEffectMesh.sin(time * 3.1);
 
         int outerRimColor = (Math.clamp(Math.round(165.0f * alpha * pulse), 12, 235) << 24) | RIFT_VIOLET;
         int innerRimColor = (Math.clamp(Math.round(235.0f * alpha), 18, 255) << 24) | RIFT_BRIGHT;
@@ -488,9 +509,7 @@ public final class BeaconRiftRenderer {
     }
 
     private static double shellScale(double dist, double dProj, double dMax) {
-        if (dist <= dProj) return 1.0;
-        double dRender = dProj + (dMax - dProj) * ((dist - dProj) / (dist - dProj + SHELL_K));
-        return Math.min(1.0, dRender / Math.max(1.0, dist));
+        return BeaconDepthProjection.shellScale(dist, dProj, dMax);
     }
 
     private static int lerpRgb(int rgbA, int rgbB, float t) {

@@ -131,13 +131,13 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
      * Visual descriptor for an extra funnel spell circle inherited from a sky-bridge-connected beacon.
      * {@code shape} is {@code 0..5} ({@link BeaconVisualStyle#SHAPE_CIRCLE}..{@code SHAPE_OCTAGON})
      * when the source beacon has a custom shape, or {@code -1} to inherit the viewer's default shape.
-     * {@code effectIndex} is {@code 0..8} matching {@code BeaconRules.EFFECTS}, or {@code -1} for generic.
+     * {@code effectIndex} is {@code 0..9} matching {@code BeaconRules.EFFECTS}, or {@code -1} for generic.
      */
     public record InheritedFunnel(int shape, int rgb, int effectIndex) {
         public InheritedFunnel {
             shape = (shape >= 0 && shape < BeaconVisualStyle.SHAPE_COUNT) ? shape : -1;
             rgb &= 0xFFFFFF;
-            effectIndex = (effectIndex >= 0 && effectIndex < 9) ? effectIndex : -1;
+            effectIndex = (effectIndex >= 0 && effectIndex < 10) ? effectIndex : -1;
         }
 
         public InheritedFunnel(int shape, int rgb) {
@@ -168,7 +168,7 @@ public record SyncBeaconBeamsPayload(String dimensionId, List<BeamEntry> beams) 
     ) {
         public BeamEntry {
             if (visualStyle == null) visualStyle = BeaconVisualStyle.DEFAULT;
-            effectIndex = (effectIndex >= 0 && effectIndex < 9) ? effectIndex : -1;
+            effectIndex = (effectIndex >= 0 && effectIndex < 10) ? effectIndex : -1;
             if (inheritedFunnels == null) inheritedFunnels = List.of();
         }
 
