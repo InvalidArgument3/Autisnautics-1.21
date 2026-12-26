@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="shipcost"
+version="1.0.0"
+displayName="Ship Cost"
+description="Operator command that estimates which Sable ships cost the most physics time. Server only."
+
+[[dependencies.shipcost]]
+modId="sable"
+type="required"
+versionRange="[2.0.6,2.1)"
+ordering="AFTER"
+side="SERVER"
+
+[[mixins]]
+config="shipcost.mixins.json"
