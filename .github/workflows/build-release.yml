@@ -457,7 +457,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .git/lfs/objects
-          key: lfs-${{ hashFiles('.pakku/overrides/mods/*.jar', '.pakku/client-overrides/mods/*.jar', '.analoglib/bin/*') }}
+          key: lfs-${{ hashFiles('.pakku/overrides/mods/*.jar', '.pakku/client-overrides/mods/*.jar', '.pakku/server-overrides/mods/*.jar', '.analoglib/bin/*') }}
           restore-keys: lfs-
 
       - name: Fetch Git LFS objects for this commit
@@ -517,6 +517,8 @@ jobs:
           curl https://github.com/juraj-hrivnak/pakku/releases/latest/download/pakku.jar -o pakku.jar -L -J
           java -jar pakku.jar fetch
           java -jar pakku.jar export
+          # pakku fetch also syncs server-only jars into ./mods, which the client and Prism packs copy
+          for jar in .pakku/server-overrides/mods/*.jar; do rm -fv "mods/$(basename "$jar")"; done
 
       - name: Set recommended RAM and stamp the pack version
         env:
