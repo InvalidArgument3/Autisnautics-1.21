@@ -150,8 +150,28 @@ public final class BeaconCloudRenderer {
         double maxRenderDist,
         float depthFar
     ) {
+        double dProj = BeaconDepthProjection.shellStart(depthFar, 0);
+        double dMax = BeaconDepthProjection.shellMax(depthFar, dProj);
         renderCloudsPass(opaqueBuffer, frustum, beam, dx, baseDy, dz, elapsedTicks, deathElapsedTicks,
-            worldTimeSec, maxRenderDist, depthFar, false);
+            worldTimeSec, dProj, dMax, depthFar, false);
+    }
+
+    public static void renderCloudsOpaque(
+        VertexConsumer opaqueBuffer,
+        BeaconFrustum frustum,
+        SyncBeaconBeamsPayload.BeamEntry beam,
+        double dx,
+        double baseDy,
+        double dz,
+        double elapsedTicks,
+        double deathElapsedTicks,
+        double worldTimeSec,
+        double shellStart,
+        double shellMax,
+        float depthFar
+    ) {
+        renderCloudsPass(opaqueBuffer, frustum, beam, dx, baseDy, dz, elapsedTicks, deathElapsedTicks,
+            worldTimeSec, shellStart, shellMax, depthFar, false);
     }
 
     /** Batched Pass 2: emits translucent cloud glow sheaths directly into the shared translucent buffer. */
@@ -171,8 +191,31 @@ public final class BeaconCloudRenderer {
         if (!BeaconClientConfig.get().coloredCloudGlowBoost) {
             return;
         }
+        double dProj = BeaconDepthProjection.shellStart(depthFar, 0);
+        double dMax = BeaconDepthProjection.shellMax(depthFar, dProj);
         renderCloudsPass(translucentBuffer, frustum, beam, dx, baseDy, dz, elapsedTicks, deathElapsedTicks,
-            worldTimeSec, maxRenderDist, depthFar, true);
+            worldTimeSec, dProj, dMax, depthFar, true);
+    }
+
+    public static void renderCloudsGlow(
+        VertexConsumer translucentBuffer,
+        BeaconFrustum frustum,
+        SyncBeaconBeamsPayload.BeamEntry beam,
+        double dx,
+        double baseDy,
+        double dz,
+        double elapsedTicks,
+        double deathElapsedTicks,
+        double worldTimeSec,
+        double shellStart,
+        double shellMax,
+        float depthFar
+    ) {
+        if (!BeaconClientConfig.get().coloredCloudGlowBoost) {
+            return;
+        }
+        renderCloudsPass(translucentBuffer, frustum, beam, dx, baseDy, dz, elapsedTicks, deathElapsedTicks,
+            worldTimeSec, shellStart, shellMax, depthFar, true);
     }
 
     private static void renderCloudsPass(
@@ -185,7 +228,8 @@ public final class BeaconCloudRenderer {
         double elapsedTicks,
         double deathElapsedTicks,
         double worldTimeSec,
-        double maxRenderDist,
+        double dProj,
+        double dMax,
         float depthFar,
         boolean glowPass
     ) {
@@ -209,11 +253,9 @@ public final class BeaconCloudRenderer {
 
         LayerSpec[] allLayers = getOrCreateLayers(beam.pos(), beam.radius());
         LayerColorState[] colorStates = getOrCreateColorStates(beam.pos());
-        double horizDist = Math.hypot(dx, dz);
-        double dProj = Math.min((double) depthFar * 0.45, Math.max(64.0, maxRenderDist));
-        double dMax = Math.max(dProj + 16.0, (double) depthFar * 0.72);
-        boolean distantBeam = horizDist > maxRenderDist;
-        double beamScale = distantBeam ? maxRenderDist / horizDist : 1.0;
+        double baseDist3d = Math.sqrt(dx * dx + baseDy * baseDy + dz * dz);
+        boolean distantBeam = baseDist3d > dProj;
+        double beamScale = BeaconDepthProjection.shellScale(baseDist3d, dProj, dMax);
 
         BeaconClientConfig cfg = BeaconClientConfig.get();
         boolean coloredClouds = cfg.coloredCloudsEnabled;
@@ -367,11 +409,8 @@ public final class BeaconCloudRenderer {
     }
 
     private static double computeShellScale(double dist, double rad, double dProj, double dMax, double depthFar) {
-        double dRender = dist <= dProj
-            ? dist
-            : dProj + (dMax - dProj) * ((dist - dProj) / (dist - dProj + SHELL_K));
-        double shellScale = dRender / Math.max(1.0, dist);
-        double maxSafeScale = depthFar * 0.88 / Math.max(1.0, dist + rad);
+        double shellScale = BeaconDepthProjection.shellScale(dist, dProj, dMax);
+        double maxSafeScale = depthFar * 0.90 / Math.max(1.0, dist + rad);
         return Math.min(shellScale, maxSafeScale);
     }
 
@@ -396,9 +435,8 @@ public final class BeaconCloudRenderer {
             double angle = cluster.initialAngle() + cluster.angularSpeed() * orbitTime;
             double driftFactor = finalDying ? 1.0 + (cluster.driftMultiplier() - 1.0) * finalDriftCurve : 1.0;
             double r = cluster.orbitRadius() * finalExpand * driftFactor;
-            float angF = (float) angle;
-            float cos = Mth.cos(angF);
-            float sin = Mth.sin(angF);
+            float cos = BeaconEffectMesh.cos(angle);
+            float sin = BeaconEffectMesh.sin(angle);
             double cx = dx + r * cos;
             double cy = finalDy + cluster.yOffset() * finalExpand;
             double cz = dz + r * sin;

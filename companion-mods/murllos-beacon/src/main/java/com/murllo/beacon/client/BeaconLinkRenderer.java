@@ -68,6 +68,31 @@ public final class BeaconLinkRenderer {
         float effectiveFar,
         double worldTimeSec
     ) {
+        double dProj = BeaconDepthProjection.shellStart(effectiveFar, 0);
+        double dMax = BeaconDepthProjection.shellMax(effectiveFar, dProj);
+        return prepareLinks(
+            frustum, perBeamFx, beams, relBaseX, relBaseY, relBaseZ,
+            upX, upY, upZ, horizDist, visAlpha, elapsedTicks, dProj, dMax, worldTimeSec
+        );
+    }
+
+    public static int prepareLinks(
+        BeaconFrustum frustum,
+        BeaconEffects[] perBeamFx,
+        List<SyncBeaconBeamsPayload.BeamEntry> beams,
+        double[] relBaseX,
+        double[] relBaseY,
+        double[] relBaseZ,
+        double[] upX,
+        double[] upY,
+        double[] upZ,
+        double[] horizDist,
+        float[] visAlpha,
+        double[] elapsedTicks,
+        double dProj,
+        double dMax,
+        double worldTimeSec
+    ) {
         preparedCount = 0;
         if (beams.size() < 2) {
             return 0;
@@ -107,9 +132,7 @@ public final class BeaconLinkRenderer {
             }
         }
 
-        double dProj = Math.max(48.0, (double) effectiveFar * 0.64);
-        double dMax = Math.max(dProj + 16.0, (double) effectiveFar * 0.84);
-        float scrollOffset = (float) (-worldTimeSec * 1.4);
+        float scrollOffset = (float) (-((worldTimeSec * 1.4) % 1024.0));
 
         for (int outer = 1; outer < visible; outer++) {
             int i = order[outer];
@@ -314,7 +337,7 @@ public final class BeaconLinkRenderer {
                     hasPrev = true;
 
                     float tMid = (s + 0.5f) * invSegs;
-                    br.pulse[s] = 0.5f + 0.5f * Mth.sin((float) (Math.PI * 2.0 * (tMid * 2.0 + timePhase)));
+                    br.pulse[s] = 0.5f + 0.5f * BeaconEffectMesh.sin(Math.PI * 2.0 * (tMid * 2.0 + timePhase));
                 }
             }
         }
@@ -382,9 +405,7 @@ public final class BeaconLinkRenderer {
     }
 
     private static double shellScale(double dist, double dProj, double dMax) {
-        if (dist <= dProj) return 1.0;
-        double dRender = dProj + (dMax - dProj) * ((dist - dProj) / (dist - dProj + SHELL_K));
-        return Math.min(1.0, dRender / Math.max(1.0, dist));
+        return BeaconDepthProjection.shellScale(dist, dProj, dMax);
     }
 
     private static int lerpColor(float rA, float gA, float bA, float rB, float gB, float bB,

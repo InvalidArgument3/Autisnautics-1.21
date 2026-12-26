@@ -5,6 +5,7 @@ import com.murllo.beacon.BeaconBeamKinematics;
 import com.murllo.beacon.api.BeaconHooks;
 import com.murllo.beacon.client.BeaconClientConfig;
 import com.murllo.beacon.client.BeaconCloudRenderer;
+import com.murllo.beacon.client.BeaconDepthProjection;
 import com.murllo.beacon.client.BeaconEffects;
 import com.murllo.beacon.client.BeaconFrustum;
 import com.murllo.beacon.client.BeaconLinkRenderer;
@@ -13,6 +14,7 @@ import com.murllo.beacon.client.BeaconRenderTypes;
 import com.murllo.beacon.client.BeaconRiftRenderer;
 import com.murllo.beacon.client.BeaconWarpBoltRenderer;
 import com.murllo.beacon.client.ClientBeaconBeams;
+import com.murllo.beacon.client.VoxyDepthOcclusion;
 import com.murllo.beacon.compat.IrisCompat;
 import com.murllo.beacon.compat.VoxyCompat;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload;
@@ -165,6 +167,7 @@ public abstract class LevelRendererMixin {
         Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci
     ) {
         if (this.level != null && !IrisCompat.isShadowPassActive()) {
+            ClientBeaconBeams.advanceFrameClock(this.minecraft.isPaused());
             ClientBeaconBeams.beginFrame(this.level);
         }
     }
@@ -229,23 +232,14 @@ public abstract class LevelRendererMixin {
             ? Math.min(depthFar, Math.max(64.0f, (float) loadedRadius * 0.88f))
             : depthFar;
 
-        double minBehindTerrain = (double) loadedRadius * 1.45 + 16.0;
-        double maxRenderDist;
-        if (shadersOn && !voxyOn) {
-            maxRenderDist = Math.min((double) effectiveFar * 0.84, Math.max(48.0, (double) loadedRadius * 0.74));
-        } else if (voxyOn) {
-            double voxyDist = VoxyCompat.getVoxyRenderDistanceBlocks();
-            double desired = Math.max(minBehindTerrain, Math.min(voxyDist * 0.5, (double) effectiveFar * 0.68));
-            maxRenderDist = Math.min((double) effectiveFar * 0.68, Math.max(128.0, desired));
-        } else {
-            maxRenderDist = Math.min((double) effectiveFar * 0.6, Math.max(128.0, minBehindTerrain));
-            maxRenderDist = Math.min(maxRenderDist, Math.max(64.0, (double) effectiveFar - 32.0));
-        }
+        // Unified monotonic shell mapping shared with VoxyDepthOcclusion so distant beacon beams,
+        // clouds, sky bridges, spell circles, rifts, and warp lightning occlude cleanly behind Voxy terrain.
+        double shellStart = BeaconDepthProjection.shellStart(effectiveFar, loadedRadius);
+        double shellMax = BeaconDepthProjection.shellMax(effectiveFar, shellStart);
 
         int verticalSpan = Math.max(2048, (int) Math.ceil((double) effectiveFar * 1.25));
-        long gameTime = activeLevel.getGameTime();
-        float animationTime = (float) Math.floorMod(gameTime, 40) + partialTicks;
-        double worldTimeSec = ((double) gameTime + (double) partialTicks) / 20.0;
+        double worldTimeSec = ClientBeaconBeams.currentAnimTimeSec();
+        float animationTime = (float) ((worldTimeSec * 20.0) % 40.0);
         LocalPlayer player = this.minecraft.player;
         boolean scoping = player != null && player.isScoping();
         double thicknessDivisor = config.getDistanceDivisor(scoping);
@@ -278,7 +272,7 @@ public abstract class LevelRendererMixin {
                 ClientBeaconBeams.DyingBeam db = dyingBeams.get(idx - activeCount);
                 beam = db.entry();
                 elapsedTicks = db.ageAtDeathTicks();
-                deathTicks = Math.max(0.0, (double) (gameTime - db.deathStartTick()) + (double) partialTicks);
+                deathTicks = Math.max(0.0, (worldTimeSec - db.deathStartAnimSec()) * 20.0);
                 localRendered = false;
             }
 
@@ -323,7 +317,7 @@ public abstract class LevelRendererMixin {
 
             murllo$prepareBeamGeometry(
                 idx, beam, dying, elapsedTicks, deathTicks, localRendered,
-                longRangeEnabled, effectiveFar, loadedRadius, maxRenderDist, verticalSpan,
+                longRangeEnabled, effectiveFar, loadedRadius, shellStart, shellMax, verticalSpan,
                 scoping, thicknessDivisor, localUpperCut
             );
         }
@@ -334,7 +328,7 @@ public abstract class LevelRendererMixin {
                 this.murllo$dx, this.murllo$dy, this.murllo$dz,
                 this.murllo$upX, this.murllo$upY, this.murllo$upZ,
                 this.murllo$horizDist, this.murllo$visAlpha, this.murllo$elapsedTicks,
-                effectiveFar, worldTimeSec
+                shellStart, shellMax, worldTimeSec
             )
             : 0;
 
@@ -344,96 +338,102 @@ public abstract class LevelRendererMixin {
                 this.murllo$dx, this.murllo$dy, this.murllo$dz,
                 this.murllo$upX, this.murllo$upY, this.murllo$upZ,
                 this.murllo$elapsedTicks, this.murllo$visAlpha,
-                effectiveFar, worldTimeSec
+                shellStart, shellMax, worldTimeSec
             )
             : 0;
 
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-
-        // ===== PASS 1: ALL OPAQUE BEACON GEOMETRY (1 batch, 0 quad sorts) =====
-        if (totalCount > 0) {
-            VertexConsumer opaqueBuf = bufferSource.getBuffer(BeaconRenderTypes.OPAQUE);
-            for (int idx = 0; idx < totalCount; idx++) {
-                if (this.murllo$hasBeamGeometry[idx] && this.murllo$visAlpha[idx] >= 0.995f) {
-                    murllo$emitBeamPass(idx, opaqueBuf, false, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+        boolean voxyOccluding = VoxyDepthOcclusion.begin(projectionMatrix, shellStart, shellMax);
+        try {
+            // ===== PASS 1: ALL OPAQUE BEACON GEOMETRY (1 batch, 0 quad sorts) =====
+            if (totalCount > 0) {
+                VertexConsumer opaqueBuf = bufferSource.getBuffer(BeaconRenderTypes.OPAQUE);
+                for (int idx = 0; idx < totalCount; idx++) {
+                    if (this.murllo$hasBeamGeometry[idx] && this.murllo$visAlpha[idx] >= 0.995f) {
+                        murllo$emitBeamPass(idx, opaqueBuf, false, shellStart, shellMax, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+                    }
+                    if (cloudsEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().visibleAt(160.0)) {
+                        BeaconCloudRenderer.renderCloudsOpaque(
+                            opaqueBuf, this.murllo$frustum, this.murllo$entries[idx],
+                            this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
+                            this.murllo$elapsedTicks[idx], this.murllo$deathTicks[idx],
+                            worldTimeSec, shellStart, shellMax, effectiveFar
+                        );
+                    }
                 }
-                if (cloudsEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().visibleAt(160.0)) {
-                    BeaconCloudRenderer.renderCloudsOpaque(
-                        opaqueBuf, this.murllo$frustum, this.murllo$entries[idx],
+                if (preparedLinks > 0) {
+                    BeaconLinkRenderer.renderPreparedOpaque(opaqueBuf);
+                }
+                bufferSource.endBatch(BeaconRenderTypes.OPAQUE);
+            }
+
+            // ===== PASS 1.5: DIMENSIONAL RIFT END-PORTAL APERTURES (1 batch when rifts exist) =====
+            if (preparedRifts > 0) {
+                VertexConsumer portalBuf = bufferSource.getBuffer(RenderType.endPortal());
+                BeaconRiftRenderer.renderEndPortals(portalBuf);
+                bufferSource.endBatch(RenderType.endPortal());
+            }
+
+            // ===== PASS 2: ALL TRANSLUCENT BEACON GEOMETRY (1 batch, 0 quad sorts) =====
+            VertexConsumer translucentBuf = bufferSource.getBuffer(BeaconRenderTypes.TRANSLUCENT);
+            for (int idx = 0; idx < totalCount; idx++) {
+                if (this.murllo$hasBeamGeometry[idx]) {
+                    if (this.murllo$visAlpha[idx] < 0.995f) {
+                        murllo$emitBeamPass(idx, translucentBuf, false, shellStart, shellMax, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+                    }
+                    murllo$emitBeamPass(idx, translucentBuf, true, shellStart, shellMax, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+                }
+                if (cloudGlowEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().visibleAt(160.0)) {
+                    BeaconCloudRenderer.renderCloudsGlow(
+                        translucentBuf, this.murllo$frustum, this.murllo$entries[idx],
                         this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
                         this.murllo$elapsedTicks[idx], this.murllo$deathTicks[idx],
-                        worldTimeSec, maxRenderDist, effectiveFar
+                        worldTimeSec, shellStart, shellMax, effectiveFar
                     );
                 }
             }
             if (preparedLinks > 0) {
-                BeaconLinkRenderer.renderPreparedOpaque(opaqueBuf);
+                BeaconLinkRenderer.renderPreparedTranslucent(translucentBuf);
             }
-            bufferSource.endBatch(BeaconRenderTypes.OPAQUE);
-        }
 
-        // ===== PASS 1.5: DIMENSIONAL RIFT END-PORTAL APERTURES (1 batch when rifts exist) =====
-        if (preparedRifts > 0) {
-            VertexConsumer portalBuf = bufferSource.getBuffer(RenderType.endPortal());
-            BeaconRiftRenderer.renderEndPortals(portalBuf);
-            bufferSource.endBatch(RenderType.endPortal());
-        }
-
-        // ===== PASS 2: ALL TRANSLUCENT BEACON GEOMETRY (1 batch, 0 quad sorts) =====
-        VertexConsumer translucentBuf = bufferSource.getBuffer(BeaconRenderTypes.TRANSLUCENT);
-        for (int idx = 0; idx < totalCount; idx++) {
-            if (this.murllo$hasBeamGeometry[idx]) {
-                if (this.murllo$visAlpha[idx] < 0.995f) {
-                    murllo$emitBeamPass(idx, translucentBuf, false, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+            // Order effect beacons far-to-near so multi-beacon translucent layers overlap cleanly without quad sorting.
+            for (int k = 1; k < effectCount; k++) {
+                int key = this.murllo$effectOrder[k];
+                double keyDist = this.murllo$distSq[key];
+                int m = k - 1;
+                while (m >= 0 && this.murllo$distSq[this.murllo$effectOrder[m]] < keyDist) {
+                    this.murllo$effectOrder[m + 1] = this.murllo$effectOrder[m];
+                    m--;
                 }
-                murllo$emitBeamPass(idx, translucentBuf, true, effectiveFar, texVOff, spinCos, spinSin, worldTimeSec, pulsePeriod);
+                this.murllo$effectOrder[m + 1] = key;
             }
-            if (cloudGlowEnabled && this.murllo$beamFx[idx].clouds && this.murllo$entries[idx].optics().visibleAt(160.0)) {
-                BeaconCloudRenderer.renderCloudsGlow(
-                    translucentBuf, this.murllo$frustum, this.murllo$entries[idx],
+            for (int k = 0; k < effectCount; k++) {
+                int idx = this.murllo$effectOrder[k];
+                BeaconPowerRenderer.renderBatched(
+                    translucentBuf, this.murllo$frustum, this.murllo$beamFx[idx], fx.shape.sides, this.murllo$entries[idx],
                     this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
-                    this.murllo$elapsedTicks[idx], this.murllo$deathTicks[idx],
-                    worldTimeSec, maxRenderDist, effectiveFar
+                    this.murllo$upX[idx], this.murllo$upY[idx], this.murllo$upZ[idx],
+                    this.murllo$elapsedTicks[idx], worldTimeSec, shellStart, shellMax, effectiveFar,
+                    this.murllo$visAlpha[idx], nightFactor
                 );
             }
-        }
-        if (preparedLinks > 0) {
-            BeaconLinkRenderer.renderPreparedTranslucent(translucentBuf);
-        }
-
-        // Order effect beacons far-to-near so multi-beacon translucent layers overlap cleanly without quad sorting.
-        for (int k = 1; k < effectCount; k++) {
-            int key = this.murllo$effectOrder[k];
-            double keyDist = this.murllo$distSq[key];
-            int m = k - 1;
-            while (m >= 0 && this.murllo$distSq[this.murllo$effectOrder[m]] < keyDist) {
-                this.murllo$effectOrder[m + 1] = this.murllo$effectOrder[m];
-                m--;
+            if (preparedRifts > 0) {
+                BeaconRiftRenderer.renderRiftGlows(translucentBuf);
             }
-            this.murllo$effectOrder[m + 1] = key;
-        }
-        for (int k = 0; k < effectCount; k++) {
-            int idx = this.murllo$effectOrder[k];
-            BeaconPowerRenderer.renderBatched(
-                translucentBuf, this.murllo$frustum, this.murllo$beamFx[idx], fx.shape.sides, this.murllo$entries[idx],
-                this.murllo$dx[idx], this.murllo$dy[idx], this.murllo$dz[idx],
-                this.murllo$upX[idx], this.murllo$upY[idx], this.murllo$upZ[idx],
-                this.murllo$elapsedTicks[idx], worldTimeSec, maxRenderDist,
-                this.murllo$visAlpha[idx], nightFactor
-            );
-        }
-        if (preparedRifts > 0) {
-            BeaconRiftRenderer.renderRiftGlows(translucentBuf);
-        }
-        if (hasWarpSurges) {
-            BeaconWarpBoltRenderer.renderBatched(
-                translucentBuf, this.murllo$frustum, activeLevel,
-                camX, camY, camZ, effectiveFar, partialTicks, worldTimeSec
-            );
-        }
+            if (hasWarpSurges) {
+                BeaconWarpBoltRenderer.renderBatched(
+                    translucentBuf, this.murllo$frustum, activeLevel,
+                    camX, camY, camZ, shellStart, shellMax, partialTicks, worldTimeSec
+                );
+            }
 
-        // Flush translucent beacon batch while still inside Iris's BLOCK_ENTITIES phase.
-        bufferSource.endBatch(BeaconRenderTypes.TRANSLUCENT);
+            // Flush translucent beacon batch while still inside Iris's BLOCK_ENTITIES phase.
+            bufferSource.endBatch(BeaconRenderTypes.TRANSLUCENT);
+        } finally {
+            if (voxyOccluding) {
+                VoxyDepthOcclusion.end();
+            }
+        }
     }
 
     @Unique
@@ -441,7 +441,7 @@ public abstract class LevelRendererMixin {
         int idx, SyncBeaconBeamsPayload.BeamEntry beam, boolean dying,
         double elapsedTicks, double deathElapsedTicks, boolean localRendered,
         boolean longRangeEnabled, float effectiveFar, int loadedRadius,
-        double maxRenderDist, int verticalSpan, boolean scoping,
+        double shellStart, double shellMax, int verticalSpan, boolean scoping,
         double thicknessDivisor, double localUpperCut
     ) {
         this.murllo$hasBeamGeometry[idx] = false;
@@ -466,6 +466,7 @@ public abstract class LevelRendererMixin {
         double dx = this.murllo$dx[idx], dy = this.murllo$dy[idx], dz = this.murllo$dz[idx];
         double ux = this.murllo$upX[idx], uy = this.murllo$upY[idx], uz = this.murllo$upZ[idx];
         double horizDist = this.murllo$horizDist[idx];
+        double dist3d = Math.sqrt(this.murllo$distSq[idx]);
         double camAlongBeam = (-dx) * ux + (-dy) * uy + (-dz) * uz;
 
         if (!dying && localRendered) {
@@ -478,8 +479,7 @@ public abstract class LevelRendererMixin {
         }
         if (localRendered) return;
 
-        double baseScale;
-        double renderDist;
+        double baseScale = BeaconDepthProjection.shellScale(dist3d, shellStart, shellMax);
         double mainStartS;
         double mainEndS;
         double continuationStartS;
@@ -487,19 +487,17 @@ public abstract class LevelRendererMixin {
         double bottomAlongCam = minBeamHeight - camAlongBeam;
         double topAlongCam = Double.isInfinite(maxBeamHeight) ? Double.POSITIVE_INFINITY : maxBeamHeight - camAlongBeam;
 
-        if (horizDist > maxRenderDist) {
-            baseScale = maxRenderDist / horizDist;
-            renderDist = maxRenderDist;
+        if (dist3d > shellStart) {
             double projBottom = bottomAlongCam * baseScale;
             double projCap = Math.min((double) verticalSpan, (double) effectiveFar * 0.5);
-            refStartS = camAlongBeam + projCap / baseScale;
+            refStartS = camAlongBeam + projCap / Math.max(0.05, baseScale);
             if (Double.isInfinite(topAlongCam)) {
                 if (projBottom >= projCap) {
                     mainStartS = 0.0;
                     mainEndS = 0.0;
                     continuationStartS = minBeamHeight;
                 } else {
-                    mainStartS = camAlongBeam + Math.max(projBottom, (double) (-verticalSpan)) / baseScale;
+                    mainStartS = camAlongBeam + Math.max(projBottom, (double) (-verticalSpan)) / Math.max(0.05, baseScale);
                     mainEndS = refStartS;
                     continuationStartS = refStartS;
                 }
@@ -512,14 +510,12 @@ public abstract class LevelRendererMixin {
                     mainEndS = 0.0;
                     continuationStartS = Math.max(minBeamHeight, refStartS);
                 } else {
-                    mainStartS = camAlongBeam + clippedBottom / baseScale;
-                    mainEndS = camAlongBeam + clippedTop / baseScale;
+                    mainStartS = camAlongBeam + clippedBottom / Math.max(0.05, baseScale);
+                    mainEndS = camAlongBeam + clippedTop / Math.max(0.05, baseScale);
                     continuationStartS = mainEndS;
                 }
             }
         } else {
-            baseScale = 1.0;
-            renderDist = horizDist;
             double capAlongCam = localUpperCut;
             refStartS = camAlongBeam + capAlongCam;
             if (Double.isInfinite(topAlongCam)) {
@@ -559,24 +555,25 @@ public abstract class LevelRendererMixin {
         }
         if (dyingRadiusFactor <= 0.015) return;
 
-        float baseScaleDist = dying && horizDist <= (double) loadedRadius
-            ? (scoping ? 1.0f : Math.max(1.0f, (float) (horizDist / 96.0)))
-            : Math.max(1.0f, (float) (renderDist / thicknessDivisor));
-        float radiusScale = (float) ((double) baseScaleDist * dyingRadiusFactor);
+        // World-space radius multiplier before monotonic shell compression preserves exact angular beam width.
+        double worldRadiusScale = dying && horizDist <= (double) loadedRadius
+            ? (scoping ? 1.0 : Math.max(1.0, horizDist / 96.0))
+            : Math.max(1.0, Math.max(horizDist, dist3d) / thicknessDivisor);
+        double scaledRealRadius = worldRadiusScale * dyingRadiusFactor;
 
         this.murllo$mainStartS[idx] = mainStartS;
         this.murllo$mainEndS[idx] = mainEndS;
         this.murllo$contStartS[idx] = continuationStartS;
         this.murllo$refStartS[idx] = refStartS;
         this.murllo$baseScale[idx] = baseScale;
-        this.murllo$radiusScale[idx] = radiusScale;
-        this.murllo$baseRealRadiusScale[idx] = (double) radiusScale / baseScale;
+        this.murllo$radiusScale[idx] = (float) (scaledRealRadius * baseScale);
+        this.murllo$baseRealRadiusScale[idx] = scaledRealRadius;
         this.murllo$hasBeamGeometry[idx] = true;
     }
 
     @Unique
     private void murllo$emitBeamPass(
-        int idx, VertexConsumer buf, boolean glowPass, float effectiveFar,
+        int idx, VertexConsumer buf, boolean glowPass, double shellStart, double shellMax,
         float texVOff, float spinCos, float spinSin, double worldTimeSec, double pulsePeriod
     ) {
         SyncBeaconBeamsPayload.BeamEntry beam = this.murllo$entries[idx];
@@ -596,26 +593,31 @@ public abstract class LevelRendererMixin {
             tiltMat = this.murllo$tiltMat.set(this.murllo$tiltQuat);
         }
 
-        // 1. Main distant/dying beam span.
+        double baseRealRadiusScale = this.murllo$baseRealRadiusScale[idx];
+        float radiusCoeff = glowPass ? 0.25f : 0.2f;
+        float uvScaleCoeff = glowPass ? 0.25f : 0.5f;
+        float vAccum = -1.0f + texVOff;
+
+        // 1. Main distant/dying beam span (subdivided along height so depth matches Voxy's shell curve).
         double mainStart = this.murllo$mainStartS[idx];
         double mainEnd = this.murllo$mainEndS[idx];
         if (mainEnd > mainStart) {
-            double baseScale = this.murllo$baseScale[idx];
-            float rad = (glowPass ? 0.25f : 0.2f) * this.murllo$radiusScale[idx];
             if (pulseActive) {
                 List<double[]> spans = BeaconBeamKinematics.getVisibleIntervals(mainStart, mainEnd, worldTimeSec, pulsePeriod);
                 for (int i = 0; i < spans.size(); i++) {
                     double[] span = spans.get(i);
-                    murllo$emitMainBeamSpan(buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
-                        span[0], span[1], baseScale, rad, texVOff, spinCos, spinSin);
+                    vAccum = murllo$emitMainBeamSpan(buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
+                        span[0], span[1], shellStart, shellMax, baseRealRadiusScale, radiusCoeff, uvScaleCoeff,
+                        vAccum, spinCos, spinSin);
                 }
             } else {
-                murllo$emitMainBeamSpan(buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
-                    mainStart, mainEnd, baseScale, rad, texVOff, spinCos, spinSin);
+                vAccum = murllo$emitMainBeamSpan(buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
+                    mainStart, mainEnd, shellStart, shellMax, baseRealRadiusScale, radiusCoeff, uvScaleCoeff,
+                    vAccum, spinCos, spinSin);
             }
         }
 
-        // 2. Telescopic upper continuation segments.
+        // 2. Telescopic upper continuation segments using the exact same shell projection.
         double baseDist = Math.sqrt(this.murllo$distSq[idx]);
         double maxCeiling = Math.max(1.0E7, baseDist * 2000.0);
         double maxBeamHeight = this.murllo$maxBeamH[idx];
@@ -628,12 +630,6 @@ public abstract class LevelRendererMixin {
         double refY = dy + uy * refS;
         double refZ = dz + uz * refS;
         double distAtRef = Math.max(1.0, Math.sqrt(refX * refX + refY * refY + refZ * refZ));
-        double nearCap = (double) effectiveFar * 0.72;
-        double farCap = (double) effectiveFar * 0.78;
-        double baseRealRadiusScale = this.murllo$baseRealRadiusScale[idx];
-        float vAccum = -1.0f + texVOff;
-        float radiusCoeff = glowPass ? 0.25f : 0.2f;
-        float uvScaleCoeff = glowPass ? 0.25f : 0.5f;
 
         double stepLen = Math.max(64.0, sA);
         for (int seg = 0; seg < 18 && sA < limitS; seg++) {
@@ -647,14 +643,14 @@ public abstract class LevelRendererMixin {
                     double[] span = subSpans.get(i);
                     vAccum = murllo$emitTelescopicSpan(
                         buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
-                        span[0], span[1], nearCap, farCap, distAtRef, baseRealRadiusScale,
+                        span[0], span[1], shellStart, shellMax, distAtRef, baseRealRadiusScale,
                         radiusCoeff, uvScaleCoeff, vAccum, spinCos, spinSin
                     );
                 }
             } else {
                 vAccum = murllo$emitTelescopicSpan(
                     buf, glowPass, color, dx, dy, dz, ux, uy, uz, tiltMat,
-                    sA, sB, nearCap, farCap, distAtRef, baseRealRadiusScale,
+                    sA, sB, shellStart, shellMax, distAtRef, baseRealRadiusScale,
                     radiusCoeff, uvScaleCoeff, vAccum, spinCos, spinSin
                 );
             }
@@ -663,81 +659,98 @@ public abstract class LevelRendererMixin {
     }
 
     @Unique
-    private void murllo$emitMainBeamSpan(
+    private float murllo$emitMainBeamSpan(
         VertexConsumer buf, boolean glowPass, int color,
         double dx, double dy, double dz, double ux, double uy, double uz, @Nullable Matrix3f tiltMat,
-        double s0, double s1, double baseScale, float rad, float texVOff, float spinCos, float spinSin
+        double s0, double s1, double shellStart, double shellMax,
+        double baseRealRadiusScale, float radiusCoeff, float uvScaleCoeff,
+        float vAccum, float spinCos, float spinSin
     ) {
-        double projLen = (s1 - s0) * baseScale;
-        if (projLen <= 0.01) return;
-        double px = (dx + ux * s0) * baseScale;
-        double py = (dy + uy * s0) * baseScale;
-        double pz = (dz + uz * s0) * baseScale;
-        double topX = px + ux * projLen;
-        double topY = py + uy * projLen;
-        double topZ = pz + uz * projLen;
-        if (!this.murllo$frustum.testSegment(px, py, pz, topX, topY, topZ, rad * 1.6 + 1.0)) {
-            return;
-        }
+        double spanLen = s1 - s0;
+        if (spanLen <= 0.01) return vAccum;
+        int steps = Math.clamp((int) Math.ceil(spanLen / 80.0), 1, 10);
+        double step = spanLen / steps;
+        double curA = s0;
+        for (int k = 0; k < steps; k++) {
+            double curB = (k == steps - 1) ? s1 : (curA + step);
+            double ax = dx + ux * curA, ay = dy + uy * curA, az = dz + uz * curA;
+            double bx = dx + ux * curB, by = dy + uy * curB, bz = dz + uz * curB;
+            double distA = Math.max(1.0, Math.sqrt(ax * ax + ay * ay + az * az));
+            double distB = Math.max(1.0, Math.sqrt(bx * bx + by * by + bz * bz));
+            double scA = BeaconDepthProjection.shellScale(distA, shellStart, shellMax);
+            double scB = BeaconDepthProjection.shellScale(distB, shellStart, shellMax);
 
-        int segHeight = Math.max(1, (int) Math.ceil(projLen));
-        float vBot = -1.0f + texVOff;
-        float vTop = glowPass
-            ? ((float) segHeight + vBot)
-            : ((float) segHeight * (0.5f / rad) + vBot);
-        murllo$emitPrism(buf, glowPass, color, (float) px, (float) py, (float) pz, tiltMat,
-            (float) projLen, rad, rad, vTop, vBot, spinCos, spinSin);
+            double botX = ax * scA, botY = ay * scA, botZ = az * scA;
+            double topX = bx * scB, topY = by * scB, topZ = bz * scB;
+            float radBot = (float) (radiusCoeff * baseRealRadiusScale * scA);
+            float radTop = (float) (radiusCoeff * baseRealRadiusScale * scB);
+            float radAvg = Math.max(0.001f, 0.5f * (radBot + radTop));
+            double projLen = Math.sqrt(
+                (topX - botX) * (topX - botX) + (topY - botY) * (topY - botY) + (topZ - botZ) * (topZ - botZ)
+            );
+            float vBot = vAccum;
+            float vTop = vBot + (float) projLen * (uvScaleCoeff / radAvg);
+
+            if (projLen > 0.01
+                && this.murllo$frustum.testSegment(botX, botY, botZ, topX, topY, topZ, Math.max(radBot, radTop) * 1.6 + 1.0)) {
+                murllo$emitShellPrism(buf, glowPass, color,
+                    (float) botX, (float) botY, (float) botZ,
+                    (float) topX, (float) topY, (float) topZ,
+                    tiltMat, radBot, radTop, vTop, vBot, spinCos, spinSin);
+            }
+            vAccum = vTop;
+            curA = curB;
+        }
+        return vAccum;
     }
 
     @Unique
     private float murllo$emitTelescopicSpan(
         VertexConsumer buf, boolean glowPass, int color,
         double dx, double dy, double dz, double ux, double uy, double uz, @Nullable Matrix3f tiltMat,
-        double spanA, double spanB, double nearCap, double farCap, double distAtRef,
+        double spanA, double spanB, double shellStart, double shellMax, double distAtRef,
         double baseRealRadiusScale, float radiusCoeff, float uvScaleCoeff,
         float vAccum, float spinCos, float spinSin
     ) {
         if (spanB <= spanA) return vAccum;
-        double ax = dx + ux * spanA;
-        double ay = dy + uy * spanA;
-        double az = dz + uz * spanA;
-        double bx = dx + ux * spanB;
-        double by = dy + uy * spanB;
-        double bz = dz + uz * spanB;
+        double ax = dx + ux * spanA, ay = dy + uy * spanA, az = dz + uz * spanA;
+        double bx = dx + ux * spanB, by = dy + uy * spanB, bz = dz + uz * spanB;
 
-        double distA = Math.sqrt(ax * ax + ay * ay + az * az);
-        double distB = Math.sqrt(bx * bx + by * by + bz * bz);
-        double segScale = Math.min(1.0, Math.min(nearCap / Math.max(1.0, distA), farCap / Math.max(1.0, distB)));
+        double distA = Math.max(1.0, Math.sqrt(ax * ax + ay * ay + az * az));
+        double distB = Math.max(1.0, Math.sqrt(bx * bx + by * by + bz * bz));
+        double scA = BeaconDepthProjection.shellScale(distA, shellStart, shellMax);
+        double scB = BeaconDepthProjection.shellScale(distB, shellStart, shellMax);
 
-        double projX = ax * segScale;
-        double projY = ay * segScale;
-        double projZ = az * segScale;
-        float projHeight = (float) ((spanB - spanA) * segScale);
-        if (projHeight <= 0.01f) return vAccum;
+        double botX = ax * scA, botY = ay * scA, botZ = az * scA;
+        double topX = bx * scB, topY = by * scB, topZ = bz * scB;
+        double projLen = Math.sqrt(
+            (topX - botX) * (topX - botX) + (topY - botY) * (topY - botY) + (topZ - botZ) * (topZ - botZ)
+        );
+        if (projLen <= 0.01) return vAccum;
 
         double realScaleA = baseRealRadiusScale * (distA / distAtRef);
         double realScaleB = baseRealRadiusScale * (distB / distAtRef);
-        float radBot = (float) (radiusCoeff * realScaleA * segScale);
-        float radTop = (float) (radiusCoeff * realScaleB * segScale);
+        float radBot = (float) (radiusCoeff * realScaleA * scA);
+        float radTop = (float) (radiusCoeff * realScaleB * scB);
         float radAvg = 0.5f * (radBot + radTop);
         float vBot = vAccum;
-        float vTop = vBot + projHeight * (uvScaleCoeff / Math.max(0.001f, radAvg));
+        float vTop = vBot + (float) projLen * (uvScaleCoeff / Math.max(0.001f, radAvg));
 
-        double topX = projX + ux * projHeight;
-        double topY = projY + uy * projHeight;
-        double topZ = projZ + uz * projHeight;
-        if (this.murllo$frustum.testSegment(projX, projY, projZ, topX, topY, topZ, Math.max(radBot, radTop) * 1.6 + 1.0)) {
-            murllo$emitPrism(buf, glowPass, color, (float) projX, (float) projY, (float) projZ, tiltMat,
-                projHeight, radBot, radTop, vTop, vBot, spinCos, spinSin);
+        if (this.murllo$frustum.testSegment(botX, botY, botZ, topX, topY, topZ, Math.max(radBot, radTop) * 1.6 + 1.0)) {
+            murllo$emitShellPrism(buf, glowPass, color,
+                (float) botX, (float) botY, (float) botZ,
+                (float) topX, (float) topY, (float) topZ,
+                tiltMat, radBot, radTop, vTop, vBot, spinCos, spinSin);
         }
         return vTop;
     }
 
     @Unique
-    private static void murllo$emitPrism(
+    private static void murllo$emitShellPrism(
         VertexConsumer buf, boolean glowPass, int color,
-        float ox, float oy, float oz, @Nullable Matrix3f tiltMat,
-        float height, float botR, float topR, float vTop, float vBot,
+        float bx, float by, float bz, float tx, float ty, float tz,
+        @Nullable Matrix3f tiltMat,
+        float botR, float topR, float vTop, float vBot,
         float spinCos, float spinSin
     ) {
         float bWnx, bWnz, bEnx, bEnz, bWsx, bWsz, bEsx, bEsz;
@@ -753,48 +766,48 @@ public abstract class LevelRendererMixin {
         }
 
         if (tiltMat == null) {
-            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
-            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
-            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
-            murllo$emitVerticalQuad(buf, color, ox, oy, oz, height, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
+            murllo$emitVerticalShellQuad(buf, color, bx, by, bz, tx, ty, tz, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
+            murllo$emitVerticalShellQuad(buf, color, bx, by, bz, tx, ty, tz, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
+            murllo$emitVerticalShellQuad(buf, color, bx, by, bz, tx, ty, tz, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
+            murllo$emitVerticalShellQuad(buf, color, bx, by, bz, tx, ty, tz, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
         } else {
-            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
-            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
-            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
-            murllo$emitTiltedQuad(buf, color, ox, oy, oz, tiltMat, height, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
+            murllo$emitTiltedShellQuad(buf, color, bx, by, bz, tx, ty, tz, tiltMat, bWnx, bWnz, bEnx, bEnz, tWnx, tWnz, tEnx, tEnz, vTop, vBot);
+            murllo$emitTiltedShellQuad(buf, color, bx, by, bz, tx, ty, tz, tiltMat, bEsx, bEsz, bWsx, bWsz, tEsx, tEsz, tWsx, tWsz, vTop, vBot);
+            murllo$emitTiltedShellQuad(buf, color, bx, by, bz, tx, ty, tz, tiltMat, bEnx, bEnz, bEsx, bEsz, tEnx, tEnz, tEsx, tEsz, vTop, vBot);
+            murllo$emitTiltedShellQuad(buf, color, bx, by, bz, tx, ty, tz, tiltMat, bWsx, bWsz, bWnx, bWnz, tWsx, tWsz, tWnx, tWnz, vTop, vBot);
         }
     }
 
     @Unique
-    private static void murllo$emitVerticalQuad(
-        VertexConsumer buf, int color, float ox, float oy, float oz, float height,
+    private static void murllo$emitVerticalShellQuad(
+        VertexConsumer buf, int color,
+        float bx, float by, float bz, float tx, float ty, float tz,
         float bX1, float bZ1, float bX2, float bZ2, float tX1, float tZ1, float tX2, float tZ2,
         float vTop, float vBot
     ) {
-        float yTop = oy + height;
-        buf.addVertex(ox + tX1, yTop, oz + tZ1, color, 1.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
-        buf.addVertex(ox + bX1, oy, oz + bZ1, color, 1.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
-        buf.addVertex(ox + bX2, oy, oz + bZ2, color, 0.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
-        buf.addVertex(ox + tX2, yTop, oz + tZ2, color, 0.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(tx + tX1, ty, tz + tZ1, color, 1.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(bx + bX1, by, bz + bZ1, color, 1.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(bx + bX2, by, bz + bZ2, color, 0.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
+        buf.addVertex(tx + tX2, ty, tz + tZ2, color, 0.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, 0.0f, 1.0f, 0.0f);
     }
 
     @Unique
-    private static void murllo$emitTiltedQuad(
-        VertexConsumer buf, int color, float ox, float oy, float oz, Matrix3f m, float height,
+    private static void murllo$emitTiltedShellQuad(
+        VertexConsumer buf, int color,
+        float bx, float by, float bz, float tx, float ty, float tz, Matrix3f m,
         float bX1, float bZ1, float bX2, float bZ2, float tX1, float tZ1, float tX2, float tZ2,
         float vTop, float vBot
     ) {
         float m00 = m.m00(), m01 = m.m01(), m02 = m.m02();
         float m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
         float m20 = m.m20(), m21 = m.m21(), m22 = m.m22();
-        float hyX = m10 * height, hyY = m11 * height, hyZ = m12 * height;
-        buf.addVertex(ox + m00 * tX1 + hyX + m20 * tZ1, oy + m01 * tX1 + hyY + m21 * tZ1, oz + m02 * tX1 + hyZ + m22 * tZ1,
+        buf.addVertex(tx + m00 * tX1 + m20 * tZ1, ty + m01 * tX1 + m21 * tZ1, tz + m02 * tX1 + m22 * tZ1,
             color, 1.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
-        buf.addVertex(ox + m00 * bX1 + m20 * bZ1, oy + m01 * bX1 + m21 * bZ1, oz + m02 * bX1 + m22 * bZ1,
+        buf.addVertex(bx + m00 * bX1 + m20 * bZ1, by + m01 * bX1 + m21 * bZ1, bz + m02 * bX1 + m22 * bZ1,
             color, 1.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
-        buf.addVertex(ox + m00 * bX2 + m20 * bZ2, oy + m01 * bX2 + m21 * bZ2, oz + m02 * bX2 + m22 * bZ2,
+        buf.addVertex(bx + m00 * bX2 + m20 * bZ2, by + m01 * bX2 + m21 * bZ2, bz + m02 * bX2 + m22 * bZ2,
             color, 0.0f, vBot, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
-        buf.addVertex(ox + m00 * tX2 + hyX + m20 * tZ2, oy + m01 * tX2 + hyY + m21 * tZ2, oz + m02 * tX2 + hyZ + m22 * tZ2,
+        buf.addVertex(tx + m00 * tX2 + m20 * tZ2, ty + m01 * tX2 + m21 * tZ2, tz + m02 * tX2 + m22 * tZ2,
             color, 0.0f, vTop, OverlayTexture.NO_OVERLAY, 0xF000F0, m10, m11, m12);
     }
 }

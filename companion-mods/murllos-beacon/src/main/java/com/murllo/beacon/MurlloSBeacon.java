@@ -48,6 +48,7 @@ public class MurlloSBeacon {
 
     public MurlloSBeacon(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, BeaconConfig.SPEC, "murllos-beacon-common.toml");
+        BeaconMobEffects.MOB_EFFECTS.register(modEventBus);
         modEventBus.addListener(this::registerPayloads);
         BeaconAutoPlacer.register();
         BeaconHooks.registerGridUnloadListener((level, gridId) -> {

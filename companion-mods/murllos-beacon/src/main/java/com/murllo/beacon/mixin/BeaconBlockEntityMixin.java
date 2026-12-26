@@ -93,6 +93,8 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     @Unique
     private int murllo$snapshotLevels = 0;
     @Unique
+    private int murllo$effectiveLevels = 0;
+    @Unique
     private int[] murllo$snapshotBlocks = new int[0];
     @Unique
     private BeaconVisualStyle murllo$visualStyle = BeaconVisualStyle.DEFAULT;
@@ -168,13 +170,18 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         return this.murllo$extraData;
     }
 
+    @Unique
+    private int murllo$resolvedEffectiveLevels() {
+        return Math.max(1, this.murllo$effectiveLevels > 0 ? this.murllo$effectiveLevels : this.murllo$snapshotLevels);
+    }
+
     @Override
     public void murllo$scanCurrentPyramid() {
         if (this.level == null) {
             return;
         }
         PyramidScan scan = murllo$scanPyramid(this.level, this.worldPosition);
-        this.levels = scan.levels();
+        this.levels = scan.effectiveLevels();
         this.murllo$ironCount = scan.iron();
         this.murllo$goldCount = scan.gold();
         this.murllo$emeraldCount = scan.emerald();
@@ -305,7 +312,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 this.primaryPower,
                 this.murllo$amplifier,
                 column,
-                Math.max(1, this.murllo$snapshotLevels),
+                this.murllo$resolvedEffectiveLevels(),
                 this.murllo$paused,
                 false,
                 this.murllo$getVisualStyle(),
@@ -322,26 +329,27 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             return false;
         }
         PyramidScan scan = murllo$scanPyramid(serverLevel, this.worldPosition);
-        this.levels = scan.levels();
+        this.levels = scan.effectiveLevels();
         this.murllo$ironCount = scan.iron();
         this.murllo$goldCount = scan.gold();
         this.murllo$emeraldCount = scan.emerald();
         this.murllo$diamondCount = scan.diamond();
         this.murllo$netheriteCount = scan.netherite();
         this.murllo$moddedCount = scan.modded();
-        if (scan.levels() < requiredTier || scan.levels() <= 0
+        if (scan.effectiveLevels() < requiredTier || scan.physicalLayers() <= 0
             || !BeaconOptics.hasSkyOrRiftClearance(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked)) {
             return false;
         }
         BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
-        if (regionData.hasNearbyActiveBeacon(serverLevel, this.worldPosition, scan.levels())) {
+        if (regionData.hasNearbyActiveBeacon(serverLevel, this.worldPosition, scan.effectiveLevels())) {
             return false;
         }
         Holder<MobEffect> oldPower = this.primaryPower;
-        if (oldPower != null && !oldPower.equals(effect)) {
+        if (oldPower != null && !BeaconRules.sameEffect(oldPower, effect)) {
             regionData.clearRenegaded(this.worldPosition);
         }
-        this.murllo$snapshotLevels = scan.levels();
+        this.murllo$snapshotLevels = scan.physicalLayers();
+        this.murllo$effectiveLevels = scan.effectiveLevels();
         this.murllo$snapshotBlocks = scan.blocks();
         this.murllo$activeRadius = scan.radius();
         this.primaryPower = effect;
@@ -362,7 +370,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             effect,
             amplifier,
             column,
-            this.murllo$snapshotLevels,
+            this.murllo$effectiveLevels,
             false,
             true,
             this.murllo$getVisualStyle(),
@@ -396,14 +404,14 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 serverLevel, this.worldPosition, this.murllo$activeRadius,
                 BeaconRules.durationTicks(this.murllo$activeRadius),
                 this.primaryPower, this.murllo$amplifier, column,
-                this.murllo$snapshotLevels, true, false, this.murllo$getVisualStyle(),
+                this.murllo$resolvedEffectiveLevels(), true, false, this.murllo$getVisualStyle(),
                 this.murllo$getWaypointName(), this.murllo$dimensionalUnlocked
             );
             this.murllo$clearEffectFromPlayers(serverLevel, this.primaryPower, this.murllo$amplifier);
             regionData.applyEffectsToPlayers(serverLevel);
             BeaconRegionData.broadcastSound(serverLevel, this.worldPosition, this.murllo$activeRadius, BeaconActivateSoundPayload.SOUND_DEACTIVATE);
         } else {
-            if (regionData.hasNearbyActiveBeacon(serverLevel, this.worldPosition, this.murllo$snapshotLevels)) {
+            if (regionData.hasNearbyActiveBeacon(serverLevel, this.worldPosition, this.murllo$resolvedEffectiveLevels())) {
                 return false;
             }
             this.murllo$paused = false;
@@ -411,7 +419,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 serverLevel, this.worldPosition, this.murllo$activeRadius,
                 BeaconRules.durationTicks(this.murllo$activeRadius),
                 this.primaryPower, this.murllo$amplifier, column,
-                this.murllo$snapshotLevels, false, false, this.murllo$getVisualStyle(),
+                this.murllo$resolvedEffectiveLevels(), false, false, this.murllo$getVisualStyle(),
                 this.murllo$getWaypointName(), this.murllo$dimensionalUnlocked
             );
             regionData.applyEffectsToPlayers(serverLevel);
@@ -453,6 +461,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.murllo$amplifier = 0;
         this.murllo$activeRadius = 0;
         this.murllo$snapshotLevels = 0;
+        this.murllo$effectiveLevels = 0;
         this.murllo$snapshotBlocks = new int[0];
         BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
         regionData.removeBeacon(serverLevel, this.worldPosition);
@@ -584,8 +593,13 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         }
         int[] exactBlocks = new int[totalCount];
         System.arraycopy(buffer, 0, exactBlocks, 0, totalCount);
-        int finalRadius = validLevels > 0 ? (int) Math.round(radius + BeaconRules.BASE_RADIUS) : 0;
-        return new PyramidScan(validLevels, iron, gold, emerald, diamond, netherite, modded, finalRadius, exactBlocks);
+        int effectiveLevels = BeaconRules.calculateEffectiveLevels(
+            validLevels, iron, gold, emerald, diamond, netherite, modded
+        );
+        int finalRadius = validLevels > 0
+            ? BeaconRules.calculateRadius(effectiveLevels, iron, gold, emerald, diamond, netherite, modded)
+            : 0;
+        return new PyramidScan(validLevels, effectiveLevels, iron, gold, emerald, diamond, netherite, modded, finalRadius, exactBlocks);
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
@@ -677,7 +691,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                         self.primaryPower,
                         self.murllo$amplifier,
                         column,
-                        Math.max(1, self.murllo$snapshotLevels),
+                        self.murllo$resolvedEffectiveLevels(),
                         self.murllo$paused,
                         false,
                         self.murllo$getVisualStyle(),
@@ -742,6 +756,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         tag.putInt("murllo_netherite", this.murllo$netheriteCount);
         tag.putInt("murllo_modded", this.murllo$moddedCount);
         tag.putInt("murllo_snapshot_levels", this.murllo$snapshotLevels);
+        tag.putInt("murllo_effective_levels", this.murllo$effectiveLevels);
         tag.putIntArray("murllo_snapshot_blocks", this.murllo$snapshotBlocks);
         if (this.primaryPower != null) {
             this.primaryPower.unwrapKey().ifPresent(key -> tag.putString("murllo_effect", key.location().toString()));
@@ -779,6 +794,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.murllo$netheriteCount = tag.getInt("murllo_netherite");
         this.murllo$moddedCount = tag.getInt("murllo_modded");
         this.murllo$snapshotLevels = tag.getInt("murllo_snapshot_levels");
+        this.murllo$effectiveLevels = tag.getInt("murllo_effective_levels");
         this.murllo$snapshotBlocks = tag.contains("murllo_snapshot_blocks") ? tag.getIntArray("murllo_snapshot_blocks") : new int[0];
         this.murllo$visualStyle = tag.contains("murllo_visual_style")
             ? BeaconVisualStyle.fromTag(tag.getCompound("murllo_visual_style"))
@@ -828,11 +844,15 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                 }
             }
             if (this.murllo$snapshotLevels > 0 && this.murllo$snapshotBlocks.length > 0) {
-                double recalculated = 0.0;
-                for (int id : this.murllo$snapshotBlocks) {
-                    recalculated += BeaconRules.getBlockWeight(id);
-                }
-                this.murllo$activeRadius = (int) Math.round(recalculated + BeaconRules.BASE_RADIUS);
+                this.murllo$effectiveLevels = BeaconRules.calculateEffectiveLevelsFromBlocks(
+                    this.murllo$snapshotLevels, this.murllo$snapshotBlocks
+                );
+                this.murllo$activeRadius = BeaconRules.calculateRadiusFromBlocks(
+                    this.murllo$effectiveLevels, this.murllo$snapshotBlocks
+                );
+                this.levels = this.murllo$effectiveLevels;
+            } else if (this.murllo$effectiveLevels <= 0) {
+                this.murllo$effectiveLevels = this.murllo$snapshotLevels;
             }
         } else {
             this.primaryPower = null;
@@ -856,6 +876,10 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     }
 
     @Unique
-    private record PyramidScan(int levels, int iron, int gold, int emerald, int diamond, int netherite, int modded, int radius, int[] blocks) {
+    private record PyramidScan(
+        int physicalLayers, int effectiveLevels,
+        int iron, int gold, int emerald, int diamond, int netherite, int modded,
+        int radius, int[] blocks
+    ) {
     }
 }

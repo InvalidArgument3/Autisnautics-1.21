@@ -17,6 +17,26 @@ import org.joml.Matrix4fc;
  */
 final class BeaconEffectMesh {
     static final double TAU = Math.PI * 2.0;
+    private static final int MAX_STRIP_SIDES = 128;
+    private static final int MAX_STRIP_PTS = MAX_STRIP_SIDES + 1;
+
+    private final double[] stripPx = new double[MAX_STRIP_PTS];
+    private final double[] stripPy = new double[MAX_STRIP_PTS];
+    private final double[] stripPz = new double[MAX_STRIP_PTS];
+    private final double[] segUx = new double[MAX_STRIP_SIDES];
+    private final double[] segUy = new double[MAX_STRIP_SIDES];
+    private final double[] segUz = new double[MAX_STRIP_SIDES];
+    private final double[] segNx = new double[MAX_STRIP_SIDES];
+    private final double[] segNy = new double[MAX_STRIP_SIDES];
+    private final double[] segNz = new double[MAX_STRIP_SIDES];
+    private final double[] segW = new double[MAX_STRIP_SIDES];
+    private final boolean[] segOk = new boolean[MAX_STRIP_SIDES];
+    private final double[] vertEx = new double[MAX_STRIP_PTS];
+    private final double[] vertEy = new double[MAX_STRIP_PTS];
+    private final double[] vertEz = new double[MAX_STRIP_PTS];
+    private final float[] vertNx = new float[MAX_STRIP_PTS];
+    private final float[] vertNy = new float[MAX_STRIP_PTS];
+    private final float[] vertNz = new float[MAX_STRIP_PTS];
 
     interface Sink {
         void vertex(double x, double y, double z, int argb, float nx, float ny, float nz);
@@ -150,6 +170,24 @@ final class BeaconEffectMesh {
         return value <= 0.0 ? 0.0 : (value >= 1.0 ? 1.0 : value);
     }
 
+    /**
+     * Precision-safe LUT sine that wraps arbitrary {@code double} radians modulo {@code TAU}
+     * before narrowing to {@code float}, preventing {@link Mth#sin(float)} integer-cast
+     * saturation on long-running servers (world time &gt; ~205k rad).
+     */
+    static float sin(double radians) {
+        double wrapped = radians % TAU;
+        if (wrapped < 0.0) wrapped += TAU;
+        return Mth.sin((float) wrapped);
+    }
+
+    /** Precision-safe LUT cosine wrapping arbitrary {@code double} radians modulo {@code TAU}. */
+    static float cos(double radians) {
+        double wrapped = radians % TAU;
+        if (wrapped < 0.0) wrapped += TAU;
+        return Mth.cos((float) wrapped);
+    }
+
     int tint(int rgb, double opacity) {
         int a = (int) (255.0 * clamp(this.alpha * opacity) + 0.5);
         return (a << 24) | (rgb & 0xffffff);
@@ -280,9 +318,175 @@ final class BeaconEffectMesh {
         s.vertex(ax + ex, ay + ey, az + ez, core, fnx, fny, fnz);
     }
 
+    /** Draws a miter-joined polyline in the beacon's horizontal plane at height {@code h} with zero gaps at corners. */
+    void polyline(double h, double[] lx, double[] lz, int pointCount, boolean closed,
+                  int rgb, double opacity, double width, boolean withGlow) {
+        if (opacity < 0.005 || pointCount < 2) return;
+        int sides = closed ? pointCount : (pointCount - 1);
+        if (sides < 1 || sides > MAX_STRIP_SIDES) return;
+        int core = tint(rgb, opacity);
+        if ((core >>> 24) == 0) return;
+        int glow = withGlow ? tint(rgb, 0.18 * opacity) : 0;
+        boolean drawGlow = withGlow && this.distance < 384.0 && (glow >>> 24) > 0;
+        double minW = this.scale * width;
+
+        double baseX = this.bx + this.ux * h;
+        double baseY = this.by + this.uy * h;
+        double baseZ = this.bz + this.uz * h;
+        for (int i = 0; i < pointCount; i++) {
+            double x = lx[i];
+            double z = lz[i];
+            this.stripPx[i] = baseX + this.rx * x + this.fx * z;
+            this.stripPy[i] = baseY + this.ry * x + this.fy * z;
+            this.stripPz[i] = baseZ + this.rz * x + this.fz * z;
+        }
+        if (closed) {
+            this.stripPx[sides] = this.stripPx[0];
+            this.stripPy[sides] = this.stripPy[0];
+            this.stripPz[sides] = this.stripPz[0];
+        }
+        emitMiteredStrip(sides, closed, core, glow, drawGlow, minW, false, 0.0);
+    }
+
+    private void emitMiteredStrip(int sides, boolean closed, int core, int glow, boolean drawGlow,
+                                  double minW, boolean cullSegs, double segPad) {
+        // 1. Compute per-segment camera-facing normal, perpendicular unit direction, and half-width.
+        for (int i = 0; i < sides; i++) {
+            double ax = this.stripPx[i], ay = this.stripPy[i], az = this.stripPz[i];
+            double bx2 = this.stripPx[i + 1], by2 = this.stripPy[i + 1], bz2 = this.stripPz[i + 1];
+            double mx = ax + bx2;
+            double my = ay + by2;
+            double mz = az + bz2;
+            double mLenSq = mx * mx + my * my + mz * mz;
+            if (mLenSq <= 1.0e-12) {
+                this.segOk[i] = false;
+                continue;
+            }
+            double mLen = Math.sqrt(mLenSq);
+            double invM = -1.0 / mLen;
+            double nx = mx * invM;
+            double ny = my * invM;
+            double nz = mz * invM;
+            double dx = bx2 - ax;
+            double dy = by2 - ay;
+            double dz = bz2 - az;
+            double ex = ny * dz - nz * dy;
+            double ey = nz * dx - nx * dz;
+            double ez = nx * dy - ny * dx;
+            double eLenSq = ex * ex + ey * ey + ez * ez;
+            if (eLenSq <= 1.0e-12) {
+                this.segOk[i] = false;
+                continue;
+            }
+            double invE = 1.0 / Math.sqrt(eLenSq);
+            this.segUx[i] = ex * invE;
+            this.segUy[i] = ey * invE;
+            this.segUz[i] = ez * invE;
+            this.segNx[i] = nx;
+            this.segNy[i] = ny;
+            this.segNz[i] = nz;
+            this.segW[i] = Math.max(minW, mLen * 0.00042);
+            this.segOk[i] = true;
+        }
+
+        // 2. Compute continuous mitered offsets at every vertex so adjacent segments join seamlessly with zero gaps.
+        for (int v = 0; v <= sides; v++) {
+            int prevIdx;
+            int nextIdx;
+            if (closed) {
+                prevIdx = (v == 0 || v == sides) ? (sides - 1) : (v - 1);
+                nextIdx = (v == sides) ? 0 : v;
+            } else {
+                prevIdx = v == 0 ? 0 : (v - 1);
+                nextIdx = v == sides ? (sides - 1) : v;
+            }
+            boolean hasPrev = this.segOk[prevIdx];
+            boolean hasNext = this.segOk[nextIdx];
+            if (!hasPrev && !hasNext) {
+                this.vertEx[v] = 0.0; this.vertEy[v] = 0.0; this.vertEz[v] = 0.0;
+                this.vertNx[v] = 0.0f; this.vertNy[v] = 1.0f; this.vertNz[v] = 0.0f;
+                continue;
+            }
+            if (!hasPrev || !hasNext || prevIdx == nextIdx) {
+                int idx = hasNext ? nextIdx : prevIdx;
+                double w = this.segW[idx];
+                this.vertEx[v] = this.segUx[idx] * w;
+                this.vertEy[v] = this.segUy[idx] * w;
+                this.vertEz[v] = this.segUz[idx] * w;
+                this.vertNx[v] = (float) this.segNx[idx];
+                this.vertNy[v] = (float) this.segNy[idx];
+                this.vertNz[v] = (float) this.segNz[idx];
+                continue;
+            }
+            double bxv = this.segUx[prevIdx] + this.segUx[nextIdx];
+            double byv = this.segUy[prevIdx] + this.segUy[nextIdx];
+            double bzv = this.segUz[prevIdx] + this.segUz[nextIdx];
+            double bLenSq = bxv * bxv + byv * byv + bzv * bzv;
+            double halfW = 0.5 * (this.segW[prevIdx] + this.segW[nextIdx]);
+            if (bLenSq <= 1.0e-10) {
+                this.vertEx[v] = this.segUx[nextIdx] * halfW;
+                this.vertEy[v] = this.segUy[nextIdx] * halfW;
+                this.vertEz[v] = this.segUz[nextIdx] * halfW;
+            } else {
+                double invB = 1.0 / Math.sqrt(bLenSq);
+                bxv *= invB;
+                byv *= invB;
+                bzv *= invB;
+                double cosHalf = bxv * this.segUx[nextIdx] + byv * this.segUy[nextIdx] + bzv * this.segUz[nextIdx];
+                // Clamp miter ratio to <= ~2.22 so sharp polygon vertices stay crisp without spiking.
+                double miterW = halfW / Math.max(0.45, Math.abs(cosHalf));
+                this.vertEx[v] = bxv * miterW;
+                this.vertEy[v] = byv * miterW;
+                this.vertEz[v] = bzv * miterW;
+            }
+            double nx = this.segNx[prevIdx] + this.segNx[nextIdx];
+            double ny = this.segNy[prevIdx] + this.segNy[nextIdx];
+            double nz = this.segNz[prevIdx] + this.segNz[nextIdx];
+            double nLenSq = nx * nx + ny * ny + nz * nz;
+            if (nLenSq > 1.0e-12) {
+                double invN = 1.0 / Math.sqrt(nLenSq);
+                this.vertNx[v] = (float) (nx * invN);
+                this.vertNy[v] = (float) (ny * invN);
+                this.vertNz[v] = (float) (nz * invN);
+            } else {
+                this.vertNx[v] = (float) this.segNx[nextIdx];
+                this.vertNy[v] = (float) this.segNy[nextIdx];
+                this.vertNz[v] = (float) this.segNz[nextIdx];
+            }
+        }
+
+        // 3. Emit joined quads sharing exact mitered endpoints.
+        Sink s = this.sink;
+        for (int i = 0; i < sides; i++) {
+            if (!this.segOk[i]) continue;
+            double ax = this.stripPx[i], ay = this.stripPy[i], az = this.stripPz[i];
+            double bx2 = this.stripPx[i + 1], by2 = this.stripPy[i + 1], bz2 = this.stripPz[i + 1];
+            if (cullSegs && !this.frustum.testSphere(0.5 * (ax + bx2), 0.5 * (ay + by2), 0.5 * (az + bz2), segPad)) {
+                continue;
+            }
+            double ex0 = this.vertEx[i], ey0 = this.vertEy[i], ez0 = this.vertEz[i];
+            double ex1 = this.vertEx[i + 1], ey1 = this.vertEy[i + 1], ez1 = this.vertEz[i + 1];
+            float nx0 = this.vertNx[i], ny0 = this.vertNy[i], nz0 = this.vertNz[i];
+            float nx1 = this.vertNx[i + 1], ny1 = this.vertNy[i + 1], nz1 = this.vertNz[i + 1];
+            if (drawGlow) {
+                double gx0 = ex0 * 3.25, gy0 = ey0 * 3.25, gz0 = ez0 * 3.25;
+                double gx1 = ex1 * 3.25, gy1 = ey1 * 3.25, gz1 = ez1 * 3.25;
+                s.vertex(ax - gx0, ay - gy0, az - gz0, glow, nx0, ny0, nz0);
+                s.vertex(bx2 - gx1, by2 - gy1, bz2 - gz1, glow, nx1, ny1, nz1);
+                s.vertex(bx2 + gx1, by2 + gy1, bz2 + gz1, glow, nx1, ny1, nz1);
+                s.vertex(ax + gx0, ay + gy0, az + gz0, glow, nx0, ny0, nz0);
+            }
+            s.vertex(ax - ex0, ay - ey0, az - ez0, core, nx0, ny0, nz0);
+            s.vertex(bx2 - ex1, by2 - ey1, bz2 - ez1, core, nx1, ny1, nz1);
+            s.vertex(bx2 + ex1, by2 + ey1, bz2 + ez1, core, nx1, ny1, nz1);
+            s.vertex(ax + ex0, ay + ey0, az + ez0, core, nx0, ny0, nz0);
+        }
+    }
+
     private void arcInternal(double h, double ox, double oz, double r, int sides, double phase, double sweep, boolean closed,
                              int rgb, double opacity, double width, boolean withGlow) {
         if (opacity < 0.005 || r < 0.001 || sides < 1) return;
+        int clampedSides = Math.min(sides, MAX_STRIP_SIDES);
         int core = tint(rgb, opacity);
         if ((core >>> 24) == 0) return;
 
@@ -303,12 +507,12 @@ final class BeaconEffectMesh {
 
         int glow = withGlow ? tint(rgb, 0.18 * opacity) : 0;
         boolean drawGlow = withGlow && this.distance < 384.0 && (glow >>> 24) > 0;
-        boolean cullSegs = vis == FrustumIntersection.INTERSECT && sides >= 16;
+        boolean cullSegs = vis == FrustumIntersection.INTERSECT && clampedSides >= 16;
 
         double rRx = this.rx * r, rRy = this.ry * r, rRz = this.rz * r;
         double rFx = this.fx * r, rFy = this.fy * r, rFz = this.fz * r;
 
-        double step = sweep / sides;
+        double step = sweep / clampedSides;
         double stepCos = Math.cos(step);
         double stepSin = Math.sin(step);
         double cos0 = Math.cos(phase);
@@ -316,34 +520,27 @@ final class BeaconEffectMesh {
         double cos = cos0;
         double sin = sin0;
 
-        double ax = cx + rRx * cos + rFx * sin;
-        double ay = cy + rRy * cos + rFy * sin;
-        double az = cz + rRz * cos + rFz * sin;
-        double approxDist = Math.sqrt(cx * cx + cy * cy + cz * cz) + r * this.scale;
-        double segPad = cullSegs ? (r * this.scale * Math.abs(step) * 0.65 + Math.max(minW, approxDist * 0.00084) * 3.5) : 0.0;
-
-        for (int i = 1; i <= sides; i++) {
+        this.stripPx[0] = cx + rRx * cos0 + rFx * sin0;
+        this.stripPy[0] = cy + rRy * cos0 + rFy * sin0;
+        this.stripPz[0] = cz + rRz * cos0 + rFz * sin0;
+        for (int i = 1; i <= clampedSides; i++) {
             double nextCos, nextSin;
-            if (closed && i == sides) {
+            if (closed && i == clampedSides) {
                 nextCos = cos0;
                 nextSin = sin0;
             } else {
                 nextCos = cos * stepCos - sin * stepSin;
                 nextSin = sin * stepCos + cos * stepSin;
             }
-            double bx2 = cx + rRx * nextCos + rFx * nextSin;
-            double by2 = cy + rRy * nextCos + rFy * nextSin;
-            double bz2 = cz + rRz * nextCos + rFz * nextSin;
-
-            if (!cullSegs || this.frustum.testSphere(0.5 * (ax + bx2), 0.5 * (ay + by2), 0.5 * (az + bz2), segPad)) {
-                emitRibbonSegment(ax, ay, az, bx2, by2, bz2, core, glow, drawGlow, minW);
-            }
-            ax = bx2;
-            ay = by2;
-            az = bz2;
+            this.stripPx[i] = cx + rRx * nextCos + rFx * nextSin;
+            this.stripPy[i] = cy + rRy * nextCos + rFy * nextSin;
+            this.stripPz[i] = cz + rRz * nextCos + rFz * nextSin;
             cos = nextCos;
             sin = nextSin;
         }
+        double approxDist = Math.sqrt(cx * cx + cy * cy + cz * cz) + r * this.scale;
+        double segPad = cullSegs ? (r * this.scale * Math.abs(step) * 0.65 + Math.max(minW, approxDist * 0.00084) * 3.5) : 0.0;
+        emitMiteredStrip(clampedSides, closed, core, glow, drawGlow, minW, cullSegs, segPad);
     }
 
     void sparkAt(double h, double r, double cosA, double sinA, double size, int rgb, double opacity, boolean cullPoint) {
@@ -428,9 +625,8 @@ final class BeaconEffectMesh {
         if ((c0 >>> 24) == 0) return;
 
         double half = size * 0.5;
-        float ang = (float) angle;
-        double c = Mth.cos(ang);
-        double s = Mth.sin(ang);
+        double c = cos(angle);
+        double s = sin(angle);
         double hc = half * c;
         double hs = half * s;
 

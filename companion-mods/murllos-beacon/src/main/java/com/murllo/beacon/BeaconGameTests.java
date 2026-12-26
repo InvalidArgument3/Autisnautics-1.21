@@ -109,8 +109,9 @@ public final class BeaconGameTests {
                 test.assertTrue(beforeVisit.targets().size() == 1
                     && beforeVisit.targets().get(0).pos().equals(center)
                     && "Citadel Spire".equals(beforeVisit.targets().get(0).name())
-                    && !beforeVisit.targets().get(0).discovered(),
-                    "Expected only unclipped center beacon as locked warp target before discovery");
+                    && beforeVisit.targets().get(0).discovered()
+                    && beforeVisit.targets().get(0).xpCost() == 0,
+                    "Connected network beacon must be immediately warpable without prior visit by default");
 
                 test.assertTrue(regionData.markDiscovered(center, explorerId), "Marking discovery must return true once");
                 test.assertFalse(regionData.markDiscovered(center, explorerId), "Duplicate discovery must return false");
@@ -118,7 +119,7 @@ public final class BeaconGameTests {
                 test.assertTrue(afterVisit.targets().size() == 1
                     && afterVisit.targets().get(0).discovered()
                     && afterVisit.targets().get(0).xpCost() == 0,
-                    "Discovered center beacon must unlock for free warping by default");
+                    "Visited center beacon must remain unlocked for free warping");
 
                 // Connected beacons with different effects share +1 level and sync inherited funnel rings.
                 var regenCorner = (MurlloBeaconEntityAccess) level.getBlockEntity(bases.get(2));

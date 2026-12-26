@@ -93,6 +93,23 @@ public final class BeaconPowerRenderer {
             baseX, baseY, baseZ, upX, upY, upZ, ticks, time, maxDist, visibility, night);
     }
 
+    /** Batched zero-allocation entry point with explicit global default shape sides and unified shell depth mapping. */
+    public static void renderBatched(VertexConsumer translucentBuffer, BeaconFrustum frustum, BeaconEffects fx,
+                                     int defaultShapeSides, BeamEntry beam,
+                                     double baseX, double baseY, double baseZ,
+                                     double upX, double upY, double upZ,
+                                     double ticks, double time, double shellStart, double shellMax,
+                                     float effectiveFar, float visibility, double night) {
+        if (baseX * baseX + baseY * baseY + baseZ * baseZ >= 4096.0 * 4096.0 || visibility < 0.005f) return;
+        SHARED_SINK.bindIdentity(translucentBuffer);
+        try {
+            drawInternal(SHARED_SINK, frustum, fx, defaultShapeSides, beam, baseX, baseY, baseZ, upX, upY, upZ,
+                ticks, time, shellStart, shellMax, effectiveFar, visibility, night);
+        } finally {
+            SHARED_SINK.unbind();
+        }
+    }
+
     /** Batched zero-allocation entry point with explicit global default shape sides for uncustomized inherited rings. */
     public static void renderBatched(VertexConsumer translucentBuffer, BeaconFrustum frustum, BeaconEffects fx,
                                      int defaultShapeSides, BeamEntry beam,
@@ -132,10 +149,20 @@ public final class BeaconPowerRenderer {
                                      int defaultShapeSides, BeamEntry beam,
                                      double baseX, double baseY, double baseZ, double upX, double upY, double upZ,
                                      double ticks, double time, double maxDist, double visibility, double night) {
+        drawInternal(sink, frustum, fx, defaultShapeSides, beam, baseX, baseY, baseZ, upX, upY, upZ,
+            ticks, time, maxDist, maxDist, (float) Math.max(64.0, maxDist / 0.86), visibility, night);
+    }
+
+    private static void drawInternal(BeaconEffectMesh.Sink sink, BeaconFrustum frustum, BeaconEffects fx,
+                                     int defaultShapeSides, BeamEntry beam,
+                                     double baseX, double baseY, double baseZ, double upX, double upY, double upZ,
+                                     double ticks, double time, double shellStart, double shellMax,
+                                     float effectiveFar, double visibility, double night) {
         int tiers = Math.min(10, beam.pyramidLevels());
         if (tiers < 1 || ticks <= 0.0 || beam.paused() || visibility < 0.005) return;
 
-        BeaconSkyEffects.draw(sink, frustum, baseX, baseY, baseZ, upX, upY, upZ, maxDist, beam, fx, ticks, time, night, visibility);
+        BeaconSkyEffects.draw(sink, frustum, baseX, baseY, baseZ, upX, upY, upZ,
+            shellStart, shellMax, effectiveFar, beam, fx, ticks, time, night, visibility);
 
         double distSq = baseX * baseX + baseY * baseY + baseZ * baseZ;
         if (distSq >= 1024.0 * 1024.0) return;
@@ -149,8 +176,7 @@ public final class BeaconPowerRenderer {
             || (ticks < 56.0 && (fx.ignition || fx.plates || fx.sparks))));
         if (!anyLocal) return;
 
-        double horiz = Math.hypot(baseX, baseZ);
-        double scale = Math.min(1.0, maxDist / Math.max(1.0, horiz));
+        double scale = BeaconDepthProjection.shellScale(distance, shellStart, shellMax);
         BeaconEffectMesh g = LOCAL_MESH;
         g.reset(sink, frustum, baseX, baseY, baseZ, upX, upY, upZ, scale, alpha);
 
@@ -293,7 +319,7 @@ public final class BeaconPowerRenderer {
                 break;
             }
             double h = 11.0 + 5.6 * i;
-            if (fx.resonance) h += 0.32 * Mth.sin((float) (time * 1.32 - i * 0.77));
+            if (fx.resonance) h += 0.32 * BeaconEffectMesh.sin(time * 1.32 - i * 0.77);
             if (!optics.visibleAt(h)) {
                 clipped = true;
                 break;
@@ -301,7 +327,7 @@ public final class BeaconPowerRenderer {
             double om = 1.0 - t;
             double r = (4.35 + 2.85 * i) * (1.0 - om * om * om);
             if (fx.contractions) {
-                double s = Mth.sin((float) (time * 0.78 - 0.48 * i));
+                double s = BeaconEffectMesh.sin(time * 0.78 - 0.48 * i);
                 if (s > 0.0) {
                     double s2 = s * s;
                     double s4 = s2 * s2;
@@ -330,13 +356,13 @@ public final class BeaconPowerRenderer {
             if (t <= 0.0) break;
             double baseH = baseTopH + extraStep * (k + 1);
             double h = baseH;
-            if (fx.resonance) h += 0.32 * Mth.sin((float) (time * 1.32 - ringIdx * 0.77));
+            if (fx.resonance) h += 0.32 * BeaconEffectMesh.sin(time * 1.32 - ringIdx * 0.77);
             if (!optics.visibleAt(h)) break;
             double coneIdx = (baseH - 11.0) / 5.6;
             double om = 1.0 - t;
             double r = (4.35 + 2.85 * coneIdx) * (1.0 - om * om * om);
             if (fx.contractions) {
-                double s = Mth.sin((float) (time * 0.78 - 0.48 * ringIdx));
+                double s = BeaconEffectMesh.sin(time * 0.78 - 0.48 * ringIdx);
                 if (s > 0.0) {
                     double s2 = s * s;
                     double s4 = s2 * s2;
@@ -360,8 +386,8 @@ public final class BeaconPowerRenderer {
     }
 
     static int circleSides(double radius, double distance) {
-        int raw = (int) Math.ceil(14.0 + 34.0 * Math.sqrt(radius / Math.max(4.0, distance)));
-        int clamped = Math.clamp(raw, 16, 64);
+        int raw = (int) Math.ceil(24.0 + 64.0 * Math.sqrt(radius / Math.max(4.0, distance)));
+        int clamped = Math.clamp(raw, 24, 112);
         return (clamped + 1) & ~1;
     }
 
@@ -396,7 +422,7 @@ public final class BeaconPowerRenderer {
             double maxH = 13.0 + (count - 1) * 5.7 + 1.0;
             if (g.sphereInFrustum(0.5 * (13.0 + maxH), 0.5 * (maxH - 13.0) + 3.0)) {
                 for (int i = 0; i < count; i++) {
-                    double h = 13.0 + i * 5.7 + 0.38 * Mth.sin((float) (time + i));
+                    double h = 13.0 + i * 5.7 + 0.38 * BeaconEffectMesh.sin(time + i);
                     if (!optics.visibleAt(h)) break;
                     double progress = clamp((ticks - 18.0 - i * 6.0) / 12.0);
                     if (progress <= 0.0) continue;
@@ -499,9 +525,9 @@ public final class BeaconPowerRenderer {
             if (op < 0.01) continue;
 
             double radius = 0.28 + extent * evalCurve(curveLut, 1.0 - u);
-            float ang = (float) (TAU * (VORTEX_ANG0[i] + baseTurnOffset + (spiral ? u * 1.24 : 0.0)));
-            double lx = radius * Mth.cos(ang);
-            double lz = radius * Mth.sin(ang);
+            double ang = TAU * (VORTEX_ANG0[i] + baseTurnOffset + (spiral ? u * 1.24 : 0.0));
+            double lx = radius * BeaconEffectMesh.cos(ang);
+            double lz = radius * BeaconEffectMesh.sin(ang);
             double px = bx + ux * h + rx * lx + fxv * lz;
             double py = by + uy * h + ry * lx + fyv * lz;
             double pz = bz + uz * h + rz * lx + fzv * lz;
@@ -563,13 +589,12 @@ public final class BeaconPowerRenderer {
                 double om = 1.0 - t;
                 r *= 1.0 - om * om * om;
             }
-            double h = 1.0 + t * (baseH + Mth.sin((float) (DEBRIS_WOBBLE0[i] + time)) * 0.59);
-            if (tilt) h += Mth.sin((float) (angle + phase)) * r * 0.063;
+            double h = 1.0 + t * (baseH + BeaconEffectMesh.sin(DEBRIS_WOBBLE0[i] + time) * 0.59);
+            if (tilt) h += BeaconEffectMesh.sin(angle + phase) * r * 0.063;
             if (effLimit != 0 && h >= effLimit) continue;
 
-            float angF = (float) angle;
-            double lx = r * Mth.cos(angF);
-            double lz = r * Mth.sin(angF);
+            double lx = r * BeaconEffectMesh.cos(angle);
+            double lz = r * BeaconEffectMesh.sin(angle);
             double px = bx + ux * h + rx * lx + fxv * lz;
             double py = by + uy * h + ry * lx + fyv * lz;
             double pz = bz + uz * h + rz * lx + fzv * lz;

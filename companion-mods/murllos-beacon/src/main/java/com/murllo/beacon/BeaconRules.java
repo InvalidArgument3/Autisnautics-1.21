@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class BeaconRules {
     public static final int MAX_PYRAMID_LEVELS = 10;
@@ -41,20 +40,8 @@ public final class BeaconRules {
         new EffectSpec(MobEffects.DIG_SPEED, new int[]{3, 4, 5, 6, 7, 8, 9, 10}),
         new EffectSpec(MobEffects.DAMAGE_RESISTANCE, new int[]{4, 6, 7, 10}),
         new EffectSpec(MobEffects.NIGHT_VISION, new int[]{9}),
-        new EffectSpec(MobEffects.SATURATION, new int[]{10})
-    );
-
-    private static final Map<Integer, List<CostOption>> TIER_COSTS = Map.ofEntries(
-        Map.entry(1, List.of(new CostOption(Items.IRON_INGOT, 48), new CostOption(Items.GOLD_INGOT, 32), new CostOption(Items.EMERALD, 24), new CostOption(Items.DIAMOND, 4))),
-        Map.entry(2, List.of(new CostOption(Items.IRON_BLOCK, 32), new CostOption(Items.GOLD_BLOCK, 16), new CostOption(Items.EMERALD, 64), new CostOption(Items.DIAMOND, 12))),
-        Map.entry(3, List.of(new CostOption(Items.IRON_BLOCK, 64), new CostOption(Items.GOLD_BLOCK, 24), new CostOption(Items.EMERALD_BLOCK, 12), new CostOption(Items.DIAMOND, 24), new CostOption(Items.NETHERITE_INGOT, 1))),
-        Map.entry(4, List.of(new CostOption(Items.GOLD_BLOCK, 64), new CostOption(Items.EMERALD_BLOCK, 32), new CostOption(Items.DIAMOND, 48), new CostOption(Items.NETHERITE_INGOT, 2))),
-        Map.entry(5, List.of(new CostOption(Items.EMERALD_BLOCK, 64), new CostOption(Items.DIAMOND_BLOCK, 12), new CostOption(Items.NETHERITE_INGOT, 4))),
-        Map.entry(6, List.of(new CostOption(Items.DIAMOND_BLOCK, 24), new CostOption(Items.NETHERITE_INGOT, 6))),
-        Map.entry(7, List.of(new CostOption(Items.DIAMOND_BLOCK, 48), new CostOption(Items.NETHERITE_INGOT, 8))),
-        Map.entry(8, List.of(new CostOption(Items.DIAMOND_BLOCK, 64), new CostOption(Items.NETHERITE_INGOT, 12))),
-        Map.entry(9, List.of(new CostOption(Items.NETHERITE_BLOCK, 2))),
-        Map.entry(10, List.of(new CostOption(Items.NETHERITE_BLOCK, 3)))
+        new EffectSpec(MobEffects.SATURATION, new int[]{10}),
+        new EffectSpec(BeaconMobEffects.REACH, new int[]{1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
     );
 
     private BeaconRules() {
@@ -95,19 +82,65 @@ public final class BeaconRules {
     }
 
     public static int calculateRadius(int iron, int gold, int emerald, int diamond, int netherite) {
-        return calculateRadius(iron, gold, emerald, diamond, netherite, 0);
+        return calculateRadius(0, iron, gold, emerald, diamond, netherite, 0);
     }
 
     public static int calculateRadius(int iron, int gold, int emerald, int diamond, int netherite, int modded) {
-        int totalBlocks = iron + gold + emerald + diamond + netherite + modded;
-        if (totalBlocks <= 0) return 0;
-        double sum = iron * getBlockWeight(BLOCK_IRON)
-            + gold * getBlockWeight(BLOCK_GOLD)
-            + emerald * getBlockWeight(BLOCK_EMERALD)
-            + diamond * getBlockWeight(BLOCK_DIAMOND)
-            + netherite * getBlockWeight(BLOCK_NETHERITE)
-            + modded * getBlockWeight(BLOCK_MODDED);
-        return (int) Math.round(sum + BASE_RADIUS);
+        return calculateRadius(0, iron, gold, emerald, diamond, netherite, modded);
+    }
+
+    public static int calculateRadius(
+        int effectiveLevels, int iron, int gold, int emerald, int diamond, int netherite, int modded
+    ) {
+        return BeaconUpgradeRules.calculateRadius(
+            effectiveLevels, iron, gold, emerald, diamond, netherite, modded
+        );
+    }
+
+    public static int calculateRadiusFromBlocks(int effectiveLevels, int[] snapshotBlocks) {
+        if (effectiveLevels <= 0 || snapshotBlocks == null || snapshotBlocks.length == 0) {
+            return 0;
+        }
+        int iron = 0, gold = 0, emerald = 0, diamond = 0, netherite = 0, modded = 0;
+        for (int id : snapshotBlocks) {
+            switch (id) {
+                case BLOCK_IRON -> iron++;
+                case BLOCK_GOLD -> gold++;
+                case BLOCK_EMERALD -> emerald++;
+                case BLOCK_DIAMOND -> diamond++;
+                case BLOCK_NETHERITE -> netherite++;
+                case BLOCK_MODDED -> modded++;
+                default -> {}
+            }
+        }
+        return calculateRadius(effectiveLevels, iron, gold, emerald, diamond, netherite, modded);
+    }
+
+    public static int calculateEffectiveLevels(
+        int physicalLayers, int iron, int gold, int emerald, int diamond, int netherite, int modded
+    ) {
+        return BeaconUpgradeRules.calculateEffectiveLevels(
+            physicalLayers, iron, gold, emerald, diamond, netherite, modded
+        );
+    }
+
+    public static int calculateEffectiveLevelsFromBlocks(int physicalLayers, int[] snapshotBlocks) {
+        if (physicalLayers <= 0 || snapshotBlocks == null || snapshotBlocks.length == 0) {
+            return Math.clamp(physicalLayers, 0, MAX_PYRAMID_LEVELS);
+        }
+        int iron = 0, gold = 0, emerald = 0, diamond = 0, netherite = 0, modded = 0;
+        for (int id : snapshotBlocks) {
+            switch (id) {
+                case BLOCK_IRON -> iron++;
+                case BLOCK_GOLD -> gold++;
+                case BLOCK_EMERALD -> emerald++;
+                case BLOCK_DIAMOND -> diamond++;
+                case BLOCK_NETHERITE -> netherite++;
+                case BLOCK_MODDED -> modded++;
+                default -> {}
+            }
+        }
+        return calculateEffectiveLevels(physicalLayers, iron, gold, emerald, diamond, netherite, modded);
     }
 
     public static double durationSeconds(int radius) {
@@ -119,20 +152,26 @@ public final class BeaconRules {
         return (int) Math.floor(20.0 * durationSeconds(radius));
     }
 
+    public static boolean sameEffect(@Nullable Holder<MobEffect> a, @Nullable Holder<MobEffect> b) {
+        if (a == b) return true;
+        if (a == null || b == null) return false;
+        return a.is(b);
+    }
+
     @Nullable
     public static EffectSpec findEffectSpec(@Nullable Holder<MobEffect> effect) {
         if (effect == null) return null;
         for (EffectSpec spec : EFFECTS) {
-            if (spec.effect().equals(effect)) return spec;
+            if (sameEffect(spec.effect(), effect)) return spec;
         }
         return null;
     }
 
-    /** Returns the stable index ({@code 0..8}) in {@link #EFFECTS}, or {@code -1} if unrecognized. */
+    /** Returns the stable index ({@code 0..9}) in {@link #EFFECTS}, or {@code -1} if unrecognized. */
     public static int getEffectIndex(@Nullable Holder<MobEffect> effect) {
         if (effect == null) return -1;
         for (int i = 0; i < EFFECTS.size(); i++) {
-            if (EFFECTS.get(i).effect().equals(effect)) {
+            if (sameEffect(EFFECTS.get(i).effect(), effect)) {
                 return i;
             }
         }
@@ -150,7 +189,7 @@ public final class BeaconRules {
     }
 
     public static List<CostOption> getCostsForTier(int tier) {
-        return TIER_COSTS.getOrDefault(tier, List.of());
+        return getUpgradeCosts(0, tier);
     }
 
     /**
@@ -200,6 +239,7 @@ public final class BeaconRules {
             case EMERALD_BLOCK -> Items.EMERALD_BLOCK;
             case DIAMOND -> Items.DIAMOND;
             case DIAMOND_BLOCK -> Items.DIAMOND_BLOCK;
+            case NETHERITE_SCRAP -> Items.NETHERITE_SCRAP;
             case NETHERITE_INGOT -> Items.NETHERITE_INGOT;
             case NETHERITE_BLOCK -> Items.NETHERITE_BLOCK;
         };
@@ -215,9 +255,9 @@ public final class BeaconRules {
 
     public static boolean isAnyPaymentCurrency(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        for (List<CostOption> options : TIER_COSTS.values()) {
-            for (CostOption option : options) {
-                if (stack.is(option.item())) return true;
+        for (BeaconUpgradeRules.Currency currency : BeaconUpgradeRules.Currency.values()) {
+            if (stack.is(itemForCurrency(currency))) {
+                return true;
             }
         }
         return false;

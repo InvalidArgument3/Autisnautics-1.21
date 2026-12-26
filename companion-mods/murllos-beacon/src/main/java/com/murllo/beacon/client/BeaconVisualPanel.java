@@ -1004,7 +1004,7 @@ public final class BeaconVisualPanel {
                 : (dimUnlocked ? "Unlock Rift on another beacon (any dim)" : "Link active beacons via Sky Bridges");
             String line3 = (data != null && !data.canWarpFromOrigin())
                 ? "or enable Sky Bridges to warp."
-                : "and visit them to unlock warping.";
+                : (dimUnlocked ? "or link Sky Bridges to warp." : "to warp across the network.");
             g.drawCenteredString(font, line1, cx + fullW / 2, boxY + 42, (data != null && !data.canWarpFromOrigin()) ? 0xFFFFB84D : 0xFFD9E6F7);
             g.drawCenteredString(font, line2, cx + fullW / 2, boxY + 59, 0xFF8B9AB4);
             g.drawCenteredString(font, line3, cx + fullW / 2, boxY + 71, 0xFF8B9AB4);
@@ -1054,13 +1054,24 @@ public final class BeaconVisualPanel {
 
         // Footer center info between scroll buttons (x = cx + 50) and Power button (x = cx + 184).
         int fy = yo + 195;
+        boolean hasLocked = false;
+        for (int i = 0; i < targets.size(); i++) {
+            if (!targets.get(i).discovered()) {
+                hasLocked = true;
+                break;
+            }
+        }
         String footerText;
         if (targets.size() > WARP_VISIBLE_ROWS) {
             int first = this.warpScroll + 1;
             int last = Math.min(targets.size(), this.warpScroll + WARP_VISIBLE_ROWS);
             footerText = first + "-" + last + " of " + targets.size();
-        } else {
+        } else if (hasLocked) {
             footerText = "Visit beacons to unlock";
+        } else if (!targets.isEmpty()) {
+            footerText = targets.size() == 1 ? "1 beacon on network" : (targets.size() + " beacons on network");
+        } else {
+            footerText = "Network ready";
         }
         g.drawCenteredString(font, footerText, cx + 116, fy + 5, 0xFF7D90AB);
     }

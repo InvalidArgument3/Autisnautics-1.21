@@ -21,11 +21,17 @@ import java.util.Set;
 
 public final class ClientBeaconBeams {
     private static final double FADE_BAND_BLOCKS = 50.0;
+    private static final double LAUNCH_RESYNC_TOLERANCE_SEC = 2.0;
     private static final Map<String, DimensionState> BY_DIM = new HashMap<>();
     @Nullable
     private static ResourceKey<Level> lastDimKey;
     @Nullable
     private static DimensionState lastDimState;
+
+    // Monotonic, pause-aware client animation clock (seconds since session start).
+    // Immune to multiplayer ClientboundSetTimePacket snaps and high world-age float overflow.
+    private static long lastClockNanos = 0L;
+    private static double animTimeSec = 0.0;
 
     // Currently opened beacon UI style sync & client-side Copy/Paste clipboard.
     @Nullable
@@ -66,6 +72,7 @@ public final class ClientBeaconBeams {
         List<SyncBeaconBeamsPayload.BeamEntry> previousBeams = state.syncedBeams;
         Map<BlockPos, TrackedLaunch> previousLaunches = state.launches;
 
+        double nowAnimSec = currentAnimTimeSec();
         if (level != null) {
             Set<BlockPos> incomingPositions = new HashSet<>(beams.size());
             for (SyncBeaconBeamsPayload.BeamEntry beam : beams) {
@@ -74,16 +81,13 @@ public final class ClientBeaconBeams {
                     state.dyingDirty = true;
                 }
             }
-            long now = level.getGameTime();
             for (SyncBeaconBeamsPayload.BeamEntry prev : previousBeams) {
                 if (incomingPositions.contains(prev.pos())) continue;
                 TrackedLaunch prevLaunch = previousLaunches.get(prev.pos());
-                double ageAtDeath = prevLaunch == null || prevLaunch.startTick == Long.MIN_VALUE
+                double ageAtDeath = prevLaunch == null || Double.isInfinite(prevLaunch.startAnimSec)
                     ? Double.POSITIVE_INFINITY
-                    : (!prevLaunch.resolved
-                        ? Math.max(0.0, prevLaunch.initialAgeTicks)
-                        : Math.max(0.0, now - prevLaunch.startTick));
-                state.dyingBeams.put(prev.pos(), new DyingBeam(prev, now, ageAtDeath));
+                    : Math.max(0.0, (nowAnimSec - prevLaunch.startAnimSec) * 20.0);
+                state.dyingBeams.put(prev.pos(), new DyingBeam(prev, nowAnimSec, ageAtDeath));
             }
             state.dyingDirty = true;
         }
@@ -102,21 +106,24 @@ public final class ClientBeaconBeams {
             }
             if (beam.paused()) nextPaused.add(pos);
             if (beam.ageTicks() >= BeaconBeamKinematics.ANIMATION_COMPLETE_TICKS) {
-                nextLaunches.put(pos, new TrackedLaunch(Long.MIN_VALUE, beam.ageTicks(), true));
+                nextLaunches.put(pos, new TrackedLaunch(Double.NEGATIVE_INFINITY));
                 continue;
             }
             TrackedLaunch prev = previousLaunches.get(pos);
-            if (level != null) {
-                long estimatedStart = level.getGameTime() - beam.ageTicks();
-                if (prev != null && prev.resolved && prev.startTick != Long.MIN_VALUE
-                    && Math.abs(prev.startTick - estimatedStart) <= 10L) {
+            double estimatedStartSec = nowAnimSec - (double) beam.ageTicks() / 20.0;
+            if (prev != null) {
+                if (Double.isInfinite(prev.startAnimSec)) {
+                    // Only restart an already-completed launch if the server clearly reports a fresh ignition.
+                    if (beam.ageTicks() > 60L) {
+                        nextLaunches.put(pos, prev);
+                        continue;
+                    }
+                } else if (Math.abs(prev.startAnimSec - estimatedStartSec) <= LAUNCH_RESYNC_TOLERANCE_SEC) {
                     nextLaunches.put(pos, prev);
                     continue;
                 }
-                nextLaunches.put(pos, new TrackedLaunch(estimatedStart, beam.ageTicks(), true));
-            } else {
-                nextLaunches.put(pos, new TrackedLaunch(0L, beam.ageTicks(), false));
             }
+            nextLaunches.put(pos, new TrackedLaunch(estimatedStartSec));
         }
 
         state.launches = nextLaunches;
@@ -182,7 +189,7 @@ public final class ClientBeaconBeams {
             state.resolvedEffects.remove(key);
         }
         if (replayIgnition) {
-            state.launches.put(key, new TrackedLaunch(level.getGameTime(), 0L, true));
+            state.launches.put(key, new TrackedLaunch(currentAnimTimeSec()));
         }
     }
 
@@ -201,11 +208,29 @@ public final class ClientBeaconBeams {
         BY_DIM.clear();
         lastDimKey = null;
         lastDimState = null;
+        lastClockNanos = 0L;
+        animTimeSec = 0.0;
         openedBeaconPos = null;
         openedBeaconStyle = BeaconVisualStyle.DEFAULT;
         warpTargets = null;
         BeaconCloudRenderer.clearCache();
         BeaconWarpBoltRenderer.clear();
+    }
+
+    /** Advances the monotonic per-frame animation clock (paused cleanly when the singleplayer ESC menu is open). */
+    public static void advanceFrameClock(boolean paused) {
+        long now = System.nanoTime();
+        if (lastClockNanos != 0L && !paused) {
+            double dt = (now - lastClockNanos) * 1.0e-9;
+            if (dt > 0.0) {
+                animTimeSec += Math.min(dt, 0.1);
+            }
+        }
+        lastClockNanos = now;
+    }
+
+    public static double currentAnimTimeSec() {
+        return animTimeSec;
     }
 
     public static void beginFrame(ClientLevel level) {
@@ -242,9 +267,9 @@ public final class ClientBeaconBeams {
     public static List<DyingBeam> getDyingBeamsFor(ClientLevel level) {
         DimensionState state = getState(level);
         if (state == null || state.dyingBeams.isEmpty()) return List.of();
-        long now = level.getGameTime();
+        double nowSec = currentAnimTimeSec();
         if (state.dyingBeams.values().removeIf(
-            d -> now < d.deathStartTick() || now - d.deathStartTick() >= BeaconBeamKinematics.CLOUD_DISSIPATE_TICKS
+            d -> nowSec < d.deathStartAnimSec() || (nowSec - d.deathStartAnimSec()) >= BeaconBeamKinematics.CLOUD_DISSIPATE_SECONDS
         )) {
             state.dyingDirty = true;
         }
@@ -309,15 +334,10 @@ public final class ClientBeaconBeams {
         DimensionState state = getState(level);
         if (state == null) return Double.POSITIVE_INFINITY;
         TrackedLaunch launch = state.launches.get(pos);
-        if (launch == null) return Double.POSITIVE_INFINITY;
-        if (!launch.resolved) {
-            launch.startTick = level.getGameTime() - launch.initialAgeTicks;
-            launch.resolved = true;
-        }
-        if (launch.startTick == Long.MIN_VALUE) return Double.POSITIVE_INFINITY;
-        double elapsedTicks = (float) (level.getGameTime() - launch.startTick) + partialTicks;
+        if (launch == null || Double.isInfinite(launch.startAnimSec)) return Double.POSITIVE_INFINITY;
+        double elapsedTicks = (animTimeSec - launch.startAnimSec) * 20.0;
         if (elapsedTicks >= (double) BeaconBeamKinematics.ANIMATION_COMPLETE_TICKS) {
-            launch.startTick = Long.MIN_VALUE;
+            launch.startAnimSec = Double.NEGATIVE_INFINITY;
             return Double.POSITIVE_INFINITY;
         }
         return Math.max(0.0, elapsedTicks);
@@ -342,17 +362,13 @@ public final class ClientBeaconBeams {
     }
 
     private static final class TrackedLaunch {
-        long startTick;
-        final long initialAgeTicks;
-        boolean resolved;
+        double startAnimSec;
 
-        private TrackedLaunch(long startTick, long initialAgeTicks, boolean resolved) {
-            this.startTick = startTick;
-            this.initialAgeTicks = initialAgeTicks;
-            this.resolved = resolved;
+        private TrackedLaunch(double startAnimSec) {
+            this.startAnimSec = startAnimSec;
         }
     }
 
-    public record DyingBeam(SyncBeaconBeamsPayload.BeamEntry entry, long deathStartTick, double ageAtDeathTicks) {
+    public record DyingBeam(SyncBeaconBeamsPayload.BeamEntry entry, double deathStartAnimSec, double ageAtDeathTicks) {
     }
 }

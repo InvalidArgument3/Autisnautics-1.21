@@ -86,6 +86,20 @@ public final class BeaconWarpBoltRenderer {
         float partialTicks,
         double worldTimeSec
     ) {
+        double dProj = BeaconDepthProjection.shellStart(effectiveFar, 0);
+        double dMax = BeaconDepthProjection.shellMax(effectiveFar, dProj);
+        renderBatched(translucentBuf, frustum, level, camX, camY, camZ, dProj, dMax, partialTicks, worldTimeSec);
+    }
+
+    public static void renderBatched(
+        VertexConsumer translucentBuf,
+        BeaconFrustum frustum,
+        ClientLevel level,
+        double camX, double camY, double camZ,
+        double dProj, double dMax,
+        float partialTicks,
+        double worldTimeSec
+    ) {
         if (ACTIVE.isEmpty() || level == null) return;
         String dim = level.dimension().location().toString();
         BUFFER_SINK.bindIdentity(translucentBuf);
@@ -130,7 +144,7 @@ public final class BeaconWarpBoltRenderer {
                     fromUp.x, fromUp.y, fromUp.z, p.fromRiftHeight(),
                     toBase.x - camX, toBase.y - camY, toBase.z - camZ,
                     toUp.x, toUp.y, toUp.z, p.toRiftHeight(),
-                    p.colorRgb(), effectiveFar, elapsed, surge.seed
+                    p.colorRgb(), dProj, dMax, elapsed, surge.seed
                 );
             }
         } finally {
@@ -177,6 +191,32 @@ public final class BeaconWarpBoltRenderer {
         double elapsedSec,
         int seed
     ) {
+        double dProj = BeaconDepthProjection.shellStart(effectiveFar, 0);
+        double dMax = BeaconDepthProjection.shellMax(effectiveFar, dProj);
+        emitSurgeGeometry(
+            sink, frustum, mode,
+            fromX, fromY, fromZ, rawFromUpX, rawFromUpY, rawFromUpZ, fromRiftHeight,
+            toX, toY, toZ, rawToUpX, rawToUpY, rawToUpZ, toRiftHeight,
+            baseRgb, dProj, dMax, elapsedSec, seed
+        );
+    }
+
+    static void emitSurgeGeometry(
+        BeaconEffectMesh.Sink sink,
+        BeaconFrustum frustum,
+        int mode,
+        double fromX, double fromY, double fromZ,
+        double rawFromUpX, double rawFromUpY, double rawFromUpZ,
+        double fromRiftHeight,
+        double toX, double toY, double toZ,
+        double rawToUpX, double rawToUpY, double rawToUpZ,
+        double toRiftHeight,
+        int baseRgb,
+        double dProj,
+        double dMax,
+        double elapsedSec,
+        int seed
+    ) {
         if (elapsedSec < 0.0 || elapsedSec >= DURATION_SEC) return;
 
         // Normalize up vectors safely.
@@ -189,9 +229,6 @@ public final class BeaconWarpBoltRenderer {
         double tUx = tUpLen > 1.0e-6 ? rawToUpX / tUpLen : 0.0;
         double tUy = tUpLen > 1.0e-6 ? rawToUpY / tUpLen : 1.0;
         double tUz = tUpLen > 1.0e-6 ? rawToUpZ / tUpLen : 0.0;
-
-        double dProj = Math.max(48.0, (double) effectiveFar * 0.64);
-        double dMax = Math.max(dProj + 16.0, (double) effectiveFar * 0.84);
 
         // Crisp electric palette: white-hot core + tinted electric-cyan/violet plasma aura.
         int electricRgb = blendElectricTint(baseRgb);
@@ -941,9 +978,7 @@ public final class BeaconWarpBoltRenderer {
     }
 
     private static double shellScale(double dist, double dProj, double dMax) {
-        if (dist <= dProj) return 1.0;
-        double dRender = dProj + (dMax - dProj) * ((dist - dProj) / (dist - dProj + SHELL_K));
-        return Math.min(1.0, dRender / Math.max(1.0, dist));
+        return BeaconDepthProjection.shellScale(dist, dProj, dMax);
     }
 
     private static int blendElectricTint(int rgb) {

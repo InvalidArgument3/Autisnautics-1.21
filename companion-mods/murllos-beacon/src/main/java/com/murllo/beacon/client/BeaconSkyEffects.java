@@ -41,7 +41,7 @@ final class BeaconSkyEffects {
 
     static void draw(BeaconEffectMesh.Sink sink, BeaconFrustum frustum,
                      double baseX, double baseY, double baseZ, double upX, double upY, double upZ,
-                     double projection, BeamEntry beam, BeaconEffects fx,
+                     double shellStart, double shellMax, float effectiveFar, BeamEntry beam, BeaconEffects fx,
                      double age, double time, double night, double alpha) {
         double distSq = baseX * baseX + baseY * baseY + baseZ * baseZ;
         if (distSq >= 4096.0 * 4096.0) return;
@@ -56,9 +56,11 @@ final class BeaconSkyEffects {
         if (!drawWave && !drawHalo && !drawAurora) return;
 
         int level = Math.clamp(beam.pyramidLevels(), 1, 10);
-        // Project the whole sky volume uniformly. Even directly overhead the far
-        // side of a curtain must fit inside the shader's distance fog boundary.
-        double scale = Math.min(1.0, projection / (distance + 390.0));
+        // Project the sky volume with the shared monotonic shell curve so closer Voxy mountains
+        // properly occlude distant auroras/halos while keeping curtains safely inside effectiveFar.
+        double shellScale = BeaconDepthProjection.shellScale(distance, shellStart, shellMax);
+        double safeFarScale = Math.max(64.0, (double) effectiveFar * 0.90) / (distance + 390.0);
+        double scale = Math.min(1.0, Math.min(shellScale, safeFarScale));
         BeaconEffectMesh sky = SKY_MESH;
         sky.reset(sink, frustum, baseX, baseY, baseZ, upX, upY, upZ, scale, alpha * fade);
 
@@ -165,11 +167,11 @@ final class BeaconSkyEffects {
                 visibleCols++;
 
                 double a = step * i;
-                double fold = Mth.sin((float) (3.0 * a + phase)) + 0.52 * Mth.sin((float) (7.0 * a - 1.7 * phase));
+                double fold = BeaconEffectMesh.sin(3.0 * a + phase) + 0.52 * BeaconEffectMesh.sin(7.0 * a - 1.7 * phase);
                 double r = radius * (1.0 + 0.115 * fold);
-                double h = AURORA_HEIGHT + size * (11.0 * Mth.cos((float) (2.0 * a - phase)) + 4.0 * fold + 12.0 * layer);
-                double depth = size * (51.0 + 8.0 * Mth.sin((float) (4.0 * a + 2.0 * phase)));
-                double strength = opacity * (0.72 + 0.18 * Mth.sin((float) (5.0 * a - phase)) + 0.10 * Mth.sin((float) (13.0 * a + phase)));
+                double h = AURORA_HEIGHT + size * (11.0 * BeaconEffectMesh.cos(2.0 * a - phase) + 4.0 * fold + 12.0 * layer);
+                double depth = size * (51.0 + 8.0 * BeaconEffectMesh.sin(4.0 * a + 2.0 * phase));
+                double strength = opacity * (0.72 + 0.18 * BeaconEffectMesh.sin(5.0 * a - phase) + 0.10 * BeaconEffectMesh.sin(13.0 * a + phase));
 
                 double rowStepH = depth * (1.0 / (ROWS - 1));
                 double tiltStepR = (7.0 * fold * size) * (1.0 / (ROWS - 1));
