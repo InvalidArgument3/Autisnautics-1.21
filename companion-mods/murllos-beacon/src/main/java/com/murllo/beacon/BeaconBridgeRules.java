@@ -12,6 +12,33 @@ public final class BeaconBridgeRules {
     private BeaconBridgeRules() {
     }
 
+    /**
+     * Resolves the sky-bridge anchor height for a beacon. Open-sky beacons (and high rifts)
+     * anchor at {@link #ANCHOR_UP_OFFSET} (104 blocks). Beacons with a lower Dimensional Rift
+     * (e.g. caverns, Nether, or high-altitude builds where {@code 64 <= riftHeight <= 104})
+     * anchor right below their rift aperture so same-dimension sky bridges still connect.
+     */
+    public static double anchorHeight(BeaconOptics optics) {
+        if (optics != null && optics.hasDimensionalRift()) {
+            return Math.min(ANCHOR_UP_OFFSET, Math.max(16.0, optics.riftHeight() - 1.0));
+        }
+        return ANCHOR_UP_OFFSET;
+    }
+
+    /**
+     * Returns true when a beacon's optical column permits sky bridges (not blocked by clear or
+     * tinted glass below its bridge anchor). Having a Dimensional Rift unlocked never prevents
+     * same-dimension sky bridges.
+     */
+    public static boolean canBridge(BeaconOptics optics) {
+        if (optics == null) return false;
+        double anchor = anchorHeight(optics);
+        if (optics.effectsLimit() != 0 && anchor >= optics.effectsLimit()) {
+            return false;
+        }
+        return optics.beamLimit() == 0 || anchor < optics.beamLimit();
+    }
+
     public static double maxRange(
         boolean bridgesA, boolean matchingA, boolean combinedA,
         boolean pausedA, BeaconOptics opticsA, int colorAtAnchorA, int radiusA,
@@ -21,7 +48,7 @@ public final class BeaconBridgeRules {
         if (!bridgesA || !bridgesB || pausedA || pausedB) {
             return 0.0;
         }
-        if (!opticsA.visibleAt(ANCHOR_UP_OFFSET) || !opticsB.visibleAt(ANCHOR_UP_OFFSET)) {
+        if (!canBridge(opticsA) || !canBridge(opticsB)) {
             return 0.0;
         }
         if ((matchingA || matchingB) && ((colorAtAnchorA ^ colorAtAnchorB) & 0xFFFFFF) != 0) {

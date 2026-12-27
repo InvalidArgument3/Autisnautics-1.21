@@ -174,15 +174,12 @@ public final class BeaconGameTests {
                 test.assertTrue(centerRiftEntry.dimensionalUnlocked() && centerRiftEntry.optics().riftHeight() == expectedSkyRift,
                     "Open-sky Dimensional Rift must open at 100 blocks above build limit");
 
-                // Cavern Rift beacon connects to center Rift beacon via Dimensional Rift even though its +64 roof blocks sky bridges!
+                // Same-dimension Rift-unlocked cavern beacon still skybridges to the center beacon!
                 BeaconWarpTargetsPayload cavernTargets = regionData.createWarpTargetsPayload(level, cavernPos, "", explorerId);
                 test.assertTrue(cavernTargets.canWarpFromOrigin() && cavernTargets.originDimensionalUnlocked()
                     && cavernTargets.originRiftHeight() == 64
-                    && cavernTargets.targets().size() == 1
-                    && cavernTargets.targets().get(0).pos().equals(center)
-                    && cavernTargets.targets().get(0).dimensional()
-                    && cavernTargets.targets().get(0).discovered(),
-                    "Cavern Dimensional Rift beacon must connect to unlocked center Rift beacon");
+                    && cavernTargets.targets().stream().anyMatch(t -> t.pos().equals(center) && !t.dimensional() && t.discovered()),
+                    "Same-dimension Dimensional Rift beacon must skybridge to other beacons in the same dimension");
                 test.succeed();
             });
         });

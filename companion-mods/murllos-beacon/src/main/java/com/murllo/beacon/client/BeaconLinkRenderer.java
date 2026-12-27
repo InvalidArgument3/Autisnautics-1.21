@@ -40,11 +40,13 @@ public final class BeaconLinkRenderer {
 
     static double range(BeaconEffects fxA, BeaconEffects fxB,
                         SyncBeaconBeamsPayload.BeamEntry a, SyncBeaconBeamsPayload.BeamEntry b) {
+        double anchorA = BeaconBridgeRules.anchorHeight(a.optics());
+        double anchorB = BeaconBridgeRules.anchorHeight(b.optics());
         return BeaconBridgeRules.maxRange(
             fxA.bridges, fxA.matchingLinks, fxA.useCombinedReach,
-            a.paused(), a.optics(), a.colorAtHeight(ANCHOR_UP_OFFSET), a.radius(),
+            a.paused(), a.optics(), a.colorAtHeight(anchorA), a.radius(),
             fxB.bridges, fxB.matchingLinks, fxB.useCombinedReach,
-            b.paused(), b.optics(), b.colorAtHeight(ANCHOR_UP_OFFSET), b.radius()
+            b.paused(), b.optics(), b.colorAtHeight(anchorB), b.radius()
         );
     }
 
@@ -106,10 +108,11 @@ public final class BeaconLinkRenderer {
         int visible = 0;
         for (int i = 0; i < n; i++) {
             SyncBeaconBeamsPayload.BeamEntry b = beams.get(i);
-            if (!perBeamFx[i].bridges || b.paused() || !b.optics().visibleAt(ANCHOR_UP_OFFSET)) {
+            if (!perBeamFx[i].bridges || b.paused() || !BeaconBridgeRules.canBridge(b.optics())) {
                 continue;
             }
-            double formation = Math.clamp((elapsedTicks[i] - ANCHOR_UP_OFFSET / 5.0) / 12.0, 0.0, 1.0);
+            double anchorH = BeaconBridgeRules.anchorHeight(b.optics());
+            double formation = Math.clamp((elapsedTicks[i] - anchorH / 5.0) / 12.0, 0.0, 1.0);
             float alpha = (float) formation * visAlpha[i];
             if (alpha > 0.01f) {
                 linkAlphas[i] = alpha;
@@ -162,13 +165,15 @@ public final class BeaconLinkRenderer {
                 if (pairAlpha <= 0.01f) continue;
 
                 // Camera-relative anchor and Bezier control points.
-                double p0x = relBaseX[i] + upX[i] * ANCHOR_UP_OFFSET;
-                double p0y = relBaseY[i] + upY[i] * ANCHOR_UP_OFFSET;
-                double p0z = relBaseZ[i] + upZ[i] * ANCHOR_UP_OFFSET;
+                double anchorA = BeaconBridgeRules.anchorHeight(beamA.optics());
+                double anchorB = BeaconBridgeRules.anchorHeight(beamB.optics());
+                double p0x = relBaseX[i] + upX[i] * anchorA;
+                double p0y = relBaseY[i] + upY[i] * anchorA;
+                double p0z = relBaseZ[i] + upZ[i] * anchorA;
 
-                double p3x = relBaseX[j] + upX[j] * ANCHOR_UP_OFFSET;
-                double p3y = relBaseY[j] + upY[j] * ANCHOR_UP_OFFSET;
-                double p3z = relBaseZ[j] + upZ[j] * ANCHOR_UP_OFFSET;
+                double p3x = relBaseX[j] + upX[j] * anchorB;
+                double p3y = relBaseY[j] + upY[j] * anchorB;
+                double p3z = relBaseZ[j] + upZ[j] * anchorB;
 
                 double archHeight = Math.min(220.0, Math.max(6.5, worldDist * 0.30));
                 double dxSpan = p3x - p0x;
@@ -231,8 +236,8 @@ public final class BeaconLinkRenderer {
                 br.scrollOffset = scrollOffset;
                 br.vScale = (float) Math.max(4.0, worldDist * 0.35);
 
-                int colorA = FastColor.ARGB32.opaque(beamA.colorAtHeight(ANCHOR_UP_OFFSET));
-                int colorB = FastColor.ARGB32.opaque(beamB.colorAtHeight(ANCHOR_UP_OFFSET));
+                int colorA = FastColor.ARGB32.opaque(beamA.colorAtHeight(anchorA));
+                int colorB = FastColor.ARGB32.opaque(beamB.colorAtHeight(anchorB));
                 br.rA = FastColor.ARGB32.red(colorA);
                 br.gA = FastColor.ARGB32.green(colorA);
                 br.bA = FastColor.ARGB32.blue(colorA);

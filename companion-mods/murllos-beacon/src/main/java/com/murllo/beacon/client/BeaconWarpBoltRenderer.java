@@ -252,14 +252,15 @@ public final class BeaconWarpBoltRenderer {
         if (worldDist < 1.0) return;
 
         // Compute sky-bridge Bezier control points matching BeaconLinkRenderer verbatim.
-        double anchor = BeaconBridgeRules.ANCHOR_UP_OFFSET;
-        double p0x = fromX + fUx * anchor;
-        double p0y = fromY + fUy * anchor;
-        double p0z = fromZ + fUz * anchor;
+        double fromAnchor = fromRiftHeight > 16.0 ? Math.min(BeaconBridgeRules.ANCHOR_UP_OFFSET, fromRiftHeight) : BeaconBridgeRules.ANCHOR_UP_OFFSET;
+        double toAnchor = toRiftHeight > 16.0 ? Math.min(BeaconBridgeRules.ANCHOR_UP_OFFSET, toRiftHeight) : BeaconBridgeRules.ANCHOR_UP_OFFSET;
+        double p0x = fromX + fUx * fromAnchor;
+        double p0y = fromY + fUy * fromAnchor;
+        double p0z = fromZ + fUz * fromAnchor;
 
-        double p3x = toX + tUx * anchor;
-        double p3y = toY + tUy * anchor;
-        double p3z = toZ + tUz * anchor;
+        double p3x = toX + tUx * toAnchor;
+        double p3y = toY + tUy * toAnchor;
+        double p3z = toZ + tUz * toAnchor;
 
         double archHeight = Math.min(220.0, Math.max(6.5, worldDist * 0.30));
         double dxSpan = p3x - p0x;
@@ -285,7 +286,7 @@ public final class BeaconWarpBoltRenderer {
                 emitShaftLightning(
                     sink, frustum,
                     fromX, fromY + 0.5, fromZ, fUx, fUy, fUz,
-                    0.0, anchor * climbU,
+                    0.0, fromAnchor * climbU,
                     dProj, dMax, coreRgb, electricRgb, alpha,
                     seed * 31 + frameStep, 2
                 );
@@ -325,11 +326,11 @@ public final class BeaconWarpBoltRenderer {
                 float flicker = 0.68f + 0.32f * hash01(seed * 131 + frameStep * 17);
                 float alpha = (float) (fade * flicker);
                 if (alpha > 0.02f) {
-                    double bottomH = anchor * (1.0 - dropU);
+                    double bottomH = toAnchor * (1.0 - dropU);
                     emitShaftLightning(
                         sink, frustum,
                         toX, toY + 0.4, toZ, tUx, tUy, tUz,
-                        bottomH, anchor,
+                        bottomH, toAnchor,
                         dProj, dMax, coreRgb, electricRgb, alpha,
                         seed * 53 + frameStep + 700, 3
                     );
