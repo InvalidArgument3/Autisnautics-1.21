@@ -126,7 +126,7 @@ public final class BeaconNetworkRules {
                 continue;
             }
             BeaconVisualStyle styleA = receiver.visualStyle();
-            if (!styleA.bridges() || !receiver.optics().visibleAt(BeaconBridgeRules.ANCHOR_UP_OFFSET)) {
+            if (!styleA.bridges() || !BeaconBridgeRules.canBridge(receiver.optics())) {
                 continue;
             }
 

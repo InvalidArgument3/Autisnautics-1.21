@@ -547,13 +547,35 @@ final class BeaconEffectsTest {
     }
 
     @Test void dimensionalRiftOpticsEndPortalAndRiftSurgesAreFiniteAndZeroAllocation() {
-        // Cavern rift at 72 blocks: clips beam at 72, keeps all 10 funnel rings (<64) visible, hides sky effects (>72).
+        // Cavern rift at 72 blocks: clips beam at 72, keeps all 10 funnel rings (<64) visible, hides sky effects (>72),
+        // and still allows same-dimension sky bridges anchored just below the rift (at 71 blocks).
         BeaconOptics cavern = new BeaconOptics(0, 0, 0xffffff, 72);
         assertTrue(cavern.hasDimensionalRift() && cavern.riftReachable());
         assertEquals(72.0, cavern.clipBeam(IDLE));
         assertTrue(cavern.visibleAt(61.4));
         assertFalse(cavern.visibleAt(72.0));
         assertFalse(cavern.visibleAt(184.0));
+        assertTrue(BeaconBridgeRules.canBridge(cavern));
+        assertEquals(71.0, BeaconBridgeRules.anchorHeight(cavern));
+        assertTrue(BeaconBridgeRules.isConnected(
+            250.0,
+            true, false, false, false, cavern, BLUE, 100,
+            true, false, false, false, BeaconOptics.OPEN, RED, 100
+        ), "Rift-unlocked cavern beacon must still skybridge to same-dimension beacons");
+        assertTrue(BeaconBridgeRules.isConnected(
+            250.0,
+            true, false, false, false, cavern, BLUE, 100,
+            true, false, false, false, new BeaconOptics(0, 0, 0xffffff, 64), RED, 100
+        ), "Two rift-unlocked cavern beacons in the same dimension must skybridge");
+
+        // Clear/tinted glass below the rift anchor still blocks sky bridges.
+        BeaconOptics glassCappedRift = new BeaconOptics(30, 0, 0xffffff, 72);
+        assertFalse(BeaconBridgeRules.canBridge(glassCappedRift));
+        assertFalse(BeaconBridgeRules.isConnected(
+            250.0,
+            true, false, false, false, glassCappedRift, BLUE, 100,
+            true, false, false, false, BeaconOptics.OPEN, RED, 100
+        ));
 
         // Tinted glass below rift stops beam before it reaches the rift.
         BeaconOptics blockedByTint = new BeaconOptics(10, 10, 0xffffff, 72);

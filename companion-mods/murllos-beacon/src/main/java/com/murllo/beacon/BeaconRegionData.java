@@ -428,7 +428,7 @@ public class BeaconRegionData extends SavedData {
             return new BeaconWarpTargetsPayload(originKey, resolvedOriginName, dimUnlocked, originRiftH, false, "Resume this beacon to warp", List.of());
         }
 
-        boolean canUseBridges = origin.visualStyle().bridges() && origin.optics().visibleAt(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+        boolean canUseBridges = origin.visualStyle().bridges() && BeaconBridgeRules.canBridge(origin.optics());
         boolean canUseRift = dimUnlocked && origin.optics().riftReachable();
         if (!canUseBridges && !canUseRift) {
             String reason;
@@ -444,7 +444,7 @@ public class BeaconRegionData extends SavedData {
 
         String originDimId = level.dimension().location().toString();
         Vec3 originBase = resolveWorldBase(level, origin);
-        int originColor = origin.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+        int originColor = origin.colorAtHeight(BeaconBridgeRules.anchorHeight(origin.optics()));
         BeaconVisualStyle styleA = origin.visualStyle();
         List<BeaconWarpTargetsPayload.WarpTarget> targets = new ArrayList<>();
         Set<BlockPos> linkedByBridge = new HashSet<>();
@@ -456,7 +456,7 @@ public class BeaconRegionData extends SavedData {
                 Vec3 otherBase = resolveWorldBase(level, other);
                 double worldDist = originBase.distanceTo(otherBase);
                 BeaconVisualStyle styleB = other.visualStyle();
-                int otherColor = other.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+                int otherColor = other.colorAtHeight(BeaconBridgeRules.anchorHeight(other.optics()));
                 if (!BeaconBridgeRules.isConnected(
                     worldDist,
                     styleA.bridges(), styleA.matchingLinks(), styleA.useCombinedReach(),
@@ -580,8 +580,8 @@ public class BeaconRegionData extends SavedData {
         Vec3 toUp = targetData.resolveUpVector(targetLevel, target);
         double worldDist = crossDim ? 0.0 : fromBase.distanceTo(toBase);
 
-        int originColor = origin.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
-        int targetColor = target.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+        int originColor = origin.colorAtHeight(BeaconBridgeRules.anchorHeight(origin.optics()));
+        int targetColor = target.colorAtHeight(BeaconBridgeRules.anchorHeight(target.optics()));
         BeaconVisualStyle styleA = origin.visualStyle();
         BeaconVisualStyle styleB = target.visualStyle();
 
@@ -623,8 +623,12 @@ public class BeaconRegionData extends SavedData {
             ? BeaconWarpSurgePayload.MODE_BRIDGE
             : (crossDim ? BeaconWarpSurgePayload.MODE_RIFT_DEPART : BeaconWarpSurgePayload.MODE_RIFT_BOTH);
 
-        double fromRiftH = Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, origin.optics().riftHeight());
-        double toRiftH = Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, target.optics().riftHeight());
+        double fromRiftH = dimensionalWarp
+            ? Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, origin.optics().riftHeight())
+            : BeaconBridgeRules.anchorHeight(origin.optics());
+        double toRiftH = dimensionalWarp
+            ? Math.max(BeaconOptics.MIN_RIFT_CLEARANCE, target.optics().riftHeight())
+            : BeaconBridgeRules.anchorHeight(target.optics());
 
         // Broadcast crackling electric sky-bridge or Dimensional Rift bolt to every player in the origin dimension.
         BeaconWarpSurgePayload surge = new BeaconWarpSurgePayload(
@@ -890,7 +894,7 @@ public class BeaconRegionData extends SavedData {
         List<BeaconNetworkRules.Node<Holder<MobEffect>>> nodes = new ArrayList<>(this.entries.size());
         for (ActiveBeaconEntry entry : this.entries.values()) {
             Vec3 worldBase = resolveWorldBase(level, entry);
-            int anchorColor = entry.colorAtHeight(BeaconBridgeRules.ANCHOR_UP_OFFSET);
+            int anchorColor = entry.colorAtHeight(BeaconBridgeRules.anchorHeight(entry.optics()));
             int topFunnelColor = entry.colorAtHeight(BeaconNetworkRules.topFunnelHeight(entry.pyramidLevels()));
             nodes.add(new BeaconNetworkRules.Node<>(
                 entry.pos(),
