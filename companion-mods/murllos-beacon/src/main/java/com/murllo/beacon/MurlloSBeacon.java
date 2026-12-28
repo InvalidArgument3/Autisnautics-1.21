@@ -79,9 +79,7 @@ public class MurlloSBeacon {
                         }
                     } else if (context.player() instanceof ServerPlayer player) {
                         player.displayClientMessage(
-                            Component.literal(menu.murllo$isDimensionalUnlocked()
-                                ? "Beacon needs at least 64 blocks of open space above it (and no conflicting nearby beacon)"
-                                : "Beacon needs clear sky — or unlock Dimensional Rift (1 Eye of Ender) in the Warp tab for 64+ block caverns!")
+                            Component.literal("Check the beacon pyramid, payment and nearby beacon conflicts.")
                                 .withStyle(ChatFormatting.YELLOW),
                             true
                         );

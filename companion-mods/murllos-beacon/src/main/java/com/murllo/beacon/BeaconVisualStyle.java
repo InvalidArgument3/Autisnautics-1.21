@@ -67,7 +67,8 @@ public record BeaconVisualStyle(
     boolean clouds,
     boolean bridges,
     boolean matchingLinks,
-    boolean useCombinedReach
+    boolean useCombinedReach,
+    boolean throughBlocks
 ) {
     public static final int FUNNEL_LEVEL_COUNT = 10;
 
@@ -112,7 +113,7 @@ public record BeaconVisualStyle(
         true, true, true, TINT_BLOCK, DEFAULT_VORTEX_RGB, 600, 1.0, 1.0, 0.4,
         true, true, true, true, true, true, TINT_BEAM, DEFAULT_DEBRIS_RGB, 200, 22.0, 0.3, 0.55,
         true, true, true, true, true, AURORA_DEFAULT, DEFAULT_AURORA_RGB, 0.5,
-        true, true, false, false
+        true, true, false, false, true
     );
 
     public static final Codec<BeaconVisualStyle> CODEC = CompoundTag.CODEC.xmap(
@@ -152,7 +153,7 @@ public record BeaconVisualStyle(
             debrisColor, debrisRgb, cubes, radius, cubeSize, orbitSpeed,
             skyWave, halo, aurora, nightOnly, scaleByLevel,
             auroraColor, auroraRgb, transparency,
-            clouds, bridges, matchingLinks, useCombinedReach
+            clouds, bridges, matchingLinks, useCombinedReach, true
         );
     }
 
@@ -242,6 +243,8 @@ public record BeaconVisualStyle(
         if (this.matchingLinks) f |= 1 << 28;
         if (this.useCombinedReach) f |= 1 << 29;
         if (this.funnelPerLevelColors) f |= 1 << 30;
+        // Old styles leave the sign bit clear, so existing beacons transmit by default.
+        if (!this.throughBlocks) f |= 1 << 31;
         return f;
     }
 
@@ -323,7 +326,7 @@ public record BeaconVisualStyle(
             tag.contains("aur_col") ? tag.getByte("aur_col") & 0xFF : AURORA_DEFAULT,
             tag.contains("aur_rgb") ? tag.getInt("aur_rgb") : DEFAULT_AURORA_RGB,
             tag.contains("transp") ? tag.getFloat("transp") : 0.5,
-            bit(f, 26), bit(f, 27), bit(f, 28), bit(f, 29)
+            bit(f, 26), bit(f, 27), bit(f, 28), bit(f, 29), !bit(f, 31)
         ).validated();
     }
 
@@ -405,7 +408,7 @@ public record BeaconVisualStyle(
             bit(f, 12), bit(f, 13), bit(f, 14), vorCol, vorRgb, particles, vorSpd, partSz, curve,
             bit(f, 15), bit(f, 16), bit(f, 17), bit(f, 18), bit(f, 19), bit(f, 20), debCol, debRgb, cubes, radius, cubeSz, orbSpd,
             bit(f, 21), bit(f, 22), bit(f, 23), bit(f, 24), bit(f, 25), aurCol, aurRgb, transp,
-            bit(f, 26), bit(f, 27), bit(f, 28), bit(f, 29)
+            bit(f, 26), bit(f, 27), bit(f, 28), bit(f, 29), !bit(f, 31)
         ).validated();
     }
 

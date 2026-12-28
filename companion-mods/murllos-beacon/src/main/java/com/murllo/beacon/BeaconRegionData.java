@@ -334,10 +334,13 @@ public class BeaconRegionData extends SavedData {
         ActiveBeaconEntry prev = this.entries.get(immutablePos);
         if (prev == null) return;
         BeaconVisualStyle style = visualStyle != null ? visualStyle.validated() : BeaconVisualStyle.DEFAULT;
+        BeaconOptics.Column column = style.throughBlocks() == prev.visualStyle().throughBlocks()
+            ? new BeaconOptics.Column(prev.colorBands(), prev.optics())
+            : BeaconOptics.scan(level, pos, prev.dimensionalUnlocked(), style.throughBlocks());
         long activatedAtTick = (replayIgnition && !prev.paused()) ? level.getGameTime() : prev.activatedAtTick();
         ActiveBeaconEntry next = new ActiveBeaconEntry(
             prev.pos(), prev.radius(), prev.durationTicks(), prev.effect(), prev.amplifier(),
-            prev.beamColor(), prev.colorBands(), prev.optics(), activatedAtTick, prev.pyramidLevels(),
+            column.topColor(), column.bands(), column.optics(), activatedAtTick, prev.pyramidLevels(),
             prev.paused(), prev.ownerGridId(),
             prev.lastWorldX(), prev.lastWorldY(), prev.lastWorldZ(),
             prev.lastUpX(), prev.lastUpY(), prev.lastUpZ(), style, prev.waypointName(), prev.dimensionalUnlocked()

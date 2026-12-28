@@ -33,10 +33,8 @@ public final class BeaconBridgeRules {
     public static boolean canBridge(BeaconOptics optics) {
         if (optics == null) return false;
         double anchor = anchorHeight(optics);
-        if (optics.effectsLimit() != 0 && anchor >= optics.effectsLimit()) {
-            return false;
-        }
-        return optics.beamLimit() == 0 || anchor < optics.beamLimit();
+        // A beam-only roof stop must never change powers or network connectivity.
+        return optics.visibleAt(anchor);
     }
 
     public static double maxRange(
