@@ -9,6 +9,7 @@
 - Preserve TreeChop log states across updates, reduce map log spam and disable hotbar highlights and HUD batching to prevent transparent items.
 
 ## [0.1.157-next.1]
+- Restore AE2 interface textures by removing outdated AE2 GUI overrides from Create Energistics and Create Style Interface (#554).
 - Add kill-based evolutions to all 14 Autisnautics origins. At 1,000, 5,000 and 10,000 mob kills, chat offers the Evolved, Ascended and Apex tiers, and you choose whether to accept. Each tier adds attribute or damage bonuses, and Apex keeps every type of bonus from Ascended (#485, #511, #513, #455).
 - Update `murllos-beacon` to 1.2.7-nf.3. Warps are free by default, with an optional XP cost in `config/murllos-beacon-common.toml`. Beacons linked by sky bridge share one level of their effect. Broken beacons keep their paid tier, upgrades charge only the difference, and beams show a spell circle for each effect (#506).
 - Portal Linker 1.3.1 lets survival players link a frame on land to a moving Sable ship or link two ships. Links survive rotation, assembly, disassembly, and ship travel between dimensions. Ship Claims and Open Parties and Claims protect both ends (#505, #507).
