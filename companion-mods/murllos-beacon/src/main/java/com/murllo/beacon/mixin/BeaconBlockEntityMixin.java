@@ -35,13 +35,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BeaconBeamBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -303,7 +300,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.setChanged();
         serverLevel.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         if (this.murllo$activated && this.primaryPower != null) {
-            BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, true);
+            BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, true, this.murllo$getVisualStyle().throughBlocks());
             BeaconRegionData.get(serverLevel).putBeacon(
                 serverLevel,
                 this.worldPosition,
@@ -360,7 +357,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.murllo$tryAutoReactivate = false;
         this.murllo$activated = true;
         this.murllo$paused = false;
-        BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked);
+        BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked, this.murllo$getVisualStyle().throughBlocks());
         regionData.putBeacon(
             serverLevel,
             this.worldPosition,
@@ -395,7 +392,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             return false;
         }
         BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
-        BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked);
+        BeaconOptics.Column column = BeaconOptics.scan(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked, this.murllo$getVisualStyle().throughBlocks());
         if (!this.murllo$paused) {
             this.murllo$paused = true;
             regionData.putBeacon(
@@ -616,14 +613,8 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
                     }
                 }
             } else {
-                boolean ceilingHit = BeaconOptics.isCeilingBlock(level, checkPos, pos, level.dimensionType().hasCeiling());
-                if (lastBeamSection == null || ceilingHit) {
-                    if (ceilingHit && self.murllo$dimensionalUnlocked
-                        && (checkPos.getY() - y) >= BeaconOptics.MIN_RIFT_CLEARANCE
-                        && lastBeamSection != null) {
-                        self.lastCheckY = lastSetBlock;
-                        break;
-                    }
+                // Keep local color sections intact. Synced optics clip both beam renderers.
+                if (lastBeamSection == null) {
                     self.checkingBeamSections.clear();
                     self.lastCheckY = lastSetBlock;
                     break;
@@ -657,7 +648,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             }
             if (serverLevel.getGameTime() % 10L == 0L) {
                 if (self.primaryPower != null) {
-                    BeaconOptics.Column column = BeaconOptics.scan(serverLevel, pos, self.murllo$dimensionalUnlocked);
+                    BeaconOptics.Column column = BeaconOptics.scan(serverLevel, pos, self.murllo$dimensionalUnlocked, self.murllo$getVisualStyle().throughBlocks());
                     BeaconRegionData.get(serverLevel).putBeacon(
                         serverLevel,
                         pos,

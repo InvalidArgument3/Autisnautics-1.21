@@ -73,7 +73,7 @@ public final class BeaconGameTests {
                 List<BeamEntry> changed = BeaconRegionData.get(level).createSyncPayload(level).beams();
                 test.assertTrue(changed.size() == 5, "Opaque roofs must not disable beacons");
                 test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(bases.get(3))
-                    && b.optics().beamLimit() == 5 && b.optics().effectsLimit() == 5), "Roof must clip visuals");
+                    && b.optics().beamLimit() == 0 && b.optics().effectsLimit() == 0), "Roof must pass the beam by default");
                 test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(bases.get(1))
                     && b.optics().effectsLimit() == 5 && b.optics().beamLimit() == 0), "Clear glass must only clip effects");
                 test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(bases.get(2))
@@ -83,6 +83,17 @@ public final class BeaconGameTests {
                 var obstructedBeacon = (MurlloBeaconEntityAccess) level.getBlockEntity(bases.get(3));
                 test.assertTrue(obstructedBeacon != null && obstructedBeacon.murllo$getPaidTier() >= 1,
                     "Roofed beacon must retain its paid tier");
+
+                var stop = customCenterStyle.toTag();
+                stop.putInt("flags", stop.getInt("flags") | Integer.MIN_VALUE);
+                obstructedBeacon.murllo$setVisualStyle(level, BeaconVisualStyle.fromTag(stop), false);
+                var roof = BeaconRegionData.get(level).createSyncPayload(level).beams().stream()
+                    .filter(b -> b.pos().equals(bases.get(3))).findFirst().orElseThrow();
+                test.assertTrue(roof.optics().clipBeam(256) == 5 && roof.optics().visibleAt(184)
+                    && BeaconBridgeRules.canBridge(roof.optics()), "Only the beam should stop at the roof");
+                // Isolate this corner for the two-beacon sharing checks below.
+                stop.putInt("flags", stop.getInt("flags") & ~(1 << 27));
+                obstructedBeacon.murllo$setVisualStyle(level, BeaconVisualStyle.fromTag(stop), false);
 
                 // Waypoint naming, discovery tracking, and sky-bridge warp connectivity checks.
                 centerBeacon.murllo$setWaypointName(level, "  Citadel Spire  ");
@@ -152,6 +163,7 @@ public final class BeaconGameTests {
                 BlockPos cavernPos = bases.get(3);
                 var cavernBeacon = (MurlloBeaconEntityAccess) level.getBlockEntity(cavernPos);
                 test.assertTrue(cavernBeacon != null, "Cavern beacon entity missing");
+                cavernBeacon.murllo$setVisualStyle(level, BeaconVisualStyle.DEFAULT, false);
                 level.setBlockAndUpdate(cavernPos.above(5), Blocks.AIR.defaultBlockState());
                 level.setBlockAndUpdate(cavernPos.above(63), Blocks.STONE.defaultBlockState());
                 test.assertTrue(cavernBeacon.murllo$unlockDimensionalRift(level), "First Dimensional Rift unlock must succeed");

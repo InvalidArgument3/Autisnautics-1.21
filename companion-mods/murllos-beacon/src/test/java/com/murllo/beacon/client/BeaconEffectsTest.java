@@ -329,8 +329,23 @@ final class BeaconEffectsTest {
         assertEquals(0L, allocated, "Steady-state BeaconPowerRenderer.draw must allocate zero bytes on the heap");
     }
 
+    @Test void roofStopsOnlyTheBeamAndOldStylesTransmitByDefault() {
+        BeaconOptics roof = new BeaconOptics(0, 5, BLUE);
+        assertEquals(5.0, roof.clipBeam(IDLE));
+        assertTrue(roof.visibleAt(184));
+        assertTrue(BeaconBridgeRules.canBridge(roof));
+        assertTrue(BeaconVisualStyle.DEFAULT.throughBlocks());
+        BeaconEffects fx = new BeaconEffects();
+        var legacy = fx.toStyle(true).toTag();
+        assertEquals(0, legacy.getInt("flags") & Integer.MIN_VALUE);
+        assertTrue(BeaconVisualStyle.fromTag(legacy).throughBlocks());
+        fx.throughBlocks = false;
+        assertFalse(fx.copy().throughBlocks);
+    }
+
     @Test void perBeaconVisualStyleRoundTripValidationAndCustomColors() {
         BeaconEffects fx = new BeaconEffects();
+        fx.throughBlocks = false;
         fx.shape = BeaconEffects.Shape.HEXAGON;
         fx.funnelColor = BeaconEffects.Tint.CUSTOM;
         fx.funnelRgb = 0xE855F5;

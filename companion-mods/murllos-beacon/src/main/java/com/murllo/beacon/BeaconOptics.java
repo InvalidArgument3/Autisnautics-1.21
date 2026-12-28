@@ -77,6 +77,10 @@ public record BeaconOptics(int effectsLimit, int beamLimit, int baseColor, int r
     }
 
     public static Column scan(Level level, BlockPos pos, boolean dimensionalUnlocked) {
+        return scan(level, pos, dimensionalUnlocked, true);
+    }
+
+    public static Column scan(Level level, BlockPos pos, boolean dimensionalUnlocked, boolean throughBlocks) {
         int top = BeaconHooks.getMaxBeamScanY(level, pos);
         boolean hasCeiling = level.dimensionType().hasCeiling();
         List<ColorBand> bands = new ArrayList<>();
@@ -92,7 +96,7 @@ public record BeaconOptics(int effectsLimit, int beamLimit, int baseColor, int r
             if (state.is(Blocks.GLASS) || state.is(Blocks.TINTED_GLASS)) {
                 if (effects == 0) effects = height;
                 if (state.is(Blocks.TINTED_GLASS)) {
-                    beam = height;
+                    if (beam == 0) beam = height;
                     break;
                 }
                 continue;
@@ -103,14 +107,12 @@ public record BeaconOptics(int effectsLimit, int beamLimit, int baseColor, int r
                 if (bands.getLast().color() != color) bands.add(new ColorBand(height, color));
                 continue;
             }
-            if (isCeilingBlock(level, cursor, pos, hasCeiling)) {
+            // Continue scanning above roofs for glass controls in either mode.
+            if (ceilingHeight == 0 && (dimensionalUnlocked || !throughBlocks)
+                    && isCeilingBlock(level, cursor, pos, hasCeiling)) {
                 ceilingHeight = height;
-                // A roof limits visuals, never pyramid activation.
-                if (!dimensionalUnlocked || height < MIN_RIFT_CLEARANCE) {
-                    beam = height;
-                    if (effects == 0) effects = height;
-                }
-                break;
+                if (!throughBlocks) beam = height;
+                if (dimensionalUnlocked && height >= MIN_RIFT_CLEARANCE) break;
             }
         }
 

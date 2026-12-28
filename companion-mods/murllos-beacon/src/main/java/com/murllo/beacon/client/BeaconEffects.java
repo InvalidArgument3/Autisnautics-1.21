@@ -44,6 +44,7 @@ public final class BeaconEffects {
     public int auroraRgb = BeaconVisualStyle.DEFAULT_AURORA_RGB;
     public double transparency = 0.5;
     public boolean clouds = true, bridges = true;
+    public boolean throughBlocks = true;
     public boolean matchingLinks = false, useCombinedReach = false;
 
     public static BeaconEffects fromStyle(BeaconVisualStyle s) {
@@ -108,6 +109,7 @@ public final class BeaconEffects {
         fx.bridges = v.bridges();
         fx.matchingLinks = v.matchingLinks();
         fx.useCombinedReach = v.useCombinedReach();
+        fx.throughBlocks = v.throughBlocks();
         fx.validate();
         return fx;
     }
@@ -130,7 +132,7 @@ public final class BeaconEffects {
             this.debrisColor.ordinal(), this.debrisRgb, this.cubes, this.radius, this.cubeSize, this.orbitSpeed,
             this.skyWave, this.halo, this.aurora, this.nightOnly, this.scaleByLevel,
             this.auroraColor.ordinal(), this.auroraRgb, this.transparency,
-            this.clouds, this.bridges, this.matchingLinks, this.useCombinedReach
+            this.clouds, this.bridges, this.matchingLinks, this.useCombinedReach, this.throughBlocks
         ).validated();
     }
 
