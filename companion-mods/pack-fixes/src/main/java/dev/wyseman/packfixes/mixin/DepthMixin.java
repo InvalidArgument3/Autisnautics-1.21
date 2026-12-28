@@ -1,4 +1,4 @@
-package dev.wyseman.packfixes;
+package dev.wyseman.packfixes.mixin;
 
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;

@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "dev.wyseman.packfixes",
+  "package": "dev.wyseman.packfixes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["SignMixin", "DepthMixin", "HazmatMixin"],
   "client": ["DepthInputMixin"],

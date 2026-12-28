@@ -1,4 +1,4 @@
-package dev.wyseman.packfixes;
+package dev.wyseman.packfixes.mixin;
 
 import net.neoforged.neoforge.client.event.InputEvent;
 import org.lwjgl.glfw.GLFW;

@@ -1,4 +1,4 @@
-package dev.wyseman.packfixes;
+package dev.wyseman.packfixes.mixin;
 
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.block.entity.SignBlockEntity;

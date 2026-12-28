@@ -1,4 +1,4 @@
-package dev.wyseman.packfixes;
+package dev.wyseman.packfixes.mixin;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
