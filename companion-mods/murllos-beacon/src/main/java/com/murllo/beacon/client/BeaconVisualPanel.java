@@ -562,6 +562,10 @@ public final class BeaconVisualPanel {
                 onDiscreteEdit();
             }, "Use combined gameplay reach or 15,000 blocks for bridges from this beacon."));
 
+        addToggle(adder, cx, yo + 149, fullW, 16, "Through Blocks", () -> this.working.throughBlocks,
+            b -> this.working.throughBlocks = b,
+            "Let the beam continue above solid blocks. Switching this off stops only the beam. Tinted glass always stops it.");
+
         addColorPicker(adder, cx, yo + 111, fullW,
             () -> this.working.auroraRgb,
             rgb -> {
@@ -927,7 +931,7 @@ public final class BeaconVisualPanel {
 
         // Live 6-band Aurora gradient preview bar on the Sky tab.
         if (this.activeTab == Tab.SKY) {
-            int gy = yo + 162;
+            int gy = yo + 170;
             int gh = 14;
             g.fill(cx, gy, cx + fullW, gy + gh, 0xFF090F1A);
             int bandW = fullW / 6;
