@@ -90,7 +90,6 @@ config/roughlyenoughitems/config.json5
 config/sidebar_buttons.json
 config/oculus.properties
 config/modernfix-mixins.properties
-config/immediatelyfast.json
 config/ftbbackups2.json
 config/packetfixer.properties
 config/spark/tmp/

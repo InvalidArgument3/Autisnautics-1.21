@@ -6,6 +6,8 @@ import com.cobblemon.mod.common.pokemon.activestate.SentOutState;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerPlayer;
+import com.cobblemon.mod.common.net.messages.client.pokemon.update.evolution.ClientboundSeatAssignmentPacket;
 import net.neoforged.fml.ModList;
 
 import java.util.function.Consumer;
@@ -22,7 +24,22 @@ public final class CobblemonPortalBridge {
         return ModList.get().isLoaded("cobblemon") ? Pokemon.capture(vehicle) : null;
     }
 
+    public static void syncSeats(ServerPlayer player, Entity vehicle) {
+        if (vehicle.getPassengers().size() > 1 && ModList.get().isLoaded("cobblemon"))
+            Pokemon.syncSeats(player, vehicle);
+    }
+
     private static final class Pokemon {
+        static void syncSeats(ServerPlayer player, Entity vehicle) {
+            if (!(vehicle instanceof PokemonEntity mon)) return;
+            var seats = new java.util.LinkedHashMap<String, Integer>();
+            mon.getOccupiedSeats().forEach((seat, rider) -> {
+                if (rider != null && rider.getVehicle() == mon) seats.put(seat.getLocator(), rider.getId());
+            });
+            if (seats.size() == mon.getPassengers().size())
+                new ClientboundSeatAssignmentPacket(mon.getId(), seats).sendToPlayer(player);
+        }
+
         // Before removing the source, point its live party record at the destination.
         // Otherwise PokemonEntity.remove recalls the mount into its ball.
         static void rebind(Entity source, Entity destination) {

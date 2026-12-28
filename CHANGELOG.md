@@ -1,4 +1,13 @@
 # Changelog
+## [0.1.158]
+- Beacons work under roofs. Use Sky → Through Blocks to stop the beam at a roof while keeping powers and other visuals. Reach, weighted pyramids, lower costs, Voxy terrain occlusion and same-dimension rift bridges are included.
+- Link 1×1 portal openings and enter negative target depths on submarine consoles.
+- Ride both Rapidash forms. Second riders use their own camera, and mounts resync seats after portal travel.
+- Hanging signs restore their text after display items are removed. Split the Atom hazmat protects against Infernal Cross radiation. Lead Platinum uses silver.
+- NPCs handle short replies and failed tasks more reliably, reuse crafting tools and plan intermediate grapple hops.
+- Reduce wild Pokémon density and prevent runaway fireball piles. Operators can use /shipcost to investigate physics lag.
+- Preserve TreeChop log states across updates, reduce map log spam and disable hotbar highlights and HUD batching to prevent transparent items.
+
 ## [0.1.157-next.1]
 - Add kill-based evolutions to all 14 Autisnautics origins. At 1,000, 5,000 and 10,000 mob kills, chat offers the Evolved, Ascended and Apex tiers, and you choose whether to accept. Each tier adds attribute or damage bonuses, and Apex keeps every type of bonus from Ascended (#485, #511, #513, #455).
 - Update `murllos-beacon` to 1.2.7-nf.3. Warps are free by default, with an optional XP cost in `config/murllos-beacon-common.toml`. Beacons linked by sky bridge share one level of their effect. Broken beacons keep their paid tier, upgrades charge only the difference, and beams show a spell circle for each effect (#506).

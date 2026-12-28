@@ -13,11 +13,11 @@ From this directory, with Java 21, after `git lfs pull` so the Immersive Portals
 ./gradlew runGameTestServer
 ```
 
-`build` writes `build/libs/portallinker-1.3.1.jar` and runs the size unit tests. `runGameTestServer` boots a headless server with Immersive Portals, Sable and IP Sable Compat. Tests cover exit orientation, moving frames, assembly and disassembly, saved ship and entity data, breaking either end, and a ship carrying a link into the Nether and back. The crossing test sends items in both directions. The jar copied into `.pakku/overrides/mods/` is the one the pack loads. `build/` and `.gradle/` are not part of the pack.
+`build` writes `build/libs/portallinker-1.3.2.jar` and runs the size unit tests. `runGameTestServer` boots a headless server with Immersive Portals, Sable and IP Sable Compat. Tests cover exit orientation, moving frames, assembly and disassembly, saved ship and entity data, breaking either end, and a ship carrying a link into the Nether and back. The crossing test sends items in both directions. The jar copied into `.pakku/overrides/mods/` is the one the pack loads. `build/` and `.gradle/` are not part of the pack.
 
 ## What a player does
 
-1. Build a rectangle. The four corners are diamond blocks. The other frame blocks are crying obsidian. The inside is empty air, at least 1 by 2 blocks and at most 32 by 32. The long edge can run east-west, north-south, or flat on the ground. One frame is 4 diamond blocks at every size, plus 10 crying obsidian at 2×3, 20 at 5×5, and 128 at 32×32.
+1. Build a rectangle. The four corners are diamond blocks. The other frame blocks are crying obsidian. The inside is empty air, at least 1 by 1 block and at most 32 by 32. The long edge can run east-west, north-south, or flat on the ground. One frame is 4 diamond blocks at every size, plus 10 crying obsidian at 2×3, 20 at 5×5, and 128 at 32×32.
 2. Craft a Portal Linker in a column with crying obsidian, a Create precision mechanism and an eye of ender.
 3. Right-click one frame. Right-click the other. They can be in different dimensions, and one can be turned relative to the other. A new link uses the exit shown on the linker.
 4. Walk through. The default exit is upright and out the front of the other frame: you turn around, and east-west frames do not roll you. Break any frame block and both openings, including the far one, close. If that chunk is not loaded, the close is finished when the chunk loads.

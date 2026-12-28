@@ -42,12 +42,12 @@ public class FrameGameTests {
     @GameTest(template = "pad", timeoutTicks = 100)
     public static void openingsFromOneByTwoThroughThirtyTwo(GameTestHelper helper) {
         for (Direction.Axis axis : Direction.Axis.values()) {
+            expect(helper, axis, 1, 1, FrameFinder.Status.FOUND);
             expect(helper, axis, 1, 2, FrameFinder.Status.FOUND);
             expect(helper, axis, 2, 3, FrameFinder.Status.FOUND);
             expect(helper, axis, 32, 32, FrameFinder.Status.FOUND);
             expect(helper, axis, 1, 32, FrameFinder.Status.FOUND);
         }
-        expect(helper, Direction.Axis.Z, 1, 1, FrameFinder.Status.TOO_SMALL);
         expect(helper, Direction.Axis.Z, 33, 2, FrameFinder.Status.TOO_BIG);
         expect(helper, Direction.Axis.X, 32, 33, FrameFinder.Status.TOO_BIG);
         expect(helper, Direction.Axis.Y, 33, 33, FrameFinder.Status.TOO_BIG);
