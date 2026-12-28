@@ -72,39 +72,6 @@ public record BeaconOptics(int effectsLimit, int beamLimit, int baseColor, int r
         return hasCeiling || !state.is(Blocks.BEDROCK);
     }
 
-    /**
-     * Checks whether a beacon has valid vertical clearance:
-     * normal beacons require an unobstructed line of sight to the sky;
-     * Dimensional Rift beacons require either open sky or at least {@link #MIN_RIFT_CLEARANCE} (64)
-     * open blocks directly above the beacon before hitting a ceiling block.
-     */
-    public static boolean hasSkyOrRiftClearance(Level level, BlockPos pos, boolean dimensionalUnlocked) {
-        if (!dimensionalUnlocked) {
-            Boolean gridResult = BeaconHooks.hasGridLocalClearSky(level, pos);
-            if (gridResult != null) return gridResult;
-            int top = BeaconHooks.getMaxBeamScanY(level, pos);
-            BlockPos.MutableBlockPos cursor = pos.mutable();
-            for (int y = pos.getY() + 1; y <= top; y++) {
-                cursor.setY(y);
-                if (isCeilingBlock(level, cursor, pos, false)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        boolean hasCeiling = level.dimensionType().hasCeiling();
-        int top = BeaconHooks.getMaxBeamScanY(level, pos);
-        int limitY = Math.min(top, pos.getY() + MIN_RIFT_CLEARANCE - 1);
-        BlockPos.MutableBlockPos cursor = pos.mutable();
-        for (int y = pos.getY() + 1; y <= limitY; y++) {
-            cursor.setY(y);
-            if (isCeilingBlock(level, cursor, pos, hasCeiling)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     public static Column scan(Level level, BlockPos pos) {
         return scan(level, pos, false);
     }
@@ -136,8 +103,13 @@ public record BeaconOptics(int effectsLimit, int beamLimit, int baseColor, int r
                 if (bands.getLast().color() != color) bands.add(new ColorBand(height, color));
                 continue;
             }
-            if (dimensionalUnlocked && isCeilingBlock(level, cursor, pos, hasCeiling)) {
+            if (isCeilingBlock(level, cursor, pos, hasCeiling)) {
                 ceilingHeight = height;
+                // A roof limits visuals, never pyramid activation.
+                if (!dimensionalUnlocked || height < MIN_RIFT_CLEARANCE) {
+                    beam = height;
+                    if (effects == 0) effects = height;
+                }
                 break;
             }
         }

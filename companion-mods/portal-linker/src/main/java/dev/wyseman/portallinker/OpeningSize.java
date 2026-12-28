@@ -7,16 +7,11 @@ import net.minecraft.core.Direction;
  * A 3×5 matches a 5×3. Nothing is scaled: the player stays the same size.
  */
 public final class OpeningSize {
-    public static final int MIN_SHORT = 1;
-    public static final int MIN_LONG = 2;
 
     private OpeningSize() {}
 
     public static boolean acceptable(int u, int v, int max) {
-        if (u < 1 || v < 1 || u > max || v > max) {
-            return false;
-        }
-        return Math.max(u, v) >= MIN_LONG;
+        return u >= 1 && v >= 1 && u <= max && v <= max;
     }
 
     public static boolean sameOpening(int u1, int v1, int u2, int v2) {

@@ -46,9 +46,14 @@ public final class PortalMountFixMod {
         if (player == null || vehicle == null || player.connection == null) {
             return;
         }
-        player.connection.send(new ClientboundSetPassengersPacket(vehicle));
+        syncPassengers(player, vehicle);
         PENDING_SYNCS.add(new PendingSync(player, vehicle, 1));
         PENDING_SYNCS.add(new PendingSync(player, vehicle, 3));
+    }
+
+    private static void syncPassengers(ServerPlayer player, Entity vehicle) {
+        player.connection.send(new ClientboundSetPassengersPacket(vehicle));
+        CobblemonPortalBridge.syncSeats(player, vehicle);
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -68,7 +73,7 @@ public final class PortalMountFixMod {
                 continue;
             }
             if (player.getVehicle() == vehicle) {
-                player.connection.send(new ClientboundSetPassengersPacket(vehicle));
+                syncPassengers(player, vehicle);
             }
         }
     }

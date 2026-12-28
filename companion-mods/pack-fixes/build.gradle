@@ -1,0 +1,18 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = '1.0.0'
+group = 'dev.wyseman.packfixes'
+base { archivesName = 'packfixes' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+neoForge {
+    version = '21.1.265'
+    mods { packfixes { sourceSet sourceSets.main } }
+}
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.add('-proc:none') }

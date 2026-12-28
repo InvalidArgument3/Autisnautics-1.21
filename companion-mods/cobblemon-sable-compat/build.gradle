@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'dev.wyseman.cobblemonsablecompat'
 base { archivesName = 'cobblemonsablecompat' }
 
@@ -12,7 +12,7 @@ java {
 }
 
 def prismModsLinux = file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods")
-def prismModsWin = file("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods")
+def prismModsWin = new File("U:/Games-NVME/Prism Launcher/instances/Autisnautics 1.21/minecraft/mods")
 def repoOverrides = file("${rootDir}/../../.pakku/overrides/mods")
 def repoMods = file("${rootDir}/../../mods")
 

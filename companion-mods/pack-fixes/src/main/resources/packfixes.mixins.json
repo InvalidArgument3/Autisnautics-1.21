@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.wyseman.packfixes",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["SignMixin", "DepthMixin", "HazmatMixin"],
+  "client": ["DepthInputMixin"],
+  "injectors": {"defaultRequire": 1}
+}

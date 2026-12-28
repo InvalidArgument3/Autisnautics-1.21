@@ -1,0 +1,457 @@
+{
+  "abilities": [
+    "runaway",
+    "flashfire",
+    "h:flamebody"
+  ],
+  "aspects": [],
+  "baseExperienceYield": 175,
+  "baseFriendship": 50,
+  "baseScale": 1.2,
+  "baseStats": {
+    "attack": 100,
+    "defence": 70,
+    "hp": 65,
+    "special_attack": 80,
+    "special_defence": 80,
+    "speed": 105
+  },
+  "behaviour": {
+    "combat": {
+      "willDefendOwner": true
+    },
+    "fireImmune": true,
+    "herd": {
+      "maxSize": 9,
+      "toleratedLeaders": [
+        {
+          "pokemon": "zebstrika",
+          "tier": 1
+        },
+        {
+          "pokemon": "mudsdale",
+          "tier": 1
+        },
+        {
+          "pokemon": "rapidash",
+          "tier": 2
+        },
+        {
+          "pokemon": "glastrier",
+          "tier": 3
+        },
+        {
+          "pokemon": "spectrier",
+          "tier": 3
+        }
+      ]
+    },
+    "moving": {
+      "swim": {
+        "avoidsWater": true,
+        "canSwimInLava": true
+      },
+      "walk": {
+        "walkSpeed": 0.35
+      }
+    },
+    "resting": {
+      "canSleep": true,
+      "drowsyChance": 0.0333,
+      "light": "0-4",
+      "rouseChance": 0.0042
+    }
+  },
+  "catchRate": 60,
+  "drops": {
+    "amount": 4,
+    "entries": [
+      {
+        "item": "minecraft:leather",
+        "quantityRange": "0-2"
+      },
+      {
+        "item": "minecraft:blaze_powder",
+        "percentage": 5.0
+      },
+      {
+        "item": "cobblemon:shuca_berry",
+        "percentage": 5.0
+      }
+    ]
+  },
+  "eggCycles": 20,
+  "eggGroups": [
+    "field"
+  ],
+  "evYield": {
+    "attack": 0,
+    "defence": 0,
+    "hp": 0,
+    "special_attack": 0,
+    "special_defence": 0,
+    "speed": 2
+  },
+  "evolutions": [],
+  "experienceGroup": "medium_fast",
+  "features": [
+    "galarian"
+  ],
+  "forms": [
+    {
+      "abilities": [
+        "runaway",
+        "pastelveil",
+        "h:anticipation"
+      ],
+      "aspects": [
+        "galarian"
+      ],
+      "battleOnly": false,
+      "behaviour": {
+        "combat": {
+          "willDefendOwner": true
+        },
+        "herd": {
+          "maxSize": 9,
+          "toleratedLeaders": [
+            {
+              "pokemon": "zebstrika",
+              "tier": 1
+            },
+            {
+              "pokemon": "mudsdale",
+              "tier": 1
+            },
+            {
+              "pokemon": "rapidash",
+              "tier": 2
+            },
+            {
+              "pokemon": "glastrier",
+              "tier": 3
+            },
+            {
+              "pokemon": "spectrier",
+              "tier": 3
+            }
+          ]
+        },
+        "moving": {
+          "swim": {
+            "avoidsWater": true
+          }
+        },
+        "resting": {
+          "drowsyChance": 0.0333,
+          "rouseChance": 0.0042
+        }
+      },
+      "drops": {
+        "amount": 3,
+        "entries": [
+          {
+            "item": "minecraft:leather",
+            "quantityRange": "0-2"
+          },
+          {
+            "item": "cobblemon:razz_berry",
+            "percentage": 5.0
+          }
+        ]
+      },
+      "evolutions": [],
+      "height": 17,
+      "labels": [
+        "gen8",
+        "galarian_form"
+      ],
+      "lightingData": {
+        "lightLevel": 11,
+        "liquidGlowMode": "LAND"
+      },
+      "maleRatio": 0.5,
+      "moves": [
+        "1:psychocut",
+        "1:megahorn",
+        "1:tackle",
+        "1:quickattack",
+        "1:growl",
+        "1:tailwhip",
+        "1:confusion",
+        "15:fairywind",
+        "20:agility",
+        "25:psybeam",
+        "30:stomp",
+        "35:healpulse",
+        "43:takedown",
+        "49:dazzlinggleam",
+        "56:psychic",
+        "63:healingwish",
+        "egg:doubleedge",
+        "egg:doublekick",
+        "egg:horndrill",
+        "egg:hypnosis",
+        "egg:morningsun",
+        "egg:thrash",
+        "tm:agility",
+        "tm:allyswitch",
+        "tm:batonpass",
+        "tm:bodyslam",
+        "tm:bounce",
+        "tm:calmmind",
+        "tm:charm",
+        "tm:dazzlinggleam",
+        "tm:doubleedge",
+        "tm:drillrun",
+        "tm:endure",
+        "tm:expandingforce",
+        "tm:facade",
+        "tm:futuresight",
+        "tm:gigaimpact",
+        "tm:highhorsepower",
+        "tm:hyperbeam",
+        "tm:imprison",
+        "tm:irontail",
+        "tm:lowkick",
+        "tm:magicroom",
+        "tm:megahorn",
+        "tm:mistyterrain",
+        "tm:mysticalfire",
+        "tm:payday",
+        "tm:playrough",
+        "tm:protect",
+        "tm:psybeam",
+        "tm:psychic",
+        "tm:psychicterrain",
+        "tm:psychocut",
+        "tm:rest",
+        "tm:sleeptalk",
+        "tm:smartstrike",
+        "tm:storedpower",
+        "tm:substitute",
+        "tm:swift",
+        "tm:swordsdance",
+        "tm:takedown",
+        "tm:terablast",
+        "tm:throatchop",
+        "tm:trickroom",
+        "tm:wildcharge",
+        "tm:wonderroom",
+        "tm:zenheadbutt",
+        "tutor:allyswitch",
+        "tutor:bounce",
+        "tutor:calmmind",
+        "tutor:dazzlinggleam",
+        "tutor:drillrun",
+        "tutor:expandingforce",
+        "tutor:gigaimpact",
+        "tutor:highhorsepower",
+        "tutor:hyperbeam",
+        "tutor:irontail",
+        "tutor:lowkick",
+        "tutor:magicroom",
+        "tutor:megahorn",
+        "tutor:mysticalfire",
+        "tutor:playrough",
+        "tutor:psychic",
+        "tutor:psychocut",
+        "tutor:rest",
+        "tutor:sleeptalk",
+        "tutor:swift",
+        "tutor:throatchop",
+        "tutor:wildcharge",
+        "tutor:wonderroom",
+        "tutor:zenheadbutt",
+        "legacy:attract",
+        "legacy:round",
+        "legacy:snore"
+      ],
+      "name": "Galar",
+      "pokedex": [
+        "cobblemon.species.rapidash-galar.desc"
+      ],
+      "preEvolution": "ponyta galarian",
+      "primaryType": "psychic",
+      "riding": {
+        "behaviours": {
+          "LAND": {
+            "key": "cobblemon:land/horse",
+            "rideSounds": [],
+            "stats": {
+              "ACCELERATION": "30-65",
+              "JUMP": "25-55",
+              "SKILL": "30-60",
+              "SPEED": "45-70",
+              "STAMINA": "40-85"
+            }
+          }
+        },
+        "seats": [
+          {
+            "locator": "seat_1"
+          }
+        ]
+      },
+      "secondaryType": "fairy",
+      "weight": 800
+    }
+  ],
+  "height": 17,
+  "hitbox": {
+    "fixed": false,
+    "height": 2,
+    "width": 0.9
+  },
+  "implemented": true,
+  "labels": [
+    "gen1",
+    "kantonian_form"
+  ],
+  "lightingData": {
+    "lightLevel": 15,
+    "liquidGlowMode": "LAND"
+  },
+  "maleRatio": 0.5,
+  "moves": [
+    "1:poisonjab",
+    "1:megahorn",
+    "1:growl",
+    "1:quickattack",
+    "1:tailwhip",
+    "1:ember",
+    "1:furyattack",
+    "1:smartstrike",
+    "1:tackle",
+    "15:flamecharge",
+    "20:agility",
+    "25:flamewheel",
+    "30:stomp",
+    "35:firespin",
+    "43:takedown",
+    "49:inferno",
+    "56:fireblast",
+    "63:flareblitz",
+    "egg:captivate",
+    "egg:doubleedge",
+    "egg:doublekick",
+    "egg:horndrill",
+    "egg:hypnosis",
+    "egg:morningsun",
+    "egg:thrash",
+    "tm:agility",
+    "tm:allyswitch",
+    "tm:batonpass",
+    "tm:bodyslam",
+    "tm:bounce",
+    "tm:charm",
+    "tm:doubleedge",
+    "tm:drillrun",
+    "tm:echoedvoice",
+    "tm:endure",
+    "tm:facade",
+    "tm:fireblast",
+    "tm:firespin",
+    "tm:flamecharge",
+    "tm:flamethrower",
+    "tm:flareblitz",
+    "tm:gigaimpact",
+    "tm:headbutt",
+    "tm:heatwave",
+    "tm:highhorsepower",
+    "tm:hyperbeam",
+    "tm:incinerate",
+    "tm:irontail",
+    "tm:lowkick",
+    "tm:megahorn",
+    "tm:mysticalfire",
+    "tm:overheat",
+    "tm:payday",
+    "tm:playrough",
+    "tm:poisonjab",
+    "tm:protect",
+    "tm:rest",
+    "tm:scorchingsands",
+    "tm:sleeptalk",
+    "tm:smartstrike",
+    "tm:solarbeam",
+    "tm:solarblade",
+    "tm:strength",
+    "tm:substitute",
+    "tm:sunnyday",
+    "tm:swift",
+    "tm:swordsdance",
+    "tm:takedown",
+    "tm:terablast",
+    "tm:throatchop",
+    "tm:wildcharge",
+    "tm:willowisp",
+    "tutor:allyswitch",
+    "tutor:bounce",
+    "tutor:drillrun",
+    "tutor:flamethrower",
+    "tutor:gigaimpact",
+    "tutor:heatwave",
+    "tutor:highhorsepower",
+    "tutor:hyperbeam",
+    "tutor:irontail",
+    "tutor:lowkick",
+    "tutor:megahorn",
+    "tutor:mysticalfire",
+    "tutor:playrough",
+    "tutor:poisonjab",
+    "tutor:rest",
+    "tutor:scorchingsands",
+    "tutor:sleeptalk",
+    "tutor:swift",
+    "tutor:throatchop",
+    "tutor:wildcharge",
+    "legacy:attract",
+    "legacy:bide",
+    "legacy:confide",
+    "legacy:curse",
+    "legacy:doubleteam",
+    "legacy:frustration",
+    "legacy:hiddenpower",
+    "legacy:mimic",
+    "legacy:naturalgift",
+    "legacy:quickattack",
+    "legacy:rage",
+    "legacy:reflect",
+    "legacy:return",
+    "legacy:round",
+    "legacy:secretpower",
+    "legacy:skullbash",
+    "legacy:snore",
+    "legacy:swagger",
+    "legacy:toxic"
+  ],
+  "name": "Rapidash",
+  "nationalPokedexNumber": 78,
+  "pokedex": [
+    "cobblemon.species.rapidash.desc"
+  ],
+  "preEvolution": "ponyta",
+  "primaryType": "fire",
+  "riding": {
+    "behaviours": {
+      "LAND": {
+        "key": "cobblemon:land/horse",
+        "rideSounds": [],
+        "stats": {
+          "ACCELERATION": "30-60",
+          "JUMP": "25-50",
+          "SKILL": "30-60",
+          "SPEED": "45-75",
+          "STAMINA": "40-85"
+        }
+      }
+    },
+    "seats": [
+      {
+        "locator": "seat_1"
+      }
+    ]
+  },
+  "weight": 950
+}

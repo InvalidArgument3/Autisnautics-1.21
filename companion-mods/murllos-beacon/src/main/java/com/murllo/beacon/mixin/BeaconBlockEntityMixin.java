@@ -336,8 +336,7 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         this.murllo$diamondCount = scan.diamond();
         this.murllo$netheriteCount = scan.netherite();
         this.murllo$moddedCount = scan.modded();
-        if (scan.effectiveLevels() < requiredTier || scan.physicalLayers() <= 0
-            || !BeaconOptics.hasSkyOrRiftClearance(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked)) {
+        if (scan.effectiveLevels() < requiredTier || scan.physicalLayers() <= 0) {
             return false;
         }
         BeaconRegionData regionData = BeaconRegionData.get(serverLevel);
@@ -390,9 +389,8 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         if (!this.murllo$activated || this.primaryPower == null) {
             return false;
         }
-        boolean skyBlocked = !BeaconOptics.hasSkyOrRiftClearance(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked);
         boolean pyramidChanged = !this.murllo$matchesSnapshot(serverLevel, this.worldPosition);
-        if (skyBlocked || pyramidChanged) {
+        if (pyramidChanged) {
             this.murllo$deactivate(serverLevel);
             return false;
         }
@@ -510,28 +508,6 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
             }
         }
         return index == this.murllo$snapshotBlocks.length;
-    }
-
-    @Unique
-    private static boolean murllo$hasClearSky(Level level, BlockPos pos) {
-        Boolean gridResult = BeaconHooks.hasGridLocalClearSky(level, pos);
-        if (gridResult != null) return gridResult;
-        int x = pos.getX();
-        int z = pos.getZ();
-        int maxY = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int cy = pos.getY() + 1; cy <= maxY; cy++) {
-            cursor.set(x, cy, z);
-            BlockState state = level.getBlockState(cursor);
-            if (state.is(Blocks.TINTED_GLASS) || state.getBlock() instanceof BeaconBeamBlock
-                || state.getBeaconColorMultiplier(level, cursor, pos) != null
-                || state.getLightBlock(level, cursor) < 15
-                || state.is(Blocks.BEDROCK)) {
-                continue;
-            }
-            return false;
-        }
-        return true;
     }
 
     @Unique
@@ -673,9 +649,8 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
         }
         if (level instanceof ServerLevel serverLevel && self.murllo$activated) {
             if (serverLevel.getGameTime() % 5L == 0L) {
-                boolean skyBlocked = !BeaconOptics.hasSkyOrRiftClearance(serverLevel, pos, self.murllo$dimensionalUnlocked);
                 boolean pyramidChanged = !self.murllo$matchesSnapshot(serverLevel, pos);
-                if (skyBlocked || pyramidChanged) {
+                if (pyramidChanged) {
                     self.murllo$deactivate(serverLevel);
                     return;
                 }
@@ -717,9 +692,8 @@ public abstract class BeaconBlockEntityMixin extends BlockEntity implements Murl
     private void murllo$scanOnOpen(int containerId, Inventory inventory, Player player, CallbackInfoReturnable<AbstractContainerMenu> cir) {
         if (this.level instanceof ServerLevel serverLevel) {
             if (this.murllo$activated) {
-                boolean skyBlocked = !BeaconOptics.hasSkyOrRiftClearance(serverLevel, this.worldPosition, this.murllo$dimensionalUnlocked);
                 boolean pyramidChanged = !this.murllo$matchesSnapshot(serverLevel, this.worldPosition);
-                if (skyBlocked || pyramidChanged) {
+                if (pyramidChanged) {
                     this.murllo$deactivate(serverLevel);
                 }
             }

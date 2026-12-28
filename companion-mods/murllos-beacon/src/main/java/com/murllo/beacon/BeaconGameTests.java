@@ -71,7 +71,9 @@ public final class BeaconGameTests {
             level.setBlockAndUpdate(bases.get(3).above(5), Blocks.STONE.defaultBlockState());
             test.runAfterDelay(16, () -> {
                 List<BeamEntry> changed = BeaconRegionData.get(level).createSyncPayload(level).beams();
-                test.assertTrue(changed.size() == 4, "Opaque obstruction must disable only its own beacon");
+                test.assertTrue(changed.size() == 5, "Opaque roofs must not disable beacons");
+                test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(bases.get(3))
+                    && b.optics().beamLimit() == 5 && b.optics().effectsLimit() == 5), "Roof must clip visuals");
                 test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(bases.get(1))
                     && b.optics().effectsLimit() == 5 && b.optics().beamLimit() == 0), "Clear glass must only clip effects");
                 test.assertTrue(changed.stream().anyMatch(b -> b.pos().equals(bases.get(2))
@@ -80,7 +82,7 @@ public final class BeaconGameTests {
                     "A neighbor's change must not restart the center");
                 var obstructedBeacon = (MurlloBeaconEntityAccess) level.getBlockEntity(bases.get(3));
                 test.assertTrue(obstructedBeacon != null && obstructedBeacon.murllo$getPaidTier() >= 1,
-                    "Obstructed/deactivated beacon must retain its paid tier");
+                    "Roofed beacon must retain its paid tier");
 
                 // Waypoint naming, discovery tracking, and sky-bridge warp connectivity checks.
                 centerBeacon.murllo$setWaypointName(level, "  Citadel Spire  ");
@@ -154,10 +156,13 @@ public final class BeaconGameTests {
                 level.setBlockAndUpdate(cavernPos.above(63), Blocks.STONE.defaultBlockState());
                 test.assertTrue(cavernBeacon.murllo$unlockDimensionalRift(level), "First Dimensional Rift unlock must succeed");
                 test.assertFalse(cavernBeacon.murllo$unlockDimensionalRift(level), "Duplicate Dimensional Rift unlock must return false");
-                test.assertFalse(cavernBeacon.murllo$tryActivate(level, MobEffects.LUCK, 0, 1),
-                    "Cavern beacon with only 63 blocks headroom must refuse activation");
+                test.assertTrue(cavernBeacon.murllo$tryActivate(level, MobEffects.LUCK, 0, 1),
+                    "Low ceilings must allow activation");
 
-                // Move roof to exactly +64 blocks headroom -> now Dimensional Rift beacon activates cleanly!
+                test.assertFalse(BeaconOptics.scan(level, cavernPos, true).optics().hasDimensionalRift(),
+                    "Rifts still require 64 blocks of clearance");
+
+                // Move roof to exactly +64 blocks to allow the rift.
                 level.setBlockAndUpdate(cavernPos.above(63), Blocks.AIR.defaultBlockState());
                 level.setBlockAndUpdate(cavernPos.above(64), Blocks.STONE.defaultBlockState());
                 test.assertTrue(cavernBeacon.murllo$tryActivate(level, MobEffects.LUCK, 0, 1),

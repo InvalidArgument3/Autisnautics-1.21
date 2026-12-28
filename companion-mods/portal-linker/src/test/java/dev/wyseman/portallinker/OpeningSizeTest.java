@@ -7,7 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OpeningSizeTest {
     @Test
-    void acceptsOneByTwoThroughThirtyTwo() {
+    void acceptsOneByOneThroughThirtyTwo() {
+        assertTrue(OpeningSize.acceptable(1, 1, 32));
         assertTrue(OpeningSize.acceptable(1, 2, 32));
         assertTrue(OpeningSize.acceptable(2, 1, 32));
         assertTrue(OpeningSize.acceptable(2, 2, 32));
@@ -17,8 +18,7 @@ class OpeningSizeTest {
     }
 
     @Test
-    void rejectsOneByOneAndThirtyThree() {
-        assertFalse(OpeningSize.acceptable(1, 1, 32));
+    void rejectsZeroAndThirtyThree() {
         assertFalse(OpeningSize.acceptable(33, 2, 32));
         assertFalse(OpeningSize.acceptable(32, 33, 32));
         assertFalse(OpeningSize.acceptable(33, 33, 32));
