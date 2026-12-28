@@ -31,6 +31,8 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  statuses: write
+  checks: read
 
 env:
   DEV_ENVIRONMENT: ${{ github.ref_name != 'main' }} # Change this! (if "main" isn't your master branch! and anywhere else branch names are referenced if so)
@@ -446,7 +448,7 @@ jobs:
     # Clear the variable to fall back to ubuntu-latest.
     runs-on: ${{ (github.event_name != 'pull_request' && vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
     outputs:
-      release_url: ${{ steps.publish_release.outputs.url }}
+      release_id: ${{ steps.release.outputs.id }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5.0.0
@@ -947,9 +949,75 @@ jobs:
           generate_release_notes: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
+  verify-release-boot:
+    name: Pre-Release Boot & World-Load Gate
+    needs: [info, build-project]
+    if: ${{ needs.info.outputs.make_release == 'true' }}
+    runs-on: ${{ (vars.AUTIS_RUNNER) && fromJSON(vars.AUTIS_RUNNER) || 'ubuntu-latest' }}
+    steps:
+      - name: Checkout exact release SHA
+        uses: actions/checkout@v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+
+      - name: Check existing release-boot-world-load status for exact SHA
+        id: check_status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          STATE=$(gh api "repos/${{ github.repository }}/commits/${SHA}/status" \
+            --jq '[.statuses[] | select(.context == "release-boot-world-load")] | .[0].state // "missing"')
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+          echo "release-boot-world-load status for ${SHA}: ${STATE}"
+
+      - name: Run server + client boot & world-load gate in CI
+        if: ${{ steps.check_status.outputs.state != 'success' && vars.AUTIS_BOOT_GATE_IN_CI == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          AUTIS_SHA: ${{ github.sha }}
+          AUTIS_LOADER_VERSION: ${{ needs.info.outputs.loader_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.info.outputs.project_version }}"
+          SERVER_ZIP="$(ls -1 "build/serverpack/"*-serverpack.zip 2>/dev/null | head -n 1 || true)"
+          CLIENT_ZIP="$(ls -1 "build/Autisnautics-1.21-${VERSION}-client.zip" 2>/dev/null | head -n 1 || true)"
+          if [ -z "$SERVER_ZIP" ] || [ -z "$CLIENT_ZIP" ]; then
+            echo "::error::Built serverpack or client zip not found on runner for in-CI boot gate."
+            exit 1
+          fi
+          bash testing/verify-release-boot.sh \
+            --server-zip "$SERVER_ZIP" \
+            --client-zip "$CLIENT_ZIP" \
+            --loader-version "$AUTIS_LOADER_VERSION" \
+            --sha "$AUTIS_SHA" \
+            --repo "$GITHUB_REPOSITORY" \
+            --report "build/release-boot-report.json" \
+            --publish-status
+
+      - name: Enforce hard gate (must have passing boot + world-load verification)
+        if: ${{ steps.check_status.outputs.state != 'success' && vars.AUTIS_BOOT_GATE_IN_CI != 'true' }}
+        shell: bash
+        run: |
+          echo "::error::Release blocked: missing passing 'release-boot-world-load' commit status for ${GITHUB_SHA}."
+          echo "::error::Run testing/verify-release-boot.sh --publish-status on THEWORKSTATIONTM/runner for ${GITHUB_SHA}, or set repo variable AUTIS_BOOT_GATE_IN_CI=true on a runner with Java 25, portablemc, and xvfb-run."
+          exit 1
+
+  publish-release:
+    name: Publish Release
+    needs: [info, build-project, verify-release-boot]
+    if: ${{ needs.info.outputs.make_release == 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      release_url: ${{ steps.publish_release.outputs.url }}
+    steps:
       - name: Publish release
         id: publish_release
-        if: ${{ needs.info.outputs.make_release == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IS_DRAFT: ${{ github.event.inputs.draft == 'true' }}
@@ -960,7 +1028,7 @@ jobs:
           else
             MAKE_LATEST=true
           fi
-          url=$(gh api -X PATCH "repos/${{ github.repository }}/releases/${{ steps.release.outputs.id }}" \
+          url=$(gh api -X PATCH "repos/${{ github.repository }}/releases/${{ needs.build-project.outputs.release_id }}" \
             -F draft="$IS_DRAFT" \
             -F prerelease="$IS_PRERELEASE" \
             -f make_latest="$MAKE_LATEST" \
@@ -1063,7 +1131,7 @@ jobs:
 
   discord-message:
     name: Discord Message
-    needs: [info, build-project]
+    needs: [info, build-project, publish-release]
     runs-on: ubuntu-latest
     if: needs.info.outputs.webhook_present == 'true' && needs.info.outputs.make_release == 'true'
     steps:
@@ -1086,8 +1154,8 @@ jobs:
             **Release Type**: `${{ needs.info.outputs.release_type }}`
             **Game Version**: `${{ needs.info.outputs.mc_version }}`
           
-            [GitHub](${{ needs.build-project.outputs.release_url }}) • [Issues](https://github.com/${{ github.repository }}/issues)
+            [GitHub](${{ needs.publish-release.outputs.release_url }}) • [Issues](https://github.com/${{ github.repository }}/issues)
             ```markdown
             ${{ steps.truncated.outputs.text  }}
             - ...```
-            ** [Read more...](${{ needs.build-project.outputs.release_url }}) **
+            ** [Read more...](${{ needs.publish-release.outputs.release_url }}) **
