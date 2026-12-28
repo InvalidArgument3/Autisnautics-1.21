@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.wyseman.sablexaeromapslogguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "WorldContraptionMapsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

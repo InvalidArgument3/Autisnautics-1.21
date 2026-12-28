@@ -1,0 +1,35 @@
+modLoader = "lowcodefml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "sablexaeromapslogguard"
+version = "1.0.0"
+displayName = "SableXaeroMaps Log Guard"
+authors = "Autisnautics"
+description = '''Downgrades SableXaeroMaps anchored contraption hold log spam from INFO to DEBUG. Client only.'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "sablexaeromapslogguard.mixins.json"
+
+[[dependencies.sablexaeromapslogguard]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.sablexaeromapslogguard]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.sablexaeromapslogguard]]
+modId = "sablexaeromaps"
+type = "required"
+versionRange = "[1.4.2,1.5)"
+ordering = "AFTER"
+side = "CLIENT"
