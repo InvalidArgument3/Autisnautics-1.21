@@ -1,4 +1,7 @@
 # Changelog
+## [0.1.159]
+- Fix startup crash (`IllegalClassLoadError`) in `packfixes` by moving its mixins into `dev.wyseman.packfixes.mixin` (`packfixes-1.0.1`).
+
 ## [0.1.158]
 - Beacons work under roofs. Use Sky → Through Blocks to stop the beam at a roof while keeping powers and other visuals. Reach, weighted pyramids, lower costs, Voxy terrain occlusion and same-dimension rift bridges are included.
 - Link 1×1 portal openings and enter negative target depths on submarine consoles.
