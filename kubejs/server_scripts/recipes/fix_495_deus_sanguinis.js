@@ -28,5 +28,5 @@ ServerEvents.recipes(event => {
         syphon: 1000000,
         ticks: 200,
         upgradeLevel: 5
-    }).id("kubejs:alchemytable/deus_sanguinis_tome")
+    }).id("neovitae:alchemytable/deus_sanguinis_tome")
 })
