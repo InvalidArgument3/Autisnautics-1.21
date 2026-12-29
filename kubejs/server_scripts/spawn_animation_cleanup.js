@@ -9,8 +9,16 @@ EntityEvents.spawned(event => {
     let server = entity.server
     server.scheduleInTicks(1, () => {
         if (entity.isRemoved()) return
-        let id = entity.stringUUID
-        let run = command => server.runCommandSilent(`execute as ${id} at @s run ${command}`)
+        let id = String(entity.getStringUUID ? entity.getStringUUID() : entity.getUuid())
+        let dispatcher = server.getCommands().getDispatcher()
+        let source = server.createCommandSourceStack().withSuppressedOutput()
+        let run = command => {
+            try {
+                return dispatcher.execute(`execute as ${id} at @s run ${command}`, source)
+            } catch (e) {
+                return 0
+            }
+        }
         // 1.21.1 stores the original equipment in nested containers in ArmorItems[0].
         // Leave the saved tag in place if the expected format is absent.
         if (tags.contains('ts.sa.ehs.saved')) {
