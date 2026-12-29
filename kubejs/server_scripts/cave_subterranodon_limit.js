@@ -41,8 +41,11 @@ ServerEvents.tick(event => {
         if (!player.isSpectator() && isCaveDimension(player.level)) nearbyPlayers.push(player)
     }
     if (nearbyPlayers.length == 0) return
+    // Collect first: discard() edits the map behind getAllEntities(), which makes
+    // its live iterator return null or skip mobs.
+    let distant = []
     for (let mob of level.getAllEntities()) {
-        if (!wildCaveSubterranodon(mob)) continue
-        if (nearbyPlayers.every(player => mob.distanceToSqr(player) > 128 * 128)) mob.discard()
+        if (wildCaveSubterranodon(mob) && nearbyPlayers.every(player => mob.distanceToSqr(player) > 128 * 128)) distant.push(mob)
     }
+    distant.forEach(mob => mob.discard())
 })

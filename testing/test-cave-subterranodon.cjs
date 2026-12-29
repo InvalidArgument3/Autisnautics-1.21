@@ -34,11 +34,11 @@ const distant = {
     getType: () => 'alexscaves:subterranodon', isRemoved: () => false,
     isTame: () => false, hasCustomName: () => false, isLeashed: () => false,
     isVehicle: () => false, isPassenger: () => false, distanceToSqr: () => 129 * 129,
-    discard: () => { removed = true }
+    discard: () => { assert.equal(iterating, false, 'discarded during entity iteration'); removed = true }
 }
 const player = { isSpectator: () => false, level: { dimension: 'dimension_of_caves:cave' } }
 const server = {
-    getLevel: () => ({ getAllEntities: () => [distant] }),
+    getLevel: () => ({ getAllEntities: function* () { iterating = true; yield distant; iterating = false } }),
     getPlayerList: () => ({ getPlayers: () => ({ size: () => 1, get: () => player }) })
 }
 for (let i = 0; i < 200; i++) tick({ server })
