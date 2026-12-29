@@ -55,7 +55,7 @@ EntityEvents.spawned(event => {
             run('scale set pehkui:model_height 1 @s')
             if (tags.contains('ts.sa.ehs.pehkui.hitbox')) run('scale reset pehkui:hitbox_height @s')
         }
-        if (tags.contains('ts.sa.ehs.shrunk')) run('attribute @s minecraft:scale modifier remove spawnanimations.ehs.scale')
+        if (tags.contains('ts.sa.ehs.shrunk')) run('attribute @s minecraft:generic.scale modifier remove spawnanimations.ehs.scale')
         for (let tag of pending) if (tag != 'ts.sa.ehs.saved') run(`tag @s remove ${tag}`)
         run('tag @s remove ts.sa.ehs.pehkui.hitbox')
     })
