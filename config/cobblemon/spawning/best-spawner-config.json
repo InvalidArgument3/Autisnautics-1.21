@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "replaceWithVersion": 1,
+  "buckets": [
+    {
+      "name": "common",
+      "weight": 93.2
+    },
+    {
+      "name": "uncommon",
+      "weight": 5.0
+    },
+    {
+      "name": "rare",
+      "weight": 1.5
+    },
+    {
+      "name": "ultra-rare",
+      "weight": 0.3
+    }
+  ]
+}
