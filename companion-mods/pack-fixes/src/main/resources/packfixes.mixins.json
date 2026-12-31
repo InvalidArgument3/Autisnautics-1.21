@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.wyseman.packfixes.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["SignMixin", "DepthMixin", "HazmatMixin", "HarnessDigMixin", "CarryOnBreakMixin"],
+  "mixins": ["SignMixin", "DepthMixin", "HazmatMixin", "HarnessDigMixin", "CarryOnBreakMixin", "FishFinderMixin"],
   "client": ["DepthInputMixin"],
   "injectors": {"defaultRequire": 1}
 }
