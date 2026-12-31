@@ -154,7 +154,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	grizzlyBearSpawnWeight = 8
+	grizzlyBearSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -162,7 +162,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 9
 	# Range: 0 ~ 1000
-	roadrunnerSpawnWeight = 9
+	roadrunnerSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -170,7 +170,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	boneSerpentSpawnWeight = 8
+	boneSerpentSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 40
 	# Range: > 0
@@ -178,7 +178,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 40
 	# Range: 0 ~ 1000
-	gazelleSpawnWeight = 40
+	gazelleSpawnWeight = 7
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -186,7 +186,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 20
 	# Range: 0 ~ 1000
-	crocodileSpawnWeight = 20
+	crocodileSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -194,7 +194,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 3
 	# Range: 0 ~ 1000
-	flySpawnWeight = 3
+	flySpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -202,7 +202,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 19
 	# Range: 0 ~ 1000
-	hummingbirdSpawnWeight = 19
+	hummingbirdSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -210,7 +210,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 2
 	# Range: 0 ~ 1000
-	orcaSpawnWeight = 2
+	orcaSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 6
 	# Range: > 0
@@ -218,7 +218,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 5
 	# Range: 0 ~ 1000
-	sunbirdSpawnWeight = 5
+	sunbirdSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 6
 	# Range: > 0
@@ -226,7 +226,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 25
 	# Range: 0 ~ 1000
-	gorillaSpawnWeight = 25
+	gorillaSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -234,7 +234,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	crimsonMosquitoSpawnWeight = 15
+	crimsonMosquitoSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -242,7 +242,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 12
 	# Range: 0 ~ 1000
-	rattlesnakeSpawnWeight = 12
+	rattlesnakeSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -250,7 +250,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	endergradeSpawnWeight = 10
+	endergradeSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -258,7 +258,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	hammerheadSharkSpawnWeight = 8
+	hammerheadSharkSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -266,7 +266,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 7
 	# Range: 0 ~ 1000
-	lobsterSpawnWeight = 7
+	lobsterSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -274,7 +274,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 16
 	# Range: 0 ~ 1000
-	komodoDragonSpawnWeight = 16
+	komodoDragonSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -282,7 +282,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 28
 	# Range: 0 ~ 1000
-	capuchinMonkeySpawnWeight = 28
+	capuchinMonkeySpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -290,7 +290,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	caveCentipedeSpawnWeight = 8
+	caveCentipedeSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -298,7 +298,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 30
 	# Range: 0 ~ 1000
-	warpedToadSpawnWeight = 30
+	warpedToadSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -306,7 +306,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 9
 	# Range: 0 ~ 1000
-	mooseSpawnWeight = 9
+	mooseSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -314,7 +314,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 40
 	# Range: 0 ~ 1000
-	mimicubeSpawnWeight = 40
+	mimicubeSpawnWeight = 7
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -322,7 +322,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	raccoonSpawnWeight = 10
+	raccoonSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -330,7 +330,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 30
 	# Range: 0 ~ 1000
-	blobfishSpawnWeight = 30
+	blobfishSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -338,7 +338,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 20
 	# Range: 0 ~ 1000
-	sealSpawnWeight = 20
+	sealSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -346,7 +346,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 4
 	# Range: 0 ~ 1000
-	cockroachSpawnWeight = 4
+	cockroachSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -354,7 +354,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	shoebillSpawnWeight = 10
+	shoebillSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -362,7 +362,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 30
 	# Range: 0 ~ 1000
-	elephantSpawnWeight = 30
+	elephantSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -370,7 +370,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 30
 	# Range: 0 ~ 1000
-	soulVultureSpawnWeight = 30
+	soulVultureSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -378,7 +378,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 18
 	# Range: 0 ~ 1000
-	snowLeopardSpawnWeight = 18
+	snowLeopardSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -386,7 +386,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	spectreSpawnWeight = 10
+	spectreSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 5
 	# Range: > 0
@@ -394,7 +394,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	crowSpawnWeight = 10
+	crowSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -402,7 +402,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 20
 	# Range: 0 ~ 1000
-	alligatorSnappingTurtleSpawnWeight = 20
+	alligatorSnappingTurtleSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -410,7 +410,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 4
 	# Range: 0 ~ 1000
-	mungusSpawnWeight = 4
+	mungusSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -418,7 +418,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	mantisShrimpSpawnWeight = 15
+	mantisShrimpSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -426,7 +426,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 35
 	# Range: 0 ~ 1000
-	gusterSpawnWeight = 35
+	gusterSpawnWeight = 6
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -442,7 +442,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 70
 	# Range: 0 ~ 1000
-	straddlerSpawnWeight = 70
+	straddlerSpawnWeight = 13
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -450,7 +450,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	stradpoleSpawnWeight = 10
+	stradpoleSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 3
 	# Range: > 0
@@ -458,7 +458,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 20
 	# Range: 0 ~ 1000
-	emuSpawnWeight = 20
+	emuSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -466,7 +466,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 20
 	# Range: 0 ~ 1000
-	platypusSpawnWeight = 20
+	platypusSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -474,7 +474,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 19
 	# Range: 0 ~ 1000
-	dropbearSpawnWeight = 19
+	dropbearSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -482,7 +482,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	tasmanianDevilSpawnWeight = 10
+	tasmanianDevilSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -490,7 +490,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 25
 	# Range: 0 ~ 1000
-	kangarooSpawnWeight = 25
+	kangarooSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -498,7 +498,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 2
 	# Range: 0 ~ 1000
-	cachalotWhaleSpawnWeight = 2
+	cachalotWhaleSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -506,7 +506,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 4
 	# Range: 0 ~ 1000
-	enderiophageSpawnWeight = 4
+	enderiophageSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 2
 	# Range: > 0
@@ -514,7 +514,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	baldEagleSpawnWeight = 15
+	baldEagleSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -522,7 +522,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 30
 	# Range: 0 ~ 1000
-	tigerSpawnWeight = 30
+	tigerSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -530,7 +530,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 6
 	# Range: 0 ~ 1000
-	tarantulaHawkSpawnWeight = 6
+	tarantulaHawkSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -546,7 +546,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 11
 	# Range: 0 ~ 1000
-	frilledSharkSpawnWeight = 11
+	frilledSharkSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -554,7 +554,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 9
 	# Range: 0 ~ 1000
-	mimicOctopusSpawnWeight = 9
+	mimicOctopusSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -562,7 +562,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 21
 	# Range: 0 ~ 1000
-	seagullSpawnWeight = 21
+	seagullSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -570,7 +570,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 20
 	# Range: 0 ~ 1000
-	froststalkerSpawnWeight = 20
+	froststalkerSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -578,7 +578,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 18
 	# Range: 0 ~ 1000
-	tusklinSpawnWeight = 18
+	tusklinSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -586,7 +586,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	laviathanSpawnWeight = 15
+	laviathanSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -594,7 +594,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 9
 	# Range: 0 ~ 1000
-	cosmawSpawnWeight = 9
+	cosmawSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -602,7 +602,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 23
 	# Range: 0 ~ 1000
-	toucanSpawnWeight = 23
+	toucanSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -610,7 +610,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	manedWolfSpawnWeight = 8
+	manedWolfSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -618,7 +618,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 12
 	# Range: 0 ~ 1000
-	anacondaSpawnWeight = 12
+	anacondaSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -626,7 +626,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 7
 	# Range: 0 ~ 1000
-	anteaterSpawnWeight = 7
+	anteaterSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -634,7 +634,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 60
 	# Range: 0 ~ 1000
-	rockyRollerSpawnWeight = 60
+	rockyRollerSpawnWeight = 11
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -642,7 +642,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 13
 	# Range: 0 ~ 1000
-	flutterSpawnWeight = 13
+	flutterSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -650,7 +650,7 @@
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 5
 	# Range: > 0
-	geladaMonkeySpawnWeight = 5
+	geladaMonkeySpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -658,7 +658,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 12
 	# Range: 0 ~ 1000
-	jerboaSpawnWeight = 12
+	jerboaSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 2
 	# Range: > 0
@@ -666,7 +666,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 4
 	# Range: 0 ~ 1000
-	terrapinSpawnWeight = 4
+	terrapinSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -674,7 +674,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 5
 	# Range: 0 ~ 1000
-	combJellySpawnWeight = 5
+	combJellySpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -682,7 +682,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 5
 	# Range: 0 ~ 1000
-	cosmicCodSpawnWeight = 5
+	cosmicCodSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -690,7 +690,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 3
 	# Range: 0 ~ 1000
-	bunfungusSpawnWeight = 3
+	bunfungusSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -698,7 +698,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 9
 	# Range: 0 ~ 1000
-	bisonSpawnWeight = 9
+	bisonSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -706,7 +706,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 3
 	# Range: 0 ~ 1000
-	giantSquidSpawnWeight = 3
+	giantSquidSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -714,7 +714,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn (NOTE: this mob spawns are restricted exclusively to one chunk, see below)
 	# Default: 23
 	# Range: 0 ~ 1000
-	devilsHolePupfishSpawnWeight = 23
+	devilsHolePupfishSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning (NOTE: this mob spawns are restricted exclusively to one chunk, see below)
 	# Default: 0
 	# Range: > 0
@@ -722,7 +722,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 4
 	# Range: 0 ~ 1000
-	catfishSpawnWeight = 4
+	catfishSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 2
 	# Range: > 0
@@ -730,7 +730,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	flyingFishSpawnWeight = 8
+	flyingFishSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -738,7 +738,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	skelewagSpawnWeight = 15
+	skelewagSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -746,7 +746,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	rainFrogSpawnWeight = 10
+	rainFrogSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -754,7 +754,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	potooSpawnWeight = 15
+	potooSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -762,7 +762,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 28
 	# Range: 0 ~ 1000
-	mudskipperSpawnWeight = 28
+	mudskipperSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -770,7 +770,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 24
 	# Range: 0 ~ 1000
-	rhinocerosSpawnWeight = 24
+	rhinocerosSpawnWeight = 4
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -778,7 +778,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	sugarGliderSpawnWeight = 15
+	sugarGliderSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -786,7 +786,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 30
 	# Range: 0 ~ 1000
-	farseerSpawnWeight = 30
+	farseerSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -794,7 +794,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 10
 	# Range: 0 ~ 1000
-	skreecherSpawnWeight = 10
+	skreecherSpawnWeight = 2
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -802,7 +802,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 50
 	# Range: 0 ~ 1000
-	underminerSpawnWeight = 50
+	underminerSpawnWeight = 9
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -810,7 +810,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 5
 	# Range: 0 ~ 1000
-	murmurSpawnWeight = 5
+	murmurSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
@@ -818,7 +818,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 7
 	# Range: 0 ~ 1000
-	skunkSpawnWeight = 7
+	skunkSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -826,7 +826,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 14
 	# Range: 0 ~ 1000
-	bananaSlugSpawnWeight = 14
+	bananaSlugSpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -834,7 +834,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 16
 	# Range: 0 ~ 1000
-	blueJaySpawnWeight = 16
+	blueJaySpawnWeight = 3
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -842,7 +842,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 29
 	# Range: 0 ~ 1000
-	caimanSpawnWeight = 29
+	caimanSpawnWeight = 5
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
@@ -850,7 +850,7 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 8
 	# Range: 0 ~ 1000
-	triopsSpawnWeight = 8
+	triopsSpawnWeight = 1
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 0
 	# Range: > 0
