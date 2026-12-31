@@ -438,6 +438,12 @@ ServerEvents.tags("block", event => {
         .add("create:industrial_iron_block")
         .add("create:weathered_iron_block")
 
+    // #589: allow Cobblemon berries and hearty grains on Aquaculture 2 farmland
+    event.add("c:farmland", "aquaculture:farmland")
+    event.add("c:farmlands", "aquaculture:farmland")
+    event.add("cobblemon:hearty_grains_land_plantable", "aquaculture:farmland")
+    event.add("cobblemon:hearty_grains_water_plantable", "aquaculture:farmland")
+
 })
 
 ServerEvents.tags("block_entity_type", event => {
