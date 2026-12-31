@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="packfixes"
-version="1.0.1"
+version="1.0.2"
 displayName="Autisnautics Sign, Hazmat and Submarine Fixes"
 [[mixins]]
 config="packfixes.mixins.json"
