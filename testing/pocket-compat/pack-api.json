@@ -1,0 +1,22 @@
+[
+  {
+    "jar": "portallinker-1.2.0.jar",
+    "references": 62,
+    "missing_in_new": []
+  },
+  {
+    "jar": "iavistacompat-1.0.0-local.jar",
+    "references": 3,
+    "missing_in_new": []
+  },
+  {
+    "jar": "autisnauticsrifts-1.5.45.jar",
+    "references": 26,
+    "missing_in_new": []
+  },
+  {
+    "jar": "adventurersharnessportals-1.7.0.jar",
+    "references": 5,
+    "missing_in_new": []
+  }
+]

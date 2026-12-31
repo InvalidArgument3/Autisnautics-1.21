@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="pocket_height_compat"
+version="1.0.0"
+displayName="Pocket Cross-Height Compatibility"
+description="Clamps Pym/Pocket plot section rebasing and preview mirrors across differently-tall dimensions."
+[[mixins]]
+config="pocket_height_compat.mixins.json"
+[[dependencies.pocket_height_compat]]
+modId="pym"
+type="required"
+versionRange="[0.8.6,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.pocket_height_compat]]
+modId="pocket"
+type="required"
+versionRange="[0.40.8,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.pocket_height_compat]]
+modId="sable"
+type="required"
+versionRange="[2.0.6,2.0.7]"
+ordering="AFTER"
+side="BOTH"

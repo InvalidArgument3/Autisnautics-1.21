@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = project.findProperty('mod_version') ?: '1.0.0'
+group = 'dev.wyseman.pocketheightcompat'
+base { archivesName = 'pocketheightcompat' }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+def searchDirs = [
+    project.findProperty('packMods') ? file(project.findProperty('packMods')) : null,
+    file("${rootDir}/../../mods"),
+    file("${rootDir}/../../.pakku/overrides/mods"),
+    file("${System.getProperty('user.home')}/.local/share/autis-portablemc/client/mods"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics-1.21/minecraft/mods"),
+    file("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Autisnautics 1.21 Test Instance/minecraft/mods")
+].findAll { it != null && it.isDirectory() }
+
+def findJar = { String propName, Closure<Boolean> matcher ->
+    if (project.hasProperty(propName)) {
+        def explicit = file(project.property(propName))
+        if (explicit.isFile()) return explicit
+    }
+    for (File dir : searchDirs) {
+        def hits = dir.listFiles()?.findAll { it.isFile() && it.name.endsWith('.jar') && matcher(it.name) }?.sort { it.name }
+        if (hits) return hits.last()
+    }
+    return null
+}
+
+def pymJar = findJar('pymJar') { it.startsWith('pym-') }
+def pocketJar = findJar('pocketJar') { it.startsWith('pocket-') }
+def sableJar = findJar('sableJar') { it.startsWith('sable-neoforge-') }
+def letItWalkJar = findJar('letItWalkJar') { it.startsWith('let_it_walk-') }
+def createJar = findJar('createJar') { it.startsWith('create-1.21.1-') }
+
+def explicitCompanionJar = project.hasProperty('companionJar') ? file(project.property('companionJar')) : null
+def sableCompanionJar = (explicitCompanionJar != null && explicitCompanionJar.isFile())
+    ? explicitCompanionJar
+    : layout.buildDirectory.file('extracted/sable-companion.jar').get().asFile
+
+if (pymJar == null || pocketJar == null || sableJar == null || letItWalkJar == null || createJar == null) {
+    throw new GradleException(
+        "Missing compile dependencies (pass -PpackMods=... or individual -P*Jar=...): " +
+        "pym=${pymJar}, pocket=${pocketJar}, sable=${sableJar}, " +
+        "letItWalk=${letItWalkJar}, create=${createJar}"
+    )
+}
+
+def extractSableCompanion = tasks.register('extractSableCompanion') {
+    inputs.file(sableJar)
+    outputs.file(sableCompanionJar)
+    onlyIf { explicitCompanionJar == null || !explicitCompanionJar.isFile() }
+    doLast {
+        sableCompanionJar.parentFile.mkdirs()
+        def zf = new java.util.zip.ZipFile(sableJar)
+        try {
+            def entry = zf.entries().toList().find { it.name.contains('sable-companion') && it.name.endsWith('.jar') }
+            if (entry == null) {
+                throw new GradleException("Could not find nested sable-companion jar inside ${sableJar}")
+            }
+            zf.getInputStream(entry).withCloseable { ins ->
+                sableCompanionJar.withOutputStream { outs -> outs << ins }
+            }
+        } finally {
+            zf.close()
+        }
+    }
+}
+
+neoForge {
+    version = project.findProperty('neoforge_version') ?: '21.1.265'
+    mods {
+        pocket_height_compat { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    compileOnly files(pymJar, pocketJar, sableJar, sableCompanionJar, letItWalkJar, createJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn(extractSableCompanion)
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}

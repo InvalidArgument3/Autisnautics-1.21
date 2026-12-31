@@ -1,0 +1,12 @@
+{
+  "references": 285,
+  "baseline_resolved": 284,
+  "missing_in_new": [],
+  "baseline_unresolved": [
+    [
+      "dev/ryanhcode/sable/sublevel/plot/PlotChunkHolder",
+      "getPos",
+      "()Lnet/minecraft/world/level/ChunkPos;"
+    ]
+  ]
+}

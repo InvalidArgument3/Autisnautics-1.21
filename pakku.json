@@ -445,6 +445,21 @@
         "biomespy": {
             "update_strategy": "NONE",
             "redistributable": true
+        },
+        "shrink": {
+            "side": "BOTH",
+            "update_strategy": "NONE",
+            "redistributable": true
+        },
+        "pym": {
+            "side": "BOTH",
+            "update_strategy": "NONE",
+            "redistributable": true
+        },
+        "create-pocket-sized": {
+            "side": "BOTH",
+            "update_strategy": "NONE",
+            "redistributable": true
         }
     },
     "export_server_side_projects_to_client": true

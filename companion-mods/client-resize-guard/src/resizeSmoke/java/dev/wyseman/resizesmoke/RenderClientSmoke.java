@@ -15,6 +15,29 @@ public final class RenderClientSmoke {
     private static int portalFrames;
     private static boolean done;
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) throws Exception {
+        if (Boolean.getBoolean("autis.shrinkSmoke")) {
+            var client=Minecraft.getInstance();
+            if(Boolean.getBoolean("autis.pocketSmoke") && PocketSmoke.portal!=null && RenderStates.portalRenderInfos.stream().flatMap(java.util.List::stream).anyMatch(ref -> ref.get()!=null && ref.get().getUUID().equals(PocketSmoke.portal.getUUID())))PocketSmoke.portalFrames++;
+            if(client.player!=null && client.level!=null && client.getConnection()!=null){
+                if(client.screen!=null && client.screen.getClass().getName().toLowerCase().contains("origin"))client.setScreen(null);
+                if(client.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE)<0.3){portalFrames++;ShrinkSmoke.smallFrames++;}
+                if(!done && ShrinkSmoke.done && (!Boolean.getBoolean("autis.pocketSmoke") || PocketSmoke.done)){
+                    if(portalFrames<5)throw new AssertionError("SHRINK_CLIENT FAIL: shrinking never synchronized to client");
+                    if(Math.abs(client.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE)-1)>0.001)return;
+                    if(Boolean.getBoolean("autis.pocketSmoke")){
+                        var apiClass=Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                        var api=apiClass.getMethod("getInstance").invoke(null);
+                        if(!Boolean.TRUE.equals(apiClass.getMethod("isShaderPackInUse").invoke(api)))throw new AssertionError("POCKET_CLIENT FAIL: shaders inactive");
+                        if(!IPCGlobal.renderer.getClass().getSimpleName().equals("IrisCompatibilityPortalRenderer"))throw new AssertionError("POCKET_CLIENT FAIL: wrong renderer");
+                        LogUtils.getLogger().info("POCKET_CLIENT PASS: {} portal frames with shaders and compatibility renderer",PocketSmoke.portalFrames);
+                    }
+                    done=true;LogUtils.getLogger().info("SHRINK_CLIENT PASS: {} rendered frames at small scale, restored scale synchronized; Java {}",portalFrames,System.getProperty("java.version"));
+                    if(!Boolean.getBoolean("autis.pocketSmoke"))client.stop();
+                }
+                if(done && Boolean.getBoolean("autis.pocketSmoke") && ResizeSmoke.done)client.stop();
+            }
+            return;
+        }
         if (Boolean.getBoolean("autis.jointSmoke")) {
             var client=Minecraft.getInstance();
             if(!done && JointSmoke.done && client.player!=null && client.level!=null && client.getConnection()!=null && ++portalFrames>=60){done=true;LogUtils.getLogger().info("JOINT_CLIENT PASS: connected for 60 frames after round trip; Java {}",System.getProperty("java.version"));}
