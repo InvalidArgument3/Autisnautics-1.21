@@ -1,4 +1,13 @@
 # Changelog
+## [0.1.160]
+- Tune Cobblemon wild spawn density, legendary weights, and rarity buckets (#567, #575, #576).
+- Limit cave Subterranodons and remove spawn animations (#572).
+- Add brass recipe to the NuclearCraft alloy furnace (#560) and centrifuge recipe for helium from nitrogen (#574).
+- Lower Deus Sanguinis tome upgradeLevel from 6 to 5 and preserve the `neovitae:alchemytable/deus_sanguinis_tome` recipe ID (#495).
+- Allow Adventurer Harness mining while carrying a block with CarryOn (#580).
+- Expand Tide fish finder `InfoItemContainer` items from accessory slots (#577).
+- Enforce hard pre-release server and client boot and world-load gate (#564).
+
 ## [0.1.159]
 - Fix startup crash (`IllegalClassLoadError`) in `packfixes` by moving its mixins into `dev.wyseman.packfixes.mixin` (`packfixes-1.0.1`).
 
