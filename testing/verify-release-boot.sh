@@ -338,8 +338,11 @@ DISPLAY_WRAPPER=()
 if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
   if command -v xvfb-run >/dev/null 2>&1; then
     DISPLAY_WRAPPER=(xvfb-run -a -s "-screen 0 1280x720x24")
+  elif [ -S "/run/user/$(id -u)/wayland-0" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    export WAYLAND_DISPLAY="wayland-0"
   else
-    fail_gate "No DISPLAY/WAYLAND_DISPLAY and xvfb-run is not installed"
+    fail_gate "No DISPLAY/WAYLAND_DISPLAY, no wayland-0 socket, and xvfb-run is not installed"
   fi
 fi
 
@@ -349,9 +352,9 @@ mkdir -p "$PMC_DIR"
 "${DISPLAY_WRAPPER[@]}" "$PMC_BIN" --main-dir "$PMC_DIR" start \
   --mc-dir "$CLIENT_DIR" \
   --jvm "$JAVA_BIN" \
-  --jvm-arg "-Xmx${CLIENT_XMX}M" \
+  --jvm-arg="-Xmx${CLIENT_XMX}M,-Dfml.earlyprogresswindow=false" \
   --username "ReleaseGateBot" \
-  --quick-play-singleplayer "$WORLD_NAME" \
+  --join-world "$WORLD_NAME" \
   "neoforge::${LOADER_VERSION}" \
   > "$CLIENT_CONSOLE_LOG" 2>&1 &
 CLIENT_PID=$!
