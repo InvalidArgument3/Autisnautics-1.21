@@ -3,6 +3,6 @@
   "package": "dev.wyseman.packfixes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["SignMixin", "DepthMixin", "HazmatMixin", "HarnessDigMixin", "CarryOnBreakMixin", "FishFinderMixin", "PsiAssemblerSableMixin", "PsiProgrammerSableMixin", "StellarisEventsMixin", "StellarisRadioactiveBlockMixin", "StellarisRadioactiveEffectMixin", "CropFarmlandMixin", "BugwortFarmlandMixin", "TerrainSeedFarmlandMixin", "BulkFermenterReloadMixin", "EmperorChaliceMixin", "EmperorChaliceFluidHandlerMixin"],
-  "client": ["DepthInputMixin", "RadHudMixin"],
+  "client": ["DepthInputMixin", "RadHudMixin", "CameraRotationAccessor", "CobblemonMountedCameraMixin"],
   "injectors": {"defaultRequire": 1}
 }
