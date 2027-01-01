@@ -2,6 +2,7 @@ package me.cortex.voxy.server;
 
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
@@ -36,8 +37,14 @@ public final class ColumnStages {
     private static Method convert;
     private static Constructor<?> converterCtor;
     private static final ThreadLocal<Object> CONVERTER = new ThreadLocal<Object>();
-    private static final ThreadLocal<Object> CONVERTER_LEVEL = new ThreadLocal<Object>();
+    private static final ThreadLocal<WeakReference<Object>> CONVERTER_LEVEL = new ThreadLocal<WeakReference<Object>>();
     private static int failures;
+
+    /** Release per-thread converter and level references (e.g. on worker shutdown or server stop). */
+    public static void clearThreadLocals() {
+        CONVERTER.remove();
+        CONVERTER_LEVEL.remove();
+    }
 
     private ColumnStages() {
     }
@@ -176,9 +183,10 @@ public final class ColumnStages {
     }
 
     private static Object converter(ServerLevel level) throws ReflectiveOperationException {
-        if (CONVERTER.get() == null || CONVERTER_LEVEL.get() != level) {
+        WeakReference<Object> ref = CONVERTER_LEVEL.get();
+        if (CONVERTER.get() == null || ref == null || ref.get() != level) {
             CONVERTER.set(converterCtor.newInstance(level));
-            CONVERTER_LEVEL.set(level);
+            CONVERTER_LEVEL.set(new WeakReference<Object>(level));
         }
         return CONVERTER.get();
     }

@@ -1,39 +1,38 @@
 package dev.wyseman.packfixes;
 
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.lang.reflect.Method;
-
 @Mod("packfixes")
 public final class PackFixes {
-    private static final Logger LOGGER = LoggerFactory.getLogger("packfixes");
+    public static final String MOD_ID = "packfixes";
+    private static final Logger LOGGER = LoggerFactory.getLogger("PackFixes");
 
-    public PackFixes() {
-        NeoForge.EVENT_BUS.addListener(PackFixes::onAddReloadListeners);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ArmorShieldingRecipe>> ARMOR_SHIELDING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("armor_radiation_shielding", ArmorShieldingRecipe.Serializer::new);
+
+    public PackFixes(IEventBus modBus) {
+        RECIPE_SERIALIZERS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(PackFixes::onServerAboutToStart);
     }
 
-    // NuclearCraft NeoHaul only injects Light/Medium/Heavy Radiation Shielding armor recipes during
-    // ServerAboutToStartEvent, so /reload wipes them until server restart. Re-apply on datapack reload.
-    private static void onAddReloadListeners(AddReloadListenerEvent event) {
-        RecipeManager recipeManager = event.getServerResources().getRecipeManager();
-        event.addListener((ResourceManagerReloadListener) rm -> reapplyRadArmorRecipes(recipeManager));
-    }
-
-    private static void reapplyRadArmorRecipes(RecipeManager recipeManager) {
-        try {
-            Class<?> radArmor = Class.forName("com.nred.nuclearcraft.radiation.RadArmor");
-            Method addRecipes = radArmor.getMethod("addArmorShieldingRecipes", RecipeManager.class);
-            addRecipes.invoke(null, recipeManager);
-        } catch (ClassNotFoundException ignored) {
-            // NuclearCraft NeoHaul not installed
-        } catch (ReflectiveOperationException e) {
-            LOGGER.warn("Failed to re-apply NuclearCraft armor radiation shielding recipes on reload", e);
+    private static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        ResourceLocation filterId = ResourceLocation.fromNamespaceAndPath("create", "filter");
+        if (!BuiltInRegistries.ITEM.containsKey(filterId)) {
+            LOGGER.error("[packfixes] Missing registry item {} at ServerAboutToStart!", filterId);
         }
     }
 }

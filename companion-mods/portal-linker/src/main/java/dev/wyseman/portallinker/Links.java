@@ -3,6 +3,7 @@ package dev.wyseman.portallinker;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,7 +38,13 @@ public final class Links extends SavedData {
     static final String ENTITY_LINK = "portal_linker:link";
     public static final SavedData.Factory<Links> FACTORY = new SavedData.Factory<>(Links::new, Links::load);
 
-    private final Map<UUID, FrameEnd.Selection> selections = new HashMap<>();
+    static final int MAX_SELECTIONS = 256;
+    private final Map<UUID, FrameEnd.Selection> selections = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, FrameEnd.Selection> eldest) {
+            return size() > MAX_SELECTIONS;
+        }
+    };
     private final Map<UUID, Link> links = new HashMap<>();
     private final Map<DimPos, UUID> occupied = new HashMap<>();
 

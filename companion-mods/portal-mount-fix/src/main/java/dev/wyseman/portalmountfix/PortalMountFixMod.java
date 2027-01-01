@@ -5,6 +5,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +36,19 @@ public final class PortalMountFixMod {
 
     public PortalMountFixMod() {
         NeoForge.EVENT_BUS.addListener(PortalMountFixMod::onServerTick);
+        NeoForge.EVENT_BUS.addListener(PortalMountFixMod::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(PortalMountFixMod::onServerStopped);
         LOGGER.info("Loaded Portal Mount Fix");
+    }
+
+    private static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PENDING_SYNCS.removeIf(sync -> sync.player == player || sync.player.getUUID().equals(player.getUUID()));
+        }
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        PENDING_SYNCS.clear();
     }
 
     /**
