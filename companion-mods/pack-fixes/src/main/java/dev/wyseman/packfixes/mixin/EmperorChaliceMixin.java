@@ -19,21 +19,39 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.lang.reflect.Method;
+
 @Pseudo
 @Mixin(targets = "reliquary.item.EmperorChaliceItem", remap = false)
 abstract class EmperorChaliceMixin extends Item {
+    @Unique
+    private static Method packfixes$isEnabledMethod;
+
     EmperorChaliceMixin(Properties properties) {
         super(properties);
     }
 
-    @Shadow
-    public abstract boolean isEnabled(ItemStack stack);
+    // isEnabled is declared on superclass reliquary.item.ToggleableItem, not EmperorChaliceItem,
+    // so @Shadow fails at mixin apply time. Look it up reflectively instead.
+    @Unique
+    private boolean packfixes$isEnabled(ItemStack stack) {
+        try {
+            Method method = packfixes$isEnabledMethod;
+            if (method == null) {
+                method = getClass().getMethod("isEnabled", ItemStack.class);
+                packfixes$isEnabledMethod = method;
+            }
+            return Boolean.TRUE.equals(method.invoke(this, stack));
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
 
     // When draining water, EmperorChaliceItem only tries FluidUtil.tryPickUpFluid on result.getBlockPos().
     // If the raycast hits a solid block with a water source block on the clicked face (e.g. when standing
@@ -49,7 +67,7 @@ abstract class EmperorChaliceMixin extends Item {
             return;
         }
         ItemStack stack = player.getItemInHand(hand);
-        if (!isEnabled(stack)) {
+        if (!packfixes$isEnabled(stack)) {
             return;
         }
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
@@ -69,7 +87,7 @@ abstract class EmperorChaliceMixin extends Item {
     // leaving partially-filled water cauldrons (level 1-2) un-drainable.
     @Inject(method = "onBlockRightClick", at = @At("TAIL"))
     private void packfixes$emptyPartialWaterCauldron(PlayerInteractEvent.RightClickBlock event, CallbackInfo ci) {
-        if (event.isCanceled() || event.getItemStack().getItem() != this || !isEnabled(event.getItemStack())) {
+        if (event.isCanceled() || event.getItemStack().getItem() != this || !packfixes$isEnabled(event.getItemStack())) {
             return;
         }
         Level level = event.getLevel();

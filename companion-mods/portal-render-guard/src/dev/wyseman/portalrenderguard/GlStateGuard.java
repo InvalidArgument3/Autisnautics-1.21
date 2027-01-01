@@ -31,6 +31,7 @@ import org.lwjgl.system.MemoryStack;
  * is already true, and depth writes stay off.
  */
 public final class GlStateGuard {
+    private static final int MAX_DEPTH = 32;
     private static final ArrayDeque<Snap> STACK = new ArrayDeque<>();
     private static final int GL_CLIP_DISTANCE0 = 0x3000;
     private static final int GL_DEPTH_CLAMP = 0x864F;
@@ -40,7 +41,19 @@ public final class GlStateGuard {
     private GlStateGuard() {}
 
     public static void push() {
+        while (STACK.size() >= MAX_DEPTH) {
+            // Drop oldest orphaned snapshot if a prior pass threw before pop().
+            STACK.pollLast();
+        }
         STACK.push(Snap.capture());
+    }
+
+    public static void reset() {
+        STACK.clear();
+    }
+
+    public static int depth() {
+        return STACK.size();
     }
 
     public static void pop() {

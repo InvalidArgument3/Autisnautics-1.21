@@ -441,6 +441,7 @@ ServerEvents.tags("block", event => {
     // #589: allow Cobblemon berries and hearty grains on Aquaculture 2 farmland
     event.add("c:farmland", "aquaculture:farmland")
     event.add("c:farmlands", "aquaculture:farmland")
+    event.add("cobblemon:galarica_nut_may_place_on", "aquaculture:farmland")
     event.add("cobblemon:hearty_grains_land_plantable", "aquaculture:farmland")
     event.add("cobblemon:hearty_grains_water_plantable", "aquaculture:farmland")
 

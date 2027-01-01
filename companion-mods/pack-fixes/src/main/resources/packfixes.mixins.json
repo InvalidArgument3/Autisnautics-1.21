@@ -2,7 +2,40 @@
   "required": true,
   "package": "dev.wyseman.packfixes.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["SignMixin", "DepthMixin", "HazmatMixin", "HarnessDigMixin", "HarnessGunTargetMixin", "HarnessProjectileHitMixin", "HarnessArmShootersMixin", "CarryOnBreakMixin", "FishFinderMixin", "PsiAssemblerSableMixin", "PsiProgrammerSableMixin", "StellarisEventsMixin", "StellarisRadioactiveBlockMixin", "StellarisRadioactiveEffectMixin", "CropFarmlandMixin", "BugwortFarmlandMixin", "TerrainSeedFarmlandMixin", "BulkFermenterReloadMixin", "EmperorChaliceMixin", "EmperorChaliceFluidHandlerMixin"],
-  "client": ["DepthInputMixin", "RadHudMixin", "CameraRotationAccessor", "CobblemonMountedCameraMixin", "ProfilerPieChartMixin"],
-  "injectors": {"defaultRequire": 1}
+  "mixins": [
+    "SignMixin",
+    "DepthMixin",
+    "HazmatMixin",
+    "HarnessDigMixin",
+    "HarnessGunTargetMixin",
+    "HarnessProjectileHitMixin",
+    "HarnessArmShootersMixin",
+    "CarryOnBreakMixin",
+    "FishFinderMixin",
+    "PsiAssemblerSableMixin",
+    "PsiProgrammerSableMixin",
+    "StellarisEventsMixin",
+    "StellarisRadioactiveBlockMixin",
+    "StellarisRadioactiveEffectMixin",
+    "CropFarmlandMixin",
+    "BugwortFarmlandMixin",
+    "TerrainSeedFarmlandMixin",
+    "RevivalHerbFarmlandMixin",
+    "BulkFermenterReloadMixin",
+    "EmperorChaliceMixin",
+    "EmperorChaliceFluidHandlerMixin",
+    "RadArmorMixin",
+    "SmelteryFuelMixin",
+    "FoundryFuelMixin"
+  ],
+  "client": [
+    "DepthInputMixin",
+    "RadHudMixin",
+    "CameraRotationAccessor",
+    "CobblemonMountedCameraMixin",
+    "ProfilerPieChartMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
